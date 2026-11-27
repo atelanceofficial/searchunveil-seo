@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createTranslator, isolate, MessageSyntaxError, parseMessage } from './format.ts';
 import { matchLocale } from './locales.ts';
-import { code, date, dateRange, decimal, list, money, percent, text } from './message.ts';
+import { code, date, dateRange, dateTime, decimal, list, money, percent, text } from './message.ts';
 
 const strip = (text: string) => text.replace(/[\u2068\u2069]/g, '');
 /** ICU chooses between several space characters by version; compare them as plain spaces. */
@@ -96,6 +96,19 @@ describe('value formatting', () => {
     expect(spaces(createTranslator('en', {}).value(dateRange('2026-10-05', '2026-11-01')))).toBe(
       'Oct 5 – Nov 1, 2026',
     );
+  });
+
+  it('shows moments with their time, in the reader’s own time zone', () => {
+    const renews = dateTime('2026-11-28T00:00:00.000Z');
+    const istanbul = { timeZone: 'Europe/Istanbul' };
+    expect(spaces(createTranslator('en', {}, istanbul).value(renews))).toBe(
+      'Nov 28, 2026, 3:00 AM',
+    );
+    expect(createTranslator('tr', {}, istanbul).value(renews)).toBe('28 Kas 2026 03:00');
+    expect(spaces(createTranslator('en', {}, { timeZone: 'America/New_York' }).value(renews))).toBe(
+      'Nov 27, 2026, 7:00 PM',
+    );
+    expect(createTranslator('de', {}, { timeZone: 'UTC' }).value(renews)).toBe('28.11.2026, 00:00');
   });
 
   it('isolates text written by people so mixed directions stay readable', () => {

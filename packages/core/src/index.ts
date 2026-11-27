@@ -298,6 +298,7 @@ export {
 } from './pricing.ts';
 export {
   CHECK_LEVELS,
+  dailyLimitNotice,
   dayPeriod,
   estimateQuestions,
   monthPeriod,
@@ -305,6 +306,7 @@ export {
   quotaNotice,
   trialPeriod,
   type CheckLevel,
+  type DailyLimitScope,
   type QuestionEstimate,
   type Quota,
   type QuotaOption,
@@ -333,6 +335,7 @@ export {
   parseMessage,
   type MessageShape,
   type Translator,
+  type TranslatorOptions,
 } from './i18n/format.ts';
 export {
   DEFAULT_LOCALE,
@@ -348,6 +351,7 @@ export {
   code,
   date,
   dateRange,
+  dateTime,
   decimal,
   list,
   message,

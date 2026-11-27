@@ -49,7 +49,7 @@ Quotas count **questions**. A question counts once, however many AIs it is asked
 | When the quota runs out | Pro or Agency | Agency | An extra pack of questions |
 
 - **Free trial:** per person, 14 days from its own start. Page reviews and Search Console analysis are unlimited; the AI visibility check includes one full-check question, asked of every AI. The trial is given once per person and payment method, and not again to another account of the same person; the notice says so before the trial's check. The payment method is checked by the payment provider, planned in phase 5. No device fingerprinting is used.
-- **Daily trial budget:** all free trials together may use 100 questions a UTC day (`VISIBILITY_TRIAL_DAILY_QUESTIONS`), a ceiling on what free trials can cost. Plans are not held back by it.
+- **Daily trial budget:** all free trials together may use 100 questions a UTC day (`VISIBILITY_TRIAL_DAILY_QUESTIONS`), a ceiling on what free trials can cost. It is a total for everyone on the trial, not a limit per person. Plans are not held back by it. When today's budget is used up, the next person on the trial is told before agreeing to anything, as shown below. Their free question is not spent, and they can ask it when the budget renews at midnight UTC.
 - **Basic checks:** open on every plan, up to 50 questions a day.
 - **Launch offers**, if any, are price campaigns on the plans, not longer or bigger trials.
 
@@ -77,6 +77,16 @@ On the free trial, the notice adds:
 
 > The free trial includes one question, asked of every AI. It is given once per person and payment method, and not again to another account of the same person.
 
+When today's trial budget is used up, the person reads why they can't ask, that their question is kept, and when they can ask it, in their own time zone. In English, read in Istanbul, where the UTC day starts at 03:00:
+
+> You can't ask your free question right now, because today's free trial questions are used up. To keep the free trial open to everyone, we set aside a limited number of questions each day, shared by all free trials. Nothing is wrong with your account. Your free question hasn't been used, and it's kept for you. You can ask it from Nov 28, 2026, 3:00 AM. You can keep using page review and Search Console analysis. Plans aren't affected by this limit, so with a plan you can check right away.
+
+In Turkish:
+
+> Ücretsiz sorunuzu şu anda soramazsınız, çünkü ücretsiz denemelerin bugünkü kontenjanı doldu. Ücretsiz denemeyi herkese sunabilmek için her gün tüm denemelere ortak, sınırlı sayıda soru ayırıyoruz. Hesabınızda bir sorun yok. Ücretsiz sorunuz kullanılmadı, sizin için saklanıyor. 28 Kas 2026 03:00 itibarıyla sorabilirsiniz. Sayfa incelemesini ve Search Console analizini kullanmaya devam edebilirsiniz. Paketler bu sınırdan etkilenmez; bir paketle hemen kontrol yapabilirsiniz.
+
+When the person's trial ends before the budget renews, the middle sentences say so instead: "Your free trial ends on {time}, before new trial questions are added. So your free question can no longer be asked during the trial." A trial on its last day can't skip the budget: otherwise accounts left unused until their last day would get around it.
+
 Every message is written in all seven languages.
 
 ### Answers kept for 24 hours
@@ -98,7 +108,7 @@ Each subscriber has a license key, `su_…`, shown once when it is created. The 
 | :--- | :--- |
 | `GET /api/visibility/engines` | The AI engines and models offered, the levels they answer at, and the defaults. |
 | `GET /api/visibility/quota` | The subscriber's plan or trial, and for each level the limit, what is used and what is left. |
-| `POST /api/visibility/estimate` | `{plan, level?}`: the questions the check uses, the calls it may make, how many questions every chosen AI answered in the cache, what is left, the options and the notice as messages to translate. |
+| `POST /api/visibility/estimate` | `{plan, level?}`: the questions the check uses, the calls it may make, how many questions every chosen AI answered in the cache, what is left, the options and the notice as messages to translate. On the free trial, `dailyLimit` says when today's shared budget is used up; the notice then says why instead. |
 | `POST /api/visibility/check` | `{plan, level?, agreedQuestions}`: runs the check and returns its record, with the questions counted and what is left. |
 
 Every request needs `Authorization: Bearer <license key>`. The endpoints keep the server's other protections: JSON only, a size limit, the same-origin rule and rate limits.
@@ -108,7 +118,7 @@ Every request needs `Authorization: Bearer <license key>`. The endpoints keep th
 | 401 | No valid license key. |
 | 402 | The quota is not enough, or the trial has ended. The body carries the estimate, its options and the notice. |
 | 409 | The client agreed to fewer questions than the check counts. |
-| 429 | A rate limit or a daily limit was reached. |
+| 429 | A rate limit or a daily limit was reached. A daily limit's body says which (`scope`: `trial`, `subscriber` or `server`), when it renews (`renews`), and the notice to show; `Retry-After` gives the seconds until then. On the free trial, this comes before any agreement is asked for. |
 | 503 | The emergency switch is on, or no AI service is set up. |
 
 ### Perplexity

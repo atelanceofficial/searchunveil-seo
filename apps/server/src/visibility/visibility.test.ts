@@ -180,6 +180,7 @@ async function call(
 }
 
 const estimateOf = (reply: Reply) => reply.body['estimate'] as Record<string, unknown>;
+const keysOf = (reply: Reply) => (reply.body['notice'] as { key: string }[]).map((m) => m.key);
 const recordOf = (reply: Reply) => reply.body['record'] as VisibilityRecord;
 
 describe('license keys', () => {
@@ -275,7 +276,7 @@ describe('the AI visibility endpoints', () => {
     const report = visibilityReport(record);
     expect(report.totals[0]).toMatchObject({ answers: 4, cited: 4 });
     expect(report.totals[1]).toMatchObject({ answers: 4, cited: 0, named: 0 });
-    expect(await app.store.day('2026-11-27')).toEqual({ calls: 4, spend: 0.024 });
+    expect(await app.store.day('2026-11-27')).toEqual({ calls: 4, spend: 0.024, trial: 0 });
   });
 
   it('make no call at all when the quota is not enough', async () => {
@@ -352,18 +353,81 @@ describe('the AI visibility endpoints', () => {
     const trial = () => app.key({ kind: 'trial', startedAt: '2026-11-27T09:00:00Z' });
     const one = { plan: { ...PLAN, questions: ['en iyi koşu ayakkabısı'] }, agreedQuestions: 1 };
     expect((await call(app.base, 'check', { key: await trial(), body: one })).status).toBe(200);
-    const other = { ...one, plan: { ...one.plan, questions: ['koşu bandı'] } };
-    const late = await call(app.base, 'check', { key: await trial(), body: other });
-    expect([late.status, late.body['error'], late.body['scope']]).toEqual([
-      429,
-      'daily-limit',
-      'trial',
+
+    // The next person on the trial is told why before agreeing to anything.
+    const late = await trial();
+    const theirs = { ...PLAN, questions: ['koşu saati'] };
+    const estimate = await call(app.base, 'estimate', { key: late, body: { plan: theirs } });
+    expect(estimate.body['dailyLimit']).toEqual({
+      scope: 'trial',
+      renews: '2026-11-28T00:00:00.000Z',
+    });
+    expect(keysOf(estimate)).toEqual([
+      'visibility.trial.daily-limit',
+      'visibility.trial.daily-limit.kept',
+      'visibility.trial.daily-limit.meanwhile',
     ]);
+    for (const body of [{ plan: theirs }, { plan: theirs, agreedQuestions: 1 }]) {
+      const refused = await call(app.base, 'check', { key: late, body });
+      expect([refused.status, refused.body['error'], refused.body['scope']]).toEqual([
+        429,
+        'daily-limit',
+        'trial',
+      ]);
+      expect(refused.body['renews']).toBe('2026-11-28T00:00:00.000Z');
+      expect(keysOf(refused)).toEqual(keysOf(estimate));
+      // 14 hours, from 10:00 UTC to midnight.
+      expect(refused.headers.get('retry-after')).toBe('50400');
+    }
+    // Their question is not spent.
+    expect((await call(app.base, 'quota', { key: late })).body).toMatchObject({
+      full: { used: 0, remaining: 1 },
+    });
+
     // Subscribers on a plan are not held back by it.
-    expect((await call(app.base, 'check', { key: await app.key(), body: other })).status).toBe(200);
+    const subscriber = await app.key();
+    const other = { plan: { ...PLAN, questions: ['koşu bandı'] }, agreedQuestions: 1 };
+    const planned = await call(app.base, 'estimate', { key: subscriber, body: other });
+    expect(planned.body['dailyLimit']).toBeNull();
+    expect((await call(app.base, 'check', { key: subscriber, body: other })).status).toBe(200);
+
     app.at('2026-11-28T00:00:00Z');
-    const tomorrow = await call(app.base, 'check', { key: await trial(), body: one });
-    expect(tomorrow.status).toBe(200);
+    const tomorrow = await call(app.base, 'check', {
+      key: late,
+      body: { plan: theirs, agreedQuestions: 1 },
+    });
+    expect([tomorrow.status, tomorrow.body['counted']]).toEqual([200, 1]);
+    expect(app.requests).toHaveLength(6);
+  });
+
+  it('tell a trial that ends before the budget renews that its question can’t be asked in time', async () => {
+    const app = await setup({ limits: { trialDailyQuestions: 0 } });
+    // Started 14 days ago at noon: it ends at noon today, before midnight.
+    const key = await app.key({ kind: 'trial', startedAt: '2026-11-13T12:00:00Z' });
+    const plan = { ...PLAN, questions: ['koşu bandı'] };
+    const estimate = await call(app.base, 'estimate', { key, body: { plan } });
+    expect(keysOf(estimate)).toEqual([
+      'visibility.trial.daily-limit',
+      'visibility.trial.daily-limit.ends',
+      'visibility.trial.daily-limit.meanwhile',
+    ]);
+    expect((estimate.body['notice'] as { params?: unknown }[])[1]?.params).toEqual({
+      time: { kind: 'dateTime', value: '2026-11-27T12:00:00.000Z' },
+    });
+    expect(app.requests).toHaveLength(0);
+  });
+
+  it('let only one of two trials through when they ask at once for the last question', async () => {
+    const app = await setup({ limits: { trialDailyQuestions: 1 } });
+    const ask = async (question: string) =>
+      call(app.base, 'check', {
+        key: await app.key({ kind: 'trial', startedAt: '2026-11-27T09:00:00Z' }),
+        body: { plan: { ...PLAN, questions: [question] }, agreedQuestions: 1 },
+      });
+    const replies = await Promise.all([ask('koşu bandı'), ask('koşu saati')]);
+    expect(replies.map((reply) => reply.status).sort()).toEqual([200, 429]);
+    expect(replies.find((reply) => reply.status === 429)?.body['scope']).toBe('trial');
+    expect(app.requests).toHaveLength(2);
   });
 
   it('reuse answers from the last 24 hours for everyone, without counting them', async () => {
@@ -483,6 +547,8 @@ describe('the AI visibility endpoints', () => {
       'daily-limit',
       'subscriber',
     ]);
+    expect(keysOf(mine)).toEqual(['visibility.daily-limit']);
+    expect(mine.headers.get('retry-after')).toBe('50400');
     const second = await app.key();
     const twice = { ...other, plan: { ...other.plan, repeats: 2 }, agreedQuestions: 2 };
     const server = await call(app.base, 'check', { key: second, body: twice });

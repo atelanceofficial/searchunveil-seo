@@ -15,6 +15,7 @@ export type ParamValue =
       readonly signed?: boolean;
     }
   | { readonly kind: 'date'; readonly value: string }
+  | { readonly kind: 'dateTime'; readonly value: string }
   | { readonly kind: 'dateRange'; readonly start: string; readonly end: string }
   | { readonly kind: 'list'; readonly values: readonly string[] }
   | { readonly kind: 'code'; readonly value: string }
@@ -44,6 +45,15 @@ export function decimal(value: number, digits: number, signed = false): ParamVal
 /** A calendar date given as `YYYY-MM-DD`. */
 export function date(value: string): ParamValue {
   return { kind: 'date', value };
+}
+
+/**
+ * A moment given as an ISO 8601 timestamp, such as when a limit renews. Unlike a calendar date,
+ * it is shown with its time, in the reader's own time zone: midnight in UTC reads 03:00 in
+ * Istanbul.
+ */
+export function dateTime(value: string): ParamValue {
+  return { kind: 'dateTime', value };
 }
 
 export function dateRange(start: string, end: string): ParamValue {

@@ -243,6 +243,14 @@ export interface Translator<K extends string> {
   value(value: ParamValue): string;
 }
 
+export interface TranslatorOptions {
+  /**
+   * The IANA time zone moments are shown in, such as `Europe/Istanbul`. By default, the time
+   * zone of the device the text is shown on, which is the reader's own.
+   */
+  readonly timeZone?: string;
+}
+
 /**
  * Creates a translator over a complete catalog. Formatters and parsed messages are cached.
  * A missing parameter is rendered as `{name}` so the gap is visible rather than silent.
@@ -250,11 +258,17 @@ export interface Translator<K extends string> {
 export function createTranslator<K extends string>(
   locale: Locale,
   catalog: Readonly<Record<K, string>>,
+  options: TranslatorOptions = {},
 ): Translator<K> {
   const parsed = new Map<K, readonly Part[]>();
   const numberFormats = new Map<string, Intl.NumberFormat>();
   const pluralRules = new Intl.PluralRules(locale);
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
+  const dateTimeFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    ...(options.timeZone === undefined ? {} : { timeZone: options.timeZone }),
+  });
   const listFormat = new Intl.ListFormat(locale, { type: 'conjunction', style: 'long' });
 
   const numberFormat = (options: Intl.NumberFormatOptions): Intl.NumberFormat => {
@@ -305,6 +319,8 @@ export function createTranslator<K extends string>(
         }).format(input.value);
       case 'date':
         return dateFormat.format(Date.parse(input.value));
+      case 'dateTime':
+        return dateTimeFormat.format(Date.parse(input.value));
       case 'dateRange':
         return dateFormat.formatRange(Date.parse(input.start), Date.parse(input.end));
       case 'list':

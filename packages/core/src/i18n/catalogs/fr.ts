@@ -669,6 +669,14 @@ export const fr: CoreCatalog = {
   'visibility.paused':
     'Les vérifications par IA sont en pause pour le moment. Réessayez plus tard.',
   'visibility.daily-limit': 'Les vérifications par IA du jour sont épuisées. Réessayez demain.',
+  'visibility.trial.daily-limit':
+    'Vous ne pouvez pas poser votre question gratuite pour le moment, car les questions d’essai gratuit du jour sont épuisées. Pour que l’essai gratuit reste ouvert à tous, nous réservons chaque jour un nombre limité de questions, partagé par tous les essais gratuits. Votre compte n’a aucun problème.',
+  'visibility.trial.daily-limit.kept':
+    'Votre question gratuite n’a pas été utilisée et vous est réservée. Vous pourrez la poser à partir du {time}.',
+  'visibility.trial.daily-limit.ends':
+    'Votre essai gratuit se termine le {time}, avant l’ajout de nouvelles questions d’essai. Vous ne pourrez donc plus poser votre question gratuite pendant l’essai.',
+  'visibility.trial.daily-limit.meanwhile':
+    'Vous pouvez continuer à utiliser l’examen de page et l’analyse Search Console. Les formules ne sont pas concernées par cette limite\u00A0: avec une formule, vous pouvez vérifier tout de suite.',
   'visibility.reused':
     '{count, plural, one {# réponse des dernières 24 heures a été réutilisée.} other {# réponses des dernières 24 heures ont été réutilisées.}}',
   'visibility.license.invalid':

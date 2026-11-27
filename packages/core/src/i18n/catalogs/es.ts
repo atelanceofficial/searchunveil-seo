@@ -660,6 +660,14 @@ export const es: CoreCatalog = {
     'Las comprobaciones con IA están en pausa por ahora. Vuelve a intentarlo más tarde.',
   'visibility.daily-limit':
     'Las comprobaciones con IA de hoy se agotaron. Vuelve a intentarlo mañana.',
+  'visibility.trial.daily-limit':
+    'No puedes hacer tu pregunta gratuita ahora, porque las preguntas de prueba gratuita de hoy se agotaron. Para que la prueba gratuita siga abierta a todos, reservamos cada día un número limitado de preguntas, compartido por todas las pruebas gratuitas. Tu cuenta no tiene ningún problema.',
+  'visibility.trial.daily-limit.kept':
+    'Tu pregunta gratuita no se ha usado y la guardamos para ti. Puedes hacerla a partir del {time}.',
+  'visibility.trial.daily-limit.ends':
+    'Tu prueba gratuita termina el {time}, antes de que se añadan nuevas preguntas de prueba. Por eso ya no podrás hacer tu pregunta gratuita durante la prueba.',
+  'visibility.trial.daily-limit.meanwhile':
+    'Puedes seguir usando la revisión de página y el análisis de Search Console. Los planes no se ven afectados por este límite, así que con un plan puedes comprobar ahora mismo.',
   'visibility.reused':
     '{count, plural, one {Se reutilizó # respuesta de las últimas 24 horas.} other {Se reutilizaron # respuestas de las últimas 24 horas.}}',
   'visibility.license.invalid': 'Esta clave de licencia no es válida. Revísala o pide una nueva.',

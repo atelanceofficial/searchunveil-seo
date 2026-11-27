@@ -539,6 +539,13 @@ export const zhCN: CoreCatalog = {
     '免费试用包含一个问题，会向所有 AI 提问。每人每种付款方式仅限一次，同一人的其他账户不会再次获得。',
   'visibility.paused': 'AI 检查目前已暂停。请稍后再试。',
   'visibility.daily-limit': '今天的 AI 检查额度已用完。请明天再试。',
+  'visibility.trial.daily-limit':
+    '您现在无法提出免费问题，因为今天的免费试用问题额度已用完。为了让每个人都能免费试用，我们每天为所有免费试用共同预留有限数量的问题。您的账户没有任何问题。',
+  'visibility.trial.daily-limit.kept': '您的免费问题尚未使用，会为您保留。您可以从 {time} 起提问。',
+  'visibility.trial.daily-limit.ends':
+    '您的免费试用将于 {time} 结束，早于新的试用问题额度发放时间。因此，您在试用期内将无法再提出免费问题。',
+  'visibility.trial.daily-limit.meanwhile':
+    '您仍可继续使用网页检查和 Search Console 分析。套餐不受此限制影响，选择套餐即可立即检查。',
   'visibility.reused': '已重用过去 24 小时内的 {count} 个回答。',
   'visibility.license.invalid': '此许可证密钥无效。请检查，或申请新的密钥。',
 

@@ -1,5 +1,5 @@
 import type { CoreMessage } from '../findings.ts';
-import { date, message } from '../i18n/message.ts';
+import { date, dateTime, message } from '../i18n/message.ts';
 import { PLAN_IDS, type PlanId, type PricingTerms, type QuotaOffer } from '../pricing.ts';
 import { normalizePlan, type VisibilityPlan } from './plan.ts';
 
@@ -272,5 +272,38 @@ export function quotaNotice(estimate: QuestionEstimate): CoreMessage[] {
     ...messages,
     message('visibility.quota.not-enough'),
     ...estimate.options.map(optionMessage),
+  ];
+}
+
+/**
+ * A daily limit that can stop a check: the budget all free trials share, a subscriber's calls,
+ * or the whole server's calls.
+ */
+export type DailyLimitScope = 'trial' | 'subscriber' | 'server';
+
+/**
+ * What to show when a daily limit stops a check. On the free trial, it answers "why can't I
+ * ask?" in full, since people can't tell a shared budget from a fault in their account: all free
+ * trials share a number of questions each day, and today's are used up; nothing is wrong with
+ * the account; the free question is kept, and can be asked from when the budget renews, shown in
+ * the reader's own time zone. When the trial ends before then, it says so instead. Last, what
+ * stays open meanwhile.
+ *
+ * `renews` is when the limit renews and `trialEnds` when the person's trial ends, as ISO 8601
+ * timestamps.
+ */
+export function dailyLimitNotice(
+  scope: DailyLimitScope,
+  renews: string,
+  trialEnds: string | null = null,
+): CoreMessage[] {
+  if (scope !== 'trial') return [message('visibility.daily-limit')];
+  const ends = trialEnds !== null && Date.parse(trialEnds) <= Date.parse(renews) ? trialEnds : null;
+  return [
+    message('visibility.trial.daily-limit'),
+    ends === null
+      ? message('visibility.trial.daily-limit.kept', { time: dateTime(renews) })
+      : message('visibility.trial.daily-limit.ends', { time: dateTime(ends) }),
+    message('visibility.trial.daily-limit.meanwhile'),
   ];
 }

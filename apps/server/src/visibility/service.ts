@@ -3,6 +3,7 @@ import {
   cachingProvider,
   CHECK_LEVELS,
   createVisibilityRecord,
+  dailyLimitNotice,
   dayPeriod,
   estimateQuestions,
   normalizePlan,
@@ -18,6 +19,7 @@ import {
   type AnswerProvider,
   type CheckLevel,
   type CoreMessage,
+  type DailyLimitScope,
   type PricingTerms,
   type QuestionEstimate,
   type Quota,
@@ -82,12 +84,19 @@ export class VisibilityError extends Error {
   readonly status: number;
   readonly code: string;
   readonly body: Readonly<Record<string, unknown>>;
+  readonly headers: Readonly<Record<string, string>>;
 
-  constructor(status: number, code: string, body: Readonly<Record<string, unknown>> = {}) {
+  constructor(
+    status: number,
+    code: string,
+    body: Readonly<Record<string, unknown>> = {},
+    headers: Readonly<Record<string, string>> = {},
+  ) {
     super(code);
     this.status = status;
     this.code = code;
     this.body = body;
+    this.headers = headers;
   }
 }
 
@@ -113,12 +122,24 @@ export interface QuotaReport {
   readonly basic: QuotaSummary;
 }
 
+/** A daily limit that stops a check until it renews. */
+export interface DailyLimit {
+  readonly scope: DailyLimitScope;
+  /** When it renews: the start of the next UTC day. */
+  readonly renews: string;
+}
+
 export interface EstimateResult {
   readonly plan: VisibilityPlan;
   readonly estimate: QuestionEstimate;
-  /** What to show before the check, as messages to translate. */
+  /**
+   * What to show before the check, as messages to translate. When a daily limit stops the
+   * check, it says why instead, and when the check can run.
+   */
   readonly notice: readonly CoreMessage[];
   readonly paused: boolean;
+  /** For a check on the free trial: the trials' shared budget, when today's is used up. */
+  readonly dailyLimit: DailyLimit | null;
 }
 
 export interface CheckResult {
@@ -326,16 +347,52 @@ export class VisibilityService {
   async #estimate(
     subscriber: Subscriber,
     input: CheckInput,
-  ): Promise<{ quota: Quota; estimate: QuestionEstimate; cachedCalls: number }> {
+  ): Promise<{
+    quota: Quota;
+    estimate: QuestionEstimate;
+    cachedCalls: number;
+    dailyLimit: DailyLimit | null;
+  }> {
     const now = this.#now();
     const quota = quotaFor(subscriber.subscription, input.level, this.#pricing, now);
     const used = await this.#store.used(subscriber.id, quota.period.id);
     const cached = await this.#cached(input.plan, input.level, now);
+    const estimate = estimateQuestions(input.plan, quota, used, this.#pricing, cached.questions);
     return {
       quota,
-      estimate: estimateQuestions(input.plan, quota, used, this.#pricing, cached.questions),
+      estimate,
       cachedCalls: cached.calls,
+      dailyLimit: await this.#trialLimit(estimate, now),
     };
+  }
+
+  /**
+   * Whether all free trials together already used today's questions, for a check on the trial
+   * that the trial's own quota allows: such a check can't start until the budget renews.
+   */
+  async #trialLimit(estimate: QuestionEstimate, now: Date): Promise<DailyLimit | null> {
+    if (!estimate.trial || estimate.level !== 'full' || !estimate.enough) return null;
+    if (estimate.counted === 0) return null;
+    const today = dayPeriod(now);
+    const { trial } = await this.#store.day(today.id);
+    return trial + estimate.counted > this.#limits.trialDailyQuestions
+      ? { scope: 'trial', renews: today.end }
+      : null;
+  }
+
+  /**
+   * The answer when a daily limit stops a check: which limit, when it renews, what to show (on
+   * the free trial, why the person can't ask and that their question is kept), and when to
+   * retry.
+   */
+  #dailyLimitError(limit: DailyLimit, quota: Quota): VisibilityError {
+    const seconds = Math.ceil((Date.parse(limit.renews) - this.#now().getTime()) / 1000);
+    return new VisibilityError(
+      429,
+      'daily-limit',
+      { ...limit, notice: dailyLimitNotice(limit.scope, limit.renews, quota.trialEnds) },
+      { 'retry-after': String(Math.max(1, seconds)) },
+    );
   }
 
   /** How many questions a check would use, how many are left, and what to show before it. */
@@ -344,8 +401,12 @@ export class VisibilityService {
     body: Readonly<Record<string, unknown>>,
   ): Promise<EstimateResult> {
     const input = this.#input(body);
-    const { estimate } = await this.#estimate(subscriber, input);
-    return { plan: input.plan, estimate, notice: quotaNotice(estimate), paused: this.#paused() };
+    const { quota, estimate, dailyLimit } = await this.#estimate(subscriber, input);
+    const notice =
+      dailyLimit === null
+        ? quotaNotice(estimate)
+        : dailyLimitNotice(dailyLimit.scope, dailyLimit.renews, quota.trialEnds);
+    return { plan: input.plan, estimate, notice, paused: this.#paused(), dailyLimit };
   }
 
   /**
@@ -362,7 +423,7 @@ export class VisibilityService {
   ): Promise<CheckResult> {
     if (this.#paused()) throw new VisibilityError(503, 'paused');
     const input = this.#input(body);
-    const { quota, estimate, cachedCalls } = await this.#estimate(subscriber, input);
+    const { quota, estimate, cachedCalls, dailyLimit } = await this.#estimate(subscriber, input);
     const notice = quotaNotice(estimate);
     if (!estimate.enough) {
       throw new VisibilityError(402, estimate.open ? 'quota' : 'trial-ended', { estimate, notice });
@@ -373,16 +434,19 @@ export class VisibilityService {
         estimate,
       });
     }
+    // Before asking for agreement: there is nothing to agree to until the budget renews.
+    if (dailyLimit !== null) throw this.#dailyLimitError(dailyLimit, quota);
     if (input.agreedQuestions === null || input.agreedQuestions < estimate.counted) {
       throw new VisibilityError(409, 'agreement-needed', { estimate, notice });
     }
 
+    const today = dayPeriod(this.#now());
     const reservation: Reservation = {
       subscriberId: subscriber.id,
       periodId: quota.period.id,
       limit: quota.limit,
       questions: estimate.counted,
-      day: dayPeriod(this.#now()).id,
+      day: today.id,
       calls: Math.max(0, estimate.calls - cachedCalls),
       subscriberDailyCalls: this.#limits.subscriberDailyCalls,
       globalDailyCalls: this.#limits.globalDailyCalls,
@@ -395,14 +459,13 @@ export class VisibilityService {
       if (reserved.reason === 'quota') {
         throw new VisibilityError(402, 'quota', { estimate, notice });
       }
-      throw new VisibilityError(429, 'daily-limit', {
-        scope:
-          reserved.reason === 'global-daily'
-            ? 'server'
-            : reserved.reason === 'trial-daily'
-              ? 'trial'
-              : 'subscriber',
-      });
+      const scope: DailyLimitScope =
+        reserved.reason === 'global-daily'
+          ? 'server'
+          : reserved.reason === 'trial-daily'
+            ? 'trial'
+            : 'subscriber';
+      throw this.#dailyLimitError({ scope, renews: today.end }, quota);
     }
 
     let calls = 0;

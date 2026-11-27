@@ -661,6 +661,14 @@ const messages = {
     'The free trial includes one question, asked of every AI. It is given once per person and payment method, and not again to another account of the same person.',
   'visibility.paused': 'AI checks are paused for now. Please try again later.',
   'visibility.daily-limit': 'Today’s AI checks are used up. Please try again tomorrow.',
+  'visibility.trial.daily-limit':
+    'You can’t ask your free question right now, because today’s free trial questions are used up. To keep the free trial open to everyone, we set aside a limited number of questions each day, shared by all free trials. Nothing is wrong with your account.',
+  'visibility.trial.daily-limit.kept':
+    'Your free question hasn’t been used, and it’s kept for you. You can ask it from {time}.',
+  'visibility.trial.daily-limit.ends':
+    'Your free trial ends on {time}, before new trial questions are added. So your free question can no longer be asked during the trial.',
+  'visibility.trial.daily-limit.meanwhile':
+    'You can keep using page review and Search Console analysis. Plans aren’t affected by this limit, so with a plan you can check right away.',
   'visibility.reused':
     '{count, plural, one {# answer from the last 24 hours was reused.} other {# answers from the last 24 hours were reused.}}',
   'visibility.license.invalid': 'This license key isn’t valid. Check it, or ask for a new one.',

@@ -637,6 +637,14 @@ export const tr: CoreCatalog = {
     'Ücretsiz deneme, tüm yapay zekâlara sorulan bir soru içerir. Bu soru kişi ve ödeme yöntemi başına bir kez verilir; aynı kişinin başka hesaplarına yeniden verilmez.',
   'visibility.paused': 'Yapay zekâ kontrolleri şu an durduruldu. Lütfen daha sonra tekrar deneyin.',
   'visibility.daily-limit': 'Bugünkü yapay zekâ kontrolleri doldu. Lütfen yarın tekrar deneyin.',
+  'visibility.trial.daily-limit':
+    'Ücretsiz sorunuzu şu anda soramazsınız, çünkü ücretsiz denemelerin bugünkü kontenjanı doldu. Ücretsiz denemeyi herkese sunabilmek için her gün tüm denemelere ortak, sınırlı sayıda soru ayırıyoruz. Hesabınızda bir sorun yok.',
+  'visibility.trial.daily-limit.kept':
+    'Ücretsiz sorunuz kullanılmadı, sizin için saklanıyor. {time} itibarıyla sorabilirsiniz.',
+  'visibility.trial.daily-limit.ends':
+    'Ücretsiz denemeniz {time} itibarıyla, yani yeni deneme soruları eklenmeden önce sona eriyor. Bu yüzden ücretsiz sorunuzu deneme süresi içinde soramayacaksınız.',
+  'visibility.trial.daily-limit.meanwhile':
+    'Sayfa incelemesini ve Search Console analizini kullanmaya devam edebilirsiniz. Paketler bu sınırdan etkilenmez; bir paketle hemen kontrol yapabilirsiniz.',
   'visibility.reused': 'Son 24 saatten {count} cevap yeniden kullanıldı.',
   'visibility.license.invalid':
     'Bu lisans anahtarı geçerli değil. Anahtarı kontrol edin ya da yenisini isteyin.',

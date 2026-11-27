@@ -662,6 +662,14 @@ export const de: CoreCatalog = {
   'visibility.paused': 'KI-Prüfungen sind gerade pausiert. Bitte versuchen Sie es später erneut.',
   'visibility.daily-limit':
     'Die KI-Prüfungen für heute sind aufgebraucht. Bitte versuchen Sie es morgen erneut.',
+  'visibility.trial.daily-limit':
+    'Sie können Ihre kostenlose Frage gerade nicht stellen, weil die Testfragen für heute aufgebraucht sind. Damit der kostenlose Test allen offensteht, gibt es jeden Tag eine begrenzte Zahl von Fragen, die sich alle kostenlosen Tests teilen. Mit Ihrem Konto ist alles in Ordnung.',
+  'visibility.trial.daily-limit.kept':
+    'Ihre kostenlose Frage wurde nicht verbraucht und bleibt für Sie reserviert. Sie können sie ab {time} stellen.',
+  'visibility.trial.daily-limit.ends':
+    'Ihr kostenloser Test endet am {time}, bevor neue Testfragen hinzukommen. Deshalb können Sie Ihre kostenlose Frage im Test nicht mehr stellen.',
+  'visibility.trial.daily-limit.meanwhile':
+    'Seitenprüfung und Search-Console-Analyse können Sie weiter nutzen. Pakete sind von dieser Grenze nicht betroffen: Mit einem Paket können Sie sofort prüfen.',
   'visibility.reused':
     '{count, plural, one {# Antwort aus den letzten 24 Stunden wurde wiederverwendet.} other {# Antworten aus den letzten 24 Stunden wurden wiederverwendet.}}',
   'visibility.license.invalid':

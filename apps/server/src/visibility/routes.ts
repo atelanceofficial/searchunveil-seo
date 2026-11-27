@@ -93,7 +93,7 @@ export function visibilityRoutes(
       send(response, 200, await service.check(subscriber, body, controller.signal));
     } catch (error) {
       if (error instanceof VisibilityError)
-        throw new HttpError(error.status, error.code, error.body);
+        throw new HttpError(error.status, error.code, error.body, error.headers);
       throw error;
     }
   };

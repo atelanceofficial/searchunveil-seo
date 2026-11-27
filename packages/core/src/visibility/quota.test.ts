@@ -7,6 +7,7 @@ import { DEFAULT_PRICING, resolvePricing } from '../pricing.ts';
 import { TEST_PLAN } from '../test-support/visibility-fixtures.ts';
 import type { VisibilityPlan } from './plan.ts';
 import {
+  dailyLimitNotice,
   dayPeriod,
   estimateQuestions,
   monthPeriod,
@@ -190,5 +191,57 @@ describe('estimateQuestions', () => {
   it('offers no smaller check when nothing is left', () => {
     const estimate = estimateQuestions(forty, quota, 25, DEFAULT_PRICING);
     expect(estimate.options.map((option) => option.kind)).toEqual(['upgrade', 'upgrade', 'wait']);
+  });
+});
+
+describe('daily limits', () => {
+  const renews = '2026-11-28T00:00:00.000Z';
+  /** As read in Istanbul, where the UTC day starts at 03:00. */
+  const readIn = (locale: Locale, messages: readonly CoreMessage[]) => {
+    const t = createTranslator(locale, CORE_CATALOGS[locale], { timeZone: 'Europe/Istanbul' });
+    return messages
+      .map((m) =>
+        t
+          .message(m)
+          .replace(/[\u2068\u2069]/g, '')
+          .replace(/[\u00A0\u202F]/g, ' '),
+      )
+      .join(' ');
+  };
+
+  it('tell someone on the trial why they can’t ask, that their question is kept, and when they can', () => {
+    const notice = dailyLimitNotice('trial', renews, '2026-12-11T09:00:00.000Z');
+    expect(notice.map((m) => m.key)).toEqual([
+      'visibility.trial.daily-limit',
+      'visibility.trial.daily-limit.kept',
+      'visibility.trial.daily-limit.meanwhile',
+    ]);
+    expect(readIn('en', notice)).toBe(
+      'You can’t ask your free question right now, because today’s free trial questions are used up. To keep the free trial open to everyone, we set aside a limited number of questions each day, shared by all free trials. Nothing is wrong with your account. Your free question hasn’t been used, and it’s kept for you. You can ask it from Nov 28, 2026, 3:00 AM. You can keep using page review and Search Console analysis. Plans aren’t affected by this limit, so with a plan you can check right away.',
+    );
+    expect(readIn('tr', notice)).toBe(
+      'Ücretsiz sorunuzu şu anda soramazsınız, çünkü ücretsiz denemelerin bugünkü kontenjanı doldu. Ücretsiz denemeyi herkese sunabilmek için her gün tüm denemelere ortak, sınırlı sayıda soru ayırıyoruz. Hesabınızda bir sorun yok. Ücretsiz sorunuz kullanılmadı, sizin için saklanıyor. 28 Kas 2026 03:00 itibarıyla sorabilirsiniz. Sayfa incelemesini ve Search Console analizini kullanmaya devam edebilirsiniz. Paketler bu sınırdan etkilenmez; bir paketle hemen kontrol yapabilirsiniz.',
+    );
+  });
+
+  it('say plainly when the trial ends before the shared budget renews', () => {
+    const notice = dailyLimitNotice('trial', renews, '2026-11-27T21:00:00.000Z');
+    expect(notice.map((m) => m.key)).toEqual([
+      'visibility.trial.daily-limit',
+      'visibility.trial.daily-limit.ends',
+      'visibility.trial.daily-limit.meanwhile',
+    ]);
+    expect(readIn('tr', notice.slice(1, 2))).toBe(
+      'Ücretsiz denemeniz 28 Kas 2026 00:00 itibarıyla, yani yeni deneme soruları eklenmeden önce sona eriyor. Bu yüzden ücretsiz sorunuzu deneme süresi içinde soramayacaksınız.',
+    );
+    // A trial that ends the moment the budget renews can no longer ask either.
+    expect(dailyLimitNotice('trial', renews, renews)[1]?.key).toBe(
+      'visibility.trial.daily-limit.ends',
+    );
+  });
+
+  it('keep the short message for a subscriber’s and the server’s limits', () => {
+    expect(dailyLimitNotice('subscriber', renews)).toEqual([{ key: 'visibility.daily-limit' }]);
+    expect(dailyLimitNotice('server', renews)).toEqual([{ key: 'visibility.daily-limit' }]);
   });
 });

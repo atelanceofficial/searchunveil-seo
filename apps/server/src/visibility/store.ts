@@ -52,6 +52,8 @@ export interface DayTotals {
   readonly calls: number;
   /** What the AI services reported charging, in US dollars. */
   readonly spend: number;
+  /** Free-trial questions counted that day, by all trials together. */
+  readonly trial: number;
 }
 
 export interface VisibilityStore {
@@ -299,7 +301,7 @@ export class MemoryStore implements VisibilityStore {
   day(dayId: string): Promise<DayTotals> {
     return this.exclusive(() => {
       const day = this.data.days[dayId];
-      return { calls: day?.calls ?? 0, spend: day?.spend ?? 0 };
+      return { calls: day?.calls ?? 0, spend: day?.spend ?? 0, trial: day?.trial ?? 0 };
     });
   }
 }
