@@ -87,6 +87,13 @@ In Turkish:
 
 When the person's trial ends before the budget renews, the middle sentences say so instead: "Your free trial ends on {time}, before new trial questions are added. So your free question can no longer be asked during the trial." A trial on its last day can't skip the budget: otherwise accounts left unused until their last day would get around it.
 
+The other two daily limits explain themselves the same way, each followed by when the person can check again, in their own time zone ("You can check again from Nov 28, 2026, 3:00 AM."):
+
+- **The account's daily limit:** "You can't run this check right now, because your account has reached today's limit on AI checks. Every account has a daily limit, so that a leaked license key or a runaway script can't use up your questions in a single day. Nothing has been taken from your questions."
+- **The server's daily limit:** "You can't run this check right now, because today's AI capacity for all SearchUnveil users is used up. This limit keeps the service's costs in check. Nothing is wrong with your account, and nothing has been taken from your questions."
+
+Every daily limit is checked when the check is estimated, so the person reads why before agreeing to anything, and again when the check starts.
+
 Every message is written in all seven languages.
 
 ### Answers kept for 24 hours
@@ -108,7 +115,7 @@ Each subscriber has a license key, `su_…`, shown once when it is created. The 
 | :--- | :--- |
 | `GET /api/visibility/engines` | The AI engines and models offered, the levels they answer at, and the defaults. |
 | `GET /api/visibility/quota` | The subscriber's plan or trial, and for each level the limit, what is used and what is left. |
-| `POST /api/visibility/estimate` | `{plan, level?}`: the questions the check uses, the calls it may make, how many questions every chosen AI answered in the cache, what is left, the options and the notice as messages to translate. On the free trial, `dailyLimit` says when today's shared budget is used up; the notice then says why instead. |
+| `POST /api/visibility/estimate` | `{plan, level?}`: the questions the check uses, the calls it may make, how many questions every chosen AI answered in the cache, what is left, the options and the notice as messages to translate. `dailyLimit` says when a daily limit stops the check (the account's, the server's, or on the free trial the budget all trials share), and the notice then says why instead. |
 | `POST /api/visibility/check` | `{plan, level?, agreedQuestions}`: runs the check and returns its record, with the questions counted and what is left. |
 
 Every request needs `Authorization: Bearer <license key>`. The endpoints keep the server's other protections: JSON only, a size limit, the same-origin rule and rate limits.
@@ -118,7 +125,7 @@ Every request needs `Authorization: Bearer <license key>`. The endpoints keep th
 | 401 | No valid license key. |
 | 402 | The quota is not enough, or the trial has ended. The body carries the estimate, its options and the notice. |
 | 409 | The client agreed to fewer questions than the check counts. |
-| 429 | A rate limit or a daily limit was reached. A daily limit's body says which (`scope`: `trial`, `subscriber` or `server`), when it renews (`renews`), and the notice to show; `Retry-After` gives the seconds until then. On the free trial, this comes before any agreement is asked for. |
+| 429 | A rate limit or a daily limit was reached. A daily limit's body says which (`scope`: `trial`, `subscriber` or `server`), when it renews (`renews`), and the notice to show; `Retry-After` gives the seconds until then. This comes before any agreement is asked for. |
 | 503 | The emergency switch is on, or no AI service is set up. |
 
 ### Perplexity

@@ -636,7 +636,11 @@ export const tr: CoreCatalog = {
   'visibility.trial.once':
     'Ücretsiz deneme, tüm yapay zekâlara sorulan bir soru içerir. Bu soru kişi ve ödeme yöntemi başına bir kez verilir; aynı kişinin başka hesaplarına yeniden verilmez.',
   'visibility.paused': 'Yapay zekâ kontrolleri şu an durduruldu. Lütfen daha sonra tekrar deneyin.',
-  'visibility.daily-limit': 'Bugünkü yapay zekâ kontrolleri doldu. Lütfen yarın tekrar deneyin.',
+  'visibility.daily-limit.subscriber':
+    'Bu kontrolü şu anda yapamazsınız, çünkü hesabınız bugünkü yapay zekâ kontrol sınırına ulaştı. Her hesabın günlük bir sınırı var; böylece lisans anahtarınız başkasının eline geçse ya da bir program kontrolden çıksa bile soru hakkınız tek günde tükenmez. Soru hakkınızdan hiçbir şey düşülmedi.',
+  'visibility.daily-limit.server':
+    'Bu kontrolü şu anda yapamazsınız, çünkü tüm SearchUnveil kullanıcıları için ayrılan bugünkü yapay zekâ kapasitesi doldu. Bu sınır, hizmetin maliyetini kontrol altında tutar. Hesabınızda bir sorun yok ve soru hakkınızdan hiçbir şey düşülmedi.',
+  'visibility.daily-limit.renews': '{time} itibarıyla yeniden kontrol yapabilirsiniz.',
   'visibility.trial.daily-limit':
     'Ücretsiz sorunuzu şu anda soramazsınız, çünkü ücretsiz denemelerin bugünkü kontenjanı doldu. Ücretsiz denemeyi herkese sunabilmek için her gün tüm denemelere ortak, sınırlı sayıda soru ayırıyoruz. Hesabınızda bir sorun yok.',
   'visibility.trial.daily-limit.kept':

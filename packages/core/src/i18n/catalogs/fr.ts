@@ -668,7 +668,11 @@ export const fr: CoreCatalog = {
     'L’essai gratuit comprend une question, posée à toutes les IA. Elle est accordée une fois par personne et par moyen de paiement, et pas de nouveau à un autre compte de la même personne.',
   'visibility.paused':
     'Les vérifications par IA sont en pause pour le moment. Réessayez plus tard.',
-  'visibility.daily-limit': 'Les vérifications par IA du jour sont épuisées. Réessayez demain.',
+  'visibility.daily-limit.subscriber':
+    'Vous ne pouvez pas lancer cette vérification pour le moment, car votre compte a atteint la limite de vérifications par IA du jour. Chaque compte a une limite quotidienne, pour qu’une clé de licence divulguée ou un programme hors de contrôle ne puisse pas épuiser vos questions en une seule journée. Rien n’a été retiré de vos questions.',
+  'visibility.daily-limit.server':
+    'Vous ne pouvez pas lancer cette vérification pour le moment, car la capacité d’IA du jour pour tous les utilisateurs de SearchUnveil est épuisée. Cette limite maîtrise les coûts du service. Votre compte n’a aucun problème, et rien n’a été retiré de vos questions.',
+  'visibility.daily-limit.renews': 'Vous pourrez vérifier de nouveau à partir du {time}.',
   'visibility.trial.daily-limit':
     'Vous ne pouvez pas poser votre question gratuite pour le moment, car les questions d’essai gratuit du jour sont épuisées. Pour que l’essai gratuit reste ouvert à tous, nous réservons chaque jour un nombre limité de questions, partagé par tous les essais gratuits. Votre compte n’a aucun problème.',
   'visibility.trial.daily-limit.kept':

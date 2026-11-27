@@ -660,8 +660,11 @@ export const de: CoreCatalog = {
   'visibility.trial.once':
     'Der kostenlose Test enthält eine Frage, die allen KIs gestellt wird. Sie wird einmal pro Person und Zahlungsmittel gewährt, nicht erneut für ein weiteres Konto derselben Person.',
   'visibility.paused': 'KI-Prüfungen sind gerade pausiert. Bitte versuchen Sie es später erneut.',
-  'visibility.daily-limit':
-    'Die KI-Prüfungen für heute sind aufgebraucht. Bitte versuchen Sie es morgen erneut.',
+  'visibility.daily-limit.subscriber':
+    'Sie können diese Prüfung gerade nicht ausführen, weil Ihr Konto das heutige Limit für KI-Prüfungen erreicht hat. Jedes Konto hat ein Tageslimit, damit ein in fremde Hände geratener Lizenzschlüssel oder ein fehlerhaftes Skript Ihre Fragen nicht an einem einzigen Tag aufbrauchen kann. Von Ihren Fragen wurde nichts abgezogen.',
+  'visibility.daily-limit.server':
+    'Sie können diese Prüfung gerade nicht ausführen, weil die heutige KI-Kapazität für alle SearchUnveil-Nutzer aufgebraucht ist. Diese Grenze hält die Kosten des Dienstes im Rahmen. Mit Ihrem Konto ist alles in Ordnung, und von Ihren Fragen wurde nichts abgezogen.',
+  'visibility.daily-limit.renews': 'Sie können ab {time} wieder prüfen.',
   'visibility.trial.daily-limit':
     'Sie können Ihre kostenlose Frage gerade nicht stellen, weil die Testfragen für heute aufgebraucht sind. Damit der kostenlose Test allen offensteht, gibt es jeden Tag eine begrenzte Zahl von Fragen, die sich alle kostenlosen Tests teilen. Mit Ihrem Konto ist alles in Ordnung.',
   'visibility.trial.daily-limit.kept':

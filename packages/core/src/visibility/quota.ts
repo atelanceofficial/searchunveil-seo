@@ -282,12 +282,14 @@ export function quotaNotice(estimate: QuestionEstimate): CoreMessage[] {
 export type DailyLimitScope = 'trial' | 'subscriber' | 'server';
 
 /**
- * What to show when a daily limit stops a check. On the free trial, it answers "why can't I
- * ask?" in full, since people can't tell a shared budget from a fault in their account: all free
- * trials share a number of questions each day, and today's are used up; nothing is wrong with
- * the account; the free question is kept, and can be asked from when the budget renews, shown in
- * the reader's own time zone. When the trial ends before then, it says so instead. Last, what
- * stays open meanwhile.
+ * What to show when a daily limit stops a check. Each answers "why can't I?", since people
+ * can't tell a limit from a fault in their account: which limit it is and why it exists, that
+ * nothing was taken from their questions, and when they can check again, shown in the reader's
+ * own time zone.
+ *
+ * On the free trial: all free trials share a number of questions each day, and today's are used
+ * up; the free question is kept, and can be asked when the budget renews; or, when the trial
+ * ends before then, it says so instead. Last, what stays open meanwhile.
  *
  * `renews` is when the limit renews and `trialEnds` when the person's trial ends, as ISO 8601
  * timestamps.
@@ -297,7 +299,14 @@ export function dailyLimitNotice(
   renews: string,
   trialEnds: string | null = null,
 ): CoreMessage[] {
-  if (scope !== 'trial') return [message('visibility.daily-limit')];
+  if (scope !== 'trial') {
+    return [
+      message(
+        scope === 'server' ? 'visibility.daily-limit.server' : 'visibility.daily-limit.subscriber',
+      ),
+      message('visibility.daily-limit.renews', { time: dateTime(renews) }),
+    ];
+  }
   const ends = trialEnds !== null && Date.parse(trialEnds) <= Date.parse(renews) ? trialEnds : null;
   return [
     message('visibility.trial.daily-limit'),

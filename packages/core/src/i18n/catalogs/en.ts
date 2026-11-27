@@ -660,7 +660,11 @@ const messages = {
   'visibility.trial.once':
     'The free trial includes one question, asked of every AI. It is given once per person and payment method, and not again to another account of the same person.',
   'visibility.paused': 'AI checks are paused for now. Please try again later.',
-  'visibility.daily-limit': 'Today’s AI checks are used up. Please try again tomorrow.',
+  'visibility.daily-limit.subscriber':
+    'You can’t run this check right now, because your account has reached today’s limit on AI checks. Every account has a daily limit, so that a leaked license key or a runaway script can’t use up your questions in a single day. Nothing has been taken from your questions.',
+  'visibility.daily-limit.server':
+    'You can’t run this check right now, because today’s AI capacity for all SearchUnveil users is used up. This limit keeps the service’s costs in check. Nothing is wrong with your account, and nothing has been taken from your questions.',
+  'visibility.daily-limit.renews': 'You can check again from {time}.',
   'visibility.trial.daily-limit':
     'You can’t ask your free question right now, because today’s free trial questions are used up. To keep the free trial open to everyone, we set aside a limited number of questions each day, shared by all free trials. Nothing is wrong with your account.',
   'visibility.trial.daily-limit.kept':

@@ -276,7 +276,12 @@ describe('the AI visibility endpoints', () => {
     const report = visibilityReport(record);
     expect(report.totals[0]).toMatchObject({ answers: 4, cited: 4 });
     expect(report.totals[1]).toMatchObject({ answers: 4, cited: 0, named: 0 });
-    expect(await app.store.day('2026-11-27')).toEqual({ calls: 4, spend: 0.024, trial: 0 });
+    expect(await app.store.day('2026-11-27')).toEqual({
+      calls: 4,
+      spend: 0.024,
+      trial: 0,
+      subscriberCalls: 0,
+    });
   });
 
   it('make no call at all when the quota is not enough', async () => {
@@ -541,18 +546,32 @@ describe('the AI visibility endpoints', () => {
       plan: { ...PLAN, questions: ['koşu bandı'], engines: ['perplexity-sonar'] },
       agreedQuestions: 1,
     };
+    // Told before agreeing to anything.
+    const before = await call(app.base, 'estimate', { key, body: { plan: other.plan } });
+    expect(before.body['dailyLimit']).toEqual({
+      scope: 'subscriber',
+      renews: '2026-11-28T00:00:00.000Z',
+    });
+    expect(keysOf(before)).toEqual([
+      'visibility.daily-limit.subscriber',
+      'visibility.daily-limit.renews',
+    ]);
     const mine = await call(app.base, 'check', { key, body: other });
     expect([mine.status, mine.body['error'], mine.body['scope']]).toEqual([
       429,
       'daily-limit',
       'subscriber',
     ]);
-    expect(keysOf(mine)).toEqual(['visibility.daily-limit']);
+    expect(keysOf(mine)).toEqual(keysOf(before));
     expect(mine.headers.get('retry-after')).toBe('50400');
     const second = await app.key();
     const twice = { ...other, plan: { ...other.plan, repeats: 2 }, agreedQuestions: 2 };
     const server = await call(app.base, 'check', { key: second, body: twice });
     expect([server.status, server.body['scope']]).toEqual([429, 'server']);
+    expect(keysOf(server)).toEqual([
+      'visibility.daily-limit.server',
+      'visibility.daily-limit.renews',
+    ]);
     expect(app.requests).toHaveLength(4);
   });
 

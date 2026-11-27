@@ -96,7 +96,9 @@ try {
     case 'day': {
       const day = id ?? new Date().toISOString().slice(0, 10);
       const totals = await store.day(day);
-      out(`${day}\t${String(totals.calls)} calls\t$${totals.spend.toFixed(4)} reported spend`);
+      out(
+        `${day}\t${String(totals.calls)} calls\t${String(totals.trial)} free-trial questions\t$${totals.spend.toFixed(4)} reported spend`,
+      );
       break;
     }
     default:

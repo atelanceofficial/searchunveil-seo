@@ -658,8 +658,11 @@ export const es: CoreCatalog = {
     'La prueba gratuita incluye una pregunta, que se hace a todas las IA. Se da una vez por persona y método de pago, y no de nuevo a otra cuenta de la misma persona.',
   'visibility.paused':
     'Las comprobaciones con IA están en pausa por ahora. Vuelve a intentarlo más tarde.',
-  'visibility.daily-limit':
-    'Las comprobaciones con IA de hoy se agotaron. Vuelve a intentarlo mañana.',
+  'visibility.daily-limit.subscriber':
+    'No puedes hacer esta comprobación ahora, porque tu cuenta alcanzó el límite de comprobaciones con IA de hoy. Cada cuenta tiene un límite diario, para que una clave de licencia filtrada o un programa fuera de control no agoten tus preguntas en un solo día. No se ha descontado nada de tus preguntas.',
+  'visibility.daily-limit.server':
+    'No puedes hacer esta comprobación ahora, porque se agotó la capacidad de IA de hoy para todos los usuarios de SearchUnveil. Este límite mantiene bajo control los costes del servicio. Tu cuenta no tiene ningún problema y no se ha descontado nada de tus preguntas.',
+  'visibility.daily-limit.renews': 'Puedes volver a comprobar a partir del {time}.',
   'visibility.trial.daily-limit':
     'No puedes hacer tu pregunta gratuita ahora, porque las preguntas de prueba gratuita de hoy se agotaron. Para que la prueba gratuita siga abierta a todos, reservamos cada día un número limitado de preguntas, compartido por todas las pruebas gratuitas. Tu cuenta no tiene ningún problema.',
   'visibility.trial.daily-limit.kept':

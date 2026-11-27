@@ -538,7 +538,11 @@ export const zhCN: CoreCatalog = {
   'visibility.trial.once':
     '免费试用包含一个问题，会向所有 AI 提问。每人每种付款方式仅限一次，同一人的其他账户不会再次获得。',
   'visibility.paused': 'AI 检查目前已暂停。请稍后再试。',
-  'visibility.daily-limit': '今天的 AI 检查额度已用完。请明天再试。',
+  'visibility.daily-limit.subscriber':
+    '您现在无法运行此检查，因为您的账户已达到今天的 AI 检查上限。每个账户都有每日上限，这样即使许可证密钥泄露或程序失控，您的问题额度也不会在一天内耗尽。您的问题额度没有被扣除。',
+  'visibility.daily-limit.server':
+    '您现在无法运行此检查，因为今天为所有 SearchUnveil 用户提供的 AI 容量已用完。此上限用于控制服务成本。您的账户没有任何问题，您的问题额度也没有被扣除。',
+  'visibility.daily-limit.renews': '您可以从 {time} 起再次检查。',
   'visibility.trial.daily-limit':
     '您现在无法提出免费问题，因为今天的免费试用问题额度已用完。为了让每个人都能免费试用，我们每天为所有免费试用共同预留有限数量的问题。您的账户没有任何问题。',
   'visibility.trial.daily-limit.kept': '您的免费问题尚未使用，会为您保留。您可以从 {time} 起提问。',

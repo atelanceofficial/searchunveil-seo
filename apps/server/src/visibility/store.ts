@@ -54,6 +54,8 @@ export interface DayTotals {
   readonly spend: number;
   /** Free-trial questions counted that day, by all trials together. */
   readonly trial: number;
+  /** Calls caused that day by the subscriber asked about; 0 when none is named. */
+  readonly subscriberCalls: number;
 }
 
 export interface VisibilityStore {
@@ -65,7 +67,8 @@ export interface VisibilityStore {
   /** Gives back what a check reserved and did not use; never charges more than it reserved. */
   settle(reservation: Reservation, actual: { questions: number; calls: number }): Promise<void>;
   addSpend(day: string, amount: number): Promise<void>;
-  day(day: string): Promise<DayTotals>;
+  /** A day's totals, and the calls one subscriber caused that day when `subscriberId` is given. */
+  day(day: string, subscriberId?: string): Promise<DayTotals>;
 }
 
 export const STORE_FORMAT = 'searchunveil.visibility-store';
@@ -298,10 +301,15 @@ export class MemoryStore implements VisibilityStore {
     });
   }
 
-  day(dayId: string): Promise<DayTotals> {
+  day(dayId: string, subscriberId?: string): Promise<DayTotals> {
     return this.exclusive(() => {
       const day = this.data.days[dayId];
-      return { calls: day?.calls ?? 0, spend: day?.spend ?? 0, trial: day?.trial ?? 0 };
+      return {
+        calls: day?.calls ?? 0,
+        spend: day?.spend ?? 0,
+        trial: day?.trial ?? 0,
+        subscriberCalls: subscriberId === undefined ? 0 : (day?.subscribers[subscriberId] ?? 0),
+      };
     });
   }
 }

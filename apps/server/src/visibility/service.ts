@@ -138,7 +138,10 @@ export interface EstimateResult {
    */
   readonly notice: readonly CoreMessage[];
   readonly paused: boolean;
-  /** For a check on the free trial: the trials' shared budget, when today's is used up. */
+  /**
+   * The daily limit that stops the check, if any: the subscriber's, the server's, or on the free
+   * trial the budget all trials share. It is checked again when the check starts.
+   */
   readonly dailyLimit: DailyLimit | null;
 }
 
@@ -358,32 +361,46 @@ export class VisibilityService {
     const used = await this.#store.used(subscriber.id, quota.period.id);
     const cached = await this.#cached(input.plan, input.level, now);
     const estimate = estimateQuestions(input.plan, quota, used, this.#pricing, cached.questions);
+    const calls = Math.max(0, estimate.calls - cached.calls);
     return {
       quota,
       estimate,
       cachedCalls: cached.calls,
-      dailyLimit: await this.#trialLimit(estimate, now),
+      dailyLimit: await this.#dailyLimit(subscriber, estimate, calls, now),
     };
   }
 
   /**
-   * Whether all free trials together already used today's questions, for a check on the trial
-   * that the trial's own quota allows: such a check can't start until the budget renews.
+   * The daily limit that would stop a check the quota allows, checked the way the store will
+   * check it when the check starts: the subscriber's calls today, then the whole server's, then,
+   * on the free trial, the questions all trials share. `calls` is what the check would call,
+   * without the answers in the cache. `null` when no limit stops it.
    */
-  async #trialLimit(estimate: QuestionEstimate, now: Date): Promise<DailyLimit | null> {
-    if (!estimate.trial || estimate.level !== 'full' || !estimate.enough) return null;
-    if (estimate.counted === 0) return null;
+  async #dailyLimit(
+    subscriber: Subscriber,
+    estimate: QuestionEstimate,
+    calls: number,
+    now: Date,
+  ): Promise<DailyLimit | null> {
+    if (!estimate.enough) return null;
     const today = dayPeriod(now);
-    const { trial } = await this.#store.day(today.id);
-    return trial + estimate.counted > this.#limits.trialDailyQuestions
-      ? { scope: 'trial', renews: today.end }
-      : null;
+    const totals = await this.#store.day(today.id, subscriber.id);
+    const limit = (scope: DailyLimitScope): DailyLimit => ({ scope, renews: today.end });
+    if (totals.subscriberCalls + calls > this.#limits.subscriberDailyCalls) {
+      return limit('subscriber');
+    }
+    if (totals.calls + calls > this.#limits.globalDailyCalls) return limit('server');
+    const trial = estimate.trial && estimate.level === 'full' && estimate.counted > 0;
+    if (trial && totals.trial + estimate.counted > this.#limits.trialDailyQuestions) {
+      return limit('trial');
+    }
+    return null;
   }
 
   /**
-   * The answer when a daily limit stops a check: which limit, when it renews, what to show (on
-   * the free trial, why the person can't ask and that their question is kept), and when to
-   * retry.
+   * The answer when a daily limit stops a check: which limit, when it renews, what to show (why
+   * the person can't check, that nothing was taken from their questions, and when they can),
+   * and when to retry.
    */
   #dailyLimitError(limit: DailyLimit, quota: Quota): VisibilityError {
     const seconds = Math.ceil((Date.parse(limit.renews) - this.#now().getTime()) / 1000);

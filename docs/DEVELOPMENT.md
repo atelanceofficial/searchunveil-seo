@@ -104,7 +104,7 @@ node apps/server/scripts/subscribers.ts create --trial
 node apps/server/scripts/subscribers.ts list
 node apps/server/scripts/subscribers.ts plan <id> agency
 node apps/server/scripts/subscribers.ts revoke <id>
-node apps/server/scripts/subscribers.ts day 2026-11-27   # calls and reported spend that day
+node apps/server/scripts/subscribers.ts day 2026-11-27   # calls, free-trial questions and reported spend that day
 ```
 
 A new key is printed once and never stored, only its hash. A client sends it as `Authorization: Bearer <key>`.

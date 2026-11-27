@@ -78,7 +78,14 @@ describe('MemoryStore', () => {
       reason: 'global-daily',
     });
     expect(await store.used('sub_a', '2026-11')).toBe(40);
-    expect(await store.day('2026-11-27')).toEqual({ calls: 40, spend: 0, trial: 0 });
+    expect(await store.day('2026-11-27')).toEqual({
+      calls: 40,
+      spend: 0,
+      trial: 0,
+      subscriberCalls: 0,
+    });
+    expect((await store.day('2026-11-27', 'sub_a')).subscriberCalls).toBe(40);
+    expect((await store.day('2026-11-27', 'sub_b')).subscriberCalls).toBe(0);
   });
 
   it('keeps free trials within their daily budget, and gives back what they did not use', async () => {
@@ -107,7 +114,12 @@ describe('MemoryStore', () => {
     await store.reserve(held);
     await store.settle(held, { questions: 30, calls: 35 });
     expect(await store.used('sub_a', '2026-11')).toBe(30);
-    expect(await store.day('2026-11-27')).toEqual({ calls: 35, spend: 0, trial: 0 });
+    expect(await store.day('2026-11-27')).toEqual({
+      calls: 35,
+      spend: 0,
+      trial: 0,
+      subscriberCalls: 0,
+    });
     const second = reservation({ questions: 10, calls: 10 });
     await store.reserve(second);
     await store.settle(second, { questions: 25, calls: 12 });
@@ -121,12 +133,22 @@ describe('MemoryStore', () => {
     await store.addSpend('2026-11-27', 0.0061);
     await store.addSpend('2026-11-27', 0.0039);
     await store.addSpend('2026-11-27', -1);
-    expect(await store.day('2026-11-27')).toEqual({ calls: 0, spend: 0.01, trial: 0 });
+    expect(await store.day('2026-11-27')).toEqual({
+      calls: 0,
+      spend: 0.01,
+      trial: 0,
+      subscriberCalls: 0,
+    });
     await store.reserve(reservation({ periodId: '2026-11-27' }));
     await store.reserve(reservation({ periodId: '2026-11', questions: 5, calls: 0 }));
     now = new Date('2027-01-15T10:00:00Z');
     await store.reserve(reservation({ day: '2027-01-15', periodId: '2027-01' }));
-    expect(await store.day('2026-11-27')).toEqual({ calls: 0, spend: 0, trial: 0 });
+    expect(await store.day('2026-11-27')).toEqual({
+      calls: 0,
+      spend: 0,
+      trial: 0,
+      subscriberCalls: 0,
+    });
     expect(await store.used('sub_a', '2026-11-27')).toBe(0);
     expect(await store.used('sub_a', '2026-11')).toBe(5);
   });

@@ -240,8 +240,15 @@ describe('daily limits', () => {
     );
   });
 
-  it('keep the short message for a subscriber’s and the server’s limits', () => {
-    expect(dailyLimitNotice('subscriber', renews)).toEqual([{ key: 'visibility.daily-limit' }]);
-    expect(dailyLimitNotice('server', renews)).toEqual([{ key: 'visibility.daily-limit' }]);
+  it('tell a subscriber which limit stopped the check, why it exists, and when they can check again', () => {
+    expect(readIn('en', dailyLimitNotice('subscriber', renews))).toBe(
+      'You can’t run this check right now, because your account has reached today’s limit on AI checks. Every account has a daily limit, so that a leaked license key or a runaway script can’t use up your questions in a single day. Nothing has been taken from your questions. You can check again from Nov 28, 2026, 3:00 AM.',
+    );
+    expect(readIn('tr', dailyLimitNotice('subscriber', renews))).toBe(
+      'Bu kontrolü şu anda yapamazsınız, çünkü hesabınız bugünkü yapay zekâ kontrol sınırına ulaştı. Her hesabın günlük bir sınırı var; böylece lisans anahtarınız başkasının eline geçse ya da bir program kontrolden çıksa bile soru hakkınız tek günde tükenmez. Soru hakkınızdan hiçbir şey düşülmedi. 28 Kas 2026 03:00 itibarıyla yeniden kontrol yapabilirsiniz.',
+    );
+    expect(readIn('tr', dailyLimitNotice('server', renews))).toBe(
+      'Bu kontrolü şu anda yapamazsınız, çünkü tüm SearchUnveil kullanıcıları için ayrılan bugünkü yapay zekâ kapasitesi doldu. Bu sınır, hizmetin maliyetini kontrol altında tutar. Hesabınızda bir sorun yok ve soru hakkınızdan hiçbir şey düşülmedi. 28 Kas 2026 03:00 itibarıyla yeniden kontrol yapabilirsiniz.',
+    );
   });
 });
