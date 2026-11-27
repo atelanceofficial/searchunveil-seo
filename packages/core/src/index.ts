@@ -307,11 +307,13 @@ export {
   trialPeriod,
   type CheckLevel,
   type DailyLimitScope,
+  type DailyQuota,
   type QuestionEstimate,
   type Quota,
   type QuotaOption,
   type QuotaPeriod,
   type Subscription,
+  type TodayQuota,
 } from './visibility/quota.ts';
 export {
   ANSWER_CACHE_TTL_MS,

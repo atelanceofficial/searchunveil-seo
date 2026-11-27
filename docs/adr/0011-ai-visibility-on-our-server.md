@@ -19,31 +19,35 @@ Perplexity ended support for Sonar Chat Completions on 27 September 2026. Its Ag
 
 1. **Keys stay on the server.** `PERPLEXITY_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` live only in the server's environment. They are never sent to the browser, the skill or the repository.
 2. **Two levels.**
-   - **Full checks** search the web, and their sources are checked. They count against the plan's monthly quota.
-   - **Basic checks** answer from what the model learned, without web search, and the report says so. They are open on every plan up to a fair-use limit each day.
+   - **Full checks** search the web, and their sources are checked. They count against the plan's monthly quota and its fair-use limit each day.
+   - **Basic checks** answer from what the model learned, without web search, and the report says so. They are open on every plan up to a fair-use limit each day, and are not part of the free trial.
 
    This first phase offers full checks with Perplexity.
-3. **Quotas count questions.** A question counts once, however many AIs it is asked of: 10 questions asked of 4 AIs are 10 questions. Each repeat is another question. An earlier draft counted each AI's answer separately (40 for that example); that made the plans hard to understand, and was dropped.
-4. **Three plans and a trial.** They are defined once, in `packages/core/src/pricing.ts`, and a server can override any of them with `PRICING_FILE`.
+3. **Quotas count questions.** A question counts once, however many AIs it is asked of: 10 questions asked of 4 AIs are 10 questions. So a check asks each AI with one model: two models of one AI would be two answers for one question. Each repeat is another question. An earlier draft counted each AI's answer separately (40 for that example); that made the plans hard to understand, and was dropped.
+4. **Four plans and a trial.** They are defined once, in `packages/core/src/pricing.ts`, and a server can override any of them with `PRICING_FILE`.
 
-   | | Starter | Pro | Agency |
-   | :--- | :--- | :--- | :--- |
-   | Price a month | $5 | $14 | $29 |
-   | Full-check questions a month | 25 | 75 | 200 |
-   | Sites followed | 1 | 3 | 10 |
-   | History kept | 1 month | 3 months | 12 months |
-   | Weekly tracking | No | No | Yes |
-   | PDF and CSV reports | No | Yes | Yes |
-   | When the quota runs out | Pro or Agency | Agency | An extra pack |
+   | | Starter | Pro | Agency | Unlimited |
+   | :--- | :--- | :--- | :--- | :--- |
+   | Price a month | $5 | $14 | $29 | $199 |
+   | Full-check questions a month | 25 | 75 | 200 | No monthly limit |
+   | Fair use: questions a day, at most | 100 | 100 | 100 | 100 |
+   | Choose the model for each AI | Yes | Yes | Yes | Yes |
+   | Sites followed | 1 | 3 | 10 | No limit |
+   | History kept | 1 month | 3 months | 12 months | 24 months |
+   | Weekly tracking | No | No | Yes | Yes |
+   | PDF and CSV reports | No | Yes | Yes | Yes |
+   | When the quota runs out | Pro or Agency | Agency or Unlimited | Unlimited, or an extra pack | Wait for the next day |
 
-   The trial is per person: 14 days from its own start, with unlimited page reviews and Search Console analysis and one full-check question, asked of every AI. It is given once per person and payment method, and not again to another account of the same person, and the notice says so. The payment provider checks the payment method (phase 5); there is no device fingerprinting. All trials together have a daily budget of 100 questions, a ceiling on their cost: a total for everyone on the trial, not a limit per person. When it is used up, the next person on the trial is told why before agreeing to anything, that their question is kept, and when they can ask it, in their own time zone. Basic checks have a fair-use limit of 50 questions a day. Launch offers, if any, are price campaigns, not bigger trials.
+   Every plan has a fair-use limit of questions a day. It keeps a leaked key or a runaway script from using up a month's questions at once, and it is what bounds Unlimited: a plan with no limit at all would leave the cost of one subscriber unbounded. "Unlimited" is always written with its daily limit beside it.
+
+   The trial is per person: 14 days from its own start, with unlimited page reviews and Search Console analysis and one full-check question, asked of every AI with its standard model, the least costly the server offers. Models can't be chosen on the trial, and basic checks are not part of it; the notice says both come with the plans. It is given once per person and payment method, and not again to another account of the same person, and the notice says so. The payment provider checks the payment method (phase 5); there is no device fingerprinting. All trials together have a daily budget of 100 questions, a ceiling on their cost: a total for everyone on the trial, not a limit per person. When it is used up, the next person on the trial is told why before agreeing to anything, that their question is kept, and when they can ask it, in their own time zone. Basic checks have a fair-use limit of 50 questions a day. Launch offers, if any, are price campaigns, not bigger trials.
 5. **No check starts without enough quota.** The person sees how many questions the check uses and how many are left. When that is not enough, nothing is called. The person sees the ways to make the check fit: fewer questions or fewer repeats, a bigger plan, or waiting for the quota to renew. Quotas renew on the first day of each month, in UTC.
 6. **The server sets questions aside before any call.** It reserves a check's questions and calls before calling anything, so two checks at once can't overspend. It then gives back what the check did not use. A question counts when at least one AI answered it; a question no AI answered is not counted, and a check never counts more than the person agreed to.
 7. **Answers are cached for 24 hours.** The key is the normalized question, the AI and its model, the country, the language, the level and which repeat it is. The site is not part of the key. The same answer serves everyone who asks the same thing, and each person's site and brand are matched on their own copy. A setting decides whether reused answers count against the quota; by default they don't. The cache is in memory for now, and its keys are hashed.
 8. **Every request needs a license key.** Each subscriber has one, and the server keeps only its SHA-256 hash. The skill's files can be copied, so no request is answered without a valid key.
 9. **Protection against abuse.**
    - Rate limits per address and per subscriber.
-   - Daily limits on calls to the AI services, for the whole server and for each subscriber.
+   - A daily limit on calls to the AI services for the whole server, and each plan's fair-use limit of questions a day.
    - A daily budget of free-trial questions, for all trials together.
    - A largest check, in calls.
    - An emergency switch, `AI_CALLS_DISABLED`, that stops every AI call.

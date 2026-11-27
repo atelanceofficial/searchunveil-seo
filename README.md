@@ -83,7 +83,7 @@ Read the [proposed technical approach](docs/TECHNICAL-DIRECTION.md) or the [desi
 | Website audit prototype | **Early prototype** in this repository |
 | Search Console CSV analysis | **Early prototype** in this repository |
 | AI mention log and clear reports | **Early prototype** in this repository |
-| AI visibility check: are you cited in AI answers? | **Early prototype**: matching, reports and weekly comparison are built and tested. On our own server, a Perplexity provider, plans with monthly questions, the free trial, a 24-hour answer cache and license keys are built and tested without real AI calls. OpenAI, Claude and Gemini are planned, and there are no screens yet ([how it works](docs/AI-VISIBILITY.md)) |
+| AI visibility check: are you cited in AI answers? | **Early prototype**: matching, reports and weekly comparison are built and tested. On our own server, a Perplexity provider, four plans with monthly questions and a daily fair-use limit, the free trial, a 24-hour answer cache and license keys are built and tested without real AI calls. OpenAI, Claude and Gemini are planned, and there are no screens yet ([how it works](docs/AI-VISIBILITY.md)) |
 | SearchUnveil skill for AI assistants | **Draft package** in this repository: page reviews, Search Console analysis and the AI visibility check from an assistant such as Claude Code ([SKILL.md](apps/skill/skill/SKILL.md)). Its AI visibility check is planned to move to our server |
 | Accessibility, language, and security checks | **Automated checks in place**; manual and native-language reviews pending |
 | Public release | Planned between late November and late December 2026 |
@@ -92,20 +92,23 @@ This roadmap can change. We plan the first release between late November and lat
 
 ## Planned pricing
 
-SearchUnveil is planned as three monthly plans, with a 14-day free trial for each person. Nothing is sold yet, and prices and quotas can still change.
+SearchUnveil is planned as four monthly plans, with a 14-day free trial for each person. Nothing is sold yet, and prices and quotas can still change.
 
-| | Starter | Pro | Agency |
-| :--- | :--- | :--- | :--- |
-| Price a month | $5 | $14 | $29 |
-| AI visibility questions a month | 25 | 75 | 200 |
-| Sites followed | 1 | 3 | 10 |
-| History kept | 1 month | 3 months | 12 months |
-| Weekly tracking | No | No | Yes |
-| PDF and CSV reports | No | Yes | Yes |
+| | Starter | Pro | Agency | Unlimited |
+| :--- | :--- | :--- | :--- | :--- |
+| Price a month | $5 | $14 | $29 | $199 |
+| AI visibility questions a month | 25 | 75 | 200 | No monthly limit, up to 100 a day |
+| Choose the model for each AI | Yes | Yes | Yes | Yes |
+| Sites followed | 1 | 3 | 10 | No limit |
+| History kept | 1 month | 3 months | 12 months | 24 months |
+| Weekly tracking | No | No | Yes | Yes |
+| PDF and CSV reports | No | Yes | Yes | Yes |
 
-- **A question** counts once, however many AIs it is asked of. One question asked of ChatGPT, Claude, Gemini and Perplexity is one question. Each repeat counts as another question: 10 questions asked twice are 20.
+- **A question** counts once, however many AIs it is asked of. One question asked of ChatGPT, Claude, Gemini and Perplexity is one question, and each AI answers it with one model. Each repeat counts as another question: 10 questions asked twice are 20.
+- **Fair use:** every plan can ask up to 100 questions a day. This keeps a leaked license key or a runaway script from using up a month's questions at once. On Unlimited, it is the only limit.
 - **Full checks** search the web and check the sources, and count against the monthly questions. **Basic checks** answer without web search, and are open on every plan up to 50 questions a day.
-- **The free trial** lasts 14 days from the day you start it. Page reviews and Search Console analysis are unlimited during the trial, and the AI visibility check includes one free question, asked of every AI.
+- **Models:** on every plan, you choose the model each AI answers with.
+- **The free trial** lasts 14 days from the day you start it. Page reviews and Search Console analysis are unlimited during the trial. The AI visibility check includes one free question, asked of every AI with its standard model. Models can't be chosen during the trial, and basic checks come with the plans.
 - **One trial per person.** The free trial is given once per person and payment method, and not again to another account of the same person.
 - **No other fees.** The checks run on our server with our own keys for the AI services, so you need no API key and pay nothing per question.
 - **Before every check**, you see how many questions it will use and how many you have left. Nothing is asked until you agree.

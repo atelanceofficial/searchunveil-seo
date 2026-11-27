@@ -24,6 +24,19 @@ const read = (locale: Locale, messages: readonly CoreMessage[]) => {
   return messages.map((m) => t.message(m).replace(/[\u2068\u2069]/g, '')).join(' ');
 };
 
+/** As read in Istanbul, where the UTC day starts at 03:00. */
+const readIn = (locale: Locale, messages: readonly CoreMessage[]) => {
+  const t = createTranslator(locale, CORE_CATALOGS[locale], { timeZone: 'Europe/Istanbul' });
+  return messages
+    .map((m) =>
+      t
+        .message(m)
+        .replace(/[\u2068\u2069]/g, '')
+        .replace(/[\u00A0\u202F]/g, ' '),
+    )
+    .join(' ');
+};
+
 /** 10 questions asked of 4 AIs once: 10 questions, 40 calls. */
 const forty: VisibilityPlan = {
   ...TEST_PLAN,
@@ -107,9 +120,9 @@ describe('estimateQuestions', () => {
     expect(estimate.enough).toBe(false);
     expect(estimate.options).toEqual([
       { kind: 'fewer-questions', questions: 3 },
-      { kind: 'upgrade', plan: 'pro', questions: 75 },
-      { kind: 'upgrade', plan: 'agency', questions: 200 },
-      { kind: 'wait', until: '2026-12-01T00:00:00.000Z' },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 100 },
+      { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
+      { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);
     expect(read('en', quotaNotice(estimate))).toBe(
       'This check will use 10 questions. You have 3 questions left this month. ' +
@@ -126,17 +139,70 @@ describe('estimateQuestions', () => {
     expect(repeats.options).toContainEqual({ kind: 'fewer-repeats', repeats: 2 });
   });
 
-  it('offers the next plan, then extra packs', () => {
+  it('offers the next plans, Unlimited, then extra packs', () => {
     const pro = quotaFor({ kind: 'plan', plan: 'pro' }, 'full', DEFAULT_PRICING, NOW);
     expect(estimateQuestions(forty, pro, 75, DEFAULT_PRICING).options).toEqual([
-      { kind: 'upgrade', plan: 'agency', questions: 200 },
-      { kind: 'wait', until: '2026-12-01T00:00:00.000Z' },
+      { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
+      { kind: 'upgrade', plan: 'unlimited', questions: null, perDay: 100 },
+      { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);
     const agency = quotaFor({ kind: 'plan', plan: 'agency' }, 'full', DEFAULT_PRICING, NOW);
-    expect(estimateQuestions(forty, agency, 200, DEFAULT_PRICING).options).toEqual([
+    const full = estimateQuestions(forty, agency, 200, DEFAULT_PRICING);
+    expect(full.options).toEqual([
+      { kind: 'upgrade', plan: 'unlimited', questions: null, perDay: 100 },
       { kind: 'extra-pack' },
-      { kind: 'wait', until: '2026-12-01T00:00:00.000Z' },
+      { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);
+    expect(readIn('tr', quotaNotice(full))).toContain(
+      'Sınırsız pakete geçin: aylık sınır yok, günde en fazla 100 soru',
+    );
+  });
+
+  it('gives Unlimited no monthly limit, within the fair-use limit of each day', () => {
+    const unlimited = quotaFor({ kind: 'plan', plan: 'unlimited' }, 'full', DEFAULT_PRICING, NOW);
+    expect([unlimited.limit, unlimited.daily?.limit]).toEqual([null, 100]);
+    const estimate = estimateQuestions(forty, unlimited, 2500, DEFAULT_PRICING, 0, 15);
+    expect(estimate).toMatchObject({
+      limit: null,
+      remaining: 85,
+      binding: 'day',
+      enough: true,
+      renews: '2026-11-28T00:00:00.000Z',
+      today: { limit: 100, used: 15, remaining: 85 },
+    });
+    expect(readIn('en', quotaNotice(estimate))).toBe(
+      'This check will use 10 questions. Your plan has no monthly limit. You can ask 85 more questions today, out of 100 questions a day. Do you want to continue?',
+    );
+    expect(readIn('tr', quotaNotice(estimate))).toBe(
+      'Bu kontrol 10 soru kullanacak. Paketinizde aylık sınır yok. Bugün 85 soru daha sorabilirsiniz; günde en fazla 100 soru sorulabilir. Devam etmek istiyor musunuz?',
+    );
+    const late = estimateQuestions(forty, unlimited, 2500, DEFAULT_PRICING, 0, 95);
+    expect(late.options).toEqual([
+      { kind: 'fewer-questions', questions: 5 },
+      { kind: 'wait', until: '2026-11-28T00:00:00.000Z', daily: true },
+    ]);
+    const none = estimateQuestions(forty, unlimited, 2500, DEFAULT_PRICING, 0, 100);
+    expect(readIn('en', quotaNotice(none))).toContain(
+      'You can’t ask any more questions today, out of 100 questions a day.',
+    );
+  });
+
+  it('lets today’s fair-use limit count when it leaves fewer questions than the month', () => {
+    const agency = quotaFor({ kind: 'plan', plan: 'agency' }, 'full', DEFAULT_PRICING, NOW);
+    const estimate = estimateQuestions(forty, agency, 50, DEFAULT_PRICING, 0, 95);
+    expect([estimate.remaining, estimate.binding, estimate.enough]).toEqual([5, 'day', false]);
+    // The month still has 150: neither Unlimited nor a pack helps today.
+    expect(estimate.options).toEqual([
+      { kind: 'fewer-questions', questions: 5 },
+      { kind: 'wait', until: '2026-11-28T00:00:00.000Z', daily: true },
+    ]);
+    expect(readIn('en', quotaNotice(estimate))).toBe(
+      'This check will use 10 questions. You have 150 questions left this month. You can ask 5 more questions today, out of 100 questions a day. That’s more than you have left, so the check can’t start. You can: Ask 5 questions at most Wait until Nov 28, 2026, 3:00 AM, when your daily limit renews',
+    );
+    // Early in the day, the month is what counts, and today's limit goes unsaid.
+    const morning = estimateQuestions(forty, agency, 195, DEFAULT_PRICING, 0, 0);
+    expect(morning.binding).toBe('period');
+    expect(readIn('en', quotaNotice(morning))).not.toContain('today');
   });
 
   it('does not count questions every AI answered in the last 24 hours, unless told to', () => {
@@ -163,6 +229,12 @@ describe('estimateQuestions', () => {
     const text = read('en', quotaNotice(one));
     expect(text).toContain('You have 1 question left in your free trial.');
     expect(text).toContain('It is given once per person and payment method');
+    expect(text).toContain(
+      'On the free trial, each AI answers with its standard model, and models can’t be chosen. When you buy a plan, you can choose the model for each AI.',
+    );
+    expect(read('tr', quotaNotice(one))).toContain(
+      'Ücretsiz denemede her yapay zekâ kendi standart modeliyle cevap verir; model seçilemez. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
+    );
     const tooMany = estimateQuestions(forty, during, 0, DEFAULT_PRICING);
     expect(tooMany.enough).toBe(false);
     expect(tooMany.options.some((option) => option.kind === 'wait')).toBe(false);
@@ -172,8 +244,28 @@ describe('estimateQuestions', () => {
     expect(read('tr', quotaNotice(estimate))).toBe(
       'Ücretsiz denemeniz sona erdi. Kontrole devam etmek için bir paket seçin: ' +
         'Başlangıç paketine geçin: ayda 25 soru Pro paketine geçin: ayda 75 soru ' +
-        'Ajans paketine geçin: ayda 200 soru',
+        'Ajans paketine geçin: ayda 200 soru ' +
+        'Sınırsız pakete geçin: aylık sınır yok, günde en fazla 100 soru',
     );
+  });
+
+  it('keeps basic checks for the plans, and says so on the trial', () => {
+    const trial: Subscription = { kind: 'trial', startedAt: '2026-11-20T10:00:00Z' };
+    const basic = quotaFor(trial, 'basic', DEFAULT_PRICING, NOW);
+    expect([basic.included, basic.limit]).toEqual([false, 0]);
+    const estimate = estimateQuestions({ ...forty, questions: ['one'] }, basic, 0, DEFAULT_PRICING);
+    expect([estimate.enough, estimate.included]).toEqual([false, false]);
+    expect(
+      estimate.options.map((option) => (option.kind === 'upgrade' ? option.plan : '')),
+    ).toEqual(['starter', 'pro', 'agency', 'unlimited']);
+    expect(read('tr', quotaNotice(estimate))).toBe(
+      'Temel kontroller ücretsiz denemeye dahil değildir. Tüm paketlerde vardır: ' +
+        'Başlangıç paketine geçin: ayda 25 soru Pro paketine geçin: ayda 75 soru ' +
+        'Ajans paketine geçin: ayda 200 soru ' +
+        'Sınırsız pakete geçin: aylık sınır yok, günde en fazla 100 soru',
+    );
+    const allowed = resolvePricing({ trial: { basicChecks: true } });
+    expect(quotaFor(trial, 'basic', allowed, NOW)).toMatchObject({ included: true, limit: 50 });
   });
 
   it('says a basic check does not search the web, and waits a day when its limit is reached', () => {
@@ -181,7 +273,7 @@ describe('estimateQuestions', () => {
     const estimate = estimateQuestions(forty, basic, 45, DEFAULT_PRICING);
     expect(estimate.options).toEqual([
       { kind: 'fewer-questions', questions: 5 },
-      { kind: 'wait', until: '2026-11-28T00:00:00.000Z' },
+      { kind: 'wait', until: '2026-11-28T00:00:00.000Z', daily: true },
     ]);
     const text = read('en', quotaNotice(estimate));
     expect(text.startsWith('Basic check, without web search:')).toBe(true);
@@ -196,18 +288,6 @@ describe('estimateQuestions', () => {
 
 describe('daily limits', () => {
   const renews = '2026-11-28T00:00:00.000Z';
-  /** As read in Istanbul, where the UTC day starts at 03:00. */
-  const readIn = (locale: Locale, messages: readonly CoreMessage[]) => {
-    const t = createTranslator(locale, CORE_CATALOGS[locale], { timeZone: 'Europe/Istanbul' });
-    return messages
-      .map((m) =>
-        t
-          .message(m)
-          .replace(/[\u2068\u2069]/g, '')
-          .replace(/[\u00A0\u202F]/g, ' '),
-      )
-      .join(' ');
-  };
 
   it('tell someone on the trial why they can’t ask, that their question is kept, and when they can', () => {
     const notice = dailyLimitNotice('trial', renews, '2026-12-11T09:00:00.000Z');

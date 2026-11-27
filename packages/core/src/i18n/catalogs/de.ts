@@ -630,7 +630,7 @@ export const de: CoreCatalog = {
 
   // AI visibility check: plans and quotas
   'plan.name':
-    '{plan, select, starter {Starter} pro {Pro} agency {Agentur} trial {Kostenloser Test} other {Paket}}',
+    '{plan, select, starter {Starter} pro {Pro} agency {Agentur} unlimited {Unbegrenzt} trial {Kostenloser Test} other {Paket}}',
   'visibility.level.full':
     'Vollständige Prüfung: Die KIs suchen im Web, und ihre Quellen werden geprüft.',
   'visibility.level.basic':
@@ -654,11 +654,25 @@ export const de: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, one {Jede Frage nur einmal stellen} other {Jede Frage höchstens # Mal stellen}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Zu Starter wechseln} pro {Zu Pro wechseln} agency {Zu Agentur wechseln} other {Ein Paket wählen}}: {questions, plural, one {# Frage} other {# Fragen}} im Monat',
+    '{plan, select, starter {Zu Starter wechseln} pro {Zu Pro wechseln} agency {Zu Agentur wechseln} unlimited {Zu Unbegrenzt wechseln} other {Ein Paket wählen}}: {questions, plural, one {# Frage} other {# Fragen}} im Monat',
   'visibility.quota.option.extra-pack': 'Ein Zusatzpaket mit Fragen kaufen',
   'visibility.quota.option.wait': 'Bis {date} warten, wenn Ihre Fragen erneuert werden',
   'visibility.trial.once':
     'Der kostenlose Test enthält eine Frage, die allen KIs gestellt wird. Sie wird einmal pro Person und Zahlungsmittel gewährt, nicht erneut für ein weiteres Konto derselben Person.',
+  'visibility.quota.unlimited': 'Ihr Paket hat kein monatliches Limit.',
+  'visibility.quota.remaining.day':
+    '{remaining, plural, =0 {Heute können Sie keine weiteren Fragen stellen} one {Heute können Sie noch # Frage stellen} other {Heute können Sie noch # Fragen stellen}}, von höchstens {limit, plural, one {# Frage} other {# Fragen}} am Tag.',
+  'visibility.quota.option.upgrade.unlimited':
+    '{plan, select, starter {Zu Starter wechseln} pro {Zu Pro wechseln} agency {Zu Agentur wechseln} unlimited {Zu Unbegrenzt wechseln} other {Ein Paket wählen}}: kein monatliches Limit, bis zu {perDay, plural, one {# Frage} other {# Fragen}} am Tag',
+  'visibility.quota.option.wait.day': 'Bis {time} warten, wenn sich Ihr Tageslimit erneuert',
+  'visibility.quota.basic-not-in-trial':
+    'Einfache Prüfungen sind nicht Teil des kostenlosen Tests. Jedes Paket enthält sie:',
+  'visibility.trial.models':
+    'Im kostenlosen Test antwortet jede KI mit ihrem Standardmodell, und Modelle können nicht gewählt werden. Wenn Sie ein Paket kaufen, können Sie für jede KI das Modell wählen.',
+  'visibility.trial.model-choice':
+    'Im kostenlosen Test können keine Modelle gewählt werden, daher kann diese Prüfung mit dem gewählten Modell nicht starten. Lassen Sie die Modellwahl weg, dann antwortet jede KI mit ihrem Standardmodell. Wenn Sie ein Paket kaufen, können Sie für jede KI das Modell wählen.',
+  'visibility.engines.one-per-ai':
+    'Wählen Sie ein Modell pro KI: Eine Frage zählt einmal, daher beantwortet jede KI sie einmal.',
   'visibility.paused': 'KI-Prüfungen sind gerade pausiert. Bitte versuchen Sie es später erneut.',
   'visibility.daily-limit.subscriber':
     'Sie können diese Prüfung gerade nicht ausführen, weil Ihr Konto das heutige Limit für KI-Prüfungen erreicht hat. Jedes Konto hat ein Tageslimit, damit ein in fremde Hände geratener Lizenzschlüssel oder ein fehlerhaftes Skript Ihre Fragen nicht an einem einzigen Tag aufbrauchen kann. Von Ihren Fragen wurde nichts abgezogen.',

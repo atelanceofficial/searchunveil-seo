@@ -637,7 +637,7 @@ export const fr: CoreCatalog = {
 
   // AI visibility check: plans and quotas
   'plan.name':
-    '{plan, select, starter {Essentiel} pro {Pro} agency {Agence} trial {Essai gratuit} other {Formule}}',
+    '{plan, select, starter {Essentiel} pro {Pro} agency {Agence} unlimited {Illimité} trial {Essai gratuit} other {Formule}}',
   'visibility.level.full':
     'Vérification complète\u00A0: les IA cherchent sur le web et leurs sources sont vérifiées.',
   'visibility.level.basic':
@@ -661,11 +661,26 @@ export const fr: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, one {Poser chaque question une seule fois} other {Poser chaque question # fois au plus}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Passer à Essentiel} pro {Passer à Pro} agency {Passer à Agence} other {Choisir une formule}}\u00A0: {questions, plural, one {# question} other {# questions}} par mois',
+    '{plan, select, starter {Passer à Essentiel} pro {Passer à Pro} agency {Passer à Agence} unlimited {Passer à Illimité} other {Choisir une formule}}\u00A0: {questions, plural, one {# question} other {# questions}} par mois',
   'visibility.quota.option.extra-pack': 'Acheter un pack de questions supplémentaires',
   'visibility.quota.option.wait': 'Attendre le {date}, quand vos questions se renouvellent',
   'visibility.trial.once':
     'L’essai gratuit comprend une question, posée à toutes les IA. Elle est accordée une fois par personne et par moyen de paiement, et pas de nouveau à un autre compte de la même personne.',
+  'visibility.quota.unlimited': 'Votre formule n’a pas de limite mensuelle.',
+  'visibility.quota.remaining.day':
+    '{remaining, plural, =0 {Vous ne pouvez plus poser de question aujourd’hui} one {Vous pouvez encore poser # question aujourd’hui} other {Vous pouvez encore poser # questions aujourd’hui}}, sur {limit, plural, one {# question} other {# questions}} par jour au maximum.',
+  'visibility.quota.option.upgrade.unlimited':
+    '{plan, select, starter {Passer à Essentiel} pro {Passer à Pro} agency {Passer à Agence} unlimited {Passer à Illimité} other {Choisir une formule}}\u00A0: sans limite mensuelle, jusqu’à {perDay, plural, one {# question} other {# questions}} par jour',
+  'visibility.quota.option.wait.day':
+    'Attendre le {time}, quand votre limite quotidienne se renouvelle',
+  'visibility.quota.basic-not-in-trial':
+    'Les vérifications de base ne font pas partie de l’essai gratuit. Chaque formule les inclut\u00A0:',
+  'visibility.trial.models':
+    'Pendant l’essai gratuit, chaque IA répond avec son modèle standard, et les modèles ne peuvent pas être choisis. Quand vous achetez une formule, vous pouvez choisir le modèle de chaque IA.',
+  'visibility.trial.model-choice':
+    'Les modèles ne peuvent pas être choisis pendant l’essai gratuit, donc cette vérification ne peut pas démarrer avec le modèle choisi. Retirez le choix de modèle, et chaque IA répondra avec son modèle standard. Quand vous achetez une formule, vous pouvez choisir le modèle de chaque IA.',
+  'visibility.engines.one-per-ai':
+    'Choisissez un modèle par IA\u00A0: une question compte une fois, donc chaque IA y répond une fois.',
   'visibility.paused':
     'Les vérifications par IA sont en pause pour le moment. Réessayez plus tard.',
   'visibility.daily-limit.subscriber':

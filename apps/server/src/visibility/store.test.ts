@@ -23,7 +23,6 @@ const reservation = (changes: Partial<Reservation> = {}): Reservation => ({
   questions: 40,
   day: '2026-11-27',
   calls: 40,
-  subscriberDailyCalls: 300,
   globalDailyCalls: 2000,
   ...changes,
 });
@@ -61,13 +60,13 @@ describe('MemoryStore', () => {
 
   it('sets questions aside only when the quota and the daily limits allow, all or nothing', async () => {
     const store = new MemoryStore(NOW);
-    expect(await store.reserve(reservation())).toEqual({ ok: true });
+    expect(await store.reserve(reservation({ dailyQuestions: 100 }))).toEqual({ ok: true });
     expect(await store.used('sub_a', '2026-11')).toBe(40);
     expect(await store.reserve(reservation({ questions: 61 }))).toEqual({
       ok: false,
       reason: 'quota',
     });
-    expect(await store.reserve(reservation({ subscriberDailyCalls: 79 }))).toEqual({
+    expect(await store.reserve(reservation({ dailyQuestions: 79 }))).toEqual({
       ok: false,
       reason: 'subscriber-daily',
     });
@@ -82,10 +81,17 @@ describe('MemoryStore', () => {
       calls: 40,
       spend: 0,
       trial: 0,
-      subscriberCalls: 0,
+      subscriberQuestions: 0,
     });
-    expect((await store.day('2026-11-27', 'sub_a')).subscriberCalls).toBe(40);
-    expect((await store.day('2026-11-27', 'sub_b')).subscriberCalls).toBe(0);
+    expect((await store.day('2026-11-27', 'sub_a')).subscriberQuestions).toBe(40);
+    expect((await store.day('2026-11-27', 'sub_b')).subscriberQuestions).toBe(0);
+    // A plan with no monthly limit is held back only by its fair-use limit each day.
+    const unlimited = reservation({ subscriberId: 'sub_c', limit: null, questions: 90, calls: 0 });
+    expect(await store.reserve({ ...unlimited, dailyQuestions: 100 })).toEqual({ ok: true });
+    expect(await store.reserve({ ...unlimited, questions: 11, dailyQuestions: 100 })).toEqual({
+      ok: false,
+      reason: 'subscriber-daily',
+    });
   });
 
   it('keeps free trials within their daily budget, and gives back what they did not use', async () => {
@@ -110,15 +116,16 @@ describe('MemoryStore', () => {
 
   it('gives back what a check did not use, and never charges more than it reserved', async () => {
     const store = new MemoryStore(NOW);
-    const held = reservation();
+    const held = reservation({ dailyQuestions: 100 });
     await store.reserve(held);
     await store.settle(held, { questions: 30, calls: 35 });
     expect(await store.used('sub_a', '2026-11')).toBe(30);
+    expect((await store.day('2026-11-27', 'sub_a')).subscriberQuestions).toBe(30);
     expect(await store.day('2026-11-27')).toEqual({
       calls: 35,
       spend: 0,
       trial: 0,
-      subscriberCalls: 0,
+      subscriberQuestions: 0,
     });
     const second = reservation({ questions: 10, calls: 10 });
     await store.reserve(second);
@@ -137,7 +144,7 @@ describe('MemoryStore', () => {
       calls: 0,
       spend: 0.01,
       trial: 0,
-      subscriberCalls: 0,
+      subscriberQuestions: 0,
     });
     await store.reserve(reservation({ periodId: '2026-11-27' }));
     await store.reserve(reservation({ periodId: '2026-11', questions: 5, calls: 0 }));
@@ -147,7 +154,7 @@ describe('MemoryStore', () => {
       calls: 0,
       spend: 0,
       trial: 0,
-      subscriberCalls: 0,
+      subscriberQuestions: 0,
     });
     expect(await store.used('sub_a', '2026-11-27')).toBe(0);
     expect(await store.used('sub_a', '2026-11')).toBe(5);

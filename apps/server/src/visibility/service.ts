@@ -6,6 +6,7 @@ import {
   dailyLimitNotice,
   dayPeriod,
   estimateQuestions,
+  message,
   normalizePlan,
   quotaFor,
   quotaNotice,
@@ -24,12 +25,13 @@ import {
   type QuestionEstimate,
   type Quota,
   type QuotaPeriod,
+  type TodayQuota,
   type Subscription,
   type VisibilityPlan,
   type VisibilityRecord,
 } from '@searchunveil/core';
 import { hashLicenseKey } from './keys.ts';
-import type { Reservation, Subscriber, VisibilityStore } from './store.ts';
+import type { DayTotals, Reservation, Subscriber, VisibilityStore } from './store.ts';
 
 /**
  * AI visibility checks on SearchUnveil's own server: the server's keys ask the AI services, and
@@ -37,13 +39,16 @@ import type { Reservation, Subscriber, VisibilityStore } from './store.ts';
  * many AIs it is asked of; each repeat is another question. A check runs only for a valid license
  * key, only within the quota, and only after the client agreed to the number of questions it
  * uses. Questions are set aside before any AI service is called, so two checks at once can't
- * overspend, and what a check did not use is given back. Free trials together have a daily
- * budget of questions, a ceiling on what they can cost.
+ * overspend, and what a check did not use is given back. Each subscriber's plan also sets a
+ * fair-use limit of questions a day. Free trials together have a daily budget of questions, a
+ * ceiling on what they can cost.
+ *
+ * A check asks each AI with one model, since a question counts once. On the free trial, each AI
+ * answers with its standard model, the first and least costly offered: models come with the
+ * plans, and basic checks too.
  */
 
 export interface VisibilityLimits {
-  /** Calls to the AI services one subscriber may cause in a UTC day. */
-  readonly subscriberDailyCalls: number;
   /** Calls to the AI services the whole server may make in a UTC day: a ceiling on spending. */
   readonly globalDailyCalls: number;
   /** The most calls to the AI services one check may make: questions × AIs × repeats. */
@@ -55,7 +60,6 @@ export interface VisibilityLimits {
 }
 
 export const DEFAULT_VISIBILITY_LIMITS: VisibilityLimits = Object.freeze({
-  subscriberDailyCalls: 300,
   globalDailyCalls: 2000,
   maxCallsPerCheck: 100,
   trialDailyQuestions: 100,
@@ -107,10 +111,16 @@ export interface EngineInfo extends AnswerEngine {
 }
 
 export interface QuotaSummary {
-  readonly limit: number;
+  /** Questions allowed in the period, or `null` for no monthly limit. */
+  readonly limit: number | null;
   readonly used: number;
-  readonly remaining: number;
+  /** What the period leaves, or `null` for no monthly limit. */
+  readonly remaining: number | null;
   readonly period: QuotaPeriod;
+  /** For full checks on a plan: today's fair-use limit, what today used and what it leaves. */
+  readonly today: TodayQuota | null;
+  /** Whether the subscription includes this level: basic checks are not on the free trial. */
+  readonly included: boolean;
   readonly open: boolean;
   readonly trialEnds: string | null;
 }
@@ -270,14 +280,35 @@ export class VisibilityService {
 
   async #summary(subscriber: Subscriber, quota: Quota): Promise<QuotaSummary> {
     const used = await this.#store.used(subscriber.id, quota.period.id);
+    const daily = quota.daily;
+    const usedToday =
+      daily === null
+        ? 0
+        : (await this.#store.day(daily.period.id, subscriber.id)).subscriberQuestions;
     return {
       limit: quota.limit,
       used,
-      remaining: Math.max(0, quota.limit - used),
+      remaining: quota.limit === null ? null : Math.max(0, quota.limit - used),
       period: quota.period,
+      today:
+        daily === null
+          ? null
+          : {
+              limit: daily.limit,
+              used: usedToday,
+              remaining: Math.max(0, daily.limit - usedToday),
+            },
+      included: quota.included,
       open: quota.open,
       trialEnds: quota.trialEnds,
     };
+  }
+
+  /** Questions left after a check: the fewer of what the period and today leave. */
+  async #left(subscriber: Subscriber, quota: Quota): Promise<number> {
+    const summary = await this.#summary(subscriber, quota);
+    const period = summary.remaining ?? Number.MAX_SAFE_INTEGER;
+    return Math.min(period, summary.today?.remaining ?? Number.MAX_SAFE_INTEGER);
   }
 
   async quota(subscriber: Subscriber): Promise<QuotaReport> {
@@ -296,8 +327,11 @@ export class VisibilityService {
     };
   }
 
-  /** Reads a request's plan and level, filling what people leave out. */
-  #input(body: Readonly<Record<string, unknown>>): CheckInput {
+  /**
+   * Reads a request's plan and level, filling what people leave out. A check asks each AI with
+   * one model; on the free trial, with its standard model only.
+   */
+  #input(subscriber: Subscriber, body: Readonly<Record<string, unknown>>): CheckInput {
     const level = body['level'] ?? 'full';
     if (!(CHECK_LEVELS as readonly unknown[]).includes(level)) {
       throw new VisibilityError(400, 'invalid-level');
@@ -315,6 +349,32 @@ export class VisibilityService {
     const unsupported = plan.engines.filter((id) => !this.#levelsOf(id).includes(checkLevel));
     if (unsupported.length > 0) {
       throw new VisibilityError(400, 'level-unavailable', { engines: unsupported });
+    }
+    // A question counts once, so it is asked of each AI once: one model for each.
+    const families = new Map(this.#provider.engines.map((engine) => [engine.id, engine.family]));
+    const seen = new Set<string>();
+    const repeated: string[] = [];
+    for (const id of plan.engines) {
+      const family = families.get(id) ?? id;
+      if (seen.has(family)) repeated.push(id);
+      seen.add(family);
+    }
+    if (repeated.length > 0) {
+      throw new VisibilityError(400, 'one-model-per-ai', {
+        engines: repeated,
+        notice: [message('visibility.engines.one-per-ai')],
+      });
+    }
+    // On the free trial, each AI answers with its standard model: models come with the plans.
+    if (subscriber.subscription.kind === 'trial' && !this.#pricing.trial.modelChoice) {
+      const standard = new Set(this.#defaults(checkLevel));
+      const chosen = plan.engines.filter((id) => !standard.has(id));
+      if (chosen.length > 0) {
+        throw new VisibilityError(402, 'model-choice-needs-plan', {
+          engines: chosen,
+          notice: [message('visibility.trial.model-choice')],
+        });
+      }
     }
     const agreed = body['agreedQuestions'];
     return {
@@ -359,36 +419,41 @@ export class VisibilityService {
     const now = this.#now();
     const quota = quotaFor(subscriber.subscription, input.level, this.#pricing, now);
     const used = await this.#store.used(subscriber.id, quota.period.id);
+    const totals = await this.#store.day(dayPeriod(now).id, subscriber.id);
     const cached = await this.#cached(input.plan, input.level, now);
-    const estimate = estimateQuestions(input.plan, quota, used, this.#pricing, cached.questions);
+    const estimate = estimateQuestions(
+      input.plan,
+      quota,
+      used,
+      this.#pricing,
+      cached.questions,
+      quota.daily === null ? 0 : totals.subscriberQuestions,
+    );
     const calls = Math.max(0, estimate.calls - cached.calls);
     return {
       quota,
       estimate,
       cachedCalls: cached.calls,
-      dailyLimit: await this.#dailyLimit(subscriber, estimate, calls, now),
+      dailyLimit: this.#dailyLimit(estimate, totals, calls, now),
     };
   }
 
   /**
    * The daily limit that would stop a check the quota allows, checked the way the store will
-   * check it when the check starts: the subscriber's calls today, then the whole server's, then,
-   * on the free trial, the questions all trials share. `calls` is what the check would call,
-   * without the answers in the cache. `null` when no limit stops it.
+   * check it when the check starts: the whole server's calls today, then, on the free trial, the
+   * questions all trials share. A subscriber's own fair-use limit is part of the quota. `calls`
+   * is what the check would call, without the answers in the cache. `null` when no limit stops
+   * it.
    */
-  async #dailyLimit(
-    subscriber: Subscriber,
+  #dailyLimit(
     estimate: QuestionEstimate,
+    totals: DayTotals,
     calls: number,
     now: Date,
-  ): Promise<DailyLimit | null> {
+  ): DailyLimit | null {
     if (!estimate.enough) return null;
     const today = dayPeriod(now);
-    const totals = await this.#store.day(today.id, subscriber.id);
     const limit = (scope: DailyLimitScope): DailyLimit => ({ scope, renews: today.end });
-    if (totals.subscriberCalls + calls > this.#limits.subscriberDailyCalls) {
-      return limit('subscriber');
-    }
     if (totals.calls + calls > this.#limits.globalDailyCalls) return limit('server');
     const trial = estimate.trial && estimate.level === 'full' && estimate.counted > 0;
     if (trial && totals.trial + estimate.counted > this.#limits.trialDailyQuestions) {
@@ -403,13 +468,18 @@ export class VisibilityService {
    * and when to retry.
    */
   #dailyLimitError(limit: DailyLimit, quota: Quota): VisibilityError {
-    const seconds = Math.ceil((Date.parse(limit.renews) - this.#now().getTime()) / 1000);
     return new VisibilityError(
       429,
       'daily-limit',
       { ...limit, notice: dailyLimitNotice(limit.scope, limit.renews, quota.trialEnds) },
-      { 'retry-after': String(Math.max(1, seconds)) },
+      this.#retryAfter(limit.renews),
     );
+  }
+
+  /** The `Retry-After` header for a limit that renews at `until`. */
+  #retryAfter(until: string): Record<string, string> {
+    const seconds = Math.ceil((Date.parse(until) - this.#now().getTime()) / 1000);
+    return { 'retry-after': String(Math.max(1, seconds)) };
   }
 
   /** How many questions a check would use, how many are left, and what to show before it. */
@@ -417,7 +487,7 @@ export class VisibilityService {
     subscriber: Subscriber,
     body: Readonly<Record<string, unknown>>,
   ): Promise<EstimateResult> {
-    const input = this.#input(body);
+    const input = this.#input(subscriber, body);
     const { quota, estimate, dailyLimit } = await this.#estimate(subscriber, input);
     const notice =
       dailyLimit === null
@@ -439,11 +509,24 @@ export class VisibilityService {
     signal: AbortSignal,
   ): Promise<CheckResult> {
     if (this.#paused()) throw new VisibilityError(503, 'paused');
-    const input = this.#input(body);
+    const input = this.#input(subscriber, body);
     const { quota, estimate, cachedCalls, dailyLimit } = await this.#estimate(subscriber, input);
     const notice = quotaNotice(estimate);
     if (!estimate.enough) {
-      throw new VisibilityError(402, estimate.open ? 'quota' : 'trial-ended', { estimate, notice });
+      if (!estimate.included) {
+        throw new VisibilityError(402, 'not-included', { estimate, notice });
+      }
+      if (!estimate.open) throw new VisibilityError(402, 'trial-ended', { estimate, notice });
+      // Today's fair-use limit, not the plan's quota: it renews tomorrow, and no plan helps.
+      if (estimate.binding === 'day' && estimate.renews !== null) {
+        throw new VisibilityError(
+          429,
+          'daily-quota',
+          { estimate, notice },
+          this.#retryAfter(estimate.renews),
+        );
+      }
+      throw new VisibilityError(402, 'quota', { estimate, notice });
     }
     if (estimate.calls > this.#limits.maxCallsPerCheck) {
       throw new VisibilityError(400, 'check-too-large', {
@@ -465,7 +548,7 @@ export class VisibilityService {
       questions: estimate.counted,
       day: today.id,
       calls: Math.max(0, estimate.calls - cachedCalls),
-      subscriberDailyCalls: this.#limits.subscriberDailyCalls,
+      ...(quota.daily === null ? {} : { dailyQuestions: quota.daily.limit }),
       globalDailyCalls: this.#limits.globalDailyCalls,
       ...(estimate.trial && input.level === 'full'
         ? { trialDailyQuestions: this.#limits.trialDailyQuestions }
@@ -532,11 +615,10 @@ export class VisibilityService {
       );
       await this.#store.settle(reservation, { questions: counted, calls });
       await this.#store.addSpend(reservation.day, spend);
-      const used = await this.#store.used(subscriber.id, quota.period.id);
       return {
         record: withoutCosts(outcome.record),
         counted,
-        remaining: Math.max(0, quota.limit - used),
+        remaining: await this.#left(subscriber, quota),
       };
     } catch (error) {
       await this.#store.settle(reservation, { questions: 0, calls });

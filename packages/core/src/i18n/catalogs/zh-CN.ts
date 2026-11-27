@@ -517,7 +517,7 @@ export const zhCN: CoreCatalog = {
 
   // AI visibility check: plans and quotas
   'plan.name':
-    '{plan, select, starter {入门版} pro {专业版} agency {机构版} trial {免费试用} other {套餐}}',
+    '{plan, select, starter {入门版} pro {专业版} agency {机构版} unlimited {无限版} trial {免费试用} other {套餐}}',
   'visibility.level.full': '完整检查：AI 会搜索网络，并检查其来源。',
   'visibility.level.basic':
     '基础检查，不进行网络搜索：显示 AI 是否凭已学到的知识认识您的品牌。不检查来源。',
@@ -532,11 +532,24 @@ export const zhCN: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, =1 {每个问题只问一次} other {每个问题最多提问 # 次}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {改用入门版} pro {改用专业版} agency {改用机构版} other {选择一个套餐}}：每月 {questions} 个问题',
+    '{plan, select, starter {改用入门版} pro {改用专业版} agency {改用机构版} unlimited {改用无限版} other {选择一个套餐}}：每月 {questions} 个问题',
   'visibility.quota.option.extra-pack': '购买额外的问题包',
   'visibility.quota.option.wait': '等到 {date}，届时您的问题额度会更新',
   'visibility.trial.once':
     '免费试用包含一个问题，会向所有 AI 提问。每人每种付款方式仅限一次，同一人的其他账户不会再次获得。',
+  'visibility.quota.unlimited': '您的套餐没有每月上限。',
+  'visibility.quota.remaining.day':
+    '{remaining, plural, =0 {今天您不能再提问了} other {今天您还可以提问 # 个问题}}，每天最多 {limit} 个问题。',
+  'visibility.quota.option.upgrade.unlimited':
+    '{plan, select, starter {改用入门版} pro {改用专业版} agency {改用机构版} unlimited {改用无限版} other {选择一个套餐}}：无每月上限，每天最多 {perDay} 个问题',
+  'visibility.quota.option.wait.day': '等到 {time}，届时您的每日上限会重置',
+  'visibility.quota.basic-not-in-trial': '免费试用不包含基础检查。所有套餐都包含：',
+  'visibility.trial.models':
+    '在免费试用中，每个 AI 都使用其标准模型回答，无法选择模型。购买套餐后，您可以为每个 AI 选择模型。',
+  'visibility.trial.model-choice':
+    '免费试用中无法选择模型，因此此检查无法使用您选择的模型开始。去掉模型选择后，每个 AI 都会使用其标准模型回答。购买套餐后，您可以为每个 AI 选择模型。',
+  'visibility.engines.one-per-ai':
+    '请为每个 AI 选择一个模型：一个问题只计一次，因此每个 AI 只回答一次。',
   'visibility.paused': 'AI 检查目前已暂停。请稍后再试。',
   'visibility.daily-limit.subscriber':
     '您现在无法运行此检查，因为您的账户已达到今天的 AI 检查上限。每个账户都有每日上限，这样即使许可证密钥泄露或程序失控，您的问题额度也不会在一天内耗尽。您的问题额度没有被扣除。',

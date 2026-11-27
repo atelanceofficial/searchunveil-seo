@@ -632,7 +632,7 @@ const messages = {
 
   // AI visibility check: plans and quotas
   'plan.name':
-    '{plan, select, starter {Starter} pro {Pro} agency {Agency} trial {Free trial} other {Plan}}',
+    '{plan, select, starter {Starter} pro {Pro} agency {Agency} unlimited {Unlimited} trial {Free trial} other {Plan}}',
   'visibility.level.full': 'Full check: the AIs search the web, and their sources are checked.',
   'visibility.level.basic':
     'Basic check, without web search: it shows whether the AI knows your brand from what it has learned. Sources are not checked.',
@@ -654,11 +654,25 @@ const messages = {
   'visibility.quota.option.repeats':
     '{count, plural, one {Ask each question once} other {Ask each question # times at most}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Move to Starter} pro {Move to Pro} agency {Move to Agency} other {Choose a plan}}: {questions, plural, one {# question} other {# questions}} a month',
+    '{plan, select, starter {Move to Starter} pro {Move to Pro} agency {Move to Agency} unlimited {Move to Unlimited} other {Choose a plan}}: {questions, plural, one {# question} other {# questions}} a month',
   'visibility.quota.option.extra-pack': 'Buy an extra pack of questions',
   'visibility.quota.option.wait': 'Wait until {date}, when your questions renew',
   'visibility.trial.once':
     'The free trial includes one question, asked of every AI. It is given once per person and payment method, and not again to another account of the same person.',
+  'visibility.quota.unlimited': 'Your plan has no monthly limit.',
+  'visibility.quota.remaining.day':
+    '{remaining, plural, =0 {You can’t ask any more questions today} one {You can ask # more question today} other {You can ask # more questions today}}, out of {limit, plural, one {# question} other {# questions}} a day.',
+  'visibility.quota.option.upgrade.unlimited':
+    '{plan, select, starter {Move to Starter} pro {Move to Pro} agency {Move to Agency} unlimited {Move to Unlimited} other {Choose a plan}}: no monthly limit, up to {perDay, plural, one {# question} other {# questions}} a day',
+  'visibility.quota.option.wait.day': 'Wait until {time}, when your daily limit renews',
+  'visibility.quota.basic-not-in-trial':
+    'Basic checks aren’t part of the free trial. Every plan includes them:',
+  'visibility.trial.models':
+    'On the free trial, each AI answers with its standard model, and models can’t be chosen. When you buy a plan, you can choose the model for each AI.',
+  'visibility.trial.model-choice':
+    'Models can’t be chosen on the free trial, so this check can’t start with the model you chose. Leave the model choice out, and each AI answers with its standard model. When you buy a plan, you can choose the model for each AI.',
+  'visibility.engines.one-per-ai':
+    'Choose one model for each AI: a question counts once, so each AI answers it once.',
   'visibility.paused': 'AI checks are paused for now. Please try again later.',
   'visibility.daily-limit.subscriber':
     'You can’t run this check right now, because your account has reached today’s limit on AI checks. Every account has a daily limit, so that a leaked license key or a runaway script can’t use up your questions in a single day. Nothing has been taken from your questions.',

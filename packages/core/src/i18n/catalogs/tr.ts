@@ -611,7 +611,7 @@ export const tr: CoreCatalog = {
 
   // AI visibility check: plans and quotas
   'plan.name':
-    '{plan, select, starter {Başlangıç} pro {Pro} agency {Ajans} trial {Ücretsiz deneme} other {Paket}}',
+    '{plan, select, starter {Başlangıç} pro {Pro} agency {Ajans} unlimited {Sınırsız} trial {Ücretsiz deneme} other {Paket}}',
   'visibility.level.full':
     'Tam kontrol: yapay zekâlar web’de arama yapar ve kaynakları kontrol edilir.',
   'visibility.level.basic':
@@ -630,11 +630,25 @@ export const tr: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, one {Her soruyu bir kez sorun} other {Her soruyu en fazla # kez sorun}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Başlangıç paketine geçin} pro {Pro paketine geçin} agency {Ajans paketine geçin} other {Bir paket seçin}}: ayda {questions} soru',
+    '{plan, select, starter {Başlangıç paketine geçin} pro {Pro paketine geçin} agency {Ajans paketine geçin} unlimited {Sınırsız pakete geçin} other {Bir paket seçin}}: ayda {questions} soru',
   'visibility.quota.option.extra-pack': 'Ek soru paketi alın',
   'visibility.quota.option.wait': 'Soru haklarınızın yenileneceği {date} tarihini bekleyin',
   'visibility.trial.once':
     'Ücretsiz deneme, tüm yapay zekâlara sorulan bir soru içerir. Bu soru kişi ve ödeme yöntemi başına bir kez verilir; aynı kişinin başka hesaplarına yeniden verilmez.',
+  'visibility.quota.unlimited': 'Paketinizde aylık sınır yok.',
+  'visibility.quota.remaining.day':
+    '{remaining, plural, =0 {Bugün başka soru soramazsınız} other {Bugün # soru daha sorabilirsiniz}}; günde en fazla {limit} soru sorulabilir.',
+  'visibility.quota.option.upgrade.unlimited':
+    '{plan, select, starter {Başlangıç paketine geçin} pro {Pro paketine geçin} agency {Ajans paketine geçin} unlimited {Sınırsız pakete geçin} other {Bir paket seçin}}: aylık sınır yok, günde en fazla {perDay} soru',
+  'visibility.quota.option.wait.day': 'Günlük sınırınızın yenileneceği {time} saatini bekleyin',
+  'visibility.quota.basic-not-in-trial':
+    'Temel kontroller ücretsiz denemeye dahil değildir. Tüm paketlerde vardır:',
+  'visibility.trial.models':
+    'Ücretsiz denemede her yapay zekâ kendi standart modeliyle cevap verir; model seçilemez. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
+  'visibility.trial.model-choice':
+    'Ücretsiz denemede model seçilemez; bu yüzden bu kontrol seçtiğiniz modelle başlayamaz. Model seçimini kaldırırsanız her yapay zekâ kendi standart modeliyle cevap verir. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
+  'visibility.engines.one-per-ai':
+    'Her yapay zekâ için tek bir model seçin: bir soru bir kez sayılır, bu yüzden her yapay zekâ onu bir kez cevaplar.',
   'visibility.paused': 'Yapay zekâ kontrolleri şu an durduruldu. Lütfen daha sonra tekrar deneyin.',
   'visibility.daily-limit.subscriber':
     'Bu kontrolü şu anda yapamazsınız, çünkü hesabınız bugünkü yapay zekâ kontrol sınırına ulaştı. Her hesabın günlük bir sınırı var; böylece lisans anahtarınız başkasının eline geçse ya da bir program kontrolden çıksa bile soru hakkınız tek günde tükenmez. Soru hakkınızdan hiçbir şey düşülmedi.',

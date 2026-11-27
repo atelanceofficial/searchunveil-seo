@@ -17,7 +17,7 @@ Does an AI answer cite your site, name your brand, or leave you out? This check 
 | Their brand name | Örnek Spor | Optional. Answers sometimes name a brand without linking to it. Other spellings can be added as aliases. |
 | Questions | "en iyi koşu ayakkabısı" | 1 to 50, as people would ask them. Repeated questions are dropped. |
 | Competitors | `rakip.com.tr`, Rakip | Optional, up to 5. They cost nothing: no call is made for them. |
-| AI engines | Perplexity | Chosen from what the server offers. The cheapest model of each AI is chosen by default. |
+| AI engines | Perplexity | Chosen from what the server offers, one model for each AI. Each AI's standard model, its least costly, is chosen by default; on the free trial it is the only one. |
 | Repeats | 1 | 1 to 5 times per question and AI. Answers vary, so repeats turn results into rates. Each repeat is another question. |
 | Country and language | `TR`, `tr` | Answers change with both. Ask as the site's audience would. |
 
@@ -29,35 +29,38 @@ Checks run on SearchUnveil's own server, with its own keys for the AI services, 
 
 | Level | What the AIs do | Counts against |
 | :--- | :--- | :--- |
-| **Full check** | Search the web; the answers' sources are checked. | The plan's monthly quota. |
-| **Basic check** | Answer from what the model learned, without web search. This shows whether it knows the brand at all. The report says that sources were not checked. | A fair-use limit each day, on every plan. |
+| **Full check** | Search the web; the answers' sources are checked. | The plan's monthly quota, and its fair-use limit each day. |
+| **Basic check** | Answer from what the model learned, without web search. This shows whether it knows the brand at all. The report says that sources were not checked. | A fair-use limit each day, on every plan. Not part of the free trial. |
 
 Phase 1 offers full checks with Perplexity. Basic checks arrive with the next providers. A Gemini answer grounded in Google Search is not Google AI Overviews and is never labelled as one. AI Overviews has no official API.
 
 ### Plans and quotas
 
-Quotas count **questions**. A question counts once, however many AIs it is asked of: 10 questions asked of 4 AIs are 10 questions. Each repeat is another question: 10 questions asked twice are 20. The plans are planned as follows, defined in one place (`packages/core/src/pricing.ts`). A server can change any of them with `PRICING_FILE`, without a change of code.
+Quotas count **questions**. A question counts once, however many AIs it is asked of: 10 questions asked of 4 AIs are 10 questions. Each AI is asked with one model, since a question counts once. Each repeat is another question: 10 questions asked twice are 20. The plans are planned as follows, defined in one place (`packages/core/src/pricing.ts`). A server can change any of them with `PRICING_FILE`, without a change of code.
 
-| | Starter | Pro | Agency |
-| :--- | :--- | :--- | :--- |
-| Price a month | $5 | $14 | $29 |
-| Full-check questions a month | 25 | 75 | 200 |
-| Sites followed | 1 | 3 | 10 |
-| History kept | 1 month | 3 months | 12 months |
-| Weekly tracking | No | No | Yes |
-| PDF and CSV reports | No | Yes | Yes |
-| When the quota runs out | Pro or Agency | Agency | An extra pack of questions |
+| | Starter | Pro | Agency | Unlimited |
+| :--- | :--- | :--- | :--- | :--- |
+| Price a month | $5 | $14 | $29 | $199 |
+| Full-check questions a month | 25 | 75 | 200 | No monthly limit |
+| Fair use: questions a day, at most | 100 | 100 | 100 | 100 |
+| Choose the model for each AI | Yes | Yes | Yes | Yes |
+| Sites followed | 1 | 3 | 10 | No limit |
+| History kept | 1 month | 3 months | 12 months | 24 months |
+| Weekly tracking | No | No | Yes | Yes |
+| PDF and CSV reports | No | Yes | Yes | Yes |
+| When the quota runs out | Pro or Agency | Agency or Unlimited | Unlimited, or an extra pack of questions | Wait for the next day |
 
-- **Free trial:** per person, 14 days from its own start. Page reviews and Search Console analysis are unlimited; the AI visibility check includes one full-check question, asked of every AI. The trial is given once per person and payment method, and not again to another account of the same person; the notice says so before the trial's check. The payment method is checked by the payment provider, planned in phase 5. No device fingerprinting is used.
+- **Fair use:** each plan sets how many full-check questions a subscriber may ask in a UTC day (`fullCheckQuestionsPerDay`, 100 on every plan). It keeps a leaked license key or a runaway script from using up a month's questions at once, and it bounds Unlimited, which has no monthly limit. When today's limit leaves fewer questions than the month, today's is the one that counts, and the notice says what it leaves.
+- **Free trial:** per person, 14 days from its own start. Page reviews and Search Console analysis are unlimited; the AI visibility check includes one full-check question, asked of every AI with its standard model. Models can't be chosen on the trial, and basic checks are not part of it: both come with the plans, and the notice says so. The trial is given once per person and payment method, and not again to another account of the same person; the notice says so before the trial's check. The payment method is checked by the payment provider, planned in phase 5. No device fingerprinting is used.
 - **Daily trial budget:** all free trials together may use 100 questions a UTC day (`VISIBILITY_TRIAL_DAILY_QUESTIONS`), a ceiling on what free trials can cost. It is a total for everyone on the trial, not a limit per person. Plans are not held back by it. When today's budget is used up, the next person on the trial is told before agreeing to anything, as shown below. Their free question is not spent, and they can ask it when the budget renews at midnight UTC.
-- **Basic checks:** open on every plan, up to 50 questions a day.
+- **Basic checks:** open on every plan, up to 50 questions a day; not part of the free trial.
 - **Launch offers**, if any, are price campaigns on the plans, not longer or bigger trials.
 
 **How a quota is kept.**
 
-- **Before anything is called:** `estimateQuestions` (`quota.ts`) counts the questions and compares them with what is left.
+- **Before anything is called:** `estimateQuestions` (`quota.ts`) counts the questions and compares them with what the month and today leave.
 - **When the quota is enough:** `quotaNotice` shows the count and asks the person.
-- **When it is not:** the check does not start, and nothing is called. The notice says why and offers ways to make the check fit: fewer questions or fewer repeats, a bigger plan, or waiting until the quota renews. Choosing fewer AIs does not help, since a question counts once.
+- **When it is not:** the check does not start, and nothing is called. The notice says why and offers ways to make the check fit: fewer questions or fewer repeats, a bigger plan, or waiting until the quota renews. Choosing fewer AIs does not help, since a question counts once. When today's fair-use limit is what stops the check, neither a pack nor a plan with the same daily limit helps: the notice offers fewer questions, or waiting until the limit renews at midnight UTC, shown in the person's own time zone.
 - **Renewal:** monthly quotas renew on the first day of each month, in UTC. The trial's quota does not renew; the trial ends.
 - **On the server:** a check's questions and calls are set aside before any AI is called, so two checks at once can't overspend. Whatever the check did not use is given back. A question counts when at least one AI answered it; a question no AI answered is not counted, and a check never counts more questions than the person agreed to.
 
@@ -73,9 +76,19 @@ When the quota is not enough:
 
 > This check will use 10 questions. You have 5 questions left this month. That's more than you have left, so the check can't start. You can: Ask 5 questions at most · Move to Pro: 75 questions a month · Move to Agency: 200 questions a month · Wait until Dec 1, 2026, when your questions renew
 
+On Unlimited:
+
+> This check will use 10 questions. Your plan has no monthly limit. You can ask 85 more questions today, out of 100 questions a day. Do you want to continue?
+
 On the free trial, the notice adds:
 
-> The free trial includes one question, asked of every AI. It is given once per person and payment method, and not again to another account of the same person.
+> The free trial includes one question, asked of every AI. It is given once per person and payment method, and not again to another account of the same person. On the free trial, each AI answers with its standard model, and models can't be chosen. When you buy a plan, you can choose the model for each AI.
+
+A check on the trial that chooses a model doesn't start, and says why:
+
+> Models can't be chosen on the free trial, so this check can't start with the model you chose. Leave the model choice out, and each AI answers with its standard model. When you buy a plan, you can choose the model for each AI.
+
+On any plan, a check that chooses two models of one AI is refused: "Choose one model for each AI: a question counts once, so each AI answers it once."
 
 When today's trial budget is used up, the person reads why they can't ask, that their question is kept, and when they can ask it, in their own time zone. In English, read in Istanbul, where the UTC day starts at 03:00:
 
@@ -114,7 +127,7 @@ Each subscriber has a license key, `su_…`, shown once when it is created. The 
 | Endpoint | What it does |
 | :--- | :--- |
 | `GET /api/visibility/engines` | The AI engines and models offered, the levels they answer at, and the defaults. |
-| `GET /api/visibility/quota` | The subscriber's plan or trial, and for each level the limit, what is used and what is left. |
+| `GET /api/visibility/quota` | The subscriber's plan or trial, and for each level the limit (`null` for no monthly limit), what is used, what is left, and whether the level is included. For full checks on a plan, also today's fair-use limit, what today used and what it leaves. |
 | `POST /api/visibility/estimate` | `{plan, level?}`: the questions the check uses, the calls it may make, how many questions every chosen AI answered in the cache, what is left, the options and the notice as messages to translate. `dailyLimit` says when a daily limit stops the check (the account's, the server's, or on the free trial the budget all trials share), and the notice then says why instead. |
 | `POST /api/visibility/check` | `{plan, level?, agreedQuestions}`: runs the check and returns its record, with the questions counted and what is left. |
 
@@ -123,9 +136,10 @@ Every request needs `Authorization: Bearer <license key>`. The endpoints keep th
 | Status | Meaning |
 | :--- | :--- |
 | 401 | No valid license key. |
-| 402 | The quota is not enough, or the trial has ended. The body carries the estimate, its options and the notice. |
+| 400 | The plan is not valid, or it chooses two models of one AI (`one-model-per-ai`). |
+| 402 | The quota is not enough (`quota`), the trial has ended (`trial-ended`), the level is not part of the trial (`not-included`), or the trial chose a model (`model-choice-needs-plan`). The body carries the notice, and for the quota the estimate and its options. |
 | 409 | The client agreed to fewer questions than the check counts. |
-| 429 | A rate limit or a daily limit was reached. A daily limit's body says which (`scope`: `trial`, `subscriber` or `server`), when it renews (`renews`), and the notice to show; `Retry-After` gives the seconds until then. This comes before any agreement is asked for. |
+| 429 | A rate limit or a daily limit was reached. Today's fair-use limit (`daily-quota`) carries the estimate, its options and the notice. Another daily limit's body says which (`scope`: `trial`, `subscriber` or `server`), when it renews (`renews`), and the notice to show. `Retry-After` gives the seconds until the limit renews. This comes before any agreement is asked for. |
 | 503 | The emergency switch is on, or no AI service is set up. |
 
 ### Perplexity
@@ -147,7 +161,7 @@ The field names follow the types in Perplexity's official SDK, `@perplexity-ai/p
 ### Protection against abuse and runaway costs
 
 - **Rate limits:** per client address (60 requests a minute, before the key is checked) and per subscriber (6 checks a minute).
-- **Daily limits on calls to the AI services:** 2,000 for the whole server and 300 per subscriber, both configurable.
+- **Daily limits:** 2,000 calls to the AI services for the whole server, configurable, and each plan's fair-use limit of 100 questions a day, set in the pricing.
 - **Daily trial budget:** 100 free-trial questions a day, for all trials together, configurable.
 - **Largest check:** 100 calls (questions × AIs × repeats), so that a check finishes within one request.
 - **Emergency switch:** `AI_CALLS_DISABLED=1` stops every AI call, even during a check.

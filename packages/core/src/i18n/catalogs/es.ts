@@ -627,7 +627,7 @@ export const es: CoreCatalog = {
 
   // AI visibility check: plans and quotas
   'plan.name':
-    '{plan, select, starter {Inicial} pro {Pro} agency {Agencia} trial {Prueba gratuita} other {Plan}}',
+    '{plan, select, starter {Inicial} pro {Pro} agency {Agencia} unlimited {Ilimitado} trial {Prueba gratuita} other {Plan}}',
   'visibility.level.full':
     'Comprobación completa: las IA buscan en la web y se revisan sus fuentes.',
   'visibility.level.basic':
@@ -651,11 +651,25 @@ export const es: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, one {Haz cada pregunta una sola vez} other {Haz cada pregunta # veces como máximo}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Pasa al plan Inicial} pro {Pasa al plan Pro} agency {Pasa al plan Agencia} other {Elige un plan}}: {questions, plural, one {# pregunta} other {# preguntas}} al mes',
+    '{plan, select, starter {Pasa al plan Inicial} pro {Pasa al plan Pro} agency {Pasa al plan Agencia} unlimited {Pasa al plan Ilimitado} other {Elige un plan}}: {questions, plural, one {# pregunta} other {# preguntas}} al mes',
   'visibility.quota.option.extra-pack': 'Compra un paquete de preguntas adicionales',
   'visibility.quota.option.wait': 'Espera hasta el {date}, cuando se renuevan tus preguntas',
   'visibility.trial.once':
     'La prueba gratuita incluye una pregunta, que se hace a todas las IA. Se da una vez por persona y método de pago, y no de nuevo a otra cuenta de la misma persona.',
+  'visibility.quota.unlimited': 'Tu plan no tiene límite mensual.',
+  'visibility.quota.remaining.day':
+    '{remaining, plural, =0 {Hoy no puedes hacer más preguntas} one {Hoy puedes hacer # pregunta más} other {Hoy puedes hacer # preguntas más}}, de un máximo de {limit, plural, one {# pregunta} other {# preguntas}} al día.',
+  'visibility.quota.option.upgrade.unlimited':
+    '{plan, select, starter {Pasa al plan Inicial} pro {Pasa al plan Pro} agency {Pasa al plan Agencia} unlimited {Pasa al plan Ilimitado} other {Elige un plan}}: sin límite mensual, hasta {perDay, plural, one {# pregunta} other {# preguntas}} al día',
+  'visibility.quota.option.wait.day': 'Espera hasta el {time}, cuando se renueva tu límite diario',
+  'visibility.quota.basic-not-in-trial':
+    'Las comprobaciones básicas no forman parte de la prueba gratuita. Todos los planes las incluyen:',
+  'visibility.trial.models':
+    'En la prueba gratuita, cada IA responde con su modelo estándar y no se pueden elegir modelos. Cuando compres un plan, podrás elegir el modelo de cada IA.',
+  'visibility.trial.model-choice':
+    'En la prueba gratuita no se pueden elegir modelos, así que esta comprobación no puede empezar con el modelo que elegiste. Quita la elección de modelo y cada IA responderá con su modelo estándar. Cuando compres un plan, podrás elegir el modelo de cada IA.',
+  'visibility.engines.one-per-ai':
+    'Elige un modelo para cada IA: una pregunta cuenta una vez, así que cada IA la responde una vez.',
   'visibility.paused':
     'Las comprobaciones con IA están en pausa por ahora. Vuelve a intentarlo más tarde.',
   'visibility.daily-limit.subscriber':

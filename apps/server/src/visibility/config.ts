@@ -28,7 +28,6 @@ import { FileStore } from './store.ts';
  *   VISIBILITY_STORE_FILE               subscribers and usage (data/visibility-store.json)
  *   PRICING_FILE                        a JSON file of plan, trial and quota overrides
  *   VISIBILITY_GLOBAL_DAILY_CALLS       calls the server may make a day (2000)
- *   VISIBILITY_SUBSCRIBER_DAILY_CALLS   calls one subscriber may cause a day (300)
  *   VISIBILITY_MAX_CALLS_PER_CHECK      the most AI calls one check may make (100)
  *   VISIBILITY_TRIAL_DAILY_QUESTIONS    free-trial questions all trials may use a day (100)
  *   VISIBILITY_CONCURRENCY              calls a check makes at once (4)
@@ -83,6 +82,11 @@ export async function visibilityFromEnv(
     providers.push(perplexity);
     for (const engine of perplexity.engines) levels[engine.id] = ['full'];
   }
+  if ((env['VISIBILITY_SUBSCRIBER_DAILY_CALLS'] ?? '').trim() !== '') {
+    notes.push(
+      'VISIBILITY_SUBSCRIBER_DAILY_CALLS is no longer used: each plan sets its fair-use limit of questions a day in the pricing (fullCheckQuestionsPerDay).',
+    );
+  }
   for (const name of NEXT_PROVIDERS) {
     if ((env[name] ?? '').trim() !== '')
       notes.push(`${name} is set, but only Perplexity is asked so far.`);
@@ -108,11 +112,6 @@ export async function visibilityFromEnv(
       env,
       'VISIBILITY_GLOBAL_DAILY_CALLS',
       DEFAULT_VISIBILITY_LIMITS.globalDailyCalls,
-    ),
-    subscriberDailyCalls: whole(
-      env,
-      'VISIBILITY_SUBSCRIBER_DAILY_CALLS',
-      DEFAULT_VISIBILITY_LIMITS.subscriberDailyCalls,
     ),
     maxCallsPerCheck: whole(
       env,
