@@ -34,7 +34,7 @@ flowchart TD
 | :--- | :--- |
 | `packages/core` | `@searchunveil/core`, the engine. TypeScript with no runtime dependencies; runs in browsers and in Node.js. |
 | `apps/web` | The static Preact app: views, components, interface translations and browser tests. |
-| `apps/server` | The optional server: serves the app and downloads pages by address. No API key, no dependencies beyond the engine. |
+| `apps/server` | The optional server: serves the app, downloads pages by address and, when a provider key is set, runs AI visibility checks for subscribers. No dependencies beyond the engine. |
 | `apps/skill` | The skill for AI assistants: `SKILL.md`, its reference, and a command line bundled into one readable file with the engine. |
 | `scripts` | Repository checks: invisible-character scan and reference link check. |
 | `docs` | Product direction, design principles, this architecture, [finding rules](FINDINGS.md), [decision records](adr/README.md) and the [development guide](DEVELOPMENT.md). |
@@ -61,8 +61,10 @@ flowchart TD
 | :--- | :--- | :--- |
 | `GET /api/health` | Says that pages can be fetched. | Reveals no settings. |
 | `POST /api/page` | Downloads one page by its address, with its robots.txt. | Public addresses only, checked for every DNS answer and pinned for the connection; standard ports; at most five redirects, each checked; 15-second deadline; 15 MB after decompression; HTML only; nothing stored. |
+| `GET /api/visibility/engines`, `GET /api/visibility/quota` | The AI engines offered; the subscriber's plan and what is left. | A valid license key on every request; keys kept only as SHA-256 hashes. |
+| `POST /api/visibility/estimate`, `POST /api/visibility/check` | How many queries a check uses; the check itself ([AI-VISIBILITY.md](AI-VISIBILITY.md#on-searchunveils-server)). | No AI call before the quota, the agreed number of queries and the daily limits allow it; queries reserved before any call; failed calls not counted; only the question sent to the AI service; an emergency switch. |
 
-The server uses Node.js's built-in HTTP modules and the engine; it has no other dependency and needs no API key.
+The server uses Node.js's built-in HTTP modules and the engine; it has no other dependency. Page reviews need no API key. The AI visibility check uses the operator's keys for the AI services, read from the server's environment ([ADR 0011](adr/0011-ai-visibility-on-our-server.md)).
 
 ### The skill (`apps/skill`)
 
@@ -106,8 +108,9 @@ Seven languages ship together: English, Spanish, German, French, Turkish, Simpli
 | Data leaving the device | The static and standalone builds have no server: their Content Security Policy sets `connect-src 'none'`, and a browser test proves a `fetch` is refused. The server build allows `connect-src 'self'` only, also checked by a browser test. The interface's privacy statements change with the build. |
 | Server-side request forgery | Only `http`/`https` on standard ports; every resolved address must be public (loopback, private, link-local and cloud metadata, carrier-grade NAT, documentation, benchmarking, multicast and reserved ranges refused, also inside IPv6); the checked address is pinned for the connection; redirects re-checked; deadline and size limits; tests run against local servers and fake DNS answers. |
 | Use of the API by other sites | JSON requests only, and the `Origin` must be the app's own; no cross-origin headers are sent. |
-| Abuse | At most 20 page fetches a minute per visitor. |
-| API keys | None, in any build ([ADR 0007](adr/0007-no-api-keys.md)). |
+| Abuse | At most 20 page fetches a minute per visitor. AI visibility requests: 60 a minute per address and 6 checks a minute per subscriber, daily limits on calls to the AI services for the server and for each subscriber, a largest check, and an emergency switch (`AI_CALLS_DISABLED`). |
+| API keys | People never need one ([ADR 0007](adr/0007-no-api-keys.md)). The server's keys for the AI services live only in its environment; subscribers' license keys are kept only as hashes ([ADR 0011](adr/0011-ai-visibility-on-our-server.md)). |
+| AI visibility check | Only the question, with the country, the language and the model, goes to an AI service: never the site or the brand. The server keeps subscribers, usage counts, daily totals and answers for 24 hours, keeps no log of questions, and returns each check's record without keeping it. |
 | Malicious archives | Limits on entries, directory size and compression ratio; overlap detection; streaming inflation that stops at the declared size; CRC-32 verification. |
 | Large or malformed files | Size alone is never refused: archives are read from their directory and text streams through the parsers, so memory holds only what an analysis keeps. Explicit limits for rows, columns, field length and pages held whole are reported instead of silently truncated. |
 | Pasted HTML | Parsed with `DOMParser` into an inert document (no scripts, no resource loading; verified in a browser test) through the only Trusted Types policy the page allows. |
@@ -167,9 +170,9 @@ The [technical direction](TECHNICAL-DIRECTION.md#release-gates) lists what must 
 
 - It does not connect to Google Search Console; it reads exports the person chooses.
 - The static app does not fetch web pages; people paste HTML or choose a saved file. The optional server build fetches one page at a time by its address; it does not crawl a site.
-- It does not use a language model. SearchUnveil Analyst works from documented rules and text statistics on the device.
-- It does not monitor AI assistants on its own. People record what they observed, and the [AI visibility check](AI-VISIBILITY.md) runs only inside an assistant, through the skill, after the person agrees to its cost. The web app has no screen for it yet.
-- It has no accounts, sync or sharing.
+- Its analysis uses no language model: SearchUnveil Analyst works from documented rules and text statistics on the device. Language models appear only as the subjects of the [AI visibility check](AI-VISIBILITY.md), which asks them questions.
+- It does not monitor AI assistants on its own. People record what they observed, or run an AI visibility check, which starts only after they agree to the queries it uses. The server asks only Perplexity so far, and the web app has no screen for the check yet.
+- It has no sign-up, sync or sharing. Subscribers' license keys are given out by the operator until payments are wired in.
 
 ---
 

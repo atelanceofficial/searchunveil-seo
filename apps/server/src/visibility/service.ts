@@ -1,0 +1,435 @@
+import {
+  answerCacheKey,
+  cachingProvider,
+  CHECK_LEVELS,
+  createVisibilityRecord,
+  dayPeriod,
+  estimateQueries,
+  normalizePlan,
+  quotaFor,
+  quotaNotice,
+  readPlan,
+  requestsOf,
+  runVisibilityCheck,
+  validatePlan,
+  type Answer,
+  type AnswerCache,
+  type AnswerEngine,
+  type AnswerProvider,
+  type CheckLevel,
+  type CoreMessage,
+  type PricingTerms,
+  type QueryEstimate,
+  type Quota,
+  type QuotaPeriod,
+  type Subscription,
+  type VisibilityPlan,
+  type VisibilityRecord,
+} from '@searchunveil/core';
+import { hashLicenseKey } from './keys.ts';
+import type { Reservation, Subscriber, VisibilityStore } from './store.ts';
+
+/**
+ * AI visibility checks on SearchUnveil's own server: the server's keys ask the AI services, and
+ * each subscriber's plan sets how many queries they may use. A check runs only for a valid
+ * license key, only within the quota, and only after the client agreed to the number of queries
+ * it uses. Queries are set aside before any AI service is called, so two checks at once can't
+ * overspend, and what a check did not use is given back.
+ */
+
+export interface VisibilityLimits {
+  /** Calls to the AI services one subscriber may cause in a UTC day. */
+  readonly subscriberDailyCalls: number;
+  /** Calls to the AI services the whole server may make in a UTC day: a ceiling on spending. */
+  readonly globalDailyCalls: number;
+  /** The most queries one check may make. */
+  readonly maxQueriesPerCheck: number;
+  /** How many calls a check makes at once. */
+  readonly concurrency: number;
+}
+
+export const DEFAULT_VISIBILITY_LIMITS: VisibilityLimits = Object.freeze({
+  subscriberDailyCalls: 300,
+  globalDailyCalls: 2000,
+  maxQueriesPerCheck: 100,
+  concurrency: 4,
+});
+
+/** Questions are asked once unless the plan says otherwise: each repeat is another query. */
+export const DEFAULT_REPEATS = 1;
+
+export interface VisibilityServiceOptions {
+  /** Asks the AI services: usually several providers, combined. */
+  readonly provider: AnswerProvider;
+  /** The levels each engine answers at; an engine left out answers full checks only. */
+  readonly levels?: Readonly<Record<string, readonly CheckLevel[]>>;
+  readonly store: VisibilityStore;
+  readonly cache: AnswerCache;
+  readonly pricing: PricingTerms;
+  readonly limits?: Partial<VisibilityLimits>;
+  /** The emergency switch: while it returns `true`, no AI service is called. */
+  readonly paused: () => boolean;
+  readonly now?: () => Date;
+}
+
+/** A request the service turns down, with the status and the details the client needs. */
+export class VisibilityError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly body: Readonly<Record<string, unknown>>;
+
+  constructor(status: number, code: string, body: Readonly<Record<string, unknown>> = {}) {
+    super(code);
+    this.status = status;
+    this.code = code;
+    this.body = body;
+  }
+}
+
+export interface EngineInfo extends AnswerEngine {
+  readonly levels: readonly CheckLevel[];
+  /** Whether it is chosen when a plan names no engines: the first of its AI product. */
+  readonly default: boolean;
+}
+
+export interface QuotaSummary {
+  readonly limit: number;
+  readonly used: number;
+  readonly remaining: number;
+  readonly period: QuotaPeriod;
+  readonly open: boolean;
+  readonly trialEnds: string | null;
+}
+
+export interface QuotaReport {
+  readonly subscription: Subscription;
+  readonly paused: boolean;
+  readonly full: QuotaSummary;
+  readonly basic: QuotaSummary;
+}
+
+export interface EstimateResult {
+  readonly plan: VisibilityPlan;
+  readonly estimate: QueryEstimate;
+  /** What to show before the check, as messages to translate. */
+  readonly notice: readonly CoreMessage[];
+  readonly paused: boolean;
+}
+
+export interface CheckResult {
+  /** The check, to keep and report on: the server keeps no copy. */
+  readonly record: VisibilityRecord;
+  /** Queries the check counted against the quota. */
+  readonly counted: number;
+  readonly remaining: number;
+}
+
+interface CheckInput {
+  readonly plan: VisibilityPlan;
+  readonly level: CheckLevel;
+  readonly agreedQueries: number | null;
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** One provider in front of several, each asked for its own engines. */
+export function combineProviders(providers: readonly AnswerProvider[]): AnswerProvider {
+  const owners = new Map<string, AnswerProvider>();
+  for (const provider of providers) {
+    for (const engine of provider.engines) {
+      if (owners.has(engine.id)) throw new Error(`Two providers offer the engine ${engine.id}.`);
+      owners.set(engine.id, provider);
+    }
+  }
+  return {
+    id: 'searchunveil',
+    label: 'SearchUnveil',
+    currency: 'USD',
+    chargesFailedCalls: false,
+    engines: providers.flatMap((provider) => provider.engines),
+    ask(request, signal) {
+      const owner = owners.get(request.engine);
+      return owner === undefined
+        ? Promise.resolve({ ok: false, failure: 'unavailable' })
+        : owner.ask(request, signal);
+    },
+  };
+}
+
+/** The record as the subscriber gets it: what each call cost the server is not theirs to see. */
+function withoutCosts(record: VisibilityRecord): VisibilityRecord {
+  return createVisibilityRecord({
+    ...record,
+    answers: record.answers.map((entry) => {
+      const answer: Answer = entry.answer.ok
+        ? {
+            ok: true,
+            text: entry.answer.text,
+            sources: entry.answer.sources,
+            ...(entry.answer.cachedAt === undefined ? {} : { cachedAt: entry.answer.cachedAt }),
+          }
+        : { ok: false, failure: entry.answer.failure };
+      return { ...entry, answer };
+    }),
+  });
+}
+
+export class VisibilityService {
+  readonly #provider: AnswerProvider;
+  readonly #levels: Readonly<Record<string, readonly CheckLevel[]>>;
+  readonly #store: VisibilityStore;
+  readonly #cache: AnswerCache;
+  readonly #pricing: PricingTerms;
+  readonly #limits: VisibilityLimits;
+  readonly #paused: () => boolean;
+  readonly #now: () => Date;
+
+  constructor(options: VisibilityServiceOptions) {
+    this.#provider = options.provider;
+    this.#levels = options.levels ?? {};
+    this.#store = options.store;
+    this.#cache = options.cache;
+    this.#pricing = options.pricing;
+    this.#limits = { ...DEFAULT_VISIBILITY_LIMITS, ...options.limits };
+    this.#paused = options.paused;
+    this.#now = options.now ?? (() => new Date());
+  }
+
+  get pricing(): PricingTerms {
+    return this.#pricing;
+  }
+
+  /** Whether checks can run now: some engine is offered and the emergency switch is off. */
+  available(): boolean {
+    return this.#provider.engines.length > 0 && !this.#paused();
+  }
+
+  /** The subscriber a license key belongs to, while it is active; `null` otherwise. */
+  async authenticate(key: string | null): Promise<Subscriber | null> {
+    if (key === null) return null;
+    const subscriber = await this.#store.subscriberByKeyHash(hashLicenseKey(key));
+    return subscriber?.active === true ? subscriber : null;
+  }
+
+  #levelsOf(engine: string): readonly CheckLevel[] {
+    return this.#levels[engine] ?? ['full'];
+  }
+
+  /** The first engine of each AI product that answers at `level`. */
+  #defaults(level: CheckLevel): string[] {
+    const families = new Set<string>();
+    const chosen: string[] = [];
+    for (const engine of this.#provider.engines) {
+      if (families.has(engine.family) || !this.#levelsOf(engine.id).includes(level)) continue;
+      families.add(engine.family);
+      chosen.push(engine.id);
+    }
+    return chosen;
+  }
+
+  engines(): { readonly engines: readonly EngineInfo[] } {
+    const defaults = new Set([...this.#defaults('full'), ...this.#defaults('basic')]);
+    return {
+      engines: this.#provider.engines.map((engine) => ({
+        ...engine,
+        levels: this.#levelsOf(engine.id),
+        default: defaults.has(engine.id),
+      })),
+    };
+  }
+
+  async #summary(subscriber: Subscriber, quota: Quota): Promise<QuotaSummary> {
+    const used = await this.#store.used(subscriber.id, quota.period.id);
+    return {
+      limit: quota.limit,
+      used,
+      remaining: Math.max(0, quota.limit - used),
+      period: quota.period,
+      open: quota.open,
+      trialEnds: quota.trialEnds,
+    };
+  }
+
+  async quota(subscriber: Subscriber): Promise<QuotaReport> {
+    const now = this.#now();
+    return {
+      subscription: subscriber.subscription,
+      paused: this.#paused(),
+      full: await this.#summary(
+        subscriber,
+        quotaFor(subscriber.subscription, 'full', this.#pricing, now),
+      ),
+      basic: await this.#summary(
+        subscriber,
+        quotaFor(subscriber.subscription, 'basic', this.#pricing, now),
+      ),
+    };
+  }
+
+  /** Reads a request's plan and level, filling what people leave out. */
+  #input(body: Readonly<Record<string, unknown>>): CheckInput {
+    const level = body['level'] ?? 'full';
+    if (!(CHECK_LEVELS as readonly unknown[]).includes(level)) {
+      throw new VisibilityError(400, 'invalid-level');
+    }
+    const checkLevel = level as CheckLevel;
+    const raw = body['plan'];
+    const read = isObject(raw)
+      ? readPlan({ competitors: [], engines: [], repeats: DEFAULT_REPEATS, ...raw })
+      : null;
+    if (read === null) throw new VisibilityError(400, 'invalid-plan', { errors: [] });
+    const engines = read.engines.length > 0 ? read.engines : this.#defaults(checkLevel);
+    const plan = normalizePlan({ ...read, engines });
+    const errors = validatePlan(plan, this.#provider.engines);
+    if (errors.length > 0) throw new VisibilityError(400, 'invalid-plan', { errors });
+    const unsupported = plan.engines.filter((id) => !this.#levelsOf(id).includes(checkLevel));
+    if (unsupported.length > 0) {
+      throw new VisibilityError(400, 'level-unavailable', { engines: unsupported });
+    }
+    const agreed = body['agreedQueries'];
+    return {
+      plan,
+      level: checkLevel,
+      agreedQueries:
+        typeof agreed === 'number' && Number.isInteger(agreed) && agreed >= 0 ? agreed : null,
+    };
+  }
+
+  /** How many of a plan's answers the cache holds now. */
+  async #cached(plan: VisibilityPlan, level: CheckLevel, now: Date): Promise<number> {
+    const models = new Map(this.#provider.engines.map((engine) => [engine.id, engine.model]));
+    let found = 0;
+    for (const request of requestsOf(plan)) {
+      const key = answerCacheKey({ ...request, model: models.get(request.engine), level });
+      if ((await this.#cache.get(key, now)) !== null) found++;
+    }
+    return found;
+  }
+
+  async #estimate(
+    subscriber: Subscriber,
+    input: CheckInput,
+  ): Promise<{ quota: Quota; estimate: QueryEstimate }> {
+    const now = this.#now();
+    const quota = quotaFor(subscriber.subscription, input.level, this.#pricing, now);
+    const used = await this.#store.used(subscriber.id, quota.period.id);
+    const cached = await this.#cached(input.plan, input.level, now);
+    return { quota, estimate: estimateQueries(input.plan, quota, used, this.#pricing, cached) };
+  }
+
+  /** How many queries a check would use, how many are left, and what to show before it. */
+  async estimate(
+    subscriber: Subscriber,
+    body: Readonly<Record<string, unknown>>,
+  ): Promise<EstimateResult> {
+    const input = this.#input(body);
+    const { estimate } = await this.#estimate(subscriber, input);
+    return { plan: input.plan, estimate, notice: quotaNotice(estimate), paused: this.#paused() };
+  }
+
+  /**
+   * Runs a check. It starts only when the emergency switch is off, the quota is enough, the
+   * check is within the size limit, the client agreed to at least the queries it counts, and the
+   * daily limits allow its calls. Failed calls are not counted; answers reused from the last 24
+   * hours are counted only when the pricing says so.
+   */
+  async check(
+    subscriber: Subscriber,
+    body: Readonly<Record<string, unknown>>,
+    signal: AbortSignal,
+  ): Promise<CheckResult> {
+    if (this.#paused()) throw new VisibilityError(503, 'paused');
+    const input = this.#input(body);
+    const { quota, estimate } = await this.#estimate(subscriber, input);
+    const notice = quotaNotice(estimate);
+    if (!estimate.enough) {
+      throw new VisibilityError(402, estimate.open ? 'quota' : 'trial-ended', { estimate, notice });
+    }
+    if (estimate.queries > this.#limits.maxQueriesPerCheck) {
+      throw new VisibilityError(400, 'check-too-large', {
+        max: this.#limits.maxQueriesPerCheck,
+        estimate,
+      });
+    }
+    if (input.agreedQueries === null || input.agreedQueries < estimate.counted) {
+      throw new VisibilityError(409, 'agreement-needed', { estimate, notice });
+    }
+
+    const reservation: Reservation = {
+      subscriberId: subscriber.id,
+      periodId: quota.period.id,
+      limit: quota.limit,
+      queries: estimate.counted,
+      day: dayPeriod(this.#now()).id,
+      calls: estimate.queries - estimate.cached,
+      subscriberDailyCalls: this.#limits.subscriberDailyCalls,
+      globalDailyCalls: this.#limits.globalDailyCalls,
+    };
+    const reserved = await this.#store.reserve(reservation);
+    if (!reserved.ok) {
+      if (reserved.reason === 'quota') {
+        throw new VisibilityError(402, 'quota', { estimate, notice });
+      }
+      throw new VisibilityError(429, 'daily-limit', {
+        scope: reserved.reason === 'global-daily' ? 'server' : 'subscriber',
+      });
+    }
+
+    let calls = 0;
+    const provider = this.#provider;
+    const paused = this.#paused;
+    const guarded: AnswerProvider = {
+      id: provider.id,
+      label: provider.label,
+      currency: provider.currency,
+      engines: provider.engines,
+      chargesFailedCalls: provider.chargesFailedCalls,
+      ask(request, abort) {
+        // The switch can be thrown while a check runs: the calls not yet made are not made.
+        if (paused()) return Promise.resolve({ ok: false, failure: 'unavailable' });
+        calls++;
+        return provider.ask(request, abort);
+      },
+    };
+    try {
+      const outcome = await runVisibilityCheck(
+        input.plan,
+        cachingProvider(guarded, this.#cache, { level: input.level, now: this.#now }),
+        {
+          confirm: () => true,
+          signal,
+          concurrency: this.#limits.concurrency,
+          now: this.#now,
+          level: input.level,
+        },
+      );
+      if (outcome.status !== 'done' && outcome.status !== 'stopped') {
+        throw new VisibilityError(500, 'internal-error');
+      }
+      const answers = outcome.record.answers;
+      const reused = answers.filter(({ answer }) => answer.ok && answer.cachedAt !== undefined);
+      const fresh = answers.filter(({ answer }) => answer.ok && answer.cachedAt === undefined);
+      const counted = Math.min(
+        fresh.length + (this.#pricing.cachedAnswersCount ? reused.length : 0),
+        reservation.queries,
+      );
+      const spend = answers.reduce(
+        (total, { answer }) =>
+          total + (answer.ok && answer.cachedAt !== undefined ? 0 : (answer.cost ?? 0)),
+        0,
+      );
+      await this.#store.settle(reservation, { queries: counted, calls });
+      await this.#store.addSpend(reservation.day, spend);
+      const used = await this.#store.used(subscriber.id, quota.period.id);
+      return {
+        record: withoutCosts(outcome.record),
+        counted,
+        remaining: Math.max(0, quota.limit - used),
+      };
+    } catch (error) {
+      await this.#store.settle(reservation, { queries: 0, calls });
+      throw error;
+    }
+  }
+}

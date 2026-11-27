@@ -31,6 +31,12 @@ export function PrivacyView() {
             {t.t('ui.privacy.address')}
           </li>
         ) : null}
+        {mode === 'server' ? (
+          <li>
+            <Icon name="spark" />
+            {t.t('ui.privacy.visibility')}
+          </li>
+        ) : null}
         <li>
           <Icon name="info" />
           {t.t('ui.privacy.stored')}

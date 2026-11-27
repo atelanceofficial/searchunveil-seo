@@ -2,13 +2,18 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fetchPage } from './fetch-page.ts';
 import { createApp } from './server.ts';
+import { visibilityFromEnv } from './visibility/config.ts';
 
 /**
- * Starts SearchUnveil with its server. It needs no API key. Settings come from the environment:
+ * Starts SearchUnveil with its server. Page reviews need no API key. Settings come from the
+ * environment:
  *
  *   PORT          port to listen on (8787)
  *   HOST          interface to listen on (127.0.0.1; 0.0.0.0 to accept others)
  *   TRUST_PROXY=1 read visitors' addresses from X-Forwarded-For (behind a proxy)
+ *
+ * The AI visibility check is on only when a provider key is set; visibility/config.ts lists its
+ * settings.
  */
 
 const env = process.env;
@@ -21,10 +26,14 @@ if (!existsSync(new URL('index.html', `file://${staticDir}`))) {
   process.exit(1);
 }
 
+const { service: visibility, notes } = await visibilityFromEnv(env);
+for (const note of notes) process.stdout.write(`${note}\n`);
+
 const server = createApp({
   staticDir,
   fetchPage: (address, signal) => fetchPage(address, { signal }),
   trustProxy: env['TRUST_PROXY'] === '1',
+  visibility,
 });
 
 server.listen(port, host, () => {

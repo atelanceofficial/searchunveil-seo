@@ -11,6 +11,7 @@ import {
   type Brand,
   type VisibilityPlan,
 } from './plan.ts';
+import type { CheckLevel } from './quota.ts';
 
 /**
  * A check as it happened: the plan, the engines with the prices stated at the time, and every
@@ -47,6 +48,8 @@ export interface VisibilityRecord {
   readonly finishedAt: string;
   /** `false` when the check was stopped before every planned call was answered or failed. */
   readonly complete: boolean;
+  /** `basic`: the AIs answered without searching the web; `full`: with web search. */
+  readonly level: CheckLevel;
   readonly plan: VisibilityPlan;
   readonly provider: ProviderInfo;
   /** The engines asked, with the prices stated when the check ran. */
@@ -54,6 +57,8 @@ export interface VisibilityRecord {
   /** Every call made, in the order the calls were planned. */
   readonly answers: readonly RecordedAnswer[];
 }
+
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -74,6 +79,8 @@ export function readAnswer(value: unknown): Answer | null {
     const text = value['text'];
     const sources = value['sources'];
     if (typeof text !== 'string' || !Array.isArray(sources)) return null;
+    const cachedAt = value['cachedAt'];
+    const reused = typeof cachedAt === 'string' && TIMESTAMP.test(cachedAt) ? { cachedAt } : {};
     return {
       ok: true,
       text: text.slice(0, ANSWER_LIMITS.textLength),
@@ -83,6 +90,7 @@ export function readAnswer(value: unknown): Answer | null {
           typeof source === 'string' ? source.slice(0, ANSWER_LIMITS.sourceLength) : '',
         ),
       ...charged,
+      ...reused,
     };
   }
   if (value['ok'] === false) {
@@ -107,6 +115,8 @@ export interface RecordInput {
   readonly answers: readonly RecordedAnswer[];
   readonly startedAt: string;
   readonly finishedAt: string;
+  /** The check's level; `full` when left out. */
+  readonly level?: CheckLevel;
 }
 
 /**
@@ -131,6 +141,7 @@ export function createVisibilityRecord(input: RecordInput): VisibilityRecord {
     startedAt: input.startedAt,
     finishedAt: input.finishedAt,
     complete,
+    level: input.level ?? 'full',
     plan,
     provider: { id, label, currency, chargesFailedCalls },
     engines: input.engines.map(engineData),
@@ -141,8 +152,6 @@ export function createVisibilityRecord(input: RecordInput): VisibilityRecord {
 export function serializeVisibilityRecord(record: VisibilityRecord): string {
   return `${JSON.stringify(record, null, 2)}\n`;
 }
-
-const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 
 const isText = (value: unknown): value is string => typeof value === 'string';
 const isTextList = (value: unknown): value is string[] =>
@@ -294,6 +303,7 @@ export function parseVisibilityRecord(text: string): Result<VisibilityRecord> {
     answers,
     startedAt,
     finishedAt,
+    level: data['level'] === 'basic' ? 'basic' : 'full',
   });
   return success(record, collector.toArray());
 }

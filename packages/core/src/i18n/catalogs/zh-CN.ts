@@ -515,6 +515,32 @@ export const zhCN: CoreCatalog = {
   'pricing.trial':
     '{trialDays} 天免费试用仅涵盖 SearchUnveil 订阅。AI 可见度检查使用 {provider} 上的付费工具，试用期间其费用同样从您的 {provider} 余额中扣除。',
 
+  // AI visibility check: plans and quotas
+  'plan.name':
+    '{plan, select, starter {入门版} pro {专业版} agency {机构版} trial {免费试用} other {套餐}}',
+  'visibility.level.full': '完整检查：AI 会搜索网络，并检查其来源。',
+  'visibility.level.basic':
+    '基础检查，不进行网络搜索：显示 AI 是否凭已学到的知识认识您的品牌。不检查来源。',
+  'visibility.quota.uses': '此检查将使用 {queries} 次查询。',
+  'visibility.quota.cached': '另有 {cached} 个回答来自过去 24 小时，不计入额度。',
+  'visibility.quota.remaining': '本月您还剩 {remaining} 次查询。',
+  'visibility.quota.remaining.trial': '您的免费试用还剩 {remaining} 次查询。',
+  'visibility.quota.remaining.today': '今天您还剩 {remaining} 次基础查询。',
+  'visibility.quota.not-enough': '这超过了您的剩余额度，因此检查无法开始。您可以：',
+  'visibility.quota.trial-ended': '您的免费试用已结束。请选择套餐以继续检查：',
+  'visibility.quota.option.questions': '最多提问 {count} 个问题',
+  'visibility.quota.option.engines': '最多选择 {count} 个 AI',
+  'visibility.quota.option.repeats':
+    '{count, plural, =1 {每个问题只问一次} other {每个问题最多提问 # 次}}',
+  'visibility.quota.option.upgrade':
+    '{plan, select, starter {改用入门版} pro {改用专业版} agency {改用机构版} other {选择一个套餐}}：每月 {queries} 次查询',
+  'visibility.quota.option.extra-pack': '购买额外的查询包',
+  'visibility.quota.option.wait': '等到 {date}，届时您的查询额度会更新',
+  'visibility.paused': 'AI 检查目前已暂停。请稍后再试。',
+  'visibility.daily-limit': '今天的 AI 检查额度已用完。请明天再试。',
+  'visibility.reused': '已重用过去 24 小时内的 {count} 个回答。',
+  'visibility.license.invalid': '此许可证密钥无效。请检查，或申请新的密钥。',
+
   'diagnostic.input.empty': '此文件为空。',
   'diagnostic.input.binary': '这不是文本文件。请选择 CSV 文件，或 Search Console 下载的 ZIP 文件。',
   'diagnostic.input.spreadsheet':

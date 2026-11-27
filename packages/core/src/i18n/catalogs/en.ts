@@ -630,6 +630,40 @@ const messages = {
   'pricing.trial':
     'Your {trialDays}-day free trial covers the SearchUnveil subscription only. The AI visibility check uses paid tools on {provider}, and their fees are charged to your {provider} balance during the trial too.',
 
+  // AI visibility check: plans and quotas
+  'plan.name':
+    '{plan, select, starter {Starter} pro {Pro} agency {Agency} trial {Free trial} other {Plan}}',
+  'visibility.level.full': 'Full check: the AIs search the web, and their sources are checked.',
+  'visibility.level.basic':
+    'Basic check, without web search: it shows whether the AI knows your brand from what it has learned. Sources are not checked.',
+  'visibility.quota.uses':
+    'This check will use {queries, plural, one {# query} other {# queries}}.',
+  'visibility.quota.cached':
+    '{cached, plural, one {# more answer comes from the last 24 hours and doesn’t count.} other {# more answers come from the last 24 hours and don’t count.}}',
+  'visibility.quota.remaining':
+    'You have {remaining, plural, one {# query} other {# queries}} left this month.',
+  'visibility.quota.remaining.trial':
+    'You have {remaining, plural, one {# query} other {# queries}} left in your free trial.',
+  'visibility.quota.remaining.today':
+    'You have {remaining, plural, one {# basic query} other {# basic queries}} left today.',
+  'visibility.quota.not-enough':
+    'That’s more than you have left, so the check can’t start. You can:',
+  'visibility.quota.trial-ended': 'Your free trial has ended. Choose a plan to keep checking:',
+  'visibility.quota.option.questions':
+    'Ask {count, plural, one {# question} other {# questions}} at most',
+  'visibility.quota.option.engines': 'Choose {count, plural, one {# AI} other {# AIs}} at most',
+  'visibility.quota.option.repeats':
+    '{count, plural, one {Ask each question once} other {Ask each question # times at most}}',
+  'visibility.quota.option.upgrade':
+    '{plan, select, starter {Move to Starter} pro {Move to Pro} agency {Move to Agency} other {Choose a plan}}: {queries, plural, one {# query} other {# queries}} a month',
+  'visibility.quota.option.extra-pack': 'Buy an extra pack of queries',
+  'visibility.quota.option.wait': 'Wait until {date}, when your queries renew',
+  'visibility.paused': 'AI checks are paused for now. Please try again later.',
+  'visibility.daily-limit': 'Today’s AI checks are used up. Please try again tomorrow.',
+  'visibility.reused':
+    '{count, plural, one {# answer from the last 24 hours was reused.} other {# answers from the last 24 hours were reused.}}',
+  'visibility.license.invalid': 'This license key isn’t valid. Check it, or ask for a new one.',
+
   // Diagnostics: files
   'diagnostic.input.empty': 'This file is empty.',
   'diagnostic.input.binary':

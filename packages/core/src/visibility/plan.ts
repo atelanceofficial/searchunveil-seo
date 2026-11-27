@@ -95,6 +95,8 @@ export type Answer =
       readonly sources: readonly string[];
       /** What the provider says this call cost, when it says. */
       readonly cost?: number;
+      /** When the answer was first received, for an answer reused from the last 24 hours. */
+      readonly cachedAt?: string;
     }
   | {
       readonly ok: false;

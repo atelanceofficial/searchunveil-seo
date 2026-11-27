@@ -57,7 +57,71 @@ docker build -t searchunveil .
 docker run -p 8080:8080 searchunveil   # then open http://localhost:8080
 ```
 
-Without Docker, run `npm ci`, `npm run build:server` and `node apps/server/src/main.ts` on a host with Node.js 22.22 or later, behind HTTPS. Either way the server needs no API key, keeps no data and calls no paid service. CI builds the image, starts it and checks that it answers on every change.
+Without Docker, run `npm ci`, `npm run build:server` and `node apps/server/src/main.ts` on a host with Node.js 22.22 or later, behind HTTPS.
+
+Without a provider key, the server needs no API key, keeps no data and calls no paid service. CI builds the image, starts it and checks that it answers on every change.
+
+## AI visibility check on the server
+
+The check runs on the server with SearchUnveil's own keys for the AI services. It is off until a provider key is set. [AI-VISIBILITY.md](AI-VISIBILITY.md) describes how it works, and [ADR 0011](adr/0011-ai-visibility-on-our-server.md) explains why.
+
+### Settings
+
+Set these in the host's environment, never in the repository, the browser or the skill:
+
+| Variable | What it does | Default |
+| :--- | :--- | :--- |
+| `PERPLEXITY_API_KEY` | Turns the check on, with Perplexity. | Not set: the check is off. |
+| `PERPLEXITY_MODELS` | Models offered, cheapest first; the first is the default. | `sonar,sonar-pro` |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Reserved for the next providers (phase 2); not used yet. | |
+| `AI_CALLS_DISABLED` | The emergency switch: `1` stops every AI call at once, even during a check. | Off |
+| `VISIBILITY_STORE_FILE` | Subscribers, usage and daily totals, as JSON. Put it on a disk that survives deploys. | `data/visibility-store.json` |
+| `PRICING_FILE` | A JSON file of overrides for plans, the trial and quotas, such as `{"trial": {"fullCheckQueries": 20}}`. | The defaults in `packages/core/src/pricing.ts` |
+| `VISIBILITY_GLOBAL_DAILY_CALLS` | Calls to the AI services the whole server may make in a UTC day. | 2000 |
+| `VISIBILITY_SUBSCRIBER_DAILY_CALLS` | Calls one subscriber may cause in a UTC day. | 300 |
+| `VISIBILITY_MAX_QUERIES_PER_CHECK` | The largest check. | 100 |
+| `VISIBILITY_CONCURRENCY` | Calls a check makes at once. | 4 |
+
+### Spending limits
+
+The server's limits count calls. Each provider's own console is the last line of defense, so set a monthly spending limit and an alert there before the first real call:
+
+- **Perplexity:** use a prepaid credit balance, with automatic top-up off or capped. The API settings page shows the usage.
+- **OpenAI:** set a monthly budget and usage alerts for the project that holds the key.
+- **Anthropic:** set a monthly spend limit and notifications for the workspace that holds the key.
+- **Google (Gemini API):** set a budget with alerts on the billing account, and quotas on the project.
+
+Give each key only to the server, one key per environment, and rotate a key at once if it may have leaked. `AI_CALLS_DISABLED=1` stops all calls while you investigate.
+
+### Subscribers and license keys
+
+Until payments are wired in, the operator gives keys out with `apps/server/scripts/subscribers.ts`. It uses the same store as the server, through `VISIBILITY_STORE_FILE`:
+
+```sh
+node apps/server/scripts/subscribers.ts create --plan pro --note "first customer"
+node apps/server/scripts/subscribers.ts create --trial
+node apps/server/scripts/subscribers.ts list
+node apps/server/scripts/subscribers.ts plan <id> agency
+node apps/server/scripts/subscribers.ts revoke <id>
+node apps/server/scripts/subscribers.ts day 2026-11-27   # calls and reported spend that day
+```
+
+A new key is printed once and never stored, only its hash. A client sends it as `Authorization: Bearer <key>`.
+
+### One test query, with the owner's approval
+
+Tests never call an AI service: they use fake providers. A real query costs money. Run one only when the owner has approved it, to confirm the key and the shape of Perplexity's response:
+
+```sh
+PERPLEXITY_API_KEY=… node apps/server/scripts/try-perplexity.ts \
+  --question "en iyi koşu ayakkabısı" --country TR --language tr --yes
+```
+
+Without `--yes`, it prints the request it would send and stops. With it, it sends that one request and prints:
+
+- the answer's text and its sources;
+- the cost Perplexity reports;
+- the shape of the response: its parts' types, never their content.
 
 ## Build the skill package
 
@@ -101,8 +165,11 @@ Try the command line without building: `node apps/skill/src/main.ts --help`. [AD
 | `apps/web/src/styles/app.css` | Design tokens and styles; contrast is tested in `contrast.test.ts`. |
 | `apps/web/e2e` | Browser tests with Playwright and axe-core. |
 | `packages/core/src/analyst` | SearchUnveil Analyst: language detection, key phrases, ideas and the ranked plan. |
-| `apps/server/src` | The optional server: page fetching (`fetch-page.ts`, `network.ts`) and the HTTP endpoints (`server.ts`). |
-| `packages/core/src/visibility` | The AI visibility check: plans, costs and notices, matching, reports, saved checks and trends. |
+| `apps/server/src` | The optional server: page fetching (`fetch-page.ts`, `network.ts`) and the HTTP endpoints (`server.ts`, `http.ts`). |
+| `apps/server/src/visibility` | The AI visibility check on the server: the Perplexity provider, license keys, the store, the answer cache, the service and its endpoints. |
+| `apps/server/scripts` | Operator tools: subscribers and keys, and one approved test query. |
+| `packages/core/src/visibility` | The AI visibility check: plans, costs and notices, quotas (`quota.ts`), the answer cache (`cache.ts`), matching, reports, saved checks and trends. |
+| `packages/core/src/pricing.ts` | The plans, the free trial and the quotas, in one place. |
 | `apps/skill/skill` | The skill's `SKILL.md` and its reference, as they ship. |
 | `apps/skill/src` | The skill's command line: page review with a small DOM over parse5 (`dom.ts`), Search Console, and the AI visibility check (`visibility.ts`). |
 

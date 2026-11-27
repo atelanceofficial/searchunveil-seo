@@ -281,6 +281,8 @@ export const uiZhCN: UiCatalog = {
     'SearchUnveil 在您的浏览器中检查网页，只有在您要求时才会用到它的服务器。',
   'ui.privacy.address':
     '按网址检查时，服务器会下载该公开网页及其 robots.txt，再传给您的浏览器，不会保存任何内容。',
+  'ui.privacy.visibility':
+    '本应用尚未提供的 AI 可见度检查将在此服务器上运行：发送给 AI 服务的只有您的问题，绝不包括您的网站或品牌。服务器会将回答保存 24 小时以便重复使用，不记录问题日志，许可证密钥仅以哈希形式保存。',
   'ui.privacy.network.server': '网页的安全策略只允许它连接到自己的服务器。',
   'ui.privacy.files': '您分析的文件只在内存中读取，绝不会被保存或上传。',
   'ui.privacy.stored': '这个浏览器只会保存您的 AI 提及记录，以及您选择的语言和主题。',

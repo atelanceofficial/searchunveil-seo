@@ -124,6 +124,7 @@ describe('visibilityReport', () => {
       planned: 12,
       made: 12,
       answered: 11,
+      reused: 0,
       failed: 1,
       interrupted: 0,
       failures: [{ failure: 'timeout', count: 1 }],

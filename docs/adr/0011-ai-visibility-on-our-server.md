@@ -1,0 +1,72 @@
+# 0011. AI visibility checks on our own server, with plans and quotas
+
+**Status:** Proposed · **Date:** 2026-11-27 · **Amends:** [0001](0001-local-first-processing.md), [0007](0007-no-api-keys.md), [0009](0009-ai-visibility-check.md), [0010](0010-skill-package.md)
+
+## Context
+
+[ADR 0009](0009-ai-visibility-check.md) built the engine of the AI visibility check. Asking the AI engines was left to a swappable provider. Its cost notice speaks of money, because the provider was expected to bill people itself, through a marketplace balance or their own accounts.
+
+The owner has decided otherwise:
+
+- **Who pays.** Checks run with SearchUnveil's own API keys, on its own server. People pay a monthly subscription, never a fee per query, and never need an API key.
+- **Official APIs only.** Automating or scraping the ChatGPT, Claude or Perplexity apps would break their terms.
+- **Order of providers.** Perplexity comes first, since its answers come with their sources. OpenAI with web search, Claude with web search and Gemini with Google Search grounding follow.
+- **No AI Overviews.** A grounded Gemini answer is not Google AI Overviews and is never labelled as one. AI Overviews has no official API.
+
+Perplexity ended support for Sonar Chat Completions on 27 September 2026. Its Agent API (`POST /v1/responses`, in the OpenAI Responses format) took over, and Sonar models are still named there.
+
+## Decision
+
+1. **Keys stay on the server.** `PERPLEXITY_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` live only in the server's environment. They are never sent to the browser, the skill or the repository.
+2. **Two levels.**
+   - **Full checks** search the web, and their sources are checked. They count against the plan's monthly quota.
+   - **Basic checks** answer from what the model learned, without web search, and the report says so. They are open on every plan up to a fair-use limit each day.
+
+   This first phase offers full checks with Perplexity.
+3. **One query is one question asked of one AI once.** For example, 10 questions × 4 AIs × 1 repeat is 40 queries.
+4. **Three plans and a trial.** They are defined once, in `packages/core/src/pricing.ts`, and a server can override any of them with `PRICING_FILE`.
+
+   | | Starter | Pro | Agency |
+   | :--- | :--- | :--- | :--- |
+   | Price a month | $5 | $14 | $19 |
+   | Full-check queries a month | 100 | 300 | 800 |
+   | Sites followed | 1 | 3 | 10 |
+   | History kept | 1 month | 3 months | 12 months |
+   | Weekly tracking | No | No | Yes |
+   | PDF and CSV reports | No | Yes | Yes |
+   | When the quota runs out | Pro or Agency | Agency | An extra pack |
+
+   The trial lasts 14 days with 30 full-check queries. Basic checks have a fair-use limit of 200 queries a day.
+5. **No check starts without enough quota.** The person sees how many queries the check uses and how many are left. When that is not enough, nothing is called. The person sees the ways to make the check fit: fewer questions, fewer AIs or fewer repeats, a bigger plan, or waiting for the quota to renew. Quotas renew on the first day of each month, in UTC.
+6. **The server sets queries aside before any call.** It reserves a check's queries and calls before calling anything, so two checks at once can't overspend. It then gives back what the check did not use. Failed calls are not counted, and a check never counts more than the person agreed to.
+7. **Answers are cached for 24 hours.** The key is the normalized question, the AI and its model, the country, the language, the level and which repeat it is. The site is not part of the key. The same answer serves everyone who asks the same thing, and each person's site and brand are matched on their own copy. A setting decides whether reused answers count against the quota; by default they don't. The cache is in memory for now, and its keys are hashed.
+8. **Every request needs a license key.** Each subscriber has one, and the server keeps only its SHA-256 hash. The skill's files can be copied, so no request is answered without a valid key.
+9. **Protection against abuse.**
+   - Rate limits per address and per subscriber.
+   - Daily limits on calls to the AI services, for the whole server and for each subscriber.
+   - A largest check.
+   - An emergency switch, `AI_CALLS_DISABLED`, that stops every AI call.
+   - Spending limits set in each provider's own console.
+10. **Privacy.** Only the question goes to an AI service, with the country, the language and the model. The person's site and brand are never sent, and Perplexity is asked not to store the response.
+
+    The server keeps subscribers, usage counts, daily totals and the 24-hour cache. It keeps no log of questions and returns the check's record without keeping a copy.
+11. **The notice counts queries.** "This check will use 40 queries. You have 60 queries left this month. Do you want to continue?", in seven languages. The money notices remain for providers that people pay themselves.
+12. **Results stay approximate**, as before.
+
+## How this changes earlier decisions
+
+- **[0001](0001-local-first-processing.md):** For this one feature, data leaves the person's device: their questions go to SearchUnveil's server, and from there to AI services. Their sites, brands and results do not. The static app still sends nothing anywhere, and page reviews are unchanged.
+- **[0007](0007-no-api-keys.md):** People still never need an API key, and page reviews need none at all. The server now holds keys for the AI services in its environment, and it checks subscribers' license keys.
+- **[0009](0009-ai-visibility-check.md):** The provider is SearchUnveil's server, combining one provider per AI service. The query notice replaces the money notice for these checks.
+- **[0010](0010-skill-package.md):** In the skill, the assistant now asks AI engines through a marketplace's tools. That part will call these endpoints instead, which is planned as phase 4. Until then the skill package remains a draft.
+
+## Consequences
+
+- **We carry the cost of every query.** It has to stay well below what a plan earns. Perplexity reports each call's cost, and the server adds these up by day for the operator. The other providers' costs will be measured in phase 2. If some AI costs much more than others, its queries may need to count as more than one.
+- **One server process for now.** The store is a JSON file, so running more than one process needs a database. Free hosts often lose their disk on every deploy; the store needs a persistent one.
+- **Not built yet.** History kept per plan, the limit on sites followed, weekly tracking, extra packs and payments.
+- **More to protect.** The server now holds secrets and personal usage counts: its keys, its store and its logs need the same care as any service that bills people.
+
+---
+
+Return to the [decision records](README.md).

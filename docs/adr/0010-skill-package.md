@@ -1,6 +1,6 @@
 # 0010. A skill package for AI assistants
 
-**Status:** Proposed · **Date:** 2026-11-25 · **Extends:** [0009](0009-ai-visibility-check.md)
+**Status:** Proposed · **Date:** 2026-11-25 · **Extends:** [0009](0009-ai-visibility-check.md) · **Amended by:** [0011](0011-ai-visibility-on-our-server.md)
 
 ## Context
 

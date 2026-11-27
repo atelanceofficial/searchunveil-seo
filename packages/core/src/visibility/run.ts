@@ -10,6 +10,7 @@ import {
   type PlanError,
   type VisibilityPlan,
 } from './plan.ts';
+import type { CheckLevel } from './quota.ts';
 import {
   createVisibilityRecord,
   readAnswer,
@@ -39,6 +40,8 @@ export interface CheckOptions {
   readonly onProgress?: (progress: CheckProgress) => void;
   /** The clock for the record's timestamps. */
   readonly now?: () => Date;
+  /** The check's level, kept in the record; `full` by default. */
+  readonly level?: CheckLevel;
 }
 
 export type CheckOutcome =
@@ -140,6 +143,7 @@ export async function runVisibilityCheck(
     answers: results,
     startedAt,
     finishedAt: now().toISOString(),
+    level: options.level ?? 'full',
   });
   return { status: record.complete ? 'done' : 'stopped', estimate, record };
 }

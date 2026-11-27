@@ -598,6 +598,40 @@ export const ar: CoreCatalog = {
   'pricing.trial':
     'تشمل فترة التجربة المجانية البالغة {trialDays, plural, one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} اشتراك SearchUnveil فقط. يستخدم فحص الظهور في الذكاء الاصطناعي أدوات مدفوعة على {provider}، وتُخصم رسومها من رصيدك على {provider} خلال فترة التجربة أيضًا.',
 
+  // AI visibility check: plans and quotas
+  'plan.name':
+    '{plan, select, starter {المبتدئ} pro {الاحترافي} agency {الوكالة} trial {التجربة المجانية} other {الباقة}}',
+  'visibility.level.full': 'فحص كامل: تبحث أدوات الذكاء الاصطناعي في الويب، وتُفحص مصادرها.',
+  'visibility.level.basic':
+    'فحص أساسي بلا بحث في الويب: يُظهر ما إذا كانت أداة الذكاء الاصطناعي تعرف علامتك التجارية مما تعلّمته. لا تُفحص المصادر.',
+  'visibility.quota.uses':
+    'سيستخدم هذا الفحص {queries, plural, one {استعلامًا واحدًا} two {استعلامين} few {# استعلامات} many {# استعلامًا} other {# استعلام}}.',
+  'visibility.quota.cached':
+    '{cached, plural, one {إجابة واحدة أخرى تأتي من آخر 24 ساعة ولا تُحتسب.} two {إجابتان أخريان تأتيان من آخر 24 ساعة ولا تُحتسبان.} few {# إجابات أخرى تأتي من آخر 24 ساعة ولا تُحتسب.} many {# إجابةً أخرى تأتي من آخر 24 ساعة ولا تُحتسب.} other {# إجابة أخرى تأتي من آخر 24 ساعة ولا تُحتسب.}}',
+  'visibility.quota.remaining':
+    'بقي لك هذا الشهر {remaining, plural, zero {لا استعلامات} one {استعلام واحد} two {استعلامان} few {# استعلامات} many {# استعلامًا} other {# استعلام}}.',
+  'visibility.quota.remaining.trial':
+    'بقي لك في تجربتك المجانية {remaining, plural, zero {لا استعلامات} one {استعلام واحد} two {استعلامان} few {# استعلامات} many {# استعلامًا} other {# استعلام}}.',
+  'visibility.quota.remaining.today':
+    'بقي لك اليوم {remaining, plural, zero {لا استعلامات أساسية} one {استعلام أساسي واحد} two {استعلامان أساسيان} few {# استعلامات أساسية} many {# استعلامًا أساسيًا} other {# استعلام أساسي}}.',
+  'visibility.quota.not-enough': 'هذا أكثر مما تبقّى لك، لذا لا يمكن بدء الفحص. يمكنك:',
+  'visibility.quota.trial-ended': 'انتهت تجربتك المجانية. اختر باقة لمواصلة الفحص:',
+  'visibility.quota.option.questions':
+    'اطرح {count, plural, one {سؤالًا واحدًا} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}} على الأكثر',
+  'visibility.quota.option.engines':
+    'اختر {count, plural, one {أداة ذكاء اصطناعي واحدة} two {أداتي ذكاء اصطناعي} few {# أدوات ذكاء اصطناعي} many {# أداة ذكاء اصطناعي} other {# أداة ذكاء اصطناعي}} على الأكثر',
+  'visibility.quota.option.repeats':
+    '{count, plural, one {اطرح كل سؤال مرة واحدة فقط} two {اطرح كل سؤال مرتين على الأكثر} few {اطرح كل سؤال # مرات على الأكثر} many {اطرح كل سؤال # مرة على الأكثر} other {اطرح كل سؤال # مرة على الأكثر}}',
+  'visibility.quota.option.upgrade':
+    '{plan, select, starter {انتقل إلى باقة المبتدئ} pro {انتقل إلى الباقة الاحترافية} agency {انتقل إلى باقة الوكالة} other {اختر باقة}}: {queries, plural, one {استعلام واحد} two {استعلامان} few {# استعلامات} many {# استعلامًا} other {# استعلام}} شهريًا',
+  'visibility.quota.option.extra-pack': 'اشترِ حزمة استعلامات إضافية',
+  'visibility.quota.option.wait': 'انتظر حتى {date}، حين تتجدد استعلاماتك',
+  'visibility.paused': 'فحوص الذكاء الاصطناعي متوقفة مؤقتًا. حاول مرة أخرى لاحقًا.',
+  'visibility.daily-limit': 'نفدت فحوص الذكاء الاصطناعي لهذا اليوم. حاول مرة أخرى غدًا.',
+  'visibility.reused':
+    '{count, plural, one {أُعيد استخدام إجابة واحدة من آخر 24 ساعة.} two {أُعيد استخدام إجابتين من آخر 24 ساعة.} few {أُعيد استخدام # إجابات من آخر 24 ساعة.} many {أُعيد استخدام # إجابةً من آخر 24 ساعة.} other {أُعيد استخدام # إجابة من آخر 24 ساعة.}}',
+  'visibility.license.invalid': 'مفتاح الترخيص هذا غير صالح. تحقّق منه أو اطلب مفتاحًا جديدًا.',
+
   'diagnostic.input.empty': 'هذا الملف فارغ.',
   'diagnostic.input.binary':
     'هذا ليس ملفًا نصيًا. اختر ملف CSV، أو ملف ZIP الذي ينزّله Search Console.',

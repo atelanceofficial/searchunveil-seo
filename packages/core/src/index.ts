@@ -284,7 +284,43 @@ export {
   type EngineOption,
   type NoticeTerms,
 } from './visibility/notice.ts';
-export { PRICING } from './pricing.ts';
+export {
+  DEFAULT_PRICING,
+  PLAN_IDS,
+  PRICING,
+  PricingError,
+  resolvePricing,
+  type PlanId,
+  type PlanTerms,
+  type PricingTerms,
+  type QuotaOffer,
+  type TrialTerms,
+} from './pricing.ts';
+export {
+  CHECK_LEVELS,
+  dayPeriod,
+  estimateQueries,
+  monthPeriod,
+  quotaFor,
+  quotaNotice,
+  trialPeriod,
+  type CheckLevel,
+  type QueryEstimate,
+  type Quota,
+  type QuotaOption,
+  type QuotaPeriod,
+  type Subscription,
+} from './visibility/quota.ts';
+export {
+  ANSWER_CACHE_TTL_MS,
+  ANSWER_CACHE_VERSION,
+  answerCacheKey,
+  cachingProvider,
+  normalizeQuestion,
+  type AnswerCache,
+  type AnswerCacheKey,
+  type CachedAnswer,
+} from './visibility/cache.ts';
 
 // Languages
 export { en as englishCatalog, type CoreCatalog, type CoreMessageKey } from './i18n/catalogs/en.ts';

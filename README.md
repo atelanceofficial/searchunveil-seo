@@ -83,18 +83,32 @@ Read the [proposed technical approach](docs/TECHNICAL-DIRECTION.md) or the [desi
 | Website audit prototype | **Early prototype** in this repository |
 | Search Console CSV analysis | **Early prototype** in this repository |
 | AI mention log and clear reports | **Early prototype** in this repository |
-| AI visibility check: are you cited in AI answers? | **Early prototype**: the cost notice, agreement before spending, matching, reports and weekly comparison are built and tested; in the skill, the assistant asks AI engines with the marketplace's tools; no screens in the web app yet ([how it works](docs/AI-VISIBILITY.md)) |
-| SearchUnveil skill for AI assistants | **Draft package** in this repository: page reviews, Search Console analysis and the AI visibility check from an assistant such as Claude Code ([SKILL.md](apps/skill/skill/SKILL.md)) |
+| AI visibility check: are you cited in AI answers? | **Early prototype**: matching, reports and weekly comparison are built and tested. On our own server, a Perplexity provider, plans with quotas, a 24-hour answer cache and license keys are built and tested without real AI calls. OpenAI, Claude and Gemini are planned, and there are no screens yet ([how it works](docs/AI-VISIBILITY.md)) |
+| SearchUnveil skill for AI assistants | **Draft package** in this repository: page reviews, Search Console analysis and the AI visibility check from an assistant such as Claude Code ([SKILL.md](apps/skill/skill/SKILL.md)). Its AI visibility check is planned to move to our server |
 | Accessibility, language, and security checks | **Automated checks in place**; manual and native-language reviews pending |
 | Public release | Planned between late November and late December 2026 |
 
 This roadmap can change. We plan the first release between late November and late December 2026, but the date is not fixed. The [architecture](docs/ARCHITECTURE.md#release-gates-where-the-prototype-stands) lists where the prototype stands against each release gate.
 
-## Pricing
+## Planned pricing
 
-SearchUnveil is planned as a monthly subscription, and the first 14 days will be free.
+SearchUnveil is planned as three monthly plans, with a 14-day free trial. Nothing is sold yet, and prices and quotas can still change.
 
-In addition to the subscription and the free trial, the AI visibility check uses Agensi's paid tools, and their fees are charged to your Agensi balance. Before every check, you see what it should cost, and nothing is asked until you agree. Page reviews and Search Console analysis use no paid tools.
+| | Starter | Pro | Agency |
+| :--- | :--- | :--- | :--- |
+| Price a month | $5 | $14 | $19 |
+| Full AI visibility checks a month | 100 queries | 300 queries | 800 queries |
+| Sites followed | 1 | 3 | 10 |
+| History kept | 1 month | 3 months | 12 months |
+| Weekly tracking | No | No | Yes |
+| PDF and CSV reports | No | Yes | Yes |
+
+- **A query** is one question asked of one AI once. 10 questions asked of 4 AIs is 40 queries.
+- **Full checks** search the web and check the sources. **Basic checks** answer without web search, and are open on every plan within a fair-use limit.
+- **The free trial** lasts 14 days, with 30 full-check queries.
+- **No other fees.** The checks run on our server with our own keys for the AI services, so you need no API key and pay nothing per query.
+- **Before every check**, you see how many queries it will use and how many you have left. Nothing is asked until you agree.
+- **Page reviews and Search Console analysis** use no AI service and count against no quota.
 
 ## Try the early prototype
 

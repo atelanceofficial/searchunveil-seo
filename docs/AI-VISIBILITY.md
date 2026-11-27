@@ -2,7 +2,12 @@
 
 Does an AI answer cite your site, name your brand, or leave you out? This check asks AI answer engines the questions your customers ask, then reads every answer for your site and your competitors'.
 
-The engine's part is built and tested in `packages/core/src/visibility`. Nothing asks real AI engines yet: no answer provider and no screen are built. This page describes how the check works and the rules it keeps. [ADR 0009](adr/0009-ai-visibility-check.md) records the decision.
+**Where it stands:** early prototype, phase 1 of 5.
+
+- **Built and tested without real AI calls:** the engine (`packages/core/src/visibility`), plans and quotas, and a first provider, Perplexity, on SearchUnveil's own server (`apps/server/src/visibility`).
+- **Not built yet:** the other AI services and the screens.
+
+[ADR 0009](adr/0009-ai-visibility-check.md) and [ADR 0011](adr/0011-ai-visibility-on-our-server.md) record the decisions.
 
 ## What the person gives
 
@@ -12,38 +17,124 @@ The engine's part is built and tested in `packages/core/src/visibility`. Nothing
 | Their brand name | Örnek Spor | Optional. Answers sometimes name a brand without linking to it. Other spellings can be added as aliases. |
 | Questions | "en iyi koşu ayakkabısı" | 1 to 50, as people would ask them. Repeated questions are dropped. |
 | Competitors | `rakip.com.tr`, Rakip | Optional, up to 5. They cost nothing: no call is made for them. |
-| AI engines | Perplexity, Google AI Overviews | Chosen from what the provider offers, each with its price. |
-| Repeats | 3 | 1 to 5 times per question and engine. AI answers vary, so repeats turn results into rates. |
-| Country and language | `TR`, `tr` | Answers, Google's especially, change with both. Ask as the site's audience would. |
+| AI engines | Perplexity | Chosen from what the server offers. The cheapest model of each AI is chosen by default. |
+| Repeats | 1 | 1 to 5 times per question and AI. Answers vary, so repeats turn results into rates. Each repeat is another query. |
+| Country and language | `TR`, `tr` | Answers change with both. Ask as the site's audience would. |
 
-## What it costs, and when the person agrees
+## On SearchUnveil's server
 
-SearchUnveil is planned as a monthly subscription whose first 14 days are free (`PRICING` in `packages/core/src/pricing.ts`). Asking AI engines is the only step that costs money beyond that, and neither the subscription nor the free trial covers it: whoever provides the tools bills each call. The person agrees to that cost before anything is asked.
+Checks run on SearchUnveil's own server, with its own keys for the AI services, through their official APIs only. People pay a monthly subscription. They never pay a fee per query and never need an API key.
 
-```text
-calls          = questions × engines × repeats
-estimated cost = sum over engines of (price per call × calls made with that engine)
-```
+### Two levels
 
-For example, 10 questions × 3 engines × 3 repeats = 90 calls. At 0.0052 USD a call, that is about 0.468 USD.
+| Level | What the AIs do | Counts against |
+| :--- | :--- | :--- |
+| **Full check** | Search the web; the answers' sources are checked. | The plan's monthly quota. |
+| **Basic check** | Answer from what the model learned, without web search. This shows whether it knows the brand at all. The report says that sources were not checked. | A fair-use limit each day, on every plan. |
 
-1. **Before:** `estimateCost` gives the calls and the cost for each engine. `costNotice` turns the estimate into the notice, sentence by sentence, so no screen or assistant can leave one out. `runVisibilityCheck` validates the plan, works out the estimate and passes it to the `confirm` callback. It asks nothing until `confirm` returns `true`. Any other answer, including a truthy one, declines.
-2. **Prices not stated:** an engine may have no stated price. The estimate then says how many calls it leaves out (`unpricedCalls`), and the default engine choice never includes such an engine.
-3. **Failed calls:** each provider says whether it bills failed calls (`chargesFailedCalls`), and the notice says which.
-4. **After:** `actualCost` works out what was billed from the calls actually made, and `actualCostNotice` says it. It uses the cost a provider reports for a call when there is one, and the stated price otherwise. Failed calls that were not billed are counted, and so are calls cut off when the person stopped the check, because a provider may still bill those.
-5. **When a free trial starts:** `trialNotice` warns that the trial covers the SearchUnveil subscription only, and that the paid tools are billed during the trial too. "Free" must never read as "everything is free".
-6. **Paying less:** fewer questions, fewer engines or fewer repeats. `engineOptions` lists every model the provider offers, grouped by AI product, with what it would cost for this plan, so that a choice of model shows its price. The cheapest priced model of each AI product is chosen by default; dearer models are optional. The dearest model is not the truest measure, since what matters is the answer people actually get.
-7. **AI products a provider cannot ask:** `unavailableProducts` names the well-known AI products (ChatGPT, Claude, Gemini, Google AI Overviews and others) that the provider offers no tool for, and `unavailableNotice` tells the person plainly that they cannot be checked there.
+Phase 1 offers full checks with Perplexity. Basic checks arrive with the next providers. A Gemini answer grounded in Google Search is not Google AI Overviews and is never labelled as one. AI Overviews has no official API.
 
-The notices are written in all seven languages. In English, the notice before a check reads:
+### Plans and quotas
 
-> This check uses paid tools on {provider}. Estimated cost: 90 calls, about $0.468. This fee is not included in your SearchUnveil subscription or 14-day free trial and is charged to your {provider} balance. Failed calls are not charged. Do you want to continue?
+A **query** is one question asked of one AI once. 10 questions × 4 AIs × 1 repeat is 40 queries. The plans are planned as follows, defined in one place (`packages/core/src/pricing.ts`). A server can change any of them with `PRICING_FILE`, without a change of code.
+
+| | Starter | Pro | Agency |
+| :--- | :--- | :--- | :--- |
+| Price a month | $5 | $14 | $19 |
+| Full-check queries a month | 100 | 300 | 800 |
+| Sites followed | 1 | 3 | 10 |
+| History kept | 1 month | 3 months | 12 months |
+| Weekly tracking | No | No | Yes |
+| PDF and CSV reports | No | Yes | Yes |
+| When the quota runs out | Pro or Agency | Agency | An extra pack of queries |
+
+- **Free trial:** 14 days, with 30 full-check queries for the whole trial.
+- **Basic checks:** open on every plan, up to 200 queries a day.
+
+**How a quota is kept.**
+
+- **Before anything is called:** `estimateQueries` (`quota.ts`) counts the queries and compares them with what is left.
+- **When the quota is enough:** `quotaNotice` shows the count and asks the person.
+- **When it is not:** the check does not start, and nothing is called. The notice says why and offers ways to make the check fit: fewer questions, fewer AIs or fewer repeats, a bigger plan, or waiting until the quota renews.
+- **Renewal:** monthly quotas renew on the first day of each month, in UTC. The trial's quota does not renew; the trial ends.
+- **On the server:** a check's queries and calls are set aside before any AI is called, so two checks at once can't overspend. Whatever the check did not use is given back. Failed calls are not counted, and a check never counts more queries than the person agreed to.
+
+In English, the notice reads:
+
+> This check will use 40 queries. You have 60 queries left this month. Do you want to continue?
 
 In Turkish:
 
-> Bu kontrol, {provider} üzerindeki ücretli araçları kullanır. Tahmini maliyet: 90 çağrı, yaklaşık $0,468. Bu ücret SearchUnveil aboneliğinize ve 14 günlük ücretsiz deneme sürenize dahil değildir ve {provider} bakiyenizden kesilir. Başarısız çağrılar ücretlendirilmez. Devam etmek istiyor musunuz?
+> Bu kontrol 40 sorgu kullanacak. Bu ay 60 sorgu hakkınız kaldı. Devam etmek istiyor musunuz?
 
-The provider's name is inserted as written, so the sentences never add a suffix to it. When people use their own accounts with AI services, the billing sentence says the fee is charged to their own account instead.
+When the quota is not enough:
+
+> This check will use 40 queries. You have 10 queries left this month. That's more than you have left, so the check can't start. You can: Ask 2 questions at most · Choose 1 AI at most · Move to Pro: 300 queries a month · Move to Agency: 800 queries a month · Wait until Dec 1, 2026, when your queries renew
+
+Every message is written in all seven languages.
+
+### Answers kept for 24 hours
+
+An answer depends on the question, the AI and its model, the country and the language, and not on whose site is checked against it.
+
+- **What makes the key:** `answerCacheKey` (`cache.ts`) builds it from the normalized question (case, accents, punctuation and spacing ignored), the AI and model, the country, the language, the level, and which repeat it is. Repeats exist because answers vary, so a second asking reuses an earlier second asking, never the first.
+- **Who it serves:** an answer from the last 24 hours serves everyone who asks the same thing. Each person's site and brand are matched separately, on their own copy.
+- **Counting:** whether reused answers count against the quota is a setting, `cachedAnswersCount`. They don't count by default.
+- **Where it lives:** in memory for now, with hashed keys. It can be replaced by a shared store.
+
+### License keys
+
+Each subscriber has a license key, `su_…`, shown once when it is created. The server keeps only its SHA-256 hash and checks it on every request. The skill's files can be copied, so no request is answered without a valid key.
+
+### Endpoints
+
+| Endpoint | What it does |
+| :--- | :--- |
+| `GET /api/visibility/engines` | The AI engines and models offered, the levels they answer at, and the defaults. |
+| `GET /api/visibility/quota` | The subscriber's plan or trial, and for each level the limit, what is used and what is left. |
+| `POST /api/visibility/estimate` | `{plan, level?}`: the queries the check uses, how many answers come from the cache, what is left, the options and the notice as messages to translate. |
+| `POST /api/visibility/check` | `{plan, level?, agreedQueries}`: runs the check and returns its record, with the queries counted and what is left. |
+
+Every request needs `Authorization: Bearer <license key>`. The endpoints keep the server's other protections: JSON only, a size limit, the same-origin rule and rate limits.
+
+| Status | Meaning |
+| :--- | :--- |
+| 401 | No valid license key. |
+| 402 | The quota is not enough, or the trial has ended. The body carries the estimate, its options and the notice. |
+| 409 | The client agreed to fewer queries than the check counts. |
+| 429 | A rate limit or a daily limit was reached. |
+| 503 | The emergency switch is on, or no AI service is set up. |
+
+### Perplexity
+
+`PerplexityProvider` (`apps/server/src/visibility/perplexity.ts`) asks Perplexity's Agent API, `POST https://api.perplexity.ai/v1/responses`. That API took over from Sonar Chat Completions on 27 September 2026.
+
+- **Request:** each one carries the model (`sonar` by default; `sonar-pro` can be chosen), the question, a `web_search` tool with the country (`user_location.country`), and the language (`language_preference`). It also carries `store: false`, so Perplexity does not keep the response. Nothing else is sent.
+- **Answer:** the text comes from the response's `output_text` parts. The sources come in the numbered order of its `search_results`, which the answer's [1], [2]… cite. Without them, the citations in the text are used, then the older top-level lists.
+- **Cost:** what Perplexity reports a call cost (`usage.cost.total_cost`) is added up by day for the operator. It is taken out of the record the subscriber gets.
+- **Failures:**
+  - 401 and 403 mean the server's key is not accepted.
+  - 402 means the account's balance ran out.
+  - 429 means too many requests.
+  - 5xx means the service is unavailable.
+  - A timeout is reported as such.
+
+The field names follow the types in Perplexity's official SDK, `@perplexity-ai/perplexity_ai` 0.45.0, without depending on it. Its documentation could not be read from where this was written. One approved test query (see the [development guide](DEVELOPMENT.md#ai-visibility-check-on-the-server)) confirms the response's shape before real use.
+
+### Protection against abuse and runaway costs
+
+- **Rate limits:** per client address (60 requests a minute, before the key is checked) and per subscriber (6 checks a minute).
+- **Daily limits on calls to the AI services:** 2,000 for the whole server and 300 per subscriber, both configurable.
+- **Largest check:** 100 queries, so that a check finishes within one request.
+- **Emergency switch:** `AI_CALLS_DISABLED=1` stops every AI call, even during a check.
+- **Spending limits:** set in each provider's own console, as the [development guide](DEVELOPMENT.md#ai-visibility-check-on-the-server) describes.
+
+### Privacy
+
+- **Sent to an AI service:** only the question, with the country, the language and the model. The person's site and brand are never sent: matching happens on SearchUnveil's side.
+- **Kept by the server:** subscribers (with hashed keys), how many queries each used in each period, daily totals of calls and reported spending, and answers for 24 hours.
+- **Not kept:** the server keeps no log of questions and no copy of the check's record. The record goes back to the subscriber.
+- **The static app** still sends nothing anywhere. [ADR 0011](adr/0011-ai-visibility-on-our-server.md) explains how this changes [ADR 0001](adr/0001-local-first-processing.md) for this one feature.
 
 ## How answers are read
 
@@ -58,8 +149,15 @@ Each answer has text and a list of sources. For each brand, an answer is one of:
 
 Matching rules (`match.ts`):
 
-- **Sites:** compared by host without `www.`. Subdomains belong to the site (`shop.example.com` is example.com) and paths are ignored. Look-alikes do not match: `notexample.com` is not example.com. International addresses match in either form: `örnek.com` is `xn--rnek-4qa.com`.
-- **Names:** whole words, ignoring case, accents and the Turkish dotted and dotless i, so "ÖRNEK SPOR", "Ornek Spor" and "örnek spor" are one name. A name written together ("OrnekSpor") or split at its capitals matches too. "Örnek" is not found in "Örnekler". In scripts written without spaces, such as Chinese, a name is found anywhere in the text.
+- **Sites:** compared by host without `www.`.
+  - Subdomains belong to the site, and paths are ignored: `shop.example.com` is example.com.
+  - Look-alikes do not match: `notexample.com` is not example.com.
+  - International addresses match in either form: `örnek.com` is `xn--rnek-4qa.com`.
+- **Names:** matched as whole words, ignoring case, accents and the Turkish dotted and dotless i.
+  - "ÖRNEK SPOR", "Ornek Spor" and "örnek spor" are one name.
+  - A name written together ("OrnekSpor") or split at its capitals matches too.
+  - "Örnek" is not found in "Örnekler".
+  - In scripts written without spaces, such as Chinese, a name is found anywhere in the text.
 - **Addresses written in the text** count as naming the brand, e-mail addresses included.
 
 ## The report
@@ -69,7 +167,8 @@ Matching rules (`match.ts`):
 - a **question × engine table** for each brand, with how many answers cited it, named it or left it out, and its best and average place among the sources;
 - **totals** for each brand, and totals by engine and by question, such as "You appear in 4 of 6 answers; Rakip appears in 5";
 - the **sites cited instead**: the sites other than the brands that the answers cite most, counted once per answer;
-- **calls**: planned, made, answered, failed and cut off, with the reasons for failure.
+- **calls**: planned, made, answered, reused from the last 24 hours, failed and cut off, with the reasons for failure;
+- the check's **level**, so a basic check always says that the AIs did not search the web.
 
 Every report is marked **approximate**. Answers fetched by a program can differ from what people see in the apps, and they change from day to day. A rate describes only these questions, engines and repeats. It is never a market-wide visibility score.
 
@@ -77,50 +176,75 @@ Commentary, such as why a competitor appears and what to add, is not part of the
 
 ## Saving checks and following them over time
 
-A check is kept as a **record**, a versioned JSON format (`searchunveil.ai-visibility`, version 1). It holds the plan, the engines with the prices stated at the time, and every answer as it came. Reports, costs and trends are always worked out from the record and never stored in its place, so improved matching can read old checks again. `parseVisibilityRecord` reads a saved record back. It refuses a file whose plan is damaged, and leaves out damaged or repeated answers, saying which.
+A check is kept as a **record**, a versioned JSON format (`searchunveil.ai-visibility`, version 1).
 
-`visibilityTrend` follows each brand from check to check, such as week by week. It compares checks only on what they share: the questions every check asked, and the AI products (engine families) every check asked them of. Checks for another site, country or language than the latest one are left out and counted.
+- **What it holds:** the plan, the level, the engines, and every answer as it came, marked when it was reused from the cache.
+- **What is derived:** reports and trends are always worked out from the record and never stored in its place, so improved matching can read old checks again.
+- **Reading one back:** `parseVisibilityRecord` refuses a file whose plan is damaged. It leaves out damaged or repeated answers, and says which.
+
+`visibilityTrend` follows each brand from check to check, such as week by week. It compares checks only on what they share: the questions every check asked, and the AI products every check asked them of. Checks for another site, country, language or level than the latest one are left out and counted.
 
 ## Who asks the questions
 
-Asking is the one part that changes from one platform to another, so it is a separate, swappable part: an `AnswerProvider`.
+Asking is a separate, swappable part: an `AnswerProvider`.
 
 ```ts
 interface AnswerProvider {
   id: string;
-  label: string; // who bills the calls, as people know it
+  label: string; // who answers and bills, as people know it
   currency: string; // ISO 4217, such as USD
-  engines: AnswerEngine[]; // what it can ask, each with a family, an optional model and a price
+  engines: AnswerEngine[]; // what it can ask: each with an AI product (family), a model and a price
   chargesFailedCalls: boolean;
   ask(request: AnswerRequest, signal: AbortSignal): Promise<Answer>;
 }
 ```
 
-A provider could use a tool marketplace's paid tools, signed in with the marketplace's own login, or a person's own accounts with AI services. Everything else is the same everywhere: matching, cost, reports, records and trends.
-
-The runner treats every provider as untrusted:
+On the server, `combineProviders` puts one provider per AI service behind a single one, and `cachingProvider` answers from the cache first. The runner treats every provider as untrusted:
 
 - A rejection becomes a failed answer.
 - A malformed answer becomes a failed answer.
 - Text is cut to 100,000 characters and sources to 100 entries.
-- Calls run a few at a time (2 by default, at most 8). Every question is asked once before any is repeated.
-- Failed calls are recorded and never retried by the runner, since retrying costs money and only the provider knows how it bills.
+- Calls run a few at a time. Every question is asked once before any is repeated.
+- Failed calls are recorded and never retried by the runner, since retrying costs money.
 - Stopping lets no new call start and keeps every answer received so far.
 
-## Where it runs
+### When people pay a provider themselves
 
-The check runs inside an AI assistant, through the [SearchUnveil skill](../apps/skill/skill/SKILL.md). The assistant is the provider: it asks the AI engines with the paid tools connected to it, such as a marketplace's tools, and the skill's command line does everything else.
+Some providers bill people directly: a marketplace's paid tools, or their own account with an AI service. For those, the engine keeps the money-based notices.
 
-1. `visibility estimate` prints the AI engines and models with their prices, the AI products that cannot be checked with these tools, and the full cost notice.
-2. After the person agrees, `visibility calls --agreed` lists the calls, one JSON line each. The assistant makes each call and writes the answer to the same line.
-3. `visibility report` checks the answers against the plan, reports who is cited or named, says what the check cost and saves the record. `visibility trend` compares saved records.
+- `estimateCost` and `costNotice` give the estimated cost and the notice, sentence by sentence.
+- `actualCostNotice` says what the check actually cost.
+- `trialNotice` warns at the start of a free trial that the trial does not cover those fees.
+- `engineOptions` prices each model.
+- `unavailableProducts` names the AI products that cannot be checked there.
 
-The skill never calls a paid tool itself, and its instructions forbid any call before the person agrees. [ADR 0010](adr/0010-skill-package.md) records the design.
+An example in English:
+
+> This check uses paid tools on {provider}. Estimated cost: 90 calls, about $0.468. This fee is not included in your SearchUnveil subscription or 14-day free trial and is charged to your {provider} balance. Failed calls are not charged. Do you want to continue?
+
+## The skill
+
+The [SearchUnveil skill](../apps/skill/skill/SKILL.md) runs the check inside an AI assistant. Today the assistant asks the AI engines with the paid tools connected to it, and the skill's command line plans, prices and reports ([ADR 0010](adr/0010-skill-package.md)). Phase 4 moves it to the server's endpoints, behind one remote MCP server.
+
+## Roadmap
+
+1. **Phase 1, built:**
+   - the server provider for Perplexity;
+   - plans, quotas, the 24-hour cache, license keys;
+   - the emergency switch and limits;
+   - the query notice in seven languages.
+2. **Phase 2:** providers for OpenAI (web search), Anthropic Claude (web search) and Google Gemini (Google Search grounding), and basic checks without web search. The Anthropic provider takes its model names from the current Claude API documentation when it is written. Each provider's real cost per query is measured. If one AI costs much more than the others, its queries may count as more than one.
+3. **Phase 3:** screens for the plan, the query notice, the report, changes over time and report downloads.
+4. **Phase 4:** one remote MCP server over the same endpoints, for the Claude directory, ChatGPT apps and Apify. Also a ZIP with SKILL.md at its root for Agensi, saying plainly how a check runs, which tools it calls and what the buyer gets.
+5. **Phase 5:** payments and licenses. Each channel bills in its own way (a monthly card subscription, use-based billing, a store's own billing), so a central subscriber system will issue and revoke keys.
 
 ## What it does not do yet
 
-- **The marketplace's tools are not confirmed.** Which AI engines and models can be asked, at what price, for which country and language, is known only once the marketplace confirms its tools.
-- **The web app has no screen for it.** The static and server builds keep their privacy promises: the static build sends nothing anywhere, and the server only downloads pages people ask it to review.
+- **Only Perplexity.** The other AI services and basic checks come in phase 2.
+- **No screens.** The web app shows nothing of the check yet. The static build keeps its promise to send nothing anywhere.
+- **Some plan features are not enforced yet:** history kept, sites followed, weekly tracking, extra packs.
+- **Keys are given out by the operator** until payments are wired in.
+- **One server process.** The subscriber store is a JSON file: more than one server process needs a database, and the store needs a disk that survives deploys.
 
 ---
 

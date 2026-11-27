@@ -635,6 +635,44 @@ export const fr: CoreCatalog = {
   'pricing.trial':
     'Votre essai gratuit de {trialDays, plural, one {# jour} other {# jours}} ne couvre que l’abonnement SearchUnveil. La vérification de visibilité dans l’IA utilise des outils payants sur {provider}, et leurs frais sont prélevés sur votre solde {provider} pendant l’essai aussi.',
 
+  // AI visibility check: plans and quotas
+  'plan.name':
+    '{plan, select, starter {Essentiel} pro {Pro} agency {Agence} trial {Essai gratuit} other {Formule}}',
+  'visibility.level.full':
+    'Vérification complète\u00A0: les IA cherchent sur le web et leurs sources sont vérifiées.',
+  'visibility.level.basic':
+    'Vérification de base, sans recherche web\u00A0: elle montre si l’IA connaît votre marque d’après ce qu’elle a appris. Les sources ne sont pas vérifiées.',
+  'visibility.quota.uses':
+    'Cette vérification utilisera {queries, plural, one {# requête} other {# requêtes}}.',
+  'visibility.quota.cached':
+    '{cached, plural, one {# autre réponse vient des dernières 24 heures et ne compte pas.} other {# autres réponses viennent des dernières 24 heures et ne comptent pas.}}',
+  'visibility.quota.remaining':
+    'Il vous reste {remaining, plural, one {# requête} other {# requêtes}} ce mois-ci.',
+  'visibility.quota.remaining.trial':
+    'Il vous reste {remaining, plural, one {# requête} other {# requêtes}} dans votre essai gratuit.',
+  'visibility.quota.remaining.today':
+    'Il vous reste {remaining, plural, one {# requête de base} other {# requêtes de base}} aujourd’hui.',
+  'visibility.quota.not-enough':
+    'C’est plus que ce qu’il vous reste, la vérification ne peut donc pas commencer. Vous pouvez\u00A0:',
+  'visibility.quota.trial-ended':
+    'Votre essai gratuit est terminé. Choisissez une formule pour continuer\u00A0:',
+  'visibility.quota.option.questions':
+    'Poser {count, plural, one {# question} other {# questions}} au plus',
+  'visibility.quota.option.engines': 'Choisir {count, plural, one {# IA} other {# IA}} au plus',
+  'visibility.quota.option.repeats':
+    '{count, plural, one {Poser chaque question une seule fois} other {Poser chaque question # fois au plus}}',
+  'visibility.quota.option.upgrade':
+    '{plan, select, starter {Passer à Essentiel} pro {Passer à Pro} agency {Passer à Agence} other {Choisir une formule}}\u00A0: {queries, plural, one {# requête} other {# requêtes}} par mois',
+  'visibility.quota.option.extra-pack': 'Acheter un pack de requêtes supplémentaires',
+  'visibility.quota.option.wait': 'Attendre le {date}, quand vos requêtes se renouvellent',
+  'visibility.paused':
+    'Les vérifications par IA sont en pause pour le moment. Réessayez plus tard.',
+  'visibility.daily-limit': 'Les vérifications par IA du jour sont épuisées. Réessayez demain.',
+  'visibility.reused':
+    '{count, plural, one {# réponse des dernières 24 heures a été réutilisée.} other {# réponses des dernières 24 heures ont été réutilisées.}}',
+  'visibility.license.invalid':
+    'Cette clé de licence n’est pas valide. Vérifiez-la ou demandez-en une nouvelle.',
+
   'diagnostic.input.empty': 'Ce fichier est vide.',
   'diagnostic.input.binary':
     'Ce n’est pas un fichier texte. Choisissez un fichier CSV, ou le fichier ZIP que télécharge la Search Console.',

@@ -314,6 +314,8 @@ export const uiEs: UiCatalog = {
     'SearchUnveil revisa las páginas en tu navegador. Su servidor solo ayuda cuando lo pides.',
   'ui.privacy.address':
     'Cuando revisas por dirección, el servidor descarga esa página pública y su robots.txt y se los pasa a tu navegador. No guarda nada.',
+  'ui.privacy.visibility':
+    'La comprobación de visibilidad en IA, que esta aplicación aún no ofrece, se ejecutará en este servidor: a los servicios de IA solo llegan tus preguntas, nunca tu sitio ni tu marca. El servidor guarda las respuestas 24 horas para reutilizarlas, no registra las preguntas y guarda las claves de licencia solo como hash.',
   'ui.privacy.network.server':
     'La política de seguridad de la página solo le permite conectarse a su propio servidor.',
   'ui.privacy.files':

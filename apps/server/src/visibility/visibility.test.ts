@@ -1,0 +1,558 @@
+import type http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  DEFAULT_PRICING,
+  resolvePricing,
+  visibilityReport,
+  type Answer,
+  type AnswerEngine,
+  type AnswerProvider,
+  type AnswerRequest,
+  type PricingTerms,
+  type Subscription,
+  type VisibilityRecord,
+} from '@searchunveil/core';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createApp } from '../server.ts';
+import { visibilityFromEnv } from './config.ts';
+import { hashLicenseKey, newLicenseKey, newSubscriberId } from './keys.ts';
+import { MemoryAnswerCache } from './memory-cache.ts';
+import type { VisibilityRouteLimits } from './routes.ts';
+import { combineProviders, VisibilityService, type VisibilityLimits } from './service.ts';
+import { MemoryStore } from './store.ts';
+
+const ENGINES: AnswerEngine[] = [
+  {
+    id: 'perplexity-sonar',
+    label: 'Perplexity',
+    family: 'perplexity',
+    model: 'sonar',
+    pricePerCall: null,
+  },
+  {
+    id: 'perplexity-sonar-pro',
+    label: 'Perplexity',
+    family: 'perplexity',
+    model: 'sonar-pro',
+    pricePerCall: null,
+  },
+  { id: 'gemini-flash', label: 'Gemini', family: 'gemini', model: 'flash', pricePerCall: null },
+];
+
+const PLAN = {
+  brand: { site: 'ornekspor.com', name: 'Örnek Spor' },
+  competitors: [{ site: 'rakip.com.tr', name: 'Rakip' }],
+  questions: ['en iyi koşu ayakkabısı', 'yeni başlayanlar için koşu ayakkabısı'],
+  country: 'TR',
+  language: 'tr',
+};
+
+const STARTER: Subscription = { kind: 'plan', plan: 'starter' };
+
+interface Setup {
+  readonly base: string;
+  readonly requests: AnswerRequest[];
+  readonly store: MemoryStore;
+  readonly key: (subscription?: Subscription, active?: boolean) => Promise<string>;
+  readonly at: (time: string) => void;
+  readonly pause: (on: boolean) => void;
+}
+
+const servers: http.Server[] = [];
+
+afterEach(async () => {
+  await Promise.all(
+    servers.splice(0).map(
+      (server) =>
+        new Promise((resolve) => {
+          server.close(resolve);
+        }),
+    ),
+  );
+});
+
+async function setup(
+  options: {
+    readonly answer?: (request: AnswerRequest, pause: (on: boolean) => void) => Answer;
+    readonly pricing?: PricingTerms;
+    readonly limits?: Partial<VisibilityLimits>;
+    readonly routes?: Partial<VisibilityRouteLimits>;
+    readonly service?: false;
+  } = {},
+): Promise<Setup> {
+  let time = Date.parse('2026-11-27T10:00:00Z');
+  const now = () => new Date(time);
+  let paused = false;
+  const pause = (on: boolean) => {
+    paused = on;
+  };
+  const requests: AnswerRequest[] = [];
+  const answer =
+    options.answer ??
+    ((request: AnswerRequest): Answer => ({
+      ok: true,
+      text: `Örnek Spor ve diğerleri: ${request.question}`,
+      sources: ['https://www.ornekspor.com/kosu', 'https://tr.wikipedia.org/'],
+      cost: 0.006,
+    }));
+  const provider: AnswerProvider = {
+    id: 'fake',
+    label: 'Fake',
+    currency: 'USD',
+    chargesFailedCalls: false,
+    engines: ENGINES,
+    ask(request) {
+      requests.push(request);
+      return Promise.resolve(answer(request, pause));
+    },
+  };
+  const store = new MemoryStore(now);
+  const service = new VisibilityService({
+    provider: combineProviders([provider]),
+    levels: { 'gemini-flash': ['full', 'basic'] },
+    store,
+    cache: new MemoryAnswerCache(),
+    pricing: options.pricing ?? DEFAULT_PRICING,
+    ...(options.limits === undefined ? {} : { limits: options.limits }),
+    paused: () => paused,
+    now,
+  });
+  const server = createApp({
+    staticDir: null,
+    fetchPage: () => Promise.reject(new Error('not used')),
+    visibility: options.service === false ? null : service,
+    limits: { visibility: options.routes ?? {} },
+  });
+  servers.push(server);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return {
+    base: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`,
+    requests,
+    store,
+    async key(subscription = STARTER, active = true) {
+      const key = newLicenseKey();
+      await store.saveSubscriber({
+        id: newSubscriberId(),
+        keyHash: hashLicenseKey(key),
+        subscription,
+        active,
+        createdAt: now().toISOString(),
+      });
+      return key;
+    },
+    at(when) {
+      time = Date.parse(when);
+    },
+    pause,
+  };
+}
+
+interface Reply {
+  readonly status: number;
+  readonly headers: Headers;
+  readonly body: Record<string, unknown>;
+}
+
+async function call(
+  base: string,
+  path: string,
+  options: { key?: string; body?: unknown; method?: string; headers?: Record<string, string> } = {},
+): Promise<Reply> {
+  const response = await fetch(`${base}/api/visibility/${path}`, {
+    method: options.method ?? (options.body === undefined ? 'GET' : 'POST'),
+    headers: {
+      ...(options.key === undefined ? {} : { authorization: `Bearer ${options.key}` }),
+      ...(options.body === undefined ? {} : { 'content-type': 'application/json' }),
+      ...options.headers,
+    },
+    ...(options.body === undefined
+      ? {}
+      : { body: typeof options.body === 'string' ? options.body : JSON.stringify(options.body) }),
+  });
+  return {
+    status: response.status,
+    headers: response.headers,
+    body: (await response.json()) as Record<string, unknown>,
+  };
+}
+
+const estimateOf = (reply: Reply) => reply.body['estimate'] as Record<string, unknown>;
+const recordOf = (reply: Reply) => reply.body['record'] as VisibilityRecord;
+
+describe('license keys', () => {
+  it('are needed for every request, and nothing reaches an AI service without one', async () => {
+    const app = await setup();
+    const revoked = await app.key(STARTER, false);
+    for (const key of [undefined, newLicenseKey(), revoked, 'not-a-key']) {
+      for (const [path, body] of [
+        ['engines', undefined],
+        ['quota', undefined],
+        ['estimate', { plan: PLAN }],
+        ['check', { plan: PLAN, agreedQueries: 99 }],
+      ] as const) {
+        const reply = await call(app.base, path, { ...(key === undefined ? {} : { key }), body });
+        expect(reply.status, `${path} ${String(key)}`).toBe(401);
+        expect(reply.body).toEqual({ error: 'unauthorized' });
+        expect(reply.headers.get('www-authenticate')).toBe('Bearer');
+      }
+    }
+    expect(app.requests).toHaveLength(0);
+  });
+});
+
+describe('the AI visibility endpoints', () => {
+  it('list the engines, the defaults and the levels they answer at', async () => {
+    const app = await setup();
+    const reply = await call(app.base, 'engines', { key: await app.key() });
+    expect(reply.status).toBe(200);
+    expect(
+      (reply.body['engines'] as { id: string; default: boolean; levels: string[] }[]).map((e) => [
+        e.id,
+        e.default,
+        e.levels,
+      ]),
+    ).toEqual([
+      ['perplexity-sonar', true, ['full']],
+      ['perplexity-sonar-pro', false, ['full']],
+      ['gemini-flash', true, ['full', 'basic']],
+    ]);
+  });
+
+  it('report the plan and what is left', async () => {
+    const app = await setup();
+    const reply = await call(app.base, 'quota', { key: await app.key() });
+    expect(reply.body).toMatchObject({
+      subscription: STARTER,
+      paused: false,
+      full: { limit: 100, used: 0, remaining: 100, open: true, period: { id: '2026-11' } },
+      basic: { limit: 200, used: 0, remaining: 200, period: { id: '2026-11-27' } },
+    });
+  });
+
+  it('estimate the queries a check uses, with the notice to show', async () => {
+    const app = await setup();
+    const reply = await call(app.base, 'estimate', { key: await app.key(), body: { plan: PLAN } });
+    expect(reply.status).toBe(200);
+    expect(estimateOf(reply)).toMatchObject({
+      queries: 4,
+      counted: 4,
+      remaining: 100,
+      enough: true,
+    });
+    expect((reply.body['plan'] as { engines: string[] }).engines).toEqual([
+      'perplexity-sonar',
+      'gemini-flash',
+    ]);
+    expect((reply.body['notice'] as { key: string }[]).map((m) => m.key)).toEqual([
+      'visibility.quota.uses',
+      'visibility.quota.remaining',
+      'visibility.cost.confirm',
+    ]);
+    expect(app.requests).toHaveLength(0);
+  });
+
+  it('run a check only after agreement, send only questions, and count the queries', async () => {
+    const app = await setup();
+    const key = await app.key();
+    const unagreed = await call(app.base, 'check', { key, body: { plan: PLAN } });
+    expect([unagreed.status, unagreed.body['error']]).toEqual([409, 'agreement-needed']);
+    expect(app.requests).toHaveLength(0);
+
+    const reply = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    expect(reply.status).toBe(200);
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([4, 96]);
+    expect(app.requests).toHaveLength(4);
+    // Only the question goes out: never the site or the brand.
+    expect(JSON.stringify(app.requests)).not.toMatch(/ornekspor|Örnek|rakip|Rakip/);
+    const record = recordOf(reply);
+    expect(record.level).toBe('full');
+    expect(record.provider).toMatchObject({ id: 'searchunveil', label: 'SearchUnveil' });
+    expect(record.answers.every(({ answer }) => answer.ok && !('cost' in answer))).toBe(true);
+    const report = visibilityReport(record);
+    expect(report.totals[0]).toMatchObject({ answers: 4, cited: 4 });
+    expect(report.totals[1]).toMatchObject({ answers: 4, cited: 0, named: 0 });
+    expect(await app.store.day('2026-11-27')).toEqual({ calls: 4, spend: 0.024 });
+  });
+
+  it('make no call at all when the quota is not enough', async () => {
+    const app = await setup();
+    const key = await app.key();
+    const id = (await app.store.subscribers())[0]?.id ?? '';
+    await app.store.reserve({
+      subscriberId: id,
+      periodId: '2026-11',
+      limit: 100,
+      queries: 98,
+      day: '2026-11-27',
+      calls: 0,
+      subscriberDailyCalls: 300,
+      globalDailyCalls: 2000,
+    });
+    const reply = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    expect([reply.status, reply.body['error']]).toEqual([402, 'quota']);
+    expect(estimateOf(reply)).toMatchObject({ counted: 4, remaining: 2, enough: false });
+    expect(estimateOf(reply)['options']).toEqual([
+      { kind: 'fewer-questions', questions: 1 },
+      { kind: 'fewer-engines', engines: 1 },
+      { kind: 'upgrade', plan: 'pro', queries: 300 },
+      { kind: 'upgrade', plan: 'agency', queries: 800 },
+      { kind: 'wait', until: '2026-12-01T00:00:00.000Z' },
+    ]);
+    expect(app.requests).toHaveLength(0);
+  });
+
+  it('renew the quota at the start of each month', async () => {
+    const app = await setup({
+      pricing: resolvePricing({ plans: { starter: { fullCheckQueries: 4 } } }),
+    });
+    const key = await app.key();
+    expect(
+      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } })).status,
+    ).toBe(200);
+    const more = { plan: { ...PLAN, questions: ['koşu bandı', 'koşu saati'] }, agreedQueries: 4 };
+    expect((await call(app.base, 'check', { key, body: more })).status).toBe(402);
+    app.at('2026-12-01T00:00:00Z');
+    const december = await call(app.base, 'check', { key, body: more });
+    expect([december.status, december.body['remaining']]).toEqual([200, 0]);
+  });
+
+  it('give the trial its own queries, then offer the plans', async () => {
+    const app = await setup();
+    const key = await app.key({ kind: 'trial', startedAt: '2026-11-27T09:00:00Z' });
+    const estimate = await call(app.base, 'estimate', { key, body: { plan: PLAN } });
+    expect(estimateOf(estimate)).toMatchObject({ trial: true, remaining: 30, renews: null });
+    app.at('2026-12-11T09:00:00Z');
+    const ended = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    expect([ended.status, ended.body['error']]).toEqual([402, 'trial-ended']);
+    expect(app.requests).toHaveLength(0);
+  });
+
+  it('reuse answers from the last 24 hours for everyone, without counting them', async () => {
+    const app = await setup();
+    await call(app.base, 'check', { key: await app.key(), body: { plan: PLAN, agreedQueries: 4 } });
+    expect(app.requests).toHaveLength(4);
+
+    // Another subscriber, another brand, the same questions written another way.
+    const other = await app.key({ kind: 'plan', plan: 'pro' });
+    const theirs = {
+      ...PLAN,
+      brand: { site: 'rakip.com.tr', name: 'Rakip' },
+      competitors: [],
+      questions: ['EN İYİ KOŞU AYAKKABISI?', 'yeni başlayanlar için koşu ayakkabısı'],
+    };
+    const estimate = await call(app.base, 'estimate', { key: other, body: { plan: theirs } });
+    expect(estimateOf(estimate)).toMatchObject({ queries: 4, cached: 4, counted: 0 });
+    const reply = await call(app.base, 'check', {
+      key: other,
+      body: { plan: theirs, agreedQueries: 0 },
+    });
+    expect([reply.status, reply.body['counted'], reply.body['remaining']]).toEqual([200, 0, 300]);
+    expect(app.requests).toHaveLength(4);
+    const record = recordOf(reply);
+    expect(record.answers.every(({ answer }) => answer.ok && answer.cachedAt !== undefined)).toBe(
+      true,
+    );
+    // Their own brand is matched on their own copy of the answers.
+    expect(visibilityReport(record).totals[0]).toMatchObject({ answers: 4, cited: 0, named: 0 });
+    expect(visibilityReport(record).calls.reused).toBe(4);
+
+    app.at('2026-11-28T10:00:01Z');
+    await call(app.base, 'check', { key: other, body: { plan: theirs, agreedQueries: 4 } });
+    expect(app.requests).toHaveLength(8);
+  });
+
+  it('count reused answers when the pricing says so', async () => {
+    const app = await setup({ pricing: resolvePricing({ cachedAnswersCount: true }) });
+    await call(app.base, 'check', { key: await app.key(), body: { plan: PLAN, agreedQueries: 4 } });
+    const other = await app.key();
+    const reply = await call(app.base, 'check', {
+      key: other,
+      body: { plan: PLAN, agreedQueries: 4 },
+    });
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([4, 96]);
+    expect(app.requests).toHaveLength(4);
+  });
+
+  it('do not count calls that failed', async () => {
+    const app = await setup({
+      answer: (request) =>
+        request.engine === 'gemini-flash'
+          ? { ok: false, failure: 'unavailable' }
+          : { ok: true, text: 'Örnek Spor', sources: [] },
+    });
+    const reply = await call(app.base, 'check', {
+      key: await app.key(),
+      body: { plan: PLAN, agreedQueries: 4 },
+    });
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 98]);
+    expect(app.requests).toHaveLength(4);
+  });
+
+  it('stop every AI call with the emergency switch, even during a check', async () => {
+    const app = await setup({
+      answer: (_request, pause) => {
+        pause(true);
+        return { ok: true, text: 'Örnek Spor', sources: [] };
+      },
+    });
+    const key = await app.key();
+    const reply = await call(app.base, 'check', {
+      key,
+      body: {
+        plan: { ...PLAN, questions: ['one'], engines: ['perplexity-sonar'], repeats: 3 },
+        agreedQueries: 3,
+      },
+    });
+    expect(reply.status).toBe(200);
+    expect(app.requests).toHaveLength(1);
+    expect(recordOf(reply).answers.map(({ answer }) => answer.ok)).toEqual([true, false, false]);
+    expect(reply.body['counted']).toBe(1);
+
+    const paused = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    expect([paused.status, paused.body['error']]).toEqual([503, 'paused']);
+    const estimate = await call(app.base, 'estimate', { key, body: { plan: PLAN } });
+    expect(estimate.body['paused']).toBe(true);
+    const health = await fetch(`${app.base}/api/health`);
+    expect(await health.json()).toEqual({ fetch: true, visibility: false });
+    expect(app.requests).toHaveLength(1);
+    app.pause(false);
+    expect(await (await fetch(`${app.base}/api/health`)).json()).toEqual({
+      fetch: true,
+      visibility: true,
+    });
+  });
+
+  it('keep to the daily limits on calls, for the server and for each subscriber', async () => {
+    const app = await setup({ limits: { globalDailyCalls: 5, subscriberDailyCalls: 4 } });
+    const key = await app.key();
+    expect(
+      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } })).status,
+    ).toBe(200);
+    const other = {
+      plan: { ...PLAN, questions: ['koşu bandı'], engines: ['perplexity-sonar'] },
+      agreedQueries: 1,
+    };
+    const mine = await call(app.base, 'check', { key, body: other });
+    expect([mine.status, mine.body['error'], mine.body['scope']]).toEqual([
+      429,
+      'daily-limit',
+      'subscriber',
+    ]);
+    const second = await app.key();
+    const twice = { ...other, plan: { ...other.plan, repeats: 2 }, agreedQueries: 2 };
+    const server = await call(app.base, 'check', { key: second, body: twice });
+    expect([server.status, server.body['scope']]).toEqual([429, 'server']);
+    expect(app.requests).toHaveLength(4);
+  });
+
+  it('turn away floods, before and after the key', async () => {
+    const app = await setup({ routes: { requestsPerMinute: 3, checksPerMinute: 1 } });
+    const key = await app.key();
+    expect((await call(app.base, 'quota', { key })).status).toBe(200);
+    expect(
+      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } })).status,
+    ).toBe(200);
+    const again = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 0 } });
+    expect([again.status, again.body['error']]).toEqual([429, 'rate-limited']);
+    const flood = await call(app.base, 'quota', { key: newLicenseKey() });
+    expect(flood.status).toBe(429);
+  });
+
+  it('refuse plans, levels and checks they cannot run', async () => {
+    const app = await setup({ limits: { maxQueriesPerCheck: 3 } });
+    const key = await app.key();
+    const reasons = async (body: unknown) => {
+      const reply = await call(app.base, 'estimate', { key, body });
+      return [reply.status, reply.body['error']];
+    };
+    expect(await reasons({})).toEqual([400, 'invalid-plan']);
+    expect(await reasons({ plan: { ...PLAN, questions: 'one' } })).toEqual([400, 'invalid-plan']);
+    expect(await reasons({ plan: PLAN, level: 'deep' })).toEqual([400, 'invalid-level']);
+    const invalid = await call(app.base, 'estimate', {
+      key,
+      body: { plan: { ...PLAN, engines: ['chatgpt'] } },
+    });
+    expect(invalid.body['errors']).toEqual([
+      { field: 'engines', code: 'unknown-engine', index: 1 },
+    ]);
+    const level = await call(app.base, 'estimate', {
+      key,
+      body: { plan: { ...PLAN, engines: ['perplexity-sonar'] }, level: 'basic' },
+    });
+    expect([level.status, level.body['engines']]).toEqual([400, ['perplexity-sonar']]);
+    const basic = await call(app.base, 'estimate', { key, body: { plan: PLAN, level: 'basic' } });
+    expect(estimateOf(basic)).toMatchObject({ level: 'basic', queries: 2, limit: 200 });
+    const big = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    expect([big.status, big.body['error'], big.body['max']]).toEqual([400, 'check-too-large', 3]);
+    expect(app.requests).toHaveLength(0);
+  });
+
+  it('keep the same protections as the rest of the server', async () => {
+    const app = await setup();
+    const key = await app.key();
+    const foreign = await call(app.base, 'estimate', {
+      key,
+      body: { plan: PLAN },
+      headers: { origin: 'https://elsewhere.example' },
+    });
+    expect(foreign.status).toBe(403);
+    const text = await call(app.base, 'estimate', {
+      key,
+      body: 'plan',
+      headers: { 'content-type': 'text/plain' },
+    });
+    expect(text.status).toBe(415);
+    const huge = await call(app.base, 'estimate', {
+      key,
+      body: { plan: PLAN, padding: 'x'.repeat(70_000) },
+    });
+    expect(huge.status).toBe(413);
+    expect((await call(app.base, 'nothing', { key })).status).toBe(404);
+    const wrong = await call(app.base, 'check', { key, method: 'GET' });
+    expect([wrong.status, wrong.headers.get('allow')]).toEqual([405, 'POST']);
+    const off = await setup({ service: false });
+    expect((await call(off.base, 'quota', { key })).body).toEqual({ error: 'not-configured' });
+    expect(await (await fetch(`${off.base}/api/health`)).json()).toEqual({
+      fetch: true,
+      visibility: false,
+    });
+  });
+});
+
+describe('visibilityFromEnv', () => {
+  it('stays off without a provider key, and never needs one for page reviews', async () => {
+    const setupOff = await visibilityFromEnv({ OPENAI_API_KEY: 'sk-test' });
+    expect(setupOff.service).toBeNull();
+    expect(setupOff.notes).toEqual([
+      'OPENAI_API_KEY is set, but only Perplexity is asked so far.',
+      'AI visibility checks are off: no provider key is set.',
+    ]);
+  });
+
+  it('turns on Perplexity, with the store, pricing and limits from the environment', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'searchunveil-env-'));
+    const pricingFile = join(folder, 'pricing.json');
+    await writeFile(pricingFile, JSON.stringify({ trial: { fullCheckQueries: 20 } }));
+    const env: Record<string, string> = {
+      PERPLEXITY_API_KEY: 'pplx-test',
+      PERPLEXITY_MODELS: 'sonar',
+      PRICING_FILE: pricingFile,
+      VISIBILITY_STORE_FILE: 'store.json',
+      VISIBILITY_GLOBAL_DAILY_CALLS: '50',
+      AI_CALLS_DISABLED: 'yes',
+    };
+    const { service, notes } = await visibilityFromEnv(env, { cwd: folder });
+    expect(service?.pricing.trial.fullCheckQueries).toBe(20);
+    expect(service?.engines().engines.map((engine) => engine.id)).toEqual(['perplexity-sonar']);
+    expect(service?.available()).toBe(false);
+    expect(notes.join(' ')).toContain('AI_CALLS_DISABLED is on');
+    env['AI_CALLS_DISABLED'] = '0';
+    expect(service?.available()).toBe(true);
+    await expect(
+      visibilityFromEnv({ ...env, VISIBILITY_CONCURRENCY: 'many' }, { cwd: folder }),
+    ).rejects.toThrow('VISIBILITY_CONCURRENCY must be a whole number');
+  });
+});

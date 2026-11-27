@@ -1,6 +1,6 @@
 # 0001. Process data on the person's device
 
-**Status:** Proposed · **Date:** 2026-11-23 · **Amended by:** [0005](0005-optional-server-for-addresses-and-ai.md)
+**Status:** Proposed · **Date:** 2026-11-23 · **Amended by:** [0005](0005-optional-server-for-addresses-and-ai.md), [0011](0011-ai-visibility-on-our-server.md)
 
 ## Context
 

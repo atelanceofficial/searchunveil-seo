@@ -628,6 +628,44 @@ export const de: CoreCatalog = {
   'pricing.trial':
     'Ihr {trialDays}-tägiger kostenloser Testzeitraum gilt nur für das SearchUnveil-Abonnement. Die Prüfung der KI-Sichtbarkeit nutzt kostenpflichtige Tools auf {provider}, und deren Gebühren werden auch während des Testzeitraums von Ihrem {provider}-Guthaben abgebucht.',
 
+  // AI visibility check: plans and quotas
+  'plan.name':
+    '{plan, select, starter {Starter} pro {Pro} agency {Agentur} trial {Kostenloser Test} other {Paket}}',
+  'visibility.level.full':
+    'Vollständige Prüfung: Die KIs suchen im Web, und ihre Quellen werden geprüft.',
+  'visibility.level.basic':
+    'Einfache Prüfung ohne Websuche: Sie zeigt, ob die KI Ihre Marke aus ihrem gelernten Wissen kennt. Quellen werden nicht geprüft.',
+  'visibility.quota.uses':
+    'Diese Prüfung verbraucht {queries, plural, one {# Anfrage} other {# Anfragen}}.',
+  'visibility.quota.cached':
+    '{cached, plural, one {# weitere Antwort stammt aus den letzten 24 Stunden und zählt nicht.} other {# weitere Antworten stammen aus den letzten 24 Stunden und zählen nicht.}}',
+  'visibility.quota.remaining':
+    'Sie haben diesen Monat noch {remaining, plural, one {# Anfrage} other {# Anfragen}}.',
+  'visibility.quota.remaining.trial':
+    'Sie haben in Ihrem kostenlosen Test noch {remaining, plural, one {# Anfrage} other {# Anfragen}}.',
+  'visibility.quota.remaining.today':
+    'Sie haben heute noch {remaining, plural, one {# einfache Anfrage} other {# einfache Anfragen}}.',
+  'visibility.quota.not-enough':
+    'Das ist mehr, als Ihnen bleibt, daher kann die Prüfung nicht starten. Sie können:',
+  'visibility.quota.trial-ended':
+    'Ihr kostenloser Test ist abgelaufen. Wählen Sie ein Paket, um weiter zu prüfen:',
+  'visibility.quota.option.questions':
+    'Höchstens {count, plural, one {# Frage} other {# Fragen}} stellen',
+  'visibility.quota.option.engines': 'Höchstens {count, plural, one {# KI} other {# KIs}} wählen',
+  'visibility.quota.option.repeats':
+    '{count, plural, one {Jede Frage nur einmal stellen} other {Jede Frage höchstens # Mal stellen}}',
+  'visibility.quota.option.upgrade':
+    '{plan, select, starter {Zu Starter wechseln} pro {Zu Pro wechseln} agency {Zu Agentur wechseln} other {Ein Paket wählen}}: {queries, plural, one {# Anfrage} other {# Anfragen}} im Monat',
+  'visibility.quota.option.extra-pack': 'Ein Zusatzpaket mit Anfragen kaufen',
+  'visibility.quota.option.wait': 'Bis {date} warten, wenn Ihre Anfragen erneuert werden',
+  'visibility.paused': 'KI-Prüfungen sind gerade pausiert. Bitte versuchen Sie es später erneut.',
+  'visibility.daily-limit':
+    'Die KI-Prüfungen für heute sind aufgebraucht. Bitte versuchen Sie es morgen erneut.',
+  'visibility.reused':
+    '{count, plural, one {# Antwort aus den letzten 24 Stunden wurde wiederverwendet.} other {# Antworten aus den letzten 24 Stunden wurden wiederverwendet.}}',
+  'visibility.license.invalid':
+    'Dieser Lizenzschlüssel ist ungültig. Prüfen Sie ihn oder fordern Sie einen neuen an.',
+
   'diagnostic.input.empty': 'Diese Datei ist leer.',
   'diagnostic.input.binary':
     'Das ist keine Textdatei. Wählen Sie eine CSV-Datei oder die ZIP-Datei, die die Search Console herunterlädt.',

@@ -6,6 +6,7 @@ import {
   type AnswerFailure,
   type Brand,
 } from './plan.ts';
+import type { CheckLevel } from './quota.ts';
 import type { VisibilityRecord } from './record.ts';
 
 /**
@@ -64,6 +65,8 @@ export interface CallSummary {
   readonly planned: number;
   readonly made: number;
   readonly answered: number;
+  /** Answers reused from the last 24 hours instead of asked again. */
+  readonly reused: number;
   /** Calls that brought no answer, not counting those cut off by stopping the check. */
   readonly failed: number;
   readonly interrupted: number;
@@ -87,6 +90,8 @@ export interface VisibilityReport {
   /** The sites the answers cited most, other than the brands': who is cited instead. */
   readonly otherSources: readonly SourceCount[];
   readonly calls: CallSummary;
+  /** `basic`: answered without web search, so sources say nothing; `full`: with web search. */
+  readonly level: CheckLevel;
   /** `false` when the check was stopped before every call was made. */
   readonly complete: boolean;
   /** Always `true`: these results estimate visibility, they do not measure what people see. */
@@ -191,6 +196,8 @@ export function visibilityReport(record: VisibilityRecord): VisibilityReport {
       planned: callCount(plan),
       made: record.answers.length,
       answered,
+      reused: record.answers.filter(({ answer }) => answer.ok && answer.cachedAt !== undefined)
+        .length,
       failed: failedCalls - interrupted,
       interrupted,
       failures: ANSWER_FAILURES.flatMap((failure) => {
@@ -198,6 +205,7 @@ export function visibilityReport(record: VisibilityRecord): VisibilityReport {
         return count === 0 ? [] : [{ failure, count }];
       }).sort((a, b) => b.count - a.count),
     },
+    level: record.level,
     complete: record.complete,
     approximate: true,
   };

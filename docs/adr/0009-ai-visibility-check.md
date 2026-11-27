@@ -1,6 +1,6 @@
 # 0009. An AI visibility check that asks before it spends
 
-**Status:** Proposed · **Date:** 2026-11-25 · **Extends:** [0007](0007-no-api-keys.md)
+**Status:** Proposed · **Date:** 2026-11-25 · **Extends:** [0007](0007-no-api-keys.md) · **Amended by:** [0011](0011-ai-visibility-on-our-server.md)
 
 ## Context
 

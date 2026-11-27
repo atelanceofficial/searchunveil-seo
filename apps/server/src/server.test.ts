@@ -75,7 +75,7 @@ function post(url: string, body: unknown, headers: Record<string, string> = {}) 
 describe('the server', () => {
   it('says what it offers', async () => {
     const response = await fetch(`${base}/api/health`);
-    expect(await response.json()).toEqual({ fetch: true });
+    expect(await response.json()).toEqual({ fetch: true, visibility: false });
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 

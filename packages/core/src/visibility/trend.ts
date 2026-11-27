@@ -72,9 +72,12 @@ export function visibilityTrend(records: readonly VisibilityRecord[]): Visibilit
     return { checks: [], questions: [], families: [], brands: [], skipped: 0 };
   }
   const reference = (record: VisibilityRecord) =>
-    [brandKey(record.plan.brand), record.plan.country, record.plan.language.toLowerCase()].join(
-      ' ',
-    );
+    [
+      brandKey(record.plan.brand),
+      record.plan.country,
+      record.plan.language.toLowerCase(),
+      record.level,
+    ].join(' ');
   const compared = sorted.filter((record) => reference(record) === reference(latest));
   const questions = shared(compared.map((record) => record.plan.questions.map(fold)));
   const families = shared(compared.map((record) => record.engines.map((engine) => engine.family)));
