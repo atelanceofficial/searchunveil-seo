@@ -30,7 +30,7 @@ Checks run on SearchUnveil's own server, with its own keys for the AI services, 
 | Level | What the AIs do | Counts against |
 | :--- | :--- | :--- |
 | **Full check** | Search the web; the answers' sources are checked. | The plan's monthly quota, and its fair-use limit each day. |
-| **Basic check** | Answer from what the model learned, without web search. This shows whether it knows the brand at all. The report says that sources were not checked. | A fair-use limit each day, on every plan. Not part of the free trial. |
+| **Basic check** | Answer from what the model learned, without web search. This shows whether it knows the brand at all. The report says that sources were not checked. | The same questions as full checks. Not part of the free trial. |
 
 Phase 1 offers full checks with Perplexity. Basic checks arrive with the next providers. A Gemini answer grounded in Google Search is not Google AI Overviews and is never labelled as one. AI Overviews has no official API.
 
@@ -40,7 +40,7 @@ Quotas count **questions**. A question counts once, however many AIs it is asked
 
 | | Starter | Pro | Agency | Unlimited |
 | :--- | :--- | :--- | :--- | :--- |
-| Price a month | $5 | $14 | $29 | $199 |
+| Price a month | $10 | $29 | $75 | $1,149 |
 | Full-check questions a month | 25 | 75 | 200 | No monthly limit |
 | Fair use: questions a day, at most | 100 | 100 | 100 | 100 |
 | Choose the model for each AI | Yes | Yes | Yes | Yes |
@@ -50,10 +50,11 @@ Quotas count **questions**. A question counts once, however many AIs it is asked
 | PDF and CSV reports | No | Yes | Yes | Yes |
 | When the quota runs out | Pro or Agency | Agency or Unlimited | Unlimited, or an extra pack of questions | Wait for the next day |
 
-- **Fair use:** each plan sets how many full-check questions a subscriber may ask in a UTC day (`fullCheckQuestionsPerDay`, 100 on every plan). It keeps a leaked license key or a runaway script from using up a month's questions at once, and it bounds Unlimited, which has no monthly limit. When today's limit leaves fewer questions than the month, today's is the one that counts, and the notice says what it leaves.
+- **Prices are set for the worst case:** every question of the plan used, each AI answering with the most expensive model the server offers and the longest answer it allows, every search billed. Even then a plan leaves a profit after the payment provider's fees. The server offers only models whose cost has a known ceiling, so the worst case is bounded: Perplexity's `sonar` and `sonar-pro` for now. A new model is added only after the prices are checked against it.
+- **Fair use:** each plan sets how many questions a subscriber may ask in a UTC day (`dailyQuestions`, 100 on every plan). It keeps a leaked license key or a runaway script from using up a month's questions at once, and it bounds Unlimited, which has no monthly limit. When today's limit leaves fewer questions than the month, today's is the one that counts, and the notice says what it leaves.
 - **Free trial:** per person, 14 days from its own start. Page reviews and Search Console analysis are unlimited; the AI visibility check includes one full-check question, asked of every AI with its standard model. Models can't be chosen on the trial, and basic checks are not part of it: both come with the plans, and the notice says so. The trial is given once per person and payment method, and not again to another account of the same person; the notice says so before the trial's check. The payment method is checked by the payment provider, planned in phase 5. No device fingerprinting is used.
 - **Daily trial budget:** all free trials together may use 100 questions a UTC day (`VISIBILITY_TRIAL_DAILY_QUESTIONS`), a ceiling on what free trials can cost. It is a total for everyone on the trial, not a limit per person. Plans are not held back by it. When today's budget is used up, the next person on the trial is told before agreeing to anything, as shown below. Their free question is not spent, and they can ask it when the budget renews at midnight UTC.
-- **Basic checks:** open on every plan, up to 50 questions a day; not part of the free trial.
+- **Basic checks** use the same questions as full checks, a month and a day, and are not part of the free trial. A free allowance of their own would leave the worst case of the smallest plan unbounded.
 - **Launch offers**, if any, are price campaigns on the plans, not longer or bigger trials.
 
 **How a quota is kept.**
@@ -271,7 +272,7 @@ The [SearchUnveil skill](../apps/skill/skill/SKILL.md) runs the check inside an 
    - plans, quotas, the 24-hour cache, license keys;
    - the emergency switch and limits;
    - the question notice in seven languages.
-2. **Phase 2:** providers for OpenAI (web search), Anthropic Claude (web search) and Google Gemini (Google Search grounding), and basic checks without web search. The Anthropic provider takes its model names from the current Claude API documentation when it is written. Each provider's real cost per question is measured, and the plans are checked against it.
+2. **Phase 2:** providers for OpenAI (web search), Anthropic Claude (web search) and Google Gemini (Google Search grounding), and basic checks without web search. The Anthropic provider takes its model names from the current Claude API documentation when it is written. Each provider offers only models whose worst case fits the prices, and its real cost per question is measured.
 3. **Phase 3:** screens for the plan, the question notice, the report, changes over time and report downloads.
 4. **Phase 4:** one remote MCP server over the same endpoints, for the Claude directory, ChatGPT apps and Apify. Also a ZIP with SKILL.md at its root for Agensi, saying plainly how a check runs, which tools it calls and what the buyer gets.
 5. **Phase 5:** payments and licenses. Each channel bills in its own way (a monthly card subscription, use-based billing, a store's own billing), so a central subscriber system will issue and revoke keys. The payment provider also checks that a payment method gets the free trial only once.

@@ -11,16 +11,17 @@ import { normalizePlan, type VisibilityPlan } from './plan.ts';
  * A question counts once, however many AIs it is asked of: 10 questions asked of 4 AIs are 10
  * questions. Each repeat is another question: 10 questions asked twice are 20.
  *
- * On a plan, full checks count against two limits: the month's questions, when the plan has a
+ * On a plan, checks count against two limits: the month's questions, when the plan has a
  * monthly limit, and the fair-use limit of questions a day. Whichever leaves fewer is the one
- * that counts.
+ * that counts. Full and basic checks use the same questions.
  */
 
 /**
- * - `full`: the AIs search the web, and the answers' sources are checked. Counts against the
- *   plan's monthly quota and its daily fair-use limit.
+ * - `full`: the AIs search the web, and the answers' sources are checked.
  * - `basic`: no web search; the AI answers from what it learned, which shows whether it knows the
- *   brand at all. Open on every plan, up to a fair-use limit each day; not part of the free trial.
+ *   brand at all. Not part of the free trial.
+ *
+ * Both count against the plan's questions, a month and a day.
  */
 export const CHECK_LEVELS = ['basic', 'full'] as const;
 export type CheckLevel = (typeof CHECK_LEVELS)[number];
@@ -85,9 +86,9 @@ export interface Quota {
 }
 
 /**
- * The quota a check counts against now. Full checks count by calendar month on a plan, with the
- * plan's fair-use limit each day, and over the whole free trial on the trial; basic checks count
- * by day, against their fair-use limit, and are not part of the trial unless the pricing says so.
+ * The quota a check counts against now. On a plan, full and basic checks count by calendar month,
+ * with the plan's fair-use limit each day; on the free trial, over the whole trial. Basic checks
+ * are not part of the trial unless the pricing says so.
  */
 export function quotaFor(
   subscription: Subscription,
@@ -95,40 +96,30 @@ export function quotaFor(
   pricing: PricingTerms,
   now: Date,
 ): Quota {
-  const trial =
-    subscription.kind === 'trial' ? trialPeriod(subscription.startedAt, pricing.trial.days) : null;
-  const base = {
-    subscription,
-    level,
-    open: trial === null || now.getTime() < Date.parse(trial.end),
-    trialEnds: trial?.end ?? null,
-  };
-  if (level === 'basic') {
-    const included = trial === null || pricing.trial.basicChecks;
+  if (subscription.kind === 'trial') {
+    const period = trialPeriod(subscription.startedAt, pricing.trial.days);
+    const included = level === 'full' || pricing.trial.basicChecks;
     return {
-      ...base,
-      period: dayPeriod(now),
-      limit: included ? pricing.basicQuestionsPerDay : 0,
+      subscription,
+      level,
+      period,
+      limit: included ? pricing.trial.questions : 0,
       daily: null,
       included,
-    };
-  }
-  if (subscription.kind === 'trial') {
-    return {
-      ...base,
-      period: trialPeriod(subscription.startedAt, pricing.trial.days),
-      limit: pricing.trial.fullCheckQuestions,
-      daily: null,
-      included: true,
+      open: now.getTime() < Date.parse(period.end),
+      trialEnds: period.end,
     };
   }
   const plan = pricing.plans[subscription.plan];
   return {
-    ...base,
+    subscription,
+    level,
     period: monthPeriod(now),
-    limit: plan.fullCheckQuestions,
-    daily: { period: dayPeriod(now), limit: plan.fullCheckQuestionsPerDay },
+    limit: plan.monthlyQuestions,
+    daily: { period: dayPeriod(now), limit: plan.dailyQuestions },
     included: true,
+    open: true,
+    trialEnds: null,
   };
 }
 
@@ -240,7 +231,7 @@ export function estimateQuestions(
       options.push({ kind: 'fewer-repeats', repeats: fewerRepeats });
     }
   }
-  if (!enough && (quota.level === 'full' || !quota.open || !quota.included)) {
+  if (!enough) {
     const offers: readonly QuotaOffer[] =
       quota.subscription.kind === 'plan'
         ? pricing.plans[quota.subscription.plan].whenQuotaRunsOut
@@ -252,29 +243,28 @@ export function estimateQuestions(
         continue;
       }
       const target = pricing.plans[offer];
-      const month = target.fullCheckQuestions === null || target.fullCheckQuestions >= counted;
-      const day = target.fullCheckQuestionsPerDay - (today?.used ?? 0) >= counted;
+      const month = target.monthlyQuestions === null || target.monthlyQuestions >= counted;
+      const day = target.dailyQuestions - (today?.used ?? 0) >= counted;
       if (trial || (month && day)) {
         options.push({
           kind: 'upgrade',
           plan: offer,
-          questions: target.fullCheckQuestions,
-          perDay: target.fullCheckQuestionsPerDay,
+          questions: target.monthlyQuestions,
+          perDay: target.dailyQuestions,
         });
       }
     }
   }
-  const renews =
-    trial && quota.level === 'full'
-      ? null
-      : binding === 'day'
-        ? (quota.daily?.period.end ?? quota.period.end)
-        : quota.period.end;
+  const renews = trial
+    ? null
+    : binding === 'day'
+      ? (quota.daily?.period.end ?? quota.period.end)
+      : quota.period.end;
   if (!enough && quota.included && quota.open && renews !== null) {
     options.push({
       kind: 'wait',
       until: renews,
-      daily: binding === 'day' || quota.level === 'basic',
+      daily: binding === 'day',
     });
   }
 
@@ -352,9 +342,7 @@ export function quotaNotice(estimate: QuestionEstimate): CoreMessage[] {
       message('visibility.quota.cached', { cached: estimate.questions - estimate.counted }),
     );
   }
-  if (estimate.level === 'basic') {
-    messages.push(message('visibility.quota.remaining.today', { remaining: estimate.remaining }));
-  } else if (estimate.trial) {
+  if (estimate.trial) {
     messages.push(message('visibility.quota.remaining.trial', { remaining: estimate.remaining }));
   } else if (estimate.limit === null) {
     messages.push(message('visibility.quota.unlimited'));
@@ -368,7 +356,7 @@ export function quotaNotice(estimate: QuestionEstimate): CoreMessage[] {
       message('visibility.quota.remaining.day', { remaining: today.remaining, limit: today.limit }),
     );
   }
-  if (estimate.trial && estimate.level === 'full') {
+  if (estimate.trial) {
     messages.push(message('visibility.trial.once'), message('visibility.trial.models'));
   }
   if (estimate.enough) return [...messages, message('visibility.cost.confirm')];

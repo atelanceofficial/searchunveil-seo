@@ -621,7 +621,6 @@ export const tr: CoreCatalog = {
     '{cached} soru daha son 24 saatte tüm yapay zekâlarca cevaplandı ve sayılmıyor.',
   'visibility.quota.remaining': 'Bu ay {remaining} soru hakkınız kaldı.',
   'visibility.quota.remaining.trial': 'Ücretsiz denemenizde {remaining} soru hakkınız kaldı.',
-  'visibility.quota.remaining.today': 'Bugün {remaining} temel soru hakkınız kaldı.',
   'visibility.quota.not-enough':
     'Bu, kalan hakkınızdan fazla, bu yüzden kontrol başlayamıyor. Şunları yapabilirsiniz:',
   'visibility.quota.trial-ended':

@@ -72,11 +72,11 @@ Set these in the host's environment, never in the repository, the browser or the
 | Variable | What it does | Default |
 | :--- | :--- | :--- |
 | `PERPLEXITY_API_KEY` | Turns the check on, with Perplexity. | Not set: the check is off. |
-| `PERPLEXITY_MODELS` | Models offered, cheapest first; the first is the default. | `sonar,sonar-pro` |
+| `PERPLEXITY_MODELS` | Models offered, cheapest first; the first is the default. Only `sonar` and `sonar-pro`: the plans are priced for their worst case, and any other model stops the server from starting. | `sonar,sonar-pro` |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Reserved for the next providers (phase 2); not used yet. | |
 | `AI_CALLS_DISABLED` | The emergency switch: `1` stops every AI call at once, even during a check. | Off |
 | `VISIBILITY_STORE_FILE` | Subscribers, usage and daily totals, as JSON. Put it on a disk that survives deploys. | `data/visibility-store.json` |
-| `PRICING_FILE` | A JSON file of overrides for plans, the trial and quotas, such as `{"trial": {"fullCheckQuestions": 2}}` or `{"plans": {"unlimited": {"fullCheckQuestionsPerDay": 150}}}`. Each plan's fair-use limit of questions a day is set here. | The defaults in `packages/core/src/pricing.ts` |
+| `PRICING_FILE` | A JSON file of overrides for plans, the trial and quotas, such as `{"trial": {"questions": 2}}` or `{"plans": {"unlimited": {"dailyQuestions": 150}}}`. Each plan's fair-use limit of questions a day is set here. | The defaults in `packages/core/src/pricing.ts` |
 | `VISIBILITY_GLOBAL_DAILY_CALLS` | Calls to the AI services the whole server may make in a UTC day. | 2000 |
 | `VISIBILITY_TRIAL_DAILY_QUESTIONS` | Free-trial questions all trials together may use in a UTC day. | 100 |
 | `VISIBILITY_MAX_CALLS_PER_CHECK` | The most calls one check may make (questions × AIs × repeats). | 100 |

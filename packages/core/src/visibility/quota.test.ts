@@ -82,9 +82,11 @@ describe('quota periods', () => {
     expect(after.open).toBe(false);
   });
 
-  it('count basic checks by day, against the fair-use limit', () => {
+  it('count basic checks against the same questions as full checks', () => {
     const basic = quotaFor({ kind: 'plan', plan: 'pro' }, 'basic', DEFAULT_PRICING, NOW);
-    expect([basic.period.id, basic.limit, basic.open]).toEqual(['2026-11-27', 50, true]);
+    const full = quotaFor({ kind: 'plan', plan: 'pro' }, 'full', DEFAULT_PRICING, NOW);
+    expect([basic.period.id, basic.limit, basic.daily?.limit]).toEqual(['2026-11', 75, 100]);
+    expect({ ...basic, level: 'full' }).toEqual(full);
   });
 });
 
@@ -265,19 +267,22 @@ describe('estimateQuestions', () => {
         'Sınırsız pakete geçin: aylık sınır yok, günde en fazla 100 soru',
     );
     const allowed = resolvePricing({ trial: { basicChecks: true } });
-    expect(quotaFor(trial, 'basic', allowed, NOW)).toMatchObject({ included: true, limit: 50 });
+    // When the pricing lets the trial ask basic checks, they share its one question.
+    expect(quotaFor(trial, 'basic', allowed, NOW)).toMatchObject({ included: true, limit: 1 });
   });
 
-  it('says a basic check does not search the web, and waits a day when its limit is reached', () => {
+  it('says a basic check does not search the web, and counts it like any other question', () => {
     const basic = quotaFor(STARTER, 'basic', DEFAULT_PRICING, NOW);
-    const estimate = estimateQuestions(forty, basic, 45, DEFAULT_PRICING);
+    const estimate = estimateQuestions(forty, basic, 22, DEFAULT_PRICING);
     expect(estimate.options).toEqual([
-      { kind: 'fewer-questions', questions: 5 },
-      { kind: 'wait', until: '2026-11-28T00:00:00.000Z', daily: true },
+      { kind: 'fewer-questions', questions: 3 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 100 },
+      { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
+      { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);
     const text = read('en', quotaNotice(estimate));
     expect(text.startsWith('Basic check, without web search:')).toBe(true);
-    expect(text).toContain('You have 5 basic questions left today.');
+    expect(text).toContain('You have 3 questions left this month.');
   });
 
   it('offers no smaller check when nothing is left', () => {

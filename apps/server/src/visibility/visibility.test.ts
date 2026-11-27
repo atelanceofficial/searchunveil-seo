@@ -236,7 +236,7 @@ describe('the AI visibility endpoints', () => {
         period: { id: '2026-11' },
         today: { limit: 100, used: 0, remaining: 100 },
       },
-      basic: { limit: 50, used: 0, remaining: 50, period: { id: '2026-11-27' } },
+      basic: { limit: 25, used: 0, remaining: 25, period: { id: '2026-11' } },
     });
   });
 
@@ -318,7 +318,7 @@ describe('the AI visibility endpoints', () => {
 
   it('renew the quota at the start of each month', async () => {
     const app = await setup({
-      pricing: resolvePricing({ plans: { starter: { fullCheckQuestions: 2 } } }),
+      pricing: resolvePricing({ plans: { starter: { monthlyQuestions: 2 } } }),
     });
     const key = await app.key();
     expect(
@@ -544,7 +544,7 @@ describe('the AI visibility endpoints', () => {
 
   it('keep each account to its fair-use limit a day, and the server to its daily calls', async () => {
     const app = await setup({
-      pricing: resolvePricing({ plans: { starter: { fullCheckQuestionsPerDay: 3 } } }),
+      pricing: resolvePricing({ plans: { starter: { dailyQuestions: 3 } } }),
       limits: { globalDailyCalls: 6 },
     });
     const key = await app.key();
@@ -651,7 +651,7 @@ describe('the AI visibility endpoints', () => {
 
   it('give Unlimited no monthly limit, within the fair-use limit of each day', async () => {
     const app = await setup({
-      pricing: resolvePricing({ plans: { unlimited: { fullCheckQuestionsPerDay: 3 } } }),
+      pricing: resolvePricing({ plans: { unlimited: { dailyQuestions: 3 } } }),
     });
     const key = await app.key({ kind: 'plan', plan: 'unlimited' });
     expect((await call(app.base, 'quota', { key })).body).toMatchObject({
@@ -705,7 +705,7 @@ describe('the AI visibility endpoints', () => {
     });
     expect([level.status, level.body['engines']]).toEqual([400, ['perplexity-sonar']]);
     const basic = await call(app.base, 'estimate', { key, body: { plan: PLAN, level: 'basic' } });
-    expect(estimateOf(basic)).toMatchObject({ level: 'basic', questions: 2, calls: 2, limit: 50 });
+    expect(estimateOf(basic)).toMatchObject({ level: 'basic', questions: 2, calls: 2, limit: 25 });
     const big = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
     expect([big.status, big.body['error'], big.body['max']]).toEqual([400, 'check-too-large', 3]);
     expect(app.requests).toHaveLength(0);
@@ -756,7 +756,7 @@ describe('visibilityFromEnv', () => {
   it('turns on Perplexity, with the store, pricing and limits from the environment', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'searchunveil-env-'));
     const pricingFile = join(folder, 'pricing.json');
-    await writeFile(pricingFile, JSON.stringify({ trial: { fullCheckQuestions: 2 } }));
+    await writeFile(pricingFile, JSON.stringify({ trial: { questions: 2 } }));
     const env: Record<string, string> = {
       PERPLEXITY_API_KEY: 'pplx-test',
       PERPLEXITY_MODELS: 'sonar',
@@ -772,7 +772,7 @@ describe('visibilityFromEnv', () => {
       { cwd: folder },
     );
     expect(old.notes.join(' ')).toContain('VISIBILITY_SUBSCRIBER_DAILY_CALLS is no longer used');
-    expect(service?.pricing.trial.fullCheckQuestions).toBe(2);
+    expect(service?.pricing.trial.questions).toBe(2);
     expect(service?.engines().engines.map((engine) => engine.id)).toEqual(['perplexity-sonar']);
     expect(service?.available()).toBe(false);
     expect(notes.join(' ')).toContain('AI_CALLS_DISABLED is on');
@@ -781,5 +781,12 @@ describe('visibilityFromEnv', () => {
     await expect(
       visibilityFromEnv({ ...env, VISIBILITY_CONCURRENCY: 'many' }, { cwd: folder }),
     ).rejects.toThrow('VISIBILITY_CONCURRENCY must be a whole number');
+    // Only the models the plans are priced for can be offered.
+    await expect(
+      visibilityFromEnv(
+        { ...env, PERPLEXITY_MODELS: 'sonar,sonar-deep-research' },
+        { cwd: folder },
+      ),
+    ).rejects.toThrow("PERPLEXITY_MODELS: sonar-deep-research can't be offered");
   });
 });

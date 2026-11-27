@@ -612,8 +612,6 @@ export const ar: CoreCatalog = {
     'بقي لك هذا الشهر {remaining, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}.',
   'visibility.quota.remaining.trial':
     'بقي لك في تجربتك المجانية {remaining, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}.',
-  'visibility.quota.remaining.today':
-    'بقي لك اليوم {remaining, plural, zero {لا أسئلة أساسية} one {سؤال أساسي واحد} two {سؤالان أساسيان} few {# أسئلة أساسية} many {# سؤالًا أساسيًا} other {# سؤال أساسي}}.',
   'visibility.quota.not-enough': 'هذا أكثر مما تبقّى لك، لذا لا يمكن بدء الفحص. يمكنك:',
   'visibility.quota.trial-ended': 'انتهت تجربتك المجانية. اختر باقة لمواصلة الفحص:',
   'visibility.quota.option.questions':

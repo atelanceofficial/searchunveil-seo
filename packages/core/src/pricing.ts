@@ -4,14 +4,20 @@
  * change of price or quota needs no change of code.
  *
  * The AI visibility check runs on SearchUnveil's own server, with its own keys for the AI
- * services: people never need a key, and pay no fee per question. A plan's quota counts full
- * checks (with web search) in questions: one question asked once of every AI the check chooses,
- * each AI with one model. Each repeat is another question.
+ * services: people never need a key, and pay no fee per question. A plan's quota counts
+ * questions: one question asked once of every AI the check chooses, each AI with one model. Each
+ * repeat is another question. Full checks (with web search) and basic checks (without) use the
+ * same questions.
  *
  * Every plan also has a fair-use limit of questions a day. It keeps a leaked license key or a
  * runaway script from using up a month's questions at once, and it is what bounds Unlimited,
- * which has no monthly limit. Basic checks (no web search) are open on every plan, up to a
- * fair-use limit of their own.
+ * which has no monthly limit.
+ *
+ * Prices are set for the worst case, not the usual one: every question of the plan used, and
+ * each AI answering with the most expensive model the server offers and the longest answer it
+ * allows, every search billed. Even then a plan leaves a profit after the payment provider's
+ * fees. So the server offers only models whose cost has a known ceiling, and a model is added
+ * only after the prices are checked against it.
  *
  * The free trial is per person: 14 days from its own start, with one question asked of every AI
  * with its standard model. Basic checks and the choice of models come with the plans.
@@ -28,16 +34,16 @@ export interface PlanTerms {
   /** The price of a month, in the pricing's currency. */
   readonly monthlyPrice: number;
   /**
-   * Full-check questions a month, or `null` for no monthly limit. Quotas renew at the start of
-   * each calendar month (UTC).
+   * Questions a month, for full and basic checks alike, or `null` for no monthly limit. Quotas
+   * renew at the start of each calendar month (UTC).
    */
-  readonly fullCheckQuestions: number | null;
+  readonly monthlyQuestions: number | null;
   /**
-   * Full-check questions a subscriber may ask in a UTC day: the fair-use limit. It keeps a leaked
-   * license key or a runaway script from using up the month's questions at once, and it bounds a
-   * plan with no monthly limit.
+   * Questions a subscriber may ask in a UTC day: the fair-use limit. It keeps a leaked license
+   * key or a runaway script from using up the month's questions at once, and it bounds a plan
+   * with no monthly limit.
    */
-  readonly fullCheckQuestionsPerDay: number;
+  readonly dailyQuestions: number;
   /** How many sites a subscriber can follow, or `null` for no limit. */
   readonly sites: number | null;
   /** How long results are kept, in months. */
@@ -53,8 +59,8 @@ export interface PlanTerms {
 export interface TrialTerms {
   /** How many days the free trial lasts. */
   readonly days: number;
-  /** Full-check questions for the whole trial, given once per person and payment method. */
-  readonly fullCheckQuestions: number;
+  /** Questions for the whole trial, given once per person and payment method. */
+  readonly questions: number;
   /** Whether the trial includes basic checks. By default they come with the plans. */
   readonly basicChecks: boolean;
   /**
@@ -69,8 +75,6 @@ export interface PricingTerms {
   readonly currency: string;
   readonly plans: Readonly<Record<PlanId, PlanTerms>>;
   readonly trial: TrialTerms;
-  /** Basic-check questions each subscriber may use a day: the fair-use limit. */
-  readonly basicQuestionsPerDay: number;
   /** Whether an answer reused from the last 24 hours counts against the quota. */
   readonly cachedAnswersCount: boolean;
 }
@@ -88,9 +92,9 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
   plans: {
     starter: {
       id: 'starter',
-      monthlyPrice: 5,
-      fullCheckQuestions: 25,
-      fullCheckQuestionsPerDay: 100,
+      monthlyPrice: 10,
+      monthlyQuestions: 25,
+      dailyQuestions: 100,
       sites: 1,
       historyMonths: 1,
       weeklyTracking: false,
@@ -99,9 +103,9 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
     },
     pro: {
       id: 'pro',
-      monthlyPrice: 14,
-      fullCheckQuestions: 75,
-      fullCheckQuestionsPerDay: 100,
+      monthlyPrice: 29,
+      monthlyQuestions: 75,
+      dailyQuestions: 100,
       sites: 3,
       historyMonths: 3,
       weeklyTracking: false,
@@ -110,9 +114,9 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
     },
     agency: {
       id: 'agency',
-      monthlyPrice: 29,
-      fullCheckQuestions: 200,
-      fullCheckQuestionsPerDay: 100,
+      monthlyPrice: 75,
+      monthlyQuestions: 200,
+      dailyQuestions: 100,
       sites: 10,
       historyMonths: 12,
       weeklyTracking: true,
@@ -121,9 +125,9 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
     },
     unlimited: {
       id: 'unlimited',
-      monthlyPrice: 199,
-      fullCheckQuestions: null,
-      fullCheckQuestionsPerDay: 100,
+      monthlyPrice: 1149,
+      monthlyQuestions: null,
+      dailyQuestions: 100,
       sites: null,
       historyMonths: 24,
       weeklyTracking: true,
@@ -131,8 +135,7 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
       whenQuotaRunsOut: [],
     },
   },
-  trial: { days: 14, fullCheckQuestions: 1, basicChecks: false, modelChoice: false },
-  basicQuestionsPerDay: 50,
+  trial: { days: 14, questions: 1, basicChecks: false, modelChoice: false },
   cachedAnswersCount: false,
 });
 
@@ -177,8 +180,8 @@ function planWith(base: PlanTerms, changes: unknown, where: string): PlanTerms {
     changes,
     [
       'monthlyPrice',
-      'fullCheckQuestions',
-      'fullCheckQuestionsPerDay',
+      'monthlyQuestions',
+      'dailyQuestions',
       'sites',
       'historyMonths',
       'weeklyTracking',
@@ -206,12 +209,8 @@ function planWith(base: PlanTerms, changes: unknown, where: string): PlanTerms {
   return {
     id: base.id,
     monthlyPrice: typeof price === 'number' ? price : base.monthlyPrice,
-    fullCheckQuestions: pick('fullCheckQuestions', limitOrNone, base.fullCheckQuestions),
-    fullCheckQuestionsPerDay: pick(
-      'fullCheckQuestionsPerDay',
-      count,
-      base.fullCheckQuestionsPerDay,
-    ),
+    monthlyQuestions: pick('monthlyQuestions', limitOrNone, base.monthlyQuestions),
+    dailyQuestions: pick('dailyQuestions', count, base.dailyQuestions),
     sites: pick('sites', limitOrNone, base.sites),
     historyMonths: pick('historyMonths', count, base.historyMonths),
     weeklyTracking: pick('weeklyTracking', flag, base.weeklyTracking),
@@ -221,7 +220,7 @@ function planWith(base: PlanTerms, changes: unknown, where: string): PlanTerms {
 }
 
 /**
- * The pricing with a server's overrides applied, such as `{"trial": {"fullCheckQuestions": 2}}`.
+ * The pricing with a server's overrides applied, such as `{"trial": {"questions": 2}}`.
  * Anything left out keeps its default. Throws `PricingError` naming the first wrong setting.
  */
 export function resolvePricing(
@@ -229,11 +228,7 @@ export function resolvePricing(
   base: PricingTerms = DEFAULT_PRICING,
 ): PricingTerms {
   if (!isObject(overrides)) throw new PricingError('The pricing settings must be a JSON object.');
-  only(
-    overrides,
-    ['currency', 'plans', 'trial', 'basicQuestionsPerDay', 'cachedAnswersCount'],
-    'pricing',
-  );
+  only(overrides, ['currency', 'plans', 'trial', 'cachedAnswersCount'], 'pricing');
   const plans = overrides['plans'];
   if (plans !== undefined) {
     if (!isObject(plans)) throw new PricingError('pricing.plans must be an object.');
@@ -242,7 +237,7 @@ export function resolvePricing(
   const trial = overrides['trial'];
   if (trial !== undefined) {
     if (!isObject(trial)) throw new PricingError('pricing.trial must be an object.');
-    only(trial, ['days', 'fullCheckQuestions', 'basicChecks', 'modelChoice'], 'pricing.trial');
+    only(trial, ['days', 'questions', 'basicChecks', 'modelChoice'], 'pricing.trial');
   }
   const currency = overrides['currency'];
   if (currency !== undefined && (typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency))) {
@@ -271,14 +266,10 @@ export function resolvePricing(
     },
     trial: {
       days: trialSetting('days', count, base.trial.days),
-      fullCheckQuestions: trialSetting('fullCheckQuestions', count, base.trial.fullCheckQuestions),
+      questions: trialSetting('questions', count, base.trial.questions),
       basicChecks: trialSetting('basicChecks', flag, base.trial.basicChecks),
       modelChoice: trialSetting('modelChoice', flag, base.trial.modelChoice),
     },
-    basicQuestionsPerDay:
-      overrides['basicQuestionsPerDay'] === undefined
-        ? base.basicQuestionsPerDay
-        : count(overrides['basicQuestionsPerDay'], 'pricing.basicQuestionsPerDay'),
     cachedAnswersCount:
       overrides['cachedAnswersCount'] === undefined
         ? base.cachedAnswersCount

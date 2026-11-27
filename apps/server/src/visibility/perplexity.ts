@@ -20,6 +20,11 @@ import type {
 export const PERPLEXITY_API = 'https://api.perplexity.ai';
 
 /** Models offered by default, cheapest first: the first is the one chosen by default. */
+/**
+ * The models that can be offered, cheapest first; the first is each check's standard model. The
+ * plans are priced for the worst case of these, so no other model is offered until its cost is
+ * checked against the plans.
+ */
 export const PERPLEXITY_MODELS: readonly string[] = ['sonar', 'sonar-pro'];
 
 export interface PerplexityOptions {

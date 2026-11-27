@@ -644,8 +644,6 @@ const messages = {
     'You have {remaining, plural, one {# question} other {# questions}} left this month.',
   'visibility.quota.remaining.trial':
     'You have {remaining, plural, one {# question} other {# questions}} left in your free trial.',
-  'visibility.quota.remaining.today':
-    'You have {remaining, plural, one {# basic question} other {# basic questions}} left today.',
   'visibility.quota.not-enough':
     'That’s more than you have left, so the check can’t start. You can:',
   'visibility.quota.trial-ended': 'Your free trial has ended. Choose a plan to keep checking:',

@@ -643,8 +643,6 @@ export const de: CoreCatalog = {
     'Sie haben diesen Monat noch {remaining, plural, one {# Frage} other {# Fragen}}.',
   'visibility.quota.remaining.trial':
     'Sie haben in Ihrem kostenlosen Test noch {remaining, plural, one {# Frage} other {# Fragen}}.',
-  'visibility.quota.remaining.today':
-    'Sie haben heute noch {remaining, plural, one {# einfache Frage} other {# einfache Fragen}}.',
   'visibility.quota.not-enough':
     'Das ist mehr, als Ihnen bleibt, daher kann die Prüfung nicht starten. Sie können:',
   'visibility.quota.trial-ended':

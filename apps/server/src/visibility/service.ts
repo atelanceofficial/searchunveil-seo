@@ -455,7 +455,7 @@ export class VisibilityService {
     const today = dayPeriod(now);
     const limit = (scope: DailyLimitScope): DailyLimit => ({ scope, renews: today.end });
     if (totals.calls + calls > this.#limits.globalDailyCalls) return limit('server');
-    const trial = estimate.trial && estimate.level === 'full' && estimate.counted > 0;
+    const trial = estimate.trial && estimate.counted > 0;
     if (trial && totals.trial + estimate.counted > this.#limits.trialDailyQuestions) {
       return limit('trial');
     }
@@ -550,9 +550,7 @@ export class VisibilityService {
       calls: Math.max(0, estimate.calls - cachedCalls),
       ...(quota.daily === null ? {} : { dailyQuestions: quota.daily.limit }),
       globalDailyCalls: this.#limits.globalDailyCalls,
-      ...(estimate.trial && input.level === 'full'
-        ? { trialDailyQuestions: this.#limits.trialDailyQuestions }
-        : {}),
+      ...(estimate.trial ? { trialDailyQuestions: this.#limits.trialDailyQuestions } : {}),
     };
     const reserved = await this.#store.reserve(reservation);
     if (!reserved.ok) {

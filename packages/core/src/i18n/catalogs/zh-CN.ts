@@ -525,7 +525,6 @@ export const zhCN: CoreCatalog = {
   'visibility.quota.cached': '另有 {cached} 个问题已在过去 24 小时内由所有 AI 回答，不计入额度。',
   'visibility.quota.remaining': '本月您还剩 {remaining} 个问题。',
   'visibility.quota.remaining.trial': '您的免费试用还剩 {remaining} 个问题。',
-  'visibility.quota.remaining.today': '今天您还剩 {remaining} 个基础问题。',
   'visibility.quota.not-enough': '这超过了您的剩余额度，因此检查无法开始。您可以：',
   'visibility.quota.trial-ended': '您的免费试用已结束。请选择套餐以继续检查：',
   'visibility.quota.option.questions': '最多提问 {count} 个问题',

@@ -21,7 +21,7 @@ import { FileStore } from './store.ts';
  * never in the browser, the skill or the repository.
  *
  *   PERPLEXITY_API_KEY                  turns on Perplexity (the only provider so far)
- *   PERPLEXITY_MODELS                   models offered, cheapest first (sonar,sonar-pro)
+ *   PERPLEXITY_MODELS                   models offered, cheapest first: sonar, sonar-pro or both
  *   OPENAI_API_KEY, ANTHROPIC_API_KEY,
  *   GEMINI_API_KEY                      reserved for the next providers; not used yet
  *   AI_CALLS_DISABLED=1                 the emergency switch: no AI service is called
@@ -74,9 +74,17 @@ export async function visibilityFromEnv(
   const levels: Record<string, readonly CheckLevel[]> = {};
   const perplexityKey = env['PERPLEXITY_API_KEY']?.trim() ?? '';
   if (perplexityKey !== '') {
+    const models = list(env['PERPLEXITY_MODELS']) ?? PERPLEXITY_MODELS;
+    // The plans are priced for the worst case of the models below: no other can be offered.
+    const unpriced = models.filter((model) => !PERPLEXITY_MODELS.includes(model));
+    if (unpriced.length > 0) {
+      throw new Error(
+        `PERPLEXITY_MODELS: ${unpriced.join(', ')} can't be offered. The plans are priced for the worst case of ${PERPLEXITY_MODELS.join(' and ')}; another model needs its cost checked against the plans first.`,
+      );
+    }
     const perplexity = new PerplexityProvider({
       apiKey: perplexityKey,
-      models: list(env['PERPLEXITY_MODELS']) ?? PERPLEXITY_MODELS,
+      models,
       ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
     });
     providers.push(perplexity);
@@ -84,7 +92,7 @@ export async function visibilityFromEnv(
   }
   if ((env['VISIBILITY_SUBSCRIBER_DAILY_CALLS'] ?? '').trim() !== '') {
     notes.push(
-      'VISIBILITY_SUBSCRIBER_DAILY_CALLS is no longer used: each plan sets its fair-use limit of questions a day in the pricing (fullCheckQuestionsPerDay).',
+      'VISIBILITY_SUBSCRIBER_DAILY_CALLS is no longer used: each plan sets its fair-use limit of questions a day in the pricing (dailyQuestions).',
     );
   }
   for (const name of NEXT_PROVIDERS) {

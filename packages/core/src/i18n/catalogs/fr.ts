@@ -650,8 +650,6 @@ export const fr: CoreCatalog = {
     'Il vous reste {remaining, plural, one {# question} other {# questions}} ce mois-ci.',
   'visibility.quota.remaining.trial':
     'Il vous reste {remaining, plural, one {# question} other {# questions}} dans votre essai gratuit.',
-  'visibility.quota.remaining.today':
-    'Il vous reste {remaining, plural, one {# question de base} other {# questions de base}} aujourd’hui.',
   'visibility.quota.not-enough':
     'C’est plus que ce qu’il vous reste, la vérification ne peut donc pas commencer. Vous pouvez\u00A0:',
   'visibility.quota.trial-ended':

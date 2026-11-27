@@ -96,7 +96,7 @@ SearchUnveil is planned as four monthly plans, with a 14-day free trial for each
 
 | | Starter | Pro | Agency | Unlimited |
 | :--- | :--- | :--- | :--- | :--- |
-| Price a month | $5 | $14 | $29 | $199 |
+| Price a month | $10 | $29 | $75 | $1,149 |
 | AI visibility questions a month | 25 | 75 | 200 | No monthly limit, up to 100 a day |
 | Choose the model for each AI | Yes | Yes | Yes | Yes |
 | Sites followed | 1 | 3 | 10 | No limit |
@@ -106,7 +106,7 @@ SearchUnveil is planned as four monthly plans, with a 14-day free trial for each
 
 - **A question** counts once, however many AIs it is asked of. One question asked of ChatGPT, Claude, Gemini and Perplexity is one question, and each AI answers it with one model. Each repeat counts as another question: 10 questions asked twice are 20.
 - **Fair use:** every plan can ask up to 100 questions a day. This keeps a leaked license key or a runaway script from using up a month's questions at once. On Unlimited, it is the only limit.
-- **Full checks** search the web and check the sources, and count against the monthly questions. **Basic checks** answer without web search, and are open on every plan up to 50 questions a day.
+- **Full checks** search the web and check the sources. **Basic checks** answer without web search. Both use the plan's questions.
 - **Models:** on every plan, you choose the model each AI answers with.
 - **The free trial** lasts 14 days from the day you start it. Page reviews and Search Console analysis are unlimited during the trial. The AI visibility check includes one free question, asked of every AI with its standard model. Models can't be chosen during the trial, and basic checks come with the plans.
 - **One trial per person.** The free trial is given once per person and payment method, and not again to another account of the same person.
