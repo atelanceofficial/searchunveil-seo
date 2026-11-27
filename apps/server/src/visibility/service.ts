@@ -4,7 +4,7 @@ import {
   CHECK_LEVELS,
   createVisibilityRecord,
   dayPeriod,
-  estimateQueries,
+  estimateQuestions,
   normalizePlan,
   quotaFor,
   quotaNotice,
@@ -19,7 +19,7 @@ import {
   type CheckLevel,
   type CoreMessage,
   type PricingTerms,
-  type QueryEstimate,
+  type QuestionEstimate,
   type Quota,
   type QuotaPeriod,
   type Subscription,
@@ -31,10 +31,12 @@ import type { Reservation, Subscriber, VisibilityStore } from './store.ts';
 
 /**
  * AI visibility checks on SearchUnveil's own server: the server's keys ask the AI services, and
- * each subscriber's plan sets how many queries they may use. A check runs only for a valid
- * license key, only within the quota, and only after the client agreed to the number of queries
- * it uses. Queries are set aside before any AI service is called, so two checks at once can't
- * overspend, and what a check did not use is given back.
+ * each subscriber's plan sets how many questions they may use. A question counts once however
+ * many AIs it is asked of; each repeat is another question. A check runs only for a valid license
+ * key, only within the quota, and only after the client agreed to the number of questions it
+ * uses. Questions are set aside before any AI service is called, so two checks at once can't
+ * overspend, and what a check did not use is given back. Free trials together have a daily
+ * budget of questions, a ceiling on what they can cost.
  */
 
 export interface VisibilityLimits {
@@ -42,8 +44,10 @@ export interface VisibilityLimits {
   readonly subscriberDailyCalls: number;
   /** Calls to the AI services the whole server may make in a UTC day: a ceiling on spending. */
   readonly globalDailyCalls: number;
-  /** The most queries one check may make. */
-  readonly maxQueriesPerCheck: number;
+  /** The most calls to the AI services one check may make: questions × AIs × repeats. */
+  readonly maxCallsPerCheck: number;
+  /** Free-trial questions all trials together may use in a UTC day. */
+  readonly trialDailyQuestions: number;
   /** How many calls a check makes at once. */
   readonly concurrency: number;
 }
@@ -51,11 +55,12 @@ export interface VisibilityLimits {
 export const DEFAULT_VISIBILITY_LIMITS: VisibilityLimits = Object.freeze({
   subscriberDailyCalls: 300,
   globalDailyCalls: 2000,
-  maxQueriesPerCheck: 100,
+  maxCallsPerCheck: 100,
+  trialDailyQuestions: 100,
   concurrency: 4,
 });
 
-/** Questions are asked once unless the plan says otherwise: each repeat is another query. */
+/** Questions are asked once unless the plan says otherwise: each repeat is another question. */
 export const DEFAULT_REPEATS = 1;
 
 export interface VisibilityServiceOptions {
@@ -110,7 +115,7 @@ export interface QuotaReport {
 
 export interface EstimateResult {
   readonly plan: VisibilityPlan;
-  readonly estimate: QueryEstimate;
+  readonly estimate: QuestionEstimate;
   /** What to show before the check, as messages to translate. */
   readonly notice: readonly CoreMessage[];
   readonly paused: boolean;
@@ -119,7 +124,7 @@ export interface EstimateResult {
 export interface CheckResult {
   /** The check, to keep and report on: the server keeps no copy. */
   readonly record: VisibilityRecord;
-  /** Queries the check counted against the quota. */
+  /** Questions the check counted against the quota. */
   readonly counted: number;
   readonly remaining: number;
 }
@@ -127,7 +132,7 @@ export interface CheckResult {
 interface CheckInput {
   readonly plan: VisibilityPlan;
   readonly level: CheckLevel;
-  readonly agreedQueries: number | null;
+  readonly agreedQuestions: number | null;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -287,38 +292,53 @@ export class VisibilityService {
     if (unsupported.length > 0) {
       throw new VisibilityError(400, 'level-unavailable', { engines: unsupported });
     }
-    const agreed = body['agreedQueries'];
+    const agreed = body['agreedQuestions'];
     return {
       plan,
       level: checkLevel,
-      agreedQueries:
+      agreedQuestions:
         typeof agreed === 'number' && Number.isInteger(agreed) && agreed >= 0 ? agreed : null,
     };
   }
 
-  /** How many of a plan's answers the cache holds now. */
-  async #cached(plan: VisibilityPlan, level: CheckLevel, now: Date): Promise<number> {
+  /**
+   * What the cache holds for a plan now: the questions every chosen AI has answered, which need
+   * no call at all, and the single answers, each a call not made.
+   */
+  async #cached(
+    plan: VisibilityPlan,
+    level: CheckLevel,
+    now: Date,
+  ): Promise<{ questions: number; calls: number }> {
     const models = new Map(this.#provider.engines.map((engine) => [engine.id, engine.model]));
-    let found = 0;
+    const missing = new Set<string>();
+    let calls = 0;
     for (const request of requestsOf(plan)) {
       const key = answerCacheKey({ ...request, model: models.get(request.engine), level });
-      if ((await this.#cache.get(key, now)) !== null) found++;
+      if ((await this.#cache.get(key, now)) === null) {
+        missing.add(JSON.stringify([request.question, request.attempt]));
+      } else calls++;
     }
-    return found;
+    const questions = plan.questions.length * plan.repeats;
+    return { questions: plan.engines.length === 0 ? 0 : questions - missing.size, calls };
   }
 
   async #estimate(
     subscriber: Subscriber,
     input: CheckInput,
-  ): Promise<{ quota: Quota; estimate: QueryEstimate }> {
+  ): Promise<{ quota: Quota; estimate: QuestionEstimate; cachedCalls: number }> {
     const now = this.#now();
     const quota = quotaFor(subscriber.subscription, input.level, this.#pricing, now);
     const used = await this.#store.used(subscriber.id, quota.period.id);
     const cached = await this.#cached(input.plan, input.level, now);
-    return { quota, estimate: estimateQueries(input.plan, quota, used, this.#pricing, cached) };
+    return {
+      quota,
+      estimate: estimateQuestions(input.plan, quota, used, this.#pricing, cached.questions),
+      cachedCalls: cached.calls,
+    };
   }
 
-  /** How many queries a check would use, how many are left, and what to show before it. */
+  /** How many questions a check would use, how many are left, and what to show before it. */
   async estimate(
     subscriber: Subscriber,
     body: Readonly<Record<string, unknown>>,
@@ -330,9 +350,10 @@ export class VisibilityService {
 
   /**
    * Runs a check. It starts only when the emergency switch is off, the quota is enough, the
-   * check is within the size limit, the client agreed to at least the queries it counts, and the
-   * daily limits allow its calls. Failed calls are not counted; answers reused from the last 24
-   * hours are counted only when the pricing says so.
+   * check is within the size limit, the client agreed to at least the questions it counts, and
+   * the daily limits allow its calls. A question counts when some AI answered it; a question no
+   * AI answered is not counted, and one answered only from the last 24 hours is counted only when
+   * the pricing says so.
    */
   async check(
     subscriber: Subscriber,
@@ -341,18 +362,18 @@ export class VisibilityService {
   ): Promise<CheckResult> {
     if (this.#paused()) throw new VisibilityError(503, 'paused');
     const input = this.#input(body);
-    const { quota, estimate } = await this.#estimate(subscriber, input);
+    const { quota, estimate, cachedCalls } = await this.#estimate(subscriber, input);
     const notice = quotaNotice(estimate);
     if (!estimate.enough) {
       throw new VisibilityError(402, estimate.open ? 'quota' : 'trial-ended', { estimate, notice });
     }
-    if (estimate.queries > this.#limits.maxQueriesPerCheck) {
+    if (estimate.calls > this.#limits.maxCallsPerCheck) {
       throw new VisibilityError(400, 'check-too-large', {
-        max: this.#limits.maxQueriesPerCheck,
+        max: this.#limits.maxCallsPerCheck,
         estimate,
       });
     }
-    if (input.agreedQueries === null || input.agreedQueries < estimate.counted) {
+    if (input.agreedQuestions === null || input.agreedQuestions < estimate.counted) {
       throw new VisibilityError(409, 'agreement-needed', { estimate, notice });
     }
 
@@ -360,11 +381,14 @@ export class VisibilityService {
       subscriberId: subscriber.id,
       periodId: quota.period.id,
       limit: quota.limit,
-      queries: estimate.counted,
+      questions: estimate.counted,
       day: dayPeriod(this.#now()).id,
-      calls: estimate.queries - estimate.cached,
+      calls: Math.max(0, estimate.calls - cachedCalls),
       subscriberDailyCalls: this.#limits.subscriberDailyCalls,
       globalDailyCalls: this.#limits.globalDailyCalls,
+      ...(estimate.trial && input.level === 'full'
+        ? { trialDailyQuestions: this.#limits.trialDailyQuestions }
+        : {}),
     };
     const reserved = await this.#store.reserve(reservation);
     if (!reserved.ok) {
@@ -372,7 +396,12 @@ export class VisibilityService {
         throw new VisibilityError(402, 'quota', { estimate, notice });
       }
       throw new VisibilityError(429, 'daily-limit', {
-        scope: reserved.reason === 'global-daily' ? 'server' : 'subscriber',
+        scope:
+          reserved.reason === 'global-daily'
+            ? 'server'
+            : reserved.reason === 'trial-daily'
+              ? 'trial'
+              : 'subscriber',
       });
     }
 
@@ -408,18 +437,20 @@ export class VisibilityService {
         throw new VisibilityError(500, 'internal-error');
       }
       const answers = outcome.record.answers;
-      const reused = answers.filter(({ answer }) => answer.ok && answer.cachedAt !== undefined);
-      const fresh = answers.filter(({ answer }) => answer.ok && answer.cachedAt === undefined);
-      const counted = Math.min(
-        fresh.length + (this.#pricing.cachedAnswersCount ? reused.length : 0),
-        reservation.queries,
-      );
+      // A question counts once, however many AIs answered it: by its place and its attempt.
+      const answered = new Set<string>();
+      for (const { question, attempt, answer } of answers) {
+        if (!answer.ok) continue;
+        if (answer.cachedAt !== undefined && !this.#pricing.cachedAnswersCount) continue;
+        answered.add(JSON.stringify([question, attempt]));
+      }
+      const counted = Math.min(answered.size, reservation.questions);
       const spend = answers.reduce(
         (total, { answer }) =>
           total + (answer.ok && answer.cachedAt !== undefined ? 0 : (answer.cost ?? 0)),
         0,
       );
-      await this.#store.settle(reservation, { queries: counted, calls });
+      await this.#store.settle(reservation, { questions: counted, calls });
       await this.#store.addSpend(reservation.day, spend);
       const used = await this.#store.used(subscriber.id, quota.period.id);
       return {
@@ -428,7 +459,7 @@ export class VisibilityService {
         remaining: Math.max(0, quota.limit - used),
       };
     } catch (error) {
-      await this.#store.settle(reservation, { queries: 0, calls });
+      await this.#store.settle(reservation, { questions: 0, calls });
       throw error;
     }
   }

@@ -5,10 +5,11 @@ import { normalizePlan, type VisibilityPlan } from './plan.ts';
 
 /**
  * Quotas for checks that run on SearchUnveil's own server. People pay a subscription, not a
- * fee per query, so what they see before a check is how many queries it uses and how many they
- * have left, and the check does not start when that is not enough.
+ * fee per question, so what they see before a check is how many questions it uses and how many
+ * they have left, and the check does not start when that is not enough.
  *
- * A query is one question asked of one AI once: 10 questions × 4 AIs × 1 repeat is 40 queries.
+ * A question counts once, however many AIs it is asked of: 10 questions asked of 4 AIs are 10
+ * questions. Each repeat is another question: 10 questions asked twice are 20.
  */
 
 /**
@@ -61,7 +62,7 @@ export interface Quota {
   readonly subscription: Subscription;
   readonly level: CheckLevel;
   readonly period: QuotaPeriod;
-  /** Queries allowed in the period. */
+  /** Questions allowed in the period. */
   readonly limit: number;
   /** Whether checks can run at all: `false` once the free trial has ended. */
   readonly open: boolean;
@@ -88,7 +89,7 @@ export function quotaFor(
       subscription,
       level,
       period: dayPeriod(now),
-      limit: pricing.basicQueriesPerDay,
+      limit: pricing.basicQuestionsPerDay,
       open,
       trialEnds,
     };
@@ -98,7 +99,7 @@ export function quotaFor(
       subscription,
       level,
       period: trial,
-      limit: pricing.trial.fullCheckQueries,
+      limit: pricing.trial.fullCheckQuestions,
       open,
       trialEnds,
     };
@@ -107,32 +108,33 @@ export function quotaFor(
     subscription,
     level,
     period: monthPeriod(now),
-    limit: subscription.kind === 'plan' ? pricing.plans[subscription.plan].fullCheckQueries : 0,
+    limit: subscription.kind === 'plan' ? pricing.plans[subscription.plan].fullCheckQuestions : 0,
     open,
     trialEnds,
   };
 }
 
-/** A way to make a check fit the quota, or to get more queries. */
+/** A way to make a check fit the quota, or to get more questions. */
 export type QuotaOption =
   | { readonly kind: 'fewer-questions'; readonly questions: number }
-  | { readonly kind: 'fewer-engines'; readonly engines: number }
   | { readonly kind: 'fewer-repeats'; readonly repeats: number }
-  | { readonly kind: 'upgrade'; readonly plan: PlanId; readonly queries: number }
+  | { readonly kind: 'upgrade'; readonly plan: PlanId; readonly questions: number }
   | { readonly kind: 'extra-pack' }
   | { readonly kind: 'wait'; readonly until: string };
 
-export interface QueryEstimate {
+export interface QuestionEstimate {
   readonly level: CheckLevel;
-  /** Queries the check makes: questions × engines × repeats. */
-  readonly queries: number;
-  /** Of those, how many are answered from the last 24 hours. */
+  /** Questions the check asks: questions × repeats, each of every chosen AI. */
+  readonly questions: number;
+  /** Calls to the AI services it may make: questions × AIs × repeats. */
+  readonly calls: number;
+  /** Of the questions, how many every chosen AI has answered in the last 24 hours. */
   readonly cached: number;
-  /** Queries that count against the quota. */
+  /** Questions that count against the quota. */
   readonly counted: number;
   readonly limit: number;
   readonly used: number;
-  /** Queries left before the check. */
+  /** Questions left before the check. */
   readonly remaining: number;
   /** When the quota renews; `null` on the free trial, whose quota does not renew. */
   readonly renews: string | null;
@@ -141,47 +143,41 @@ export interface QueryEstimate {
   readonly trial: boolean;
   /** `false` once the free trial has ended. */
   readonly open: boolean;
-  /** Whether the check may start: open, and the counted queries fit in what is left. */
+  /** Whether the check may start: open, and the counted questions fit in what is left. */
   readonly enough: boolean;
-  /** When it may not: the ways to make it fit, or to get more queries. */
+  /** When it may not: the ways to make it fit, or to get more questions. */
   readonly options: readonly QuotaOption[];
 }
 
 /**
- * How many queries a check uses and whether the quota allows it. `used` is what was already
- * counted in the quota's period; `cached` is how many of the check's answers can come from the
- * last 24 hours, which count only when the pricing says so.
+ * How many questions a check uses and whether the quota allows it. `used` is what was already
+ * counted in the quota's period; `cached` is how many of the check's questions every chosen AI
+ * answered in the last 24 hours, which count only when the pricing says so.
  */
-export function estimateQueries(
+export function estimateQuestions(
   input: VisibilityPlan,
   quota: Quota,
   used: number,
   pricing: PricingTerms,
   cached = 0,
-): QueryEstimate {
+): QuestionEstimate {
   const plan = normalizePlan(input);
-  const questions = plan.questions.length;
-  const engines = plan.engines.length;
   const repeats = plan.repeats;
-  const queries = questions * engines * repeats;
-  const reused = Math.min(Math.max(0, Math.trunc(cached)), queries);
-  const counted = pricing.cachedAnswersCount ? queries : queries - reused;
+  const questions = plan.questions.length * repeats;
+  const reused = Math.min(Math.max(0, Math.trunc(cached)), questions);
+  const counted = pricing.cachedAnswersCount ? questions : questions - reused;
   const remaining = Math.max(0, quota.limit - used);
   const enough = quota.open && counted <= remaining;
   const trial = quota.subscription.kind === 'trial';
 
   const options: QuotaOption[] = [];
   if (!enough && quota.open && remaining > 0) {
-    const fit = (others: number) => (others === 0 ? 0 : Math.floor(remaining / others));
-    const fewerQuestions = fit(engines * repeats);
-    if (fewerQuestions >= 1 && fewerQuestions < questions) {
+    const fewerQuestions = repeats === 0 ? 0 : Math.floor(remaining / repeats);
+    if (fewerQuestions >= 1 && fewerQuestions < plan.questions.length) {
       options.push({ kind: 'fewer-questions', questions: fewerQuestions });
     }
-    const fewerEngines = fit(questions * repeats);
-    if (fewerEngines >= 1 && fewerEngines < engines) {
-      options.push({ kind: 'fewer-engines', engines: fewerEngines });
-    }
-    const fewerRepeats = fit(questions * engines);
+    const fewerRepeats =
+      plan.questions.length === 0 ? 0 : Math.floor(remaining / plan.questions.length);
     if (fewerRepeats >= 1 && fewerRepeats < repeats) {
       options.push({ kind: 'fewer-repeats', repeats: fewerRepeats });
     }
@@ -193,11 +189,11 @@ export function estimateQueries(
         : PLAN_IDS;
     for (const offer of offers) {
       if (offer === 'extra-pack') options.push({ kind: 'extra-pack' });
-      else if (pricing.plans[offer].fullCheckQueries >= counted || !quota.open) {
+      else if (pricing.plans[offer].fullCheckQuestions >= counted || trial) {
         options.push({
           kind: 'upgrade',
           plan: offer,
-          queries: pricing.plans[offer].fullCheckQueries,
+          questions: pricing.plans[offer].fullCheckQuestions,
         });
       }
     }
@@ -207,7 +203,8 @@ export function estimateQueries(
 
   return {
     level: quota.level,
-    queries,
+    questions,
+    calls: questions * plan.engines.length,
     cached: reused,
     counted,
     limit: quota.limit,
@@ -226,14 +223,12 @@ function optionMessage(option: QuotaOption): CoreMessage {
   switch (option.kind) {
     case 'fewer-questions':
       return message('visibility.quota.option.questions', { count: option.questions });
-    case 'fewer-engines':
-      return message('visibility.quota.option.engines', { count: option.engines });
     case 'fewer-repeats':
       return message('visibility.quota.option.repeats', { count: option.repeats });
     case 'upgrade':
       return message('visibility.quota.option.upgrade', {
         plan: option.plan,
-        queries: option.queries,
+        questions: option.questions,
       });
     case 'extra-pack':
       return message('visibility.quota.option.extra-pack');
@@ -243,11 +238,12 @@ function optionMessage(option: QuotaOption): CoreMessage {
 }
 
 /**
- * What the person reads before a check on SearchUnveil's server, in order: how many queries it
- * uses and how many are left, then the question; or, when the quota is not enough, why it can't
- * start and the ways to make it fit. A basic check first says that it does not search the web.
+ * What the person reads before a check on SearchUnveil's server, in order: how many questions
+ * it uses and how many are left, then the question; or, when the quota is not enough, why it
+ * can't start and the ways to make it fit. A basic check first says that it does not search the
+ * web; a check on the free trial says that its free question is given once.
  */
-export function quotaNotice(estimate: QueryEstimate): CoreMessage[] {
+export function quotaNotice(estimate: QuestionEstimate): CoreMessage[] {
   const messages: CoreMessage[] =
     estimate.level === 'basic' ? [message('visibility.level.basic')] : [];
   if (!estimate.open) {
@@ -257,10 +253,10 @@ export function quotaNotice(estimate: QueryEstimate): CoreMessage[] {
       ...estimate.options.map(optionMessage),
     ];
   }
-  messages.push(message('visibility.quota.uses', { queries: estimate.counted }));
-  if (estimate.counted < estimate.queries) {
+  messages.push(message('visibility.quota.uses', { questions: estimate.counted }));
+  if (estimate.counted < estimate.questions) {
     messages.push(
-      message('visibility.quota.cached', { cached: estimate.queries - estimate.counted }),
+      message('visibility.quota.cached', { cached: estimate.questions - estimate.counted }),
     );
   }
   const remaining =
@@ -270,6 +266,7 @@ export function quotaNotice(estimate: QueryEstimate): CoreMessage[] {
         ? 'visibility.quota.remaining.trial'
         : 'visibility.quota.remaining';
   messages.push(message(remaining, { remaining: estimate.remaining }));
+  if (estimate.trial && estimate.level === 'full') messages.push(message('visibility.trial.once'));
   if (estimate.enough) return [...messages, message('visibility.cost.confirm')];
   return [
     ...messages,

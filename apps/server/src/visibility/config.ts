@@ -29,7 +29,8 @@ import { FileStore } from './store.ts';
  *   PRICING_FILE                        a JSON file of plan, trial and quota overrides
  *   VISIBILITY_GLOBAL_DAILY_CALLS       calls the server may make a day (2000)
  *   VISIBILITY_SUBSCRIBER_DAILY_CALLS   calls one subscriber may cause a day (300)
- *   VISIBILITY_MAX_QUERIES_PER_CHECK    the largest check (100)
+ *   VISIBILITY_MAX_CALLS_PER_CHECK      the most AI calls one check may make (100)
+ *   VISIBILITY_TRIAL_DAILY_QUESTIONS    free-trial questions all trials may use a day (100)
  *   VISIBILITY_CONCURRENCY              calls a check makes at once (4)
  */
 
@@ -113,10 +114,15 @@ export async function visibilityFromEnv(
       'VISIBILITY_SUBSCRIBER_DAILY_CALLS',
       DEFAULT_VISIBILITY_LIMITS.subscriberDailyCalls,
     ),
-    maxQueriesPerCheck: whole(
+    maxCallsPerCheck: whole(
       env,
-      'VISIBILITY_MAX_QUERIES_PER_CHECK',
-      DEFAULT_VISIBILITY_LIMITS.maxQueriesPerCheck,
+      'VISIBILITY_MAX_CALLS_PER_CHECK',
+      DEFAULT_VISIBILITY_LIMITS.maxCallsPerCheck,
+    ),
+    trialDailyQuestions: whole(
+      env,
+      'VISIBILITY_TRIAL_DAILY_QUESTIONS',
+      DEFAULT_VISIBILITY_LIMITS.trialDailyQuestions,
     ),
     concurrency: whole(env, 'VISIBILITY_CONCURRENCY', DEFAULT_VISIBILITY_LIMITS.concurrency),
   };

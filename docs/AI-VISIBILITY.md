@@ -18,12 +18,12 @@ Does an AI answer cite your site, name your brand, or leave you out? This check 
 | Questions | "en iyi koşu ayakkabısı" | 1 to 50, as people would ask them. Repeated questions are dropped. |
 | Competitors | `rakip.com.tr`, Rakip | Optional, up to 5. They cost nothing: no call is made for them. |
 | AI engines | Perplexity | Chosen from what the server offers. The cheapest model of each AI is chosen by default. |
-| Repeats | 1 | 1 to 5 times per question and AI. Answers vary, so repeats turn results into rates. Each repeat is another query. |
+| Repeats | 1 | 1 to 5 times per question and AI. Answers vary, so repeats turn results into rates. Each repeat is another question. |
 | Country and language | `TR`, `tr` | Answers change with both. Ask as the site's audience would. |
 
 ## On SearchUnveil's server
 
-Checks run on SearchUnveil's own server, with its own keys for the AI services, through their official APIs only. People pay a monthly subscription. They never pay a fee per query and never need an API key.
+Checks run on SearchUnveil's own server, with its own keys for the AI services, through their official APIs only. People pay a monthly subscription. They never pay a fee per question and never need an API key.
 
 ### Two levels
 
@@ -36,40 +36,46 @@ Phase 1 offers full checks with Perplexity. Basic checks arrive with the next pr
 
 ### Plans and quotas
 
-A **query** is one question asked of one AI once. 10 questions × 4 AIs × 1 repeat is 40 queries. The plans are planned as follows, defined in one place (`packages/core/src/pricing.ts`). A server can change any of them with `PRICING_FILE`, without a change of code.
+Quotas count **questions**. A question counts once, however many AIs it is asked of: 10 questions asked of 4 AIs are 10 questions. Each repeat is another question: 10 questions asked twice are 20. The plans are planned as follows, defined in one place (`packages/core/src/pricing.ts`). A server can change any of them with `PRICING_FILE`, without a change of code.
 
 | | Starter | Pro | Agency |
 | :--- | :--- | :--- | :--- |
-| Price a month | $5 | $14 | $19 |
-| Full-check queries a month | 100 | 300 | 800 |
+| Price a month | $5 | $14 | $29 |
+| Full-check questions a month | 25 | 75 | 200 |
 | Sites followed | 1 | 3 | 10 |
 | History kept | 1 month | 3 months | 12 months |
 | Weekly tracking | No | No | Yes |
 | PDF and CSV reports | No | Yes | Yes |
-| When the quota runs out | Pro or Agency | Agency | An extra pack of queries |
+| When the quota runs out | Pro or Agency | Agency | An extra pack of questions |
 
-- **Free trial:** 14 days, with 30 full-check queries for the whole trial.
-- **Basic checks:** open on every plan, up to 200 queries a day.
+- **Free trial:** per person, 14 days from its own start. Page reviews and Search Console analysis are unlimited; the AI visibility check includes one full-check question, asked of every AI. The trial is given once per person and payment method, and not again to another account of the same person; the notice says so before the trial's check. The payment method is checked by the payment provider, planned in phase 5. No device fingerprinting is used.
+- **Daily trial budget:** all free trials together may use 100 questions a UTC day (`VISIBILITY_TRIAL_DAILY_QUESTIONS`), a ceiling on what free trials can cost. Plans are not held back by it.
+- **Basic checks:** open on every plan, up to 50 questions a day.
+- **Launch offers**, if any, are price campaigns on the plans, not longer or bigger trials.
 
 **How a quota is kept.**
 
-- **Before anything is called:** `estimateQueries` (`quota.ts`) counts the queries and compares them with what is left.
+- **Before anything is called:** `estimateQuestions` (`quota.ts`) counts the questions and compares them with what is left.
 - **When the quota is enough:** `quotaNotice` shows the count and asks the person.
-- **When it is not:** the check does not start, and nothing is called. The notice says why and offers ways to make the check fit: fewer questions, fewer AIs or fewer repeats, a bigger plan, or waiting until the quota renews.
+- **When it is not:** the check does not start, and nothing is called. The notice says why and offers ways to make the check fit: fewer questions or fewer repeats, a bigger plan, or waiting until the quota renews. Choosing fewer AIs does not help, since a question counts once.
 - **Renewal:** monthly quotas renew on the first day of each month, in UTC. The trial's quota does not renew; the trial ends.
-- **On the server:** a check's queries and calls are set aside before any AI is called, so two checks at once can't overspend. Whatever the check did not use is given back. Failed calls are not counted, and a check never counts more queries than the person agreed to.
+- **On the server:** a check's questions and calls are set aside before any AI is called, so two checks at once can't overspend. Whatever the check did not use is given back. A question counts when at least one AI answered it; a question no AI answered is not counted, and a check never counts more questions than the person agreed to.
 
 In English, the notice reads:
 
-> This check will use 40 queries. You have 60 queries left this month. Do you want to continue?
+> This check will use 10 questions. You have 15 questions left this month. Do you want to continue?
 
 In Turkish:
 
-> Bu kontrol 40 sorgu kullanacak. Bu ay 60 sorgu hakkınız kaldı. Devam etmek istiyor musunuz?
+> Bu kontrol 10 soru kullanacak. Bu ay 15 soru hakkınız kaldı. Devam etmek istiyor musunuz?
 
 When the quota is not enough:
 
-> This check will use 40 queries. You have 10 queries left this month. That's more than you have left, so the check can't start. You can: Ask 2 questions at most · Choose 1 AI at most · Move to Pro: 300 queries a month · Move to Agency: 800 queries a month · Wait until Dec 1, 2026, when your queries renew
+> This check will use 10 questions. You have 5 questions left this month. That's more than you have left, so the check can't start. You can: Ask 5 questions at most · Move to Pro: 75 questions a month · Move to Agency: 200 questions a month · Wait until Dec 1, 2026, when your questions renew
+
+On the free trial, the notice adds:
+
+> The free trial includes one question, asked of every AI. It is given once per person and payment method, and not again to another account of the same person.
 
 Every message is written in all seven languages.
 
@@ -92,8 +98,8 @@ Each subscriber has a license key, `su_…`, shown once when it is created. The 
 | :--- | :--- |
 | `GET /api/visibility/engines` | The AI engines and models offered, the levels they answer at, and the defaults. |
 | `GET /api/visibility/quota` | The subscriber's plan or trial, and for each level the limit, what is used and what is left. |
-| `POST /api/visibility/estimate` | `{plan, level?}`: the queries the check uses, how many answers come from the cache, what is left, the options and the notice as messages to translate. |
-| `POST /api/visibility/check` | `{plan, level?, agreedQueries}`: runs the check and returns its record, with the queries counted and what is left. |
+| `POST /api/visibility/estimate` | `{plan, level?}`: the questions the check uses, the calls it may make, how many questions every chosen AI answered in the cache, what is left, the options and the notice as messages to translate. |
+| `POST /api/visibility/check` | `{plan, level?, agreedQuestions}`: runs the check and returns its record, with the questions counted and what is left. |
 
 Every request needs `Authorization: Bearer <license key>`. The endpoints keep the server's other protections: JSON only, a size limit, the same-origin rule and rate limits.
 
@@ -101,7 +107,7 @@ Every request needs `Authorization: Bearer <license key>`. The endpoints keep th
 | :--- | :--- |
 | 401 | No valid license key. |
 | 402 | The quota is not enough, or the trial has ended. The body carries the estimate, its options and the notice. |
-| 409 | The client agreed to fewer queries than the check counts. |
+| 409 | The client agreed to fewer questions than the check counts. |
 | 429 | A rate limit or a daily limit was reached. |
 | 503 | The emergency switch is on, or no AI service is set up. |
 
@@ -125,14 +131,15 @@ The field names follow the types in Perplexity's official SDK, `@perplexity-ai/p
 
 - **Rate limits:** per client address (60 requests a minute, before the key is checked) and per subscriber (6 checks a minute).
 - **Daily limits on calls to the AI services:** 2,000 for the whole server and 300 per subscriber, both configurable.
-- **Largest check:** 100 queries, so that a check finishes within one request.
+- **Daily trial budget:** 100 free-trial questions a day, for all trials together, configurable.
+- **Largest check:** 100 calls (questions × AIs × repeats), so that a check finishes within one request.
 - **Emergency switch:** `AI_CALLS_DISABLED=1` stops every AI call, even during a check.
 - **Spending limits:** set in each provider's own console, as the [development guide](DEVELOPMENT.md#ai-visibility-check-on-the-server) describes.
 
 ### Privacy
 
 - **Sent to an AI service:** only the question, with the country, the language and the model. The person's site and brand are never sent: matching happens on SearchUnveil's side.
-- **Kept by the server:** subscribers (with hashed keys), how many queries each used in each period, daily totals of calls and reported spending, and answers for 24 hours.
+- **Kept by the server:** subscribers (with hashed keys), how many questions each used in each period, daily totals of calls and reported spending, and answers for 24 hours.
 - **Not kept:** the server keeps no log of questions and no copy of the check's record. The record goes back to the subscriber.
 - **The static app** still sends nothing anywhere. [ADR 0011](adr/0011-ai-visibility-on-our-server.md) explains how this changes [ADR 0001](adr/0001-local-first-processing.md) for this one feature.
 
@@ -232,11 +239,11 @@ The [SearchUnveil skill](../apps/skill/skill/SKILL.md) runs the check inside an 
    - the server provider for Perplexity;
    - plans, quotas, the 24-hour cache, license keys;
    - the emergency switch and limits;
-   - the query notice in seven languages.
-2. **Phase 2:** providers for OpenAI (web search), Anthropic Claude (web search) and Google Gemini (Google Search grounding), and basic checks without web search. The Anthropic provider takes its model names from the current Claude API documentation when it is written. Each provider's real cost per query is measured. If one AI costs much more than the others, its queries may count as more than one.
-3. **Phase 3:** screens for the plan, the query notice, the report, changes over time and report downloads.
+   - the question notice in seven languages.
+2. **Phase 2:** providers for OpenAI (web search), Anthropic Claude (web search) and Google Gemini (Google Search grounding), and basic checks without web search. The Anthropic provider takes its model names from the current Claude API documentation when it is written. Each provider's real cost per question is measured, and the plans are checked against it.
+3. **Phase 3:** screens for the plan, the question notice, the report, changes over time and report downloads.
 4. **Phase 4:** one remote MCP server over the same endpoints, for the Claude directory, ChatGPT apps and Apify. Also a ZIP with SKILL.md at its root for Agensi, saying plainly how a check runs, which tools it calls and what the buyer gets.
-5. **Phase 5:** payments and licenses. Each channel bills in its own way (a monthly card subscription, use-based billing, a store's own billing), so a central subscriber system will issue and revoke keys.
+5. **Phase 5:** payments and licenses. Each channel bills in its own way (a monthly card subscription, use-based billing, a store's own billing), so a central subscriber system will issue and revoke keys. The payment provider also checks that a payment method gets the free trial only once.
 
 ## What it does not do yet
 

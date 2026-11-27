@@ -76,10 +76,11 @@ Set these in the host's environment, never in the repository, the browser or the
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Reserved for the next providers (phase 2); not used yet. | |
 | `AI_CALLS_DISABLED` | The emergency switch: `1` stops every AI call at once, even during a check. | Off |
 | `VISIBILITY_STORE_FILE` | Subscribers, usage and daily totals, as JSON. Put it on a disk that survives deploys. | `data/visibility-store.json` |
-| `PRICING_FILE` | A JSON file of overrides for plans, the trial and quotas, such as `{"trial": {"fullCheckQueries": 20}}`. | The defaults in `packages/core/src/pricing.ts` |
+| `PRICING_FILE` | A JSON file of overrides for plans, the trial and quotas, such as `{"trial": {"fullCheckQuestions": 2}}`. | The defaults in `packages/core/src/pricing.ts` |
 | `VISIBILITY_GLOBAL_DAILY_CALLS` | Calls to the AI services the whole server may make in a UTC day. | 2000 |
 | `VISIBILITY_SUBSCRIBER_DAILY_CALLS` | Calls one subscriber may cause in a UTC day. | 300 |
-| `VISIBILITY_MAX_QUERIES_PER_CHECK` | The largest check. | 100 |
+| `VISIBILITY_TRIAL_DAILY_QUESTIONS` | Free-trial questions all trials together may use in a UTC day. | 100 |
+| `VISIBILITY_MAX_CALLS_PER_CHECK` | The most calls one check may make (questions × AIs × repeats). | 100 |
 | `VISIBILITY_CONCURRENCY` | Calls a check makes at once. | 4 |
 
 ### Spending limits

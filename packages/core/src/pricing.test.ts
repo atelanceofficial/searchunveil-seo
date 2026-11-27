@@ -7,7 +7,7 @@ describe('the plans', () => {
       {
         id: 'starter',
         monthlyPrice: 5,
-        fullCheckQueries: 100,
+        fullCheckQuestions: 25,
         sites: 1,
         historyMonths: 1,
         weeklyTracking: false,
@@ -17,7 +17,7 @@ describe('the plans', () => {
       {
         id: 'pro',
         monthlyPrice: 14,
-        fullCheckQueries: 300,
+        fullCheckQuestions: 75,
         sites: 3,
         historyMonths: 3,
         weeklyTracking: false,
@@ -26,8 +26,8 @@ describe('the plans', () => {
       },
       {
         id: 'agency',
-        monthlyPrice: 19,
-        fullCheckQueries: 800,
+        monthlyPrice: 29,
+        fullCheckQuestions: 200,
         sites: 10,
         historyMonths: 12,
         weeklyTracking: true,
@@ -35,7 +35,8 @@ describe('the plans', () => {
         whenQuotaRunsOut: ['extra-pack'],
       },
     ]);
-    expect(DEFAULT_PRICING.trial).toEqual({ days: 14, fullCheckQueries: 30 });
+    expect(DEFAULT_PRICING.trial).toEqual({ days: 14, fullCheckQuestions: 1 });
+    expect(DEFAULT_PRICING.basicQuestionsPerDay).toBe(50);
     expect(DEFAULT_PRICING.cachedAnswersCount).toBe(false);
     expect(Object.isFrozen(DEFAULT_PRICING.plans.pro)).toBe(true);
   });
@@ -49,21 +50,21 @@ describe('resolvePricing', () => {
 
   it('changes prices and quotas without a change of code', () => {
     const pricing = resolvePricing({
-      trial: { fullCheckQueries: 20 },
+      trial: { fullCheckQuestions: 2 },
       plans: {
-        pro: { fullCheckQueries: 400, monthlyPrice: 15.5 },
+        pro: { fullCheckQuestions: 100, monthlyPrice: 15.5 },
         agency: { whenQuotaRunsOut: ['extra-pack'] },
       },
-      basicQueriesPerDay: 50,
+      basicQuestionsPerDay: 20,
       cachedAnswersCount: true,
       currency: 'EUR',
     });
-    expect(pricing.trial).toEqual({ days: 14, fullCheckQueries: 20 });
-    expect(pricing.plans.pro.fullCheckQueries).toBe(400);
+    expect(pricing.trial).toEqual({ days: 14, fullCheckQuestions: 2 });
+    expect(pricing.plans.pro.fullCheckQuestions).toBe(100);
     expect(pricing.plans.pro.monthlyPrice).toBe(15.5);
     expect(pricing.plans.starter).toEqual(DEFAULT_PRICING.plans.starter);
-    expect([pricing.basicQueriesPerDay, pricing.cachedAnswersCount, pricing.currency]).toEqual([
-      50,
+    expect([pricing.basicQuestionsPerDay, pricing.cachedAnswersCount, pricing.currency]).toEqual([
+      20,
       true,
       'EUR',
     ]);
@@ -81,7 +82,10 @@ describe('resolvePricing', () => {
     wrong({ plans: { gold: {} } }, 'unknown settings: gold');
     wrong({ plans: { pro: 3 } }, 'pricing.plans.pro must be an object');
     wrong({ plans: { pro: { colour: 'red' } } }, 'unknown settings: colour');
-    wrong({ plans: { pro: { fullCheckQueries: -1 } } }, 'fullCheckQueries must be a whole number');
+    wrong(
+      { plans: { pro: { fullCheckQuestions: -1 } } },
+      'fullCheckQuestions must be a whole number',
+    );
     wrong({ plans: { pro: { sites: 1.5 } } }, 'sites must be a whole number');
     wrong({ plans: { pro: { monthlyPrice: 'free' } } }, 'monthlyPrice must be a price');
     wrong({ plans: { pro: { weeklyTracking: 'yes' } } }, 'weeklyTracking must be true or false');
@@ -89,7 +93,7 @@ describe('resolvePricing', () => {
     wrong({ trial: 30 }, 'pricing.trial must be an object');
     wrong({ trial: { length: 30 } }, 'unknown settings: length');
     wrong({ trial: { days: '14' } }, 'pricing.trial.days must be a whole number');
-    wrong({ basicQueriesPerDay: null }, 'basicQueriesPerDay must be a whole number');
+    wrong({ basicQuestionsPerDay: null }, 'basicQuestionsPerDay must be a whole number');
     wrong({ cachedAnswersCount: 1 }, 'cachedAnswersCount must be true or false');
     wrong({ currency: 'usd' }, 'ISO 4217');
   });

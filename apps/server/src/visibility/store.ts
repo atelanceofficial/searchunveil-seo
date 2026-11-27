@@ -20,25 +20,33 @@ export interface Subscriber {
   readonly note?: string;
 }
 
-/** Queries and calls set aside for one check before it runs, all or nothing. */
+/** Questions and calls set aside for one check before it runs, all or nothing. */
 export interface Reservation {
   readonly subscriberId: string;
   /** The quota's period, under which usage is counted: `2026-11`, `trial` or a day. */
   readonly periodId: string;
   readonly limit: number;
-  /** Queries counted against the quota. */
-  readonly queries: number;
+  /** Questions counted against the quota. */
+  readonly questions: number;
   /** The UTC day, `2026-11-27`, for the daily limits on calls to the AI services. */
   readonly day: string;
-  /** Calls to the AI services: the queries not answered from the cache. */
+  /** Calls to the AI services: the answers not taken from the cache. */
   readonly calls: number;
   readonly subscriberDailyCalls: number;
   readonly globalDailyCalls: number;
+  /**
+   * For a check on the free trial: the free questions all trials together may use in a day, a
+   * ceiling on what free trials can cost.
+   */
+  readonly trialDailyQuestions?: number;
 }
 
 export type ReserveResult =
   | { readonly ok: true }
-  | { readonly ok: false; readonly reason: 'quota' | 'subscriber-daily' | 'global-daily' };
+  | {
+      readonly ok: false;
+      readonly reason: 'quota' | 'subscriber-daily' | 'global-daily' | 'trial-daily';
+    };
 
 export interface DayTotals {
   readonly calls: number;
@@ -53,7 +61,7 @@ export interface VisibilityStore {
   used(subscriberId: string, periodId: string): Promise<number>;
   reserve(reservation: Reservation): Promise<ReserveResult>;
   /** Gives back what a check reserved and did not use; never charges more than it reserved. */
-  settle(reservation: Reservation, actual: { queries: number; calls: number }): Promise<void>;
+  settle(reservation: Reservation, actual: { questions: number; calls: number }): Promise<void>;
   addSpend(day: string, amount: number): Promise<void>;
   day(day: string): Promise<DayTotals>;
 }
@@ -64,13 +72,15 @@ interface DayData {
   calls: number;
   spend: number;
   subscribers: Record<string, number>;
+  /** Free-trial questions used that day, by all trials together. */
+  trial?: number;
 }
 
 interface StoreData {
   format: typeof STORE_FORMAT;
   version: 1;
   subscribers: Subscriber[];
-  /** Queries counted, by subscriber, then by period. */
+  /** Questions counted, by subscriber, then by period. */
   usage: Record<string, Record<string, number>>;
   days: Record<string, DayData>;
 }
@@ -221,7 +231,7 @@ export class MemoryStore implements VisibilityStore {
     return this.exclusive(async (): Promise<ReserveResult> => {
       const { subscriberId, periodId } = reservation;
       const used = this.data.usage[subscriberId]?.[periodId] ?? 0;
-      if (used + reservation.queries > reservation.limit) return { ok: false, reason: 'quota' };
+      if (used + reservation.questions > reservation.limit) return { ok: false, reason: 'quota' };
       const day = this.data.days[reservation.day] ?? { calls: 0, spend: 0, subscribers: {} };
       const mine = day.subscribers[subscriberId] ?? 0;
       if (mine + reservation.calls > reservation.subscriberDailyCalls) {
@@ -230,14 +240,19 @@ export class MemoryStore implements VisibilityStore {
       if (day.calls + reservation.calls > reservation.globalDailyCalls) {
         return { ok: false, reason: 'global-daily' };
       }
+      const trial = reservation.trialDailyQuestions;
+      if (trial !== undefined && (day.trial ?? 0) + reservation.questions > trial) {
+        return { ok: false, reason: 'trial-daily' };
+      }
       this.data.usage[subscriberId] = {
         ...this.data.usage[subscriberId],
-        [periodId]: used + reservation.queries,
+        [periodId]: used + reservation.questions,
       };
       this.data.days[reservation.day] = {
         ...day,
         calls: day.calls + reservation.calls,
         subscribers: { ...day.subscribers, [subscriberId]: mine + reservation.calls },
+        ...(trial === undefined ? {} : { trial: (day.trial ?? 0) + reservation.questions }),
       };
       this.prune();
       await this.save();
@@ -245,14 +260,14 @@ export class MemoryStore implements VisibilityStore {
     });
   }
 
-  settle(reservation: Reservation, actual: { queries: number; calls: number }): Promise<void> {
+  settle(reservation: Reservation, actual: { questions: number; calls: number }): Promise<void> {
     return this.exclusive(async () => {
       const { subscriberId, periodId } = reservation;
-      const charged = Math.min(Math.max(0, actual.queries), reservation.queries);
+      const charged = Math.min(Math.max(0, actual.questions), reservation.questions);
       const used = this.data.usage[subscriberId]?.[periodId] ?? 0;
       this.data.usage[subscriberId] = {
         ...this.data.usage[subscriberId],
-        [periodId]: Math.max(0, used - (reservation.queries - charged)),
+        [periodId]: Math.max(0, used - (reservation.questions - charged)),
       };
       const day = this.data.days[reservation.day] ?? { calls: 0, spend: 0, subscribers: {} };
       // Calls are counted as made, even beyond the reservation: they are what the services bill.
@@ -260,6 +275,9 @@ export class MemoryStore implements VisibilityStore {
       this.data.days[reservation.day] = {
         ...day,
         calls: Math.max(0, day.calls + difference),
+        ...(reservation.trialDailyQuestions === undefined
+          ? {}
+          : { trial: Math.max(0, (day.trial ?? 0) - (reservation.questions - charged)) }),
         subscribers: {
           ...day.subscribers,
           [subscriberId]: Math.max(0, (day.subscribers[subscriberId] ?? 0) + difference),

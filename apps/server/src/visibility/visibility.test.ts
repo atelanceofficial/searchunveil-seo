@@ -191,7 +191,7 @@ describe('license keys', () => {
         ['engines', undefined],
         ['quota', undefined],
         ['estimate', { plan: PLAN }],
-        ['check', { plan: PLAN, agreedQueries: 99 }],
+        ['check', { plan: PLAN, agreedQuestions: 99 }],
       ] as const) {
         const reply = await call(app.base, path, { ...(key === undefined ? {} : { key }), body });
         expect(reply.status, `${path} ${String(key)}`).toBe(401);
@@ -227,19 +227,20 @@ describe('the AI visibility endpoints', () => {
     expect(reply.body).toMatchObject({
       subscription: STARTER,
       paused: false,
-      full: { limit: 100, used: 0, remaining: 100, open: true, period: { id: '2026-11' } },
-      basic: { limit: 200, used: 0, remaining: 200, period: { id: '2026-11-27' } },
+      full: { limit: 25, used: 0, remaining: 25, open: true, period: { id: '2026-11' } },
+      basic: { limit: 50, used: 0, remaining: 50, period: { id: '2026-11-27' } },
     });
   });
 
-  it('estimate the queries a check uses, with the notice to show', async () => {
+  it('estimate the questions a check uses, each once however many AIs answer it', async () => {
     const app = await setup();
     const reply = await call(app.base, 'estimate', { key: await app.key(), body: { plan: PLAN } });
     expect(reply.status).toBe(200);
     expect(estimateOf(reply)).toMatchObject({
-      queries: 4,
-      counted: 4,
-      remaining: 100,
+      questions: 2,
+      calls: 4,
+      counted: 2,
+      remaining: 25,
       enough: true,
     });
     expect((reply.body['plan'] as { engines: string[] }).engines).toEqual([
@@ -254,16 +255,16 @@ describe('the AI visibility endpoints', () => {
     expect(app.requests).toHaveLength(0);
   });
 
-  it('run a check only after agreement, send only questions, and count the queries', async () => {
+  it('run a check only after agreement, send only questions, and count the questions', async () => {
     const app = await setup();
     const key = await app.key();
     const unagreed = await call(app.base, 'check', { key, body: { plan: PLAN } });
     expect([unagreed.status, unagreed.body['error']]).toEqual([409, 'agreement-needed']);
     expect(app.requests).toHaveLength(0);
 
-    const reply = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    const reply = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
     expect(reply.status).toBe(200);
-    expect([reply.body['counted'], reply.body['remaining']]).toEqual([4, 96]);
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 23]);
     expect(app.requests).toHaveLength(4);
     // Only the question goes out: never the site or the brand.
     expect(JSON.stringify(app.requests)).not.toMatch(/ornekspor|Örnek|rakip|Rakip/);
@@ -284,21 +285,20 @@ describe('the AI visibility endpoints', () => {
     await app.store.reserve({
       subscriberId: id,
       periodId: '2026-11',
-      limit: 100,
-      queries: 98,
+      limit: 25,
+      questions: 24,
       day: '2026-11-27',
       calls: 0,
       subscriberDailyCalls: 300,
       globalDailyCalls: 2000,
     });
-    const reply = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    const reply = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
     expect([reply.status, reply.body['error']]).toEqual([402, 'quota']);
-    expect(estimateOf(reply)).toMatchObject({ counted: 4, remaining: 2, enough: false });
+    expect(estimateOf(reply)).toMatchObject({ counted: 2, remaining: 1, enough: false });
     expect(estimateOf(reply)['options']).toEqual([
       { kind: 'fewer-questions', questions: 1 },
-      { kind: 'fewer-engines', engines: 1 },
-      { kind: 'upgrade', plan: 'pro', queries: 300 },
-      { kind: 'upgrade', plan: 'agency', queries: 800 },
+      { kind: 'upgrade', plan: 'pro', questions: 75 },
+      { kind: 'upgrade', plan: 'agency', questions: 200 },
       { kind: 'wait', until: '2026-12-01T00:00:00.000Z' },
     ]);
     expect(app.requests).toHaveLength(0);
@@ -306,33 +306,72 @@ describe('the AI visibility endpoints', () => {
 
   it('renew the quota at the start of each month', async () => {
     const app = await setup({
-      pricing: resolvePricing({ plans: { starter: { fullCheckQueries: 4 } } }),
+      pricing: resolvePricing({ plans: { starter: { fullCheckQuestions: 2 } } }),
     });
     const key = await app.key();
     expect(
-      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } })).status,
+      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } })).status,
     ).toBe(200);
-    const more = { plan: { ...PLAN, questions: ['koşu bandı', 'koşu saati'] }, agreedQueries: 4 };
+    const more = { plan: { ...PLAN, questions: ['koşu bandı', 'koşu saati'] }, agreedQuestions: 2 };
     expect((await call(app.base, 'check', { key, body: more })).status).toBe(402);
     app.at('2026-12-01T00:00:00Z');
     const december = await call(app.base, 'check', { key, body: more });
     expect([december.status, december.body['remaining']]).toEqual([200, 0]);
   });
 
-  it('give the trial its own queries, then offer the plans', async () => {
+  it('give the trial one question, asked of every AI, then offer the plans', async () => {
     const app = await setup();
     const key = await app.key({ kind: 'trial', startedAt: '2026-11-27T09:00:00Z' });
     const estimate = await call(app.base, 'estimate', { key, body: { plan: PLAN } });
-    expect(estimateOf(estimate)).toMatchObject({ trial: true, remaining: 30, renews: null });
+    expect(estimateOf(estimate)).toMatchObject({
+      trial: true,
+      remaining: 1,
+      renews: null,
+      enough: false,
+    });
+    expect((estimate.body['notice'] as { key: string }[]).map((m) => m.key)).toContain(
+      'visibility.trial.once',
+    );
+    const one = { plan: { ...PLAN, questions: ['en iyi koşu ayakkabısı'] }, agreedQuestions: 1 };
+    const reply = await call(app.base, 'check', { key, body: one });
+    expect([reply.status, reply.body['counted'], reply.body['remaining']]).toEqual([200, 1, 0]);
+    expect(app.requests.map((request) => request.engine)).toEqual([
+      'perplexity-sonar',
+      'gemini-flash',
+    ]);
+    const again = { ...one, plan: { ...one.plan, questions: ['koşu bandı'] } };
+    expect((await call(app.base, 'check', { key, body: again })).status).toBe(402);
     app.at('2026-12-11T09:00:00Z');
-    const ended = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    const ended = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
     expect([ended.status, ended.body['error']]).toEqual([402, 'trial-ended']);
-    expect(app.requests).toHaveLength(0);
+    expect(app.requests).toHaveLength(2);
+  });
+
+  it('keep all free trials together within a daily budget of questions', async () => {
+    const app = await setup({ limits: { trialDailyQuestions: 1 } });
+    const trial = () => app.key({ kind: 'trial', startedAt: '2026-11-27T09:00:00Z' });
+    const one = { plan: { ...PLAN, questions: ['en iyi koşu ayakkabısı'] }, agreedQuestions: 1 };
+    expect((await call(app.base, 'check', { key: await trial(), body: one })).status).toBe(200);
+    const other = { ...one, plan: { ...one.plan, questions: ['koşu bandı'] } };
+    const late = await call(app.base, 'check', { key: await trial(), body: other });
+    expect([late.status, late.body['error'], late.body['scope']]).toEqual([
+      429,
+      'daily-limit',
+      'trial',
+    ]);
+    // Subscribers on a plan are not held back by it.
+    expect((await call(app.base, 'check', { key: await app.key(), body: other })).status).toBe(200);
+    app.at('2026-11-28T00:00:00Z');
+    const tomorrow = await call(app.base, 'check', { key: await trial(), body: one });
+    expect(tomorrow.status).toBe(200);
   });
 
   it('reuse answers from the last 24 hours for everyone, without counting them', async () => {
     const app = await setup();
-    await call(app.base, 'check', { key: await app.key(), body: { plan: PLAN, agreedQueries: 4 } });
+    await call(app.base, 'check', {
+      key: await app.key(),
+      body: { plan: PLAN, agreedQuestions: 2 },
+    });
     expect(app.requests).toHaveLength(4);
 
     // Another subscriber, another brand, the same questions written another way.
@@ -344,12 +383,12 @@ describe('the AI visibility endpoints', () => {
       questions: ['EN İYİ KOŞU AYAKKABISI?', 'yeni başlayanlar için koşu ayakkabısı'],
     };
     const estimate = await call(app.base, 'estimate', { key: other, body: { plan: theirs } });
-    expect(estimateOf(estimate)).toMatchObject({ queries: 4, cached: 4, counted: 0 });
+    expect(estimateOf(estimate)).toMatchObject({ questions: 2, cached: 2, counted: 0 });
     const reply = await call(app.base, 'check', {
       key: other,
-      body: { plan: theirs, agreedQueries: 0 },
+      body: { plan: theirs, agreedQuestions: 0 },
     });
-    expect([reply.status, reply.body['counted'], reply.body['remaining']]).toEqual([200, 0, 300]);
+    expect([reply.status, reply.body['counted'], reply.body['remaining']]).toEqual([200, 0, 75]);
     expect(app.requests).toHaveLength(4);
     const record = recordOf(reply);
     expect(record.answers.every(({ answer }) => answer.ok && answer.cachedAt !== undefined)).toBe(
@@ -360,34 +399,37 @@ describe('the AI visibility endpoints', () => {
     expect(visibilityReport(record).calls.reused).toBe(4);
 
     app.at('2026-11-28T10:00:01Z');
-    await call(app.base, 'check', { key: other, body: { plan: theirs, agreedQueries: 4 } });
+    await call(app.base, 'check', { key: other, body: { plan: theirs, agreedQuestions: 2 } });
     expect(app.requests).toHaveLength(8);
   });
 
   it('count reused answers when the pricing says so', async () => {
     const app = await setup({ pricing: resolvePricing({ cachedAnswersCount: true }) });
-    await call(app.base, 'check', { key: await app.key(), body: { plan: PLAN, agreedQueries: 4 } });
+    await call(app.base, 'check', {
+      key: await app.key(),
+      body: { plan: PLAN, agreedQuestions: 2 },
+    });
     const other = await app.key();
     const reply = await call(app.base, 'check', {
       key: other,
-      body: { plan: PLAN, agreedQueries: 4 },
+      body: { plan: PLAN, agreedQuestions: 2 },
     });
-    expect([reply.body['counted'], reply.body['remaining']]).toEqual([4, 96]);
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 23]);
     expect(app.requests).toHaveLength(4);
   });
 
-  it('do not count calls that failed', async () => {
+  it('count a question some AI answered, and not one that no AI answered', async () => {
     const app = await setup({
       answer: (request) =>
-        request.engine === 'gemini-flash'
+        request.engine === 'gemini-flash' || request.question.startsWith('yeni')
           ? { ok: false, failure: 'unavailable' }
           : { ok: true, text: 'Örnek Spor', sources: [] },
     });
     const reply = await call(app.base, 'check', {
       key: await app.key(),
-      body: { plan: PLAN, agreedQueries: 4 },
+      body: { plan: PLAN, agreedQuestions: 2 },
     });
-    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 98]);
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([1, 24]);
     expect(app.requests).toHaveLength(4);
   });
 
@@ -403,7 +445,7 @@ describe('the AI visibility endpoints', () => {
       key,
       body: {
         plan: { ...PLAN, questions: ['one'], engines: ['perplexity-sonar'], repeats: 3 },
-        agreedQueries: 3,
+        agreedQuestions: 3,
       },
     });
     expect(reply.status).toBe(200);
@@ -411,7 +453,7 @@ describe('the AI visibility endpoints', () => {
     expect(recordOf(reply).answers.map(({ answer }) => answer.ok)).toEqual([true, false, false]);
     expect(reply.body['counted']).toBe(1);
 
-    const paused = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    const paused = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
     expect([paused.status, paused.body['error']]).toEqual([503, 'paused']);
     const estimate = await call(app.base, 'estimate', { key, body: { plan: PLAN } });
     expect(estimate.body['paused']).toBe(true);
@@ -429,11 +471,11 @@ describe('the AI visibility endpoints', () => {
     const app = await setup({ limits: { globalDailyCalls: 5, subscriberDailyCalls: 4 } });
     const key = await app.key();
     expect(
-      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } })).status,
+      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } })).status,
     ).toBe(200);
     const other = {
       plan: { ...PLAN, questions: ['koşu bandı'], engines: ['perplexity-sonar'] },
-      agreedQueries: 1,
+      agreedQuestions: 1,
     };
     const mine = await call(app.base, 'check', { key, body: other });
     expect([mine.status, mine.body['error'], mine.body['scope']]).toEqual([
@@ -442,7 +484,7 @@ describe('the AI visibility endpoints', () => {
       'subscriber',
     ]);
     const second = await app.key();
-    const twice = { ...other, plan: { ...other.plan, repeats: 2 }, agreedQueries: 2 };
+    const twice = { ...other, plan: { ...other.plan, repeats: 2 }, agreedQuestions: 2 };
     const server = await call(app.base, 'check', { key: second, body: twice });
     expect([server.status, server.body['scope']]).toEqual([429, 'server']);
     expect(app.requests).toHaveLength(4);
@@ -453,16 +495,16 @@ describe('the AI visibility endpoints', () => {
     const key = await app.key();
     expect((await call(app.base, 'quota', { key })).status).toBe(200);
     expect(
-      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } })).status,
+      (await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } })).status,
     ).toBe(200);
-    const again = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 0 } });
+    const again = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 0 } });
     expect([again.status, again.body['error']]).toEqual([429, 'rate-limited']);
     const flood = await call(app.base, 'quota', { key: newLicenseKey() });
     expect(flood.status).toBe(429);
   });
 
   it('refuse plans, levels and checks they cannot run', async () => {
-    const app = await setup({ limits: { maxQueriesPerCheck: 3 } });
+    const app = await setup({ limits: { maxCallsPerCheck: 3 } });
     const key = await app.key();
     const reasons = async (body: unknown) => {
       const reply = await call(app.base, 'estimate', { key, body });
@@ -484,8 +526,8 @@ describe('the AI visibility endpoints', () => {
     });
     expect([level.status, level.body['engines']]).toEqual([400, ['perplexity-sonar']]);
     const basic = await call(app.base, 'estimate', { key, body: { plan: PLAN, level: 'basic' } });
-    expect(estimateOf(basic)).toMatchObject({ level: 'basic', queries: 2, limit: 200 });
-    const big = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQueries: 4 } });
+    expect(estimateOf(basic)).toMatchObject({ level: 'basic', questions: 2, calls: 2, limit: 50 });
+    const big = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
     expect([big.status, big.body['error'], big.body['max']]).toEqual([400, 'check-too-large', 3]);
     expect(app.requests).toHaveLength(0);
   });
@@ -535,17 +577,18 @@ describe('visibilityFromEnv', () => {
   it('turns on Perplexity, with the store, pricing and limits from the environment', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'searchunveil-env-'));
     const pricingFile = join(folder, 'pricing.json');
-    await writeFile(pricingFile, JSON.stringify({ trial: { fullCheckQueries: 20 } }));
+    await writeFile(pricingFile, JSON.stringify({ trial: { fullCheckQuestions: 2 } }));
     const env: Record<string, string> = {
       PERPLEXITY_API_KEY: 'pplx-test',
       PERPLEXITY_MODELS: 'sonar',
       PRICING_FILE: pricingFile,
       VISIBILITY_STORE_FILE: 'store.json',
       VISIBILITY_GLOBAL_DAILY_CALLS: '50',
+      VISIBILITY_TRIAL_DAILY_QUESTIONS: '20',
       AI_CALLS_DISABLED: 'yes',
     };
     const { service, notes } = await visibilityFromEnv(env, { cwd: folder });
-    expect(service?.pricing.trial.fullCheckQueries).toBe(20);
+    expect(service?.pricing.trial.fullCheckQuestions).toBe(2);
     expect(service?.engines().engines.map((engine) => engine.id)).toEqual(['perplexity-sonar']);
     expect(service?.available()).toBe(false);
     expect(notes.join(' ')).toContain('AI_CALLS_DISABLED is on');

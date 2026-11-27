@@ -62,7 +62,7 @@ flowchart TD
 | `GET /api/health` | Says that pages can be fetched. | Reveals no settings. |
 | `POST /api/page` | Downloads one page by its address, with its robots.txt. | Public addresses only, checked for every DNS answer and pinned for the connection; standard ports; at most five redirects, each checked; 15-second deadline; 15 MB after decompression; HTML only; nothing stored. |
 | `GET /api/visibility/engines`, `GET /api/visibility/quota` | The AI engines offered; the subscriber's plan and what is left. | A valid license key on every request; keys kept only as SHA-256 hashes. |
-| `POST /api/visibility/estimate`, `POST /api/visibility/check` | How many queries a check uses; the check itself ([AI-VISIBILITY.md](AI-VISIBILITY.md#on-searchunveils-server)). | No AI call before the quota, the agreed number of queries and the daily limits allow it; queries reserved before any call; failed calls not counted; only the question sent to the AI service; an emergency switch. |
+| `POST /api/visibility/estimate`, `POST /api/visibility/check` | How many questions a check uses; the check itself ([AI-VISIBILITY.md](AI-VISIBILITY.md#on-searchunveils-server)). | No AI call before the quota, the agreed number of questions and the daily limits allow it; questions reserved before any call; a free-trial daily budget; questions no AI answered not counted; only the question sent to the AI service; an emergency switch. |
 
 The server uses Node.js's built-in HTTP modules and the engine; it has no other dependency. Page reviews need no API key. The AI visibility check uses the operator's keys for the AI services, read from the server's environment ([ADR 0011](adr/0011-ai-visibility-on-our-server.md)).
 
@@ -171,7 +171,7 @@ The [technical direction](TECHNICAL-DIRECTION.md#release-gates) lists what must 
 - It does not connect to Google Search Console; it reads exports the person chooses.
 - The static app does not fetch web pages; people paste HTML or choose a saved file. The optional server build fetches one page at a time by its address; it does not crawl a site.
 - Its analysis uses no language model: SearchUnveil Analyst works from documented rules and text statistics on the device. Language models appear only as the subjects of the [AI visibility check](AI-VISIBILITY.md), which asks them questions.
-- It does not monitor AI assistants on its own. People record what they observed, or run an AI visibility check, which starts only after they agree to the queries it uses. The server asks only Perplexity so far, and the web app has no screen for the check yet.
+- It does not monitor AI assistants on its own. People record what they observed, or run an AI visibility check, which starts only after they agree to the questions it uses. The server asks only Perplexity so far, and the web app has no screen for the check yet.
 - It has no sign-up, sync or sharing. Subscribers' license keys are given out by the operator until payments are wired in.
 
 ---

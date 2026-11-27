@@ -616,23 +616,25 @@ export const tr: CoreCatalog = {
     'Tam kontrol: yapay zekâlar web’de arama yapar ve kaynakları kontrol edilir.',
   'visibility.level.basic':
     'Temel kontrol, web araması olmadan: yapay zekânın markanızı öğrendiklerinden tanıyıp tanımadığını gösterir. Kaynaklar kontrol edilmez.',
-  'visibility.quota.uses': 'Bu kontrol {queries} sorgu kullanacak.',
-  'visibility.quota.cached': '{cached} cevap daha son 24 saatten geliyor ve sayılmıyor.',
-  'visibility.quota.remaining': 'Bu ay {remaining} sorgu hakkınız kaldı.',
-  'visibility.quota.remaining.trial': 'Ücretsiz denemenizde {remaining} sorgu hakkınız kaldı.',
-  'visibility.quota.remaining.today': 'Bugün {remaining} temel sorgu hakkınız kaldı.',
+  'visibility.quota.uses': 'Bu kontrol {questions} soru kullanacak.',
+  'visibility.quota.cached':
+    '{cached} soru daha son 24 saatte tüm yapay zekâlarca cevaplandı ve sayılmıyor.',
+  'visibility.quota.remaining': 'Bu ay {remaining} soru hakkınız kaldı.',
+  'visibility.quota.remaining.trial': 'Ücretsiz denemenizde {remaining} soru hakkınız kaldı.',
+  'visibility.quota.remaining.today': 'Bugün {remaining} temel soru hakkınız kaldı.',
   'visibility.quota.not-enough':
     'Bu, kalan hakkınızdan fazla, bu yüzden kontrol başlayamıyor. Şunları yapabilirsiniz:',
   'visibility.quota.trial-ended':
     'Ücretsiz denemeniz sona erdi. Kontrole devam etmek için bir paket seçin:',
   'visibility.quota.option.questions': 'En fazla {count} soru sorun',
-  'visibility.quota.option.engines': 'En fazla {count} yapay zekâ seçin',
   'visibility.quota.option.repeats':
     '{count, plural, one {Her soruyu bir kez sorun} other {Her soruyu en fazla # kez sorun}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Başlangıç paketine geçin} pro {Pro paketine geçin} agency {Ajans paketine geçin} other {Bir paket seçin}}: ayda {queries} sorgu',
-  'visibility.quota.option.extra-pack': 'Ek sorgu paketi alın',
-  'visibility.quota.option.wait': 'Sorgu haklarınızın yenileneceği {date} tarihini bekleyin',
+    '{plan, select, starter {Başlangıç paketine geçin} pro {Pro paketine geçin} agency {Ajans paketine geçin} other {Bir paket seçin}}: ayda {questions} soru',
+  'visibility.quota.option.extra-pack': 'Ek soru paketi alın',
+  'visibility.quota.option.wait': 'Soru haklarınızın yenileneceği {date} tarihini bekleyin',
+  'visibility.trial.once':
+    'Ücretsiz deneme, tüm yapay zekâlara sorulan bir soru içerir. Bu soru kişi ve ödeme yöntemi başına bir kez verilir; aynı kişinin başka hesaplarına yeniden verilmez.',
   'visibility.paused': 'Yapay zekâ kontrolleri şu an durduruldu. Lütfen daha sonra tekrar deneyin.',
   'visibility.daily-limit': 'Bugünkü yapay zekâ kontrolleri doldu. Lütfen yarın tekrar deneyin.',
   'visibility.reused': 'Son 24 saatten {count} cevap yeniden kullanıldı.',

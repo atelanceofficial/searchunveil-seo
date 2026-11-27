@@ -643,28 +643,29 @@ export const fr: CoreCatalog = {
   'visibility.level.basic':
     'Vérification de base, sans recherche web\u00A0: elle montre si l’IA connaît votre marque d’après ce qu’elle a appris. Les sources ne sont pas vérifiées.',
   'visibility.quota.uses':
-    'Cette vérification utilisera {queries, plural, one {# requête} other {# requêtes}}.',
+    'Cette vérification utilisera {questions, plural, one {# question} other {# questions}}.',
   'visibility.quota.cached':
-    '{cached, plural, one {# autre réponse vient des dernières 24 heures et ne compte pas.} other {# autres réponses viennent des dernières 24 heures et ne comptent pas.}}',
+    '{cached, plural, one {# autre question a reçu la réponse de toutes les IA dans les dernières 24 heures et ne compte pas.} other {# autres questions ont reçu la réponse de toutes les IA dans les dernières 24 heures et ne comptent pas.}}',
   'visibility.quota.remaining':
-    'Il vous reste {remaining, plural, one {# requête} other {# requêtes}} ce mois-ci.',
+    'Il vous reste {remaining, plural, one {# question} other {# questions}} ce mois-ci.',
   'visibility.quota.remaining.trial':
-    'Il vous reste {remaining, plural, one {# requête} other {# requêtes}} dans votre essai gratuit.',
+    'Il vous reste {remaining, plural, one {# question} other {# questions}} dans votre essai gratuit.',
   'visibility.quota.remaining.today':
-    'Il vous reste {remaining, plural, one {# requête de base} other {# requêtes de base}} aujourd’hui.',
+    'Il vous reste {remaining, plural, one {# question de base} other {# questions de base}} aujourd’hui.',
   'visibility.quota.not-enough':
     'C’est plus que ce qu’il vous reste, la vérification ne peut donc pas commencer. Vous pouvez\u00A0:',
   'visibility.quota.trial-ended':
     'Votre essai gratuit est terminé. Choisissez une formule pour continuer\u00A0:',
   'visibility.quota.option.questions':
     'Poser {count, plural, one {# question} other {# questions}} au plus',
-  'visibility.quota.option.engines': 'Choisir {count, plural, one {# IA} other {# IA}} au plus',
   'visibility.quota.option.repeats':
     '{count, plural, one {Poser chaque question une seule fois} other {Poser chaque question # fois au plus}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Passer à Essentiel} pro {Passer à Pro} agency {Passer à Agence} other {Choisir une formule}}\u00A0: {queries, plural, one {# requête} other {# requêtes}} par mois',
-  'visibility.quota.option.extra-pack': 'Acheter un pack de requêtes supplémentaires',
-  'visibility.quota.option.wait': 'Attendre le {date}, quand vos requêtes se renouvellent',
+    '{plan, select, starter {Passer à Essentiel} pro {Passer à Pro} agency {Passer à Agence} other {Choisir une formule}}\u00A0: {questions, plural, one {# question} other {# questions}} par mois',
+  'visibility.quota.option.extra-pack': 'Acheter un pack de questions supplémentaires',
+  'visibility.quota.option.wait': 'Attendre le {date}, quand vos questions se renouvellent',
+  'visibility.trial.once':
+    'L’essai gratuit comprend une question, posée à toutes les IA. Elle est accordée une fois par personne et par moyen de paiement, et pas de nouveau à un autre compte de la même personne.',
   'visibility.paused':
     'Les vérifications par IA sont en pause pour le moment. Réessayez plus tard.',
   'visibility.daily-limit': 'Les vérifications par IA du jour sont épuisées. Réessayez demain.',

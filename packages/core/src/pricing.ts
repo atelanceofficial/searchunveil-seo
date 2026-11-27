@@ -4,23 +4,24 @@
  * change of price or quota needs no change of code.
  *
  * The AI visibility check runs on SearchUnveil's own server, with its own keys for the AI
- * services: people never need a key, and pay no fee per query. A plan's quota counts full checks
- * (with web search) in queries: one question asked of one AI once. Basic checks (no web search)
- * are open on every plan, up to a fair-use limit.
+ * services: people never need a key, and pay no fee per question. A plan's quota counts full
+ * checks (with web search) in questions: one question asked once of every AI the check chooses.
+ * Each repeat is another question. Basic checks (no web search) are open on every plan, up to a
+ * fair-use limit. The free trial is per person: 14 days from its own start, with one question.
  */
 
 export const PLAN_IDS = ['starter', 'pro', 'agency'] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
 
-/** What a plan offers when its quota runs out: a bigger plan, or a pack of extra queries. */
+/** What a plan offers when its quota runs out: a bigger plan, or a pack of extra questions. */
 export type QuotaOffer = PlanId | 'extra-pack';
 
 export interface PlanTerms {
   readonly id: PlanId;
   /** The price of a month, in the pricing's currency. */
   readonly monthlyPrice: number;
-  /** Full-check queries a month. Quotas renew at the start of each calendar month (UTC). */
-  readonly fullCheckQueries: number;
+  /** Full-check questions a month. Quotas renew at the start of each calendar month (UTC). */
+  readonly fullCheckQuestions: number;
   /** How many sites a subscriber can follow. */
   readonly sites: number;
   /** How long results are kept, in months. */
@@ -36,8 +37,8 @@ export interface PlanTerms {
 export interface TrialTerms {
   /** How many days the free trial lasts. */
   readonly days: number;
-  /** Full-check queries for the whole trial. */
-  readonly fullCheckQueries: number;
+  /** Full-check questions for the whole trial, given once per person and payment method. */
+  readonly fullCheckQuestions: number;
 }
 
 export interface PricingTerms {
@@ -45,8 +46,8 @@ export interface PricingTerms {
   readonly currency: string;
   readonly plans: Readonly<Record<PlanId, PlanTerms>>;
   readonly trial: TrialTerms;
-  /** Basic-check queries each subscriber may use a day: the fair-use limit. */
-  readonly basicQueriesPerDay: number;
+  /** Basic-check questions each subscriber may use a day: the fair-use limit. */
+  readonly basicQuestionsPerDay: number;
   /** Whether an answer reused from the last 24 hours counts against the quota. */
   readonly cachedAnswersCount: boolean;
 }
@@ -65,7 +66,7 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
     starter: {
       id: 'starter',
       monthlyPrice: 5,
-      fullCheckQueries: 100,
+      fullCheckQuestions: 25,
       sites: 1,
       historyMonths: 1,
       weeklyTracking: false,
@@ -75,7 +76,7 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
     pro: {
       id: 'pro',
       monthlyPrice: 14,
-      fullCheckQueries: 300,
+      fullCheckQuestions: 75,
       sites: 3,
       historyMonths: 3,
       weeklyTracking: false,
@@ -84,8 +85,8 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
     },
     agency: {
       id: 'agency',
-      monthlyPrice: 19,
-      fullCheckQueries: 800,
+      monthlyPrice: 29,
+      fullCheckQuestions: 200,
       sites: 10,
       historyMonths: 12,
       weeklyTracking: true,
@@ -93,8 +94,8 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
       whenQuotaRunsOut: ['extra-pack'],
     },
   },
-  trial: { days: 14, fullCheckQueries: 30 },
-  basicQueriesPerDay: 200,
+  trial: { days: 14, fullCheckQuestions: 1 },
+  basicQuestionsPerDay: 50,
   cachedAnswersCount: false,
 });
 
@@ -130,7 +131,7 @@ function planWith(base: PlanTerms, changes: unknown, where: string): PlanTerms {
     changes,
     [
       'monthlyPrice',
-      'fullCheckQueries',
+      'fullCheckQuestions',
       'sites',
       'historyMonths',
       'weeklyTracking',
@@ -158,7 +159,7 @@ function planWith(base: PlanTerms, changes: unknown, where: string): PlanTerms {
   return {
     id: base.id,
     monthlyPrice: typeof price === 'number' ? price : base.monthlyPrice,
-    fullCheckQueries: pick('fullCheckQueries', count, base.fullCheckQueries),
+    fullCheckQuestions: pick('fullCheckQuestions', count, base.fullCheckQuestions),
     sites: pick('sites', count, base.sites),
     historyMonths: pick('historyMonths', count, base.historyMonths),
     weeklyTracking: pick('weeklyTracking', flag, base.weeklyTracking),
@@ -168,7 +169,7 @@ function planWith(base: PlanTerms, changes: unknown, where: string): PlanTerms {
 }
 
 /**
- * The pricing with a server's overrides applied, such as `{"trial": {"fullCheckQueries": 20}}`.
+ * The pricing with a server's overrides applied, such as `{"trial": {"fullCheckQuestions": 2}}`.
  * Anything left out keeps its default. Throws `PricingError` naming the first wrong setting.
  */
 export function resolvePricing(
@@ -178,7 +179,7 @@ export function resolvePricing(
   if (!isObject(overrides)) throw new PricingError('The pricing settings must be a JSON object.');
   only(
     overrides,
-    ['currency', 'plans', 'trial', 'basicQueriesPerDay', 'cachedAnswersCount'],
+    ['currency', 'plans', 'trial', 'basicQuestionsPerDay', 'cachedAnswersCount'],
     'pricing',
   );
   const plans = overrides['plans'];
@@ -189,7 +190,7 @@ export function resolvePricing(
   const trial = overrides['trial'];
   if (trial !== undefined) {
     if (!isObject(trial)) throw new PricingError('pricing.trial must be an object.');
-    only(trial, ['days', 'fullCheckQueries'], 'pricing.trial');
+    only(trial, ['days', 'fullCheckQuestions'], 'pricing.trial');
   }
   const currency = overrides['currency'];
   if (currency !== undefined && (typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency))) {
@@ -209,15 +210,15 @@ export function resolvePricing(
         trialChange('days') === undefined
           ? base.trial.days
           : count(trialChange('days'), 'pricing.trial.days'),
-      fullCheckQueries:
-        trialChange('fullCheckQueries') === undefined
-          ? base.trial.fullCheckQueries
-          : count(trialChange('fullCheckQueries'), 'pricing.trial.fullCheckQueries'),
+      fullCheckQuestions:
+        trialChange('fullCheckQuestions') === undefined
+          ? base.trial.fullCheckQuestions
+          : count(trialChange('fullCheckQuestions'), 'pricing.trial.fullCheckQuestions'),
     },
-    basicQueriesPerDay:
-      overrides['basicQueriesPerDay'] === undefined
-        ? base.basicQueriesPerDay
-        : count(overrides['basicQueriesPerDay'], 'pricing.basicQueriesPerDay'),
+    basicQuestionsPerDay:
+      overrides['basicQuestionsPerDay'] === undefined
+        ? base.basicQuestionsPerDay
+        : count(overrides['basicQuestionsPerDay'], 'pricing.basicQuestionsPerDay'),
     cachedAnswersCount:
       overrides['cachedAnswersCount'] === undefined
         ? base.cachedAnswersCount

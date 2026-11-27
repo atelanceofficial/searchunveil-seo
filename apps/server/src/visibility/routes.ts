@@ -10,8 +10,8 @@ import { VisibilityError, type VisibilityService } from './service.ts';
  *
  *   GET  /api/visibility/engines   the AI engines and models offered, and the levels they answer at
  *   GET  /api/visibility/quota     the subscriber's plan, quota and what is left
- *   POST /api/visibility/estimate  {plan, level?} -> queries the check uses, what is left, the notice
- *   POST /api/visibility/check     {plan, level?, agreedQueries} -> the check's record
+ *   POST /api/visibility/estimate  {plan, level?} -> questions the check uses, what is left, the notice
+ *   POST /api/visibility/check     {plan, level?, agreedQuestions} -> the check's record
  */
 
 export interface VisibilityRouteLimits {

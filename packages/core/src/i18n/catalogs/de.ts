@@ -636,28 +636,29 @@ export const de: CoreCatalog = {
   'visibility.level.basic':
     'Einfache Prüfung ohne Websuche: Sie zeigt, ob die KI Ihre Marke aus ihrem gelernten Wissen kennt. Quellen werden nicht geprüft.',
   'visibility.quota.uses':
-    'Diese Prüfung verbraucht {queries, plural, one {# Anfrage} other {# Anfragen}}.',
+    'Diese Prüfung verbraucht {questions, plural, one {# Frage} other {# Fragen}}.',
   'visibility.quota.cached':
-    '{cached, plural, one {# weitere Antwort stammt aus den letzten 24 Stunden und zählt nicht.} other {# weitere Antworten stammen aus den letzten 24 Stunden und zählen nicht.}}',
+    '{cached, plural, one {# weitere Frage wurde in den letzten 24 Stunden von allen KIs beantwortet und zählt nicht.} other {# weitere Fragen wurden in den letzten 24 Stunden von allen KIs beantwortet und zählen nicht.}}',
   'visibility.quota.remaining':
-    'Sie haben diesen Monat noch {remaining, plural, one {# Anfrage} other {# Anfragen}}.',
+    'Sie haben diesen Monat noch {remaining, plural, one {# Frage} other {# Fragen}}.',
   'visibility.quota.remaining.trial':
-    'Sie haben in Ihrem kostenlosen Test noch {remaining, plural, one {# Anfrage} other {# Anfragen}}.',
+    'Sie haben in Ihrem kostenlosen Test noch {remaining, plural, one {# Frage} other {# Fragen}}.',
   'visibility.quota.remaining.today':
-    'Sie haben heute noch {remaining, plural, one {# einfache Anfrage} other {# einfache Anfragen}}.',
+    'Sie haben heute noch {remaining, plural, one {# einfache Frage} other {# einfache Fragen}}.',
   'visibility.quota.not-enough':
     'Das ist mehr, als Ihnen bleibt, daher kann die Prüfung nicht starten. Sie können:',
   'visibility.quota.trial-ended':
     'Ihr kostenloser Test ist abgelaufen. Wählen Sie ein Paket, um weiter zu prüfen:',
   'visibility.quota.option.questions':
     'Höchstens {count, plural, one {# Frage} other {# Fragen}} stellen',
-  'visibility.quota.option.engines': 'Höchstens {count, plural, one {# KI} other {# KIs}} wählen',
   'visibility.quota.option.repeats':
     '{count, plural, one {Jede Frage nur einmal stellen} other {Jede Frage höchstens # Mal stellen}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Zu Starter wechseln} pro {Zu Pro wechseln} agency {Zu Agentur wechseln} other {Ein Paket wählen}}: {queries, plural, one {# Anfrage} other {# Anfragen}} im Monat',
-  'visibility.quota.option.extra-pack': 'Ein Zusatzpaket mit Anfragen kaufen',
-  'visibility.quota.option.wait': 'Bis {date} warten, wenn Ihre Anfragen erneuert werden',
+    '{plan, select, starter {Zu Starter wechseln} pro {Zu Pro wechseln} agency {Zu Agentur wechseln} other {Ein Paket wählen}}: {questions, plural, one {# Frage} other {# Fragen}} im Monat',
+  'visibility.quota.option.extra-pack': 'Ein Zusatzpaket mit Fragen kaufen',
+  'visibility.quota.option.wait': 'Bis {date} warten, wenn Ihre Fragen erneuert werden',
+  'visibility.trial.once':
+    'Der kostenlose Test enthält eine Frage, die allen KIs gestellt wird. Sie wird einmal pro Person und Zahlungsmittel gewährt, nicht erneut für ein weiteres Konto derselben Person.',
   'visibility.paused': 'KI-Prüfungen sind gerade pausiert. Bitte versuchen Sie es später erneut.',
   'visibility.daily-limit':
     'Die KI-Prüfungen für heute sind aufgebraucht. Bitte versuchen Sie es morgen erneut.',
