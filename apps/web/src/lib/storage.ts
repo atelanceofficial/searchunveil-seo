@@ -1,11 +1,12 @@
 /**
- * Browser storage for the little SearchUnveil keeps: the AI mention log and two preferences.
+ * Browser storage for the little SearchUnveil keeps: the AI mention log, two preferences and, in
+ * the server build, earlier AI visibility checks and a license key the person chose to remember.
  * Storage can be missing or refuse writes (private browsing, full quota, blocked site data),
  * so every access is guarded and failures are reported instead of thrown.
  */
 
 const PREFIX = 'searchunveil:v1:';
-const KEYS = ['locale', 'theme', 'mentions'] as const;
+const KEYS = ['locale', 'theme', 'mentions', 'visibility-key', 'visibility-records'] as const;
 
 export type StorageKey = (typeof KEYS)[number];
 

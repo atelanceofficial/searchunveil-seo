@@ -79,12 +79,14 @@ describe('value formatting', () => {
     expect(createTranslator('en', {}).value(decimal(-5, 0, true))).toBe('-5');
   });
 
-  it('formats money, keeping fractions of a cent visible', () => {
+  it('formats money, keeping fractions of a cent visible and whole prices whole', () => {
     const en = createTranslator('en', {});
     expect(en.value(money(0.468, 'USD'))).toBe('$0.468');
     expect(en.value(money(0.0052, 'USD'))).toBe('$0.0052');
     expect(en.value(money(0, 'USD'))).toBe('$0.00');
     expect(en.value(money(12.5, 'USD'))).toBe('$12.50');
+    expect(en.value(money(1149, 'USD'))).toBe('$1,149');
+    expect(createTranslator('tr', {}).value(money(10, 'USD'))).toBe('$10');
     expect(createTranslator('tr', {}).value(money(0.468, 'USD'))).toBe('$0,468');
     expect(spaces(createTranslator('de', {}).value(money(12.5, 'EUR')))).toBe('12,50 €');
     expect(en.value(money(3, 'not a currency'))).toBe('3 not a currency');

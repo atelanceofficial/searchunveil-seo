@@ -131,6 +131,7 @@ Each subscriber has a license key, `su_…`, shown once when it is created. The 
 | `GET /api/visibility/quota` | The subscriber's plan or trial, and for each level the limit (`null` for no monthly limit), what is used, what is left, and whether the level is included. For full checks on a plan, also today's fair-use limit, what today used and what it leaves. |
 | `POST /api/visibility/estimate` | `{plan, level?}`: the questions the check uses, the calls it may make, how many questions every chosen AI answered in the cache, what is left, the options and the notice as messages to translate. `dailyLimit` says when a daily limit stops the check (the account's, the server's, or on the free trial the budget all trials share), and the notice then says why instead. |
 | `POST /api/visibility/check` | `{plan, level?, agreedQuestions}`: runs the check and returns its record, with the questions counted and what is left. |
+| `POST /api/visibility/stop` | `{}`: stops the subscriber's running checks. No new call is made, the calls already made finish, and each check still answers with the record of what it asked, marked as stopped. Only questions some AI answered count. |
 
 Every request needs `Authorization: Bearer <license key>`. The endpoints keep the server's other protections: JSON only, a size limit, the same-origin rule and rate limits.
 
@@ -199,6 +200,7 @@ The field names follow the types in Perplexity's official SDK, `@perplexity-ai/p
 - **Sent to an AI service:** only the question, with the country, the language and the model. The person's site and brand are never sent: matching happens on SearchUnveil's side.
 - **Kept by the server:** subscribers (with hashed keys), how many questions each used in each period, daily totals of calls and reported spending, and answers for 24 hours.
 - **Not kept:** the server keeps no log of questions and no copy of the check's record. The record goes back to the subscriber.
+- **Kept in the browser:** the last ten checks, on the person's device only, and the license key if they ask the page to remember it. The privacy page's "delete everything" removes both.
 - **The static app** still sends nothing anywhere. [ADR 0011](adr/0011-ai-visibility-on-our-server.md) explains how this changes [ADR 0001](adr/0001-local-first-processing.md) for this one feature.
 
 ## How answers are read
@@ -287,6 +289,21 @@ An example in English:
 
 > This check uses paid tools on {provider}. Estimated cost: 90 calls, about $0.468. This fee is not included in your SearchUnveil subscription or 14-day free trial and is charged to your {provider} balance. Failed calls are not charged. Do you want to continue?
 
+## The screen
+
+The server build of the web app has an AI visibility page.
+
+1. **The license key.** The person enters it once, and the page can remember it on the device. The page shows the plan, what is left this month and today, and when a free trial ends.
+2. **The check.** The site, the brand's name, the questions, competitors, the kind of check, the AIs to ask (with the model of each on a plan), the country, the language, and how many times each question is asked. On the free trial, each AI answers with its standard model, and the page says that models and basic checks come with the plans.
+3. **What it uses, before anything is asked.** "See what it uses" asks the server for the estimate and shows its notice. The fields are locked while the notice is shown. The check starts only with "Run the check", which sends the number of questions agreed to.
+4. **Stopping.** "Stop" asks the server to make no new call. The answers already received are shown, and only their questions count.
+5. **The report.** How often the brand appeared, by AI and by question, how competitors fared, which sites were cited instead, and how many answers came back, were reused or failed. It is always marked approximate.
+6. **Downloads.** Every check as JSON. On plans with reports, also every answer as CSV and the report saved as PDF. The CSV has one row per call, with each brand's presence in that very answer, and cells a spreadsheet can't run as formulas. The PDF is the browser's own "save as PDF", with print styles that keep the report alone.
+7. **Earlier checks and changes over time.** The last ten checks stay on the device, never on the server. Once two checks of the same site, country and language can be compared, a table shows how each brand's presence changed, on the questions and AIs they share.
+8. **Plans.** The four plans side by side, read from the same pricing the server enforces.
+
+The static build shows only the plans and says that the check runs on SearchUnveil's server: it still sends nothing anywhere.
+
 ## The skill
 
 The [SearchUnveil skill](../apps/skill/skill/SKILL.md) runs the check inside an AI assistant. Today the assistant asks the AI engines with the paid tools connected to it, and the skill's command line plans, prices and reports ([ADR 0010](adr/0010-skill-package.md)). Phase 4 moves it to the server's endpoints, behind one remote MCP server.
@@ -299,14 +316,13 @@ The [SearchUnveil skill](../apps/skill/skill/SKILL.md) runs the check inside an 
    - the emergency switch and limits;
    - the question notice in seven languages.
 2. **Phase 2, built:** OpenAI, Claude and Gemini through OpenRouter, each with its own web search, and basic checks without web search, all with one key. Still to do: one approved test question for each AI, to confirm the request, the reading of the answer and the real cost per question against the prices.
-3. **Phase 3:** screens for the plan, the question notice, the report, changes over time and report downloads.
+3. **Phase 3, built:** [the screen](#the-screen): the plan and what is left, the notice before a check, stopping, the report, CSV and PDF reports, earlier checks and changes over time.
 4. **Phase 4:** one remote MCP server over the same endpoints, for the Claude directory, ChatGPT apps and Apify. Also a ZIP with SKILL.md at its root for Agensi, saying plainly how a check runs, which tools it calls and what the buyer gets.
 5. **Phase 5:** payments and licenses. Each channel bills in its own way (a monthly card subscription, use-based billing, a store's own billing), so a central subscriber system will issue and revoke keys. The payment provider also checks that a payment method gets the free trial only once.
 
 ## What it does not do yet
 
 - **Not yet tried for real.** The four AIs are built and tested against recorded responses; one approved test question for each confirms them before use.
-- **No screens.** The web app shows nothing of the check yet. The static build keeps its promise to send nothing anywhere.
 - **Some plan features are not enforced yet:** history kept, sites followed, weekly tracking, extra packs.
 - **Keys are given out by the operator** until payments are wired in.
 - **One server process.** The subscriber store is a JSON file: more than one server process needs a database, and the store needs a disk that survives deploys.

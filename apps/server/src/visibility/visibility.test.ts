@@ -76,7 +76,10 @@ afterEach(async () => {
 
 async function setup(
   options: {
-    readonly answer?: (request: AnswerRequest, pause: (on: boolean) => void) => Answer;
+    readonly answer?: (
+      request: AnswerRequest,
+      pause: (on: boolean) => void,
+    ) => Answer | Promise<Answer>;
     readonly pricing?: PricingTerms;
     readonly limits?: Partial<VisibilityLimits>;
     readonly routes?: Partial<VisibilityRouteLimits>;
@@ -177,6 +180,13 @@ async function call(
     headers: response.headers,
     body: (await response.json()) as Record<string, unknown>,
   };
+}
+
+/** Waits, a few milliseconds at a time, until `condition` holds. */
+async function until(condition: () => boolean): Promise<void> {
+  while (!condition()) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
 }
 
 const estimateOf = (reply: Reply) => reply.body['estimate'] as Record<string, unknown>;
@@ -540,6 +550,48 @@ describe('the AI visibility endpoints', () => {
       fetch: true,
       visibility: true,
     });
+  });
+
+  it('stop a check when its subscriber asks, and keep the answers received until then', async () => {
+    const gate: { open: () => void } = { open: () => undefined };
+    const held = new Promise<void>((resolve) => {
+      gate.open = resolve;
+    });
+    const app = await setup({
+      answer: async (request) => {
+        await held;
+        return { ok: true, text: `Örnek Spor: ${request.question}`, sources: [] };
+      },
+      limits: { concurrency: 1 },
+    });
+    const key = await app.key();
+    const other = await app.key();
+    const check = call(app.base, 'check', {
+      key,
+      body: {
+        plan: { ...PLAN, questions: ['one', 'two', 'three'], engines: ['perplexity-sonar'] },
+        agreedQuestions: 3,
+      },
+    });
+    await until(() => app.requests.length === 1);
+    // Only the subscriber's own checks are theirs to stop.
+    expect((await call(app.base, 'stop', { key: other, body: {} })).body).toEqual({ stopped: 0 });
+    expect((await call(app.base, 'stop', { key, body: {} })).body).toEqual({ stopped: 1 });
+    gate.open();
+
+    const reply = await check;
+    expect(reply.status).toBe(200);
+    // The call already made finished; no other was made.
+    expect(app.requests).toHaveLength(1);
+    const record = recordOf(reply);
+    expect(record.complete).toBe(false);
+    expect(record.answers.map(({ answer }) => (answer.ok ? 'answered' : answer.failure))).toEqual([
+      'answered',
+      'stopped',
+      'stopped',
+    ]);
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([1, 24]);
+    expect((await call(app.base, 'stop', { key, body: {} })).body).toEqual({ stopped: 0 });
   });
 
   it('keep each account to its fair-use limit a day, and the server to its daily calls', async () => {

@@ -12,6 +12,8 @@ import { VisibilityError, type VisibilityService } from './service.ts';
  *   GET  /api/visibility/quota     the subscriber's plan, quota and what is left
  *   POST /api/visibility/estimate  {plan, level?} -> questions the check uses, what is left, the notice
  *   POST /api/visibility/check     {plan, level?, agreedQuestions} -> the check's record
+ *   POST /api/visibility/stop      {} -> stops the subscriber's running checks; each still answers
+ *                                  with the record of what was asked until then
  */
 
 export interface VisibilityRouteLimits {
@@ -34,6 +36,7 @@ const METHODS: Readonly<Record<string, string>> = {
   quota: 'GET',
   estimate: 'POST',
   check: 'POST',
+  stop: 'POST',
 };
 
 export type VisibilityHandler = (
@@ -83,6 +86,10 @@ export function visibilityRoutes(
       const body = await readJson(request, MAX_BODY_BYTES);
       if (action === 'estimate') {
         send(response, 200, await service.estimate(subscriber, body));
+        return;
+      }
+      if (action === 'stop') {
+        send(response, 200, service.stop(subscriber));
         return;
       }
       if (!perSubscriber.take(subscriber.id)) throw new HttpError(429, 'rate-limited');

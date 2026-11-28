@@ -1,7 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import {
+  createVisibilityRecord,
+  type RecordedAnswer,
+  type VisibilityPlan,
+} from '../../../packages/core/src/index.ts';
 import { createZip } from '../../../packages/core/src/test-support/zip-writer.ts';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -259,6 +264,385 @@ test.describe('server version', () => {
   });
 });
 
+const LICENSE_KEY = 'su_test_0123456789abcdef';
+
+/** An engine as the server lists it: the AI, its model, the levels it answers at. */
+const engine = (
+  id: string,
+  label: string,
+  model: string,
+  levels: readonly string[],
+  standard: boolean,
+) => ({
+  id,
+  label,
+  family: label.toLowerCase(),
+  model,
+  pricePerCall: null,
+  levels,
+  default: standard,
+});
+
+const VISIBILITY_ENGINES = [
+  engine('perplexity-sonar', 'Perplexity', 'perplexity/sonar', ['full'], true),
+  engine('perplexity-sonar-pro', 'Perplexity', 'perplexity/sonar-pro', ['full'], false),
+  engine('claude-haiku-5.5', 'Claude', 'anthropic/claude-haiku-5.5', ['basic', 'full'], true),
+  engine('claude-sonnet-5.5', 'Claude', 'anthropic/claude-sonnet-5.5', ['basic', 'full'], false),
+];
+
+const STARTER_QUOTA = {
+  subscription: { kind: 'plan', plan: 'starter' },
+  paused: false,
+  full: {
+    limit: 25,
+    used: 0,
+    remaining: 25,
+    today: { limit: 100, used: 0, remaining: 100 },
+    included: true,
+    open: true,
+    trialEnds: null,
+  },
+  basic: {
+    limit: 25,
+    used: 0,
+    remaining: 25,
+    today: { limit: 100, used: 0, remaining: 100 },
+    included: true,
+    open: true,
+    trialEnds: null,
+  },
+};
+
+const TRIAL_ENDS = '2026-12-12T10:00:00.000Z';
+const TRIAL_QUOTA = {
+  subscription: { kind: 'trial', startedAt: '2026-11-28T10:00:00.000Z' },
+  paused: false,
+  full: {
+    limit: 1,
+    used: 0,
+    remaining: 1,
+    today: null,
+    included: true,
+    open: true,
+    trialEnds: TRIAL_ENDS,
+  },
+  basic: {
+    limit: 0,
+    used: 0,
+    remaining: 0,
+    today: null,
+    included: false,
+    open: true,
+    trialEnds: TRIAL_ENDS,
+  },
+};
+
+const VISIBILITY_PLAN: VisibilityPlan = {
+  brand: { site: 'ornekspor.com', name: 'Örnek Spor' },
+  competitors: [],
+  questions: ['best running shoes', 'running shoes for beginners'],
+  engines: ['perplexity-sonar', 'claude-haiku-5.5'],
+  repeats: 1,
+  country: 'US',
+  language: 'en',
+};
+
+/** Perplexity cites the site and Claude names the brand for the first question; then nothing. */
+function visibilityRecord(
+  options: { readonly stoppedAfter?: number; readonly startedAt?: string } = {},
+) {
+  const { stoppedAfter, startedAt = '2026-11-28T10:00:00.000Z' } = options;
+  const answered: RecordedAnswer[] = [
+    {
+      question: 0,
+      engine: 'perplexity-sonar',
+      attempt: 1,
+      answer: { ok: true, text: 'Try these.', sources: ['https://www.ornekspor.com/shoes'] },
+    },
+    {
+      question: 0,
+      engine: 'claude-haiku-5.5',
+      attempt: 1,
+      answer: { ok: true, text: 'Örnek Spor is popular.', sources: [] },
+    },
+    {
+      question: 1,
+      engine: 'perplexity-sonar',
+      attempt: 1,
+      answer: { ok: true, text: 'See a store.', sources: ['https://shop.example/'] },
+    },
+    {
+      question: 1,
+      engine: 'claude-haiku-5.5',
+      attempt: 1,
+      answer: { ok: true, text: 'Several brands.', sources: [] },
+    },
+  ];
+  const answers = answered.map((entry, index): RecordedAnswer =>
+    stoppedAfter !== undefined && index >= stoppedAfter
+      ? { ...entry, answer: { ok: false, failure: 'stopped' } }
+      : entry,
+  );
+  return createVisibilityRecord({
+    plan: VISIBILITY_PLAN,
+    provider: {
+      id: 'searchunveil',
+      label: 'SearchUnveil',
+      currency: 'USD',
+      chargesFailedCalls: false,
+    },
+    engines: VISIBILITY_ENGINES.filter((engine) => VISIBILITY_PLAN.engines.includes(engine.id)),
+    answers,
+    startedAt,
+    finishedAt: startedAt.replace(':00:00.000Z', ':01:00.000Z'),
+  });
+}
+
+const ESTIMATE = {
+  estimate: { counted: 2, enough: true },
+  notice: [
+    { key: 'visibility.quota.uses', params: { questions: 2 } },
+    { key: 'visibility.quota.remaining', params: { remaining: 25 } },
+  ],
+  paused: false,
+  dailyLimit: null,
+};
+
+interface VisibilityApi {
+  /** Each request to the API: its endpoint, its key and its body. */
+  readonly calls: { path: string; authorization: string | null; body: unknown }[];
+}
+
+/** Stands in for the server's AI visibility API; nothing reaches an AI. */
+async function visibilityApi(
+  page: Page,
+  options: {
+    readonly quota?: unknown;
+    readonly status?: number;
+    /** The check's reply, or a promise of it, such as one that waits for a stop. */
+    readonly check?: () => unknown;
+  } = {},
+): Promise<VisibilityApi> {
+  const api: VisibilityApi = { calls: [] };
+  await page.route('**/api/visibility/*', async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace('/api/visibility/', '');
+    api.calls.push({
+      path,
+      authorization: (await request.headerValue('authorization')) ?? null,
+      body: request.postData() === null ? null : (request.postDataJSON() as unknown),
+    });
+    if (options.status !== undefined) {
+      await route.fulfill({ status: options.status, json: { error: 'unauthorized' } });
+      return;
+    }
+    const replies: Record<string, () => unknown> = {
+      quota: () => options.quota ?? STARTER_QUOTA,
+      engines: () => ({ engines: VISIBILITY_ENGINES }),
+      estimate: () => ESTIMATE,
+      check: options.check ?? (() => ({ record: visibilityRecord(), counted: 2, remaining: 23 })),
+      stop: () => ({ stopped: 1 }),
+    };
+    const reply = replies[path];
+    await route.fulfill(
+      reply === undefined ? { status: 404, json: { error: 'not-found' } } : { json: await reply() },
+    );
+  });
+  return api;
+}
+
+async function enterLicenseKey(page: Page): Promise<void> {
+  await page.goto('/#/visibility');
+  await page.getByLabel('License key').fill(LICENSE_KEY);
+  await page.getByRole('button', { name: 'Use this key' }).click();
+}
+
+async function askTwoQuestions(page: Page): Promise<void> {
+  await page.getByLabel('Your site').fill('ornekspor.com');
+  await page.getByLabel(/Your brand’s name/).fill('Örnek Spor');
+  await page.getByLabel('Questions').fill('best running shoes\nrunning shoes for beginners');
+  await page.getByRole('button', { name: 'See what it uses' }).click();
+}
+
+test.describe('AI visibility', () => {
+  test('explains that the check needs the server, and shows the plans', async ({ page }) => {
+    await page.goto('/#/visibility');
+    await expect(page.getByRole('heading', { level: 1, name: 'AI visibility' })).toBeVisible();
+    await expect(
+      page.getByText('This copy of SearchUnveil works on your device only'),
+    ).toBeVisible();
+    await expect(page.getByLabel('License key')).toHaveCount(0);
+    const plans = page.getByRole('table', { name: 'Plans' });
+    await expect(plans.getByRole('columnheader', { name: 'Unlimited' })).toBeVisible();
+    await expect(plans.getByRole('cell', { name: 'No limit' }).first()).toBeVisible();
+    await expectAccessible(page);
+  });
+});
+
+test.describe('AI visibility on the server', () => {
+  test.use({ baseURL: 'http://localhost:4174' });
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/health', (route) =>
+      route.fulfill({ json: { fetch: true, visibility: true } }),
+    );
+  });
+
+  test('asks the AIs only after showing what a check uses, then keeps it', async ({ page }) => {
+    const api = await visibilityApi(page);
+    await enterLicenseKey(page);
+    // Inserted values sit inside direction isolates, so compare the text they contain.
+    const plan = page.locator('.visibility-account__facts li').first();
+    await expect(plan).toContainText('Your plan:');
+    await expect(plan).toContainText('Starter');
+    await expect(page.getByText('You have 25 questions left this month.')).toBeVisible();
+    // Each AI starts with its standard model, and a plan can choose another.
+    await expect(page.getByRole('combobox', { name: /Model for .?Claude/ })).toHaveValue(
+      'claude-haiku-5.5',
+    );
+    await askTwoQuestions(page);
+    await expect(page.getByText('This check will use 2 questions.')).toBeVisible();
+    expect(api.calls.map((call) => call.path)).not.toContain('check');
+
+    await page.getByRole('button', { name: 'Run the check' }).click();
+    await expect(page.getByRole('heading', { name: 'Results', exact: true })).toBeFocused();
+    await expect(page.locator('.visibility-headline')).toContainText(
+      'appeared in 50% of the answers.',
+    );
+    await expect(page.getByText(/Results are approximate/)).toBeVisible();
+    const check = api.calls.find((call) => call.path === 'check');
+    expect(check?.authorization).toBe(`Bearer ${LICENSE_KEY}`);
+    expect(check?.body).toEqual({
+      plan: { ...VISIBILITY_PLAN, engines: ['perplexity-sonar', 'claude-haiku-5.5'] },
+      level: 'full',
+      agreedQuestions: 2,
+    });
+    // Starter downloads the check, not the reports of the plans above it.
+    await expect(page.getByRole('button', { name: 'Download the check (JSON)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download the answers (CSV)' })).toHaveCount(0);
+    await expect(
+      page.getByRole('heading', { name: 'Earlier checks on this device' }),
+    ).toBeVisible();
+    await expectAccessible(page);
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+
+    // The key and the check stay on this device for the next visit.
+    await page.reload();
+    await expect(plan).toContainText('Starter');
+    await expect(page.getByRole('button', { name: 'Show' })).toHaveCount(1);
+  });
+
+  test('gives a Pro plan its reports, and follows changes from check to check', async ({
+    page,
+  }) => {
+    const days = ['2026-11-21T10:00:00.000Z', '2026-11-28T10:00:00.000Z'];
+    await visibilityApi(page, {
+      quota: { ...STARTER_QUOTA, subscription: { kind: 'plan', plan: 'pro' } },
+      check: () => ({
+        record: visibilityRecord({ startedAt: days.shift() ?? '2026-11-29T10:00:00.000Z' }),
+        counted: 2,
+        remaining: 73,
+      }),
+    });
+    await enterLicenseKey(page);
+    for (let check = 0; check < 2; check++) {
+      await askTwoQuestions(page);
+      await page.getByRole('button', { name: 'Run the check' }).click();
+      await expect(page.getByRole('heading', { name: 'Results', exact: true })).toBeFocused();
+    }
+
+    const trend = page.getByRole('table', { name: 'Change over time' });
+    await expect(trend.getByRole('columnheader')).toHaveText([
+      'Brand',
+      'Nov 21, 2026',
+      'Nov 28, 2026',
+    ]);
+    await expect(trend.getByRole('row').nth(1)).toContainText('50%');
+    await expect(page.getByText(/Compared on 2 questions and/)).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download the answers (CSV)' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(
+      'searchunveil-visibility-ornekspor.com-2026-11-28.csv',
+    );
+    const csv = await readFile(await download.path(), 'utf8');
+    // The byte order mark, so that spreadsheets read the file as UTF-8.
+    expect(
+      csv.startsWith('\uFEFFquestion,ai,model,attempt,answered,failure,Örnek Spor,place,sources'),
+    ).toBe(true);
+    await expect(page.getByRole('button', { name: 'Save as PDF or print' })).toBeVisible();
+
+    // Printed, the page is the report alone: the way to save it as a PDF.
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.visibility-report')).toBeVisible();
+    await expect(page.locator('.visibility-form')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Save as PDF or print' })).toBeHidden();
+    await expectAccessible(page);
+  });
+
+  test('tells a free trial that models can’t be chosen, and basic checks need a plan', async ({
+    page,
+  }) => {
+    await visibilityApi(page, { quota: TRIAL_QUOTA });
+    await enterLicenseKey(page);
+    await expect(page.locator('.visibility-account__facts li').first()).toContainText('Free trial');
+    await expect(page.getByText('You have 1 question left in your free trial.')).toBeVisible();
+    await expect(
+      page.getByText(/On the free trial, each AI answers with its standard model/),
+    ).toBeVisible();
+    await expect(page.getByLabel(/^Model for/)).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: /Basic check/ })).toBeDisabled();
+    await expect(page.getByText('Basic checks aren’t part of the free trial.')).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('stops a check and still shows the answers received', async ({ page }) => {
+    const gate: { open: () => void } = { open: () => undefined };
+    const stop = new Promise<void>((resolve) => {
+      gate.open = resolve;
+    });
+    const api = await visibilityApi(page, {
+      check: async () => {
+        await stop;
+        return { record: visibilityRecord({ stoppedAfter: 2 }), counted: 1, remaining: 24 };
+      },
+    });
+    await page.route('**/api/visibility/stop', async (route) => {
+      gate.open();
+      await route.fulfill({ json: { stopped: 1 } });
+    });
+    await enterLicenseKey(page);
+    await askTwoQuestions(page);
+    await page.getByRole('button', { name: 'Run the check' }).click();
+    await expect(page.getByText('Asking the AIs.')).toBeVisible();
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(page.getByRole('heading', { name: 'Results', exact: true })).toBeFocused();
+    await expect(
+      page.getByText('You stopped the check, so these results cover only the answers received'),
+    ).toBeVisible();
+    expect(api.calls.filter((call) => call.path === 'check')).toHaveLength(1);
+  });
+
+  test('says when a license key isn’t valid, and asks for it again', async ({ page }) => {
+    // The browser reports the refused requests itself; that report is expected here.
+    allowConsole(page, /status of 401/);
+    await visibilityApi(page, { status: 401 });
+    await enterLicenseKey(page);
+    await expect(
+      page.getByText('This license key isn’t valid. Check it, or ask for a new one.'),
+    ).toBeVisible();
+    await expect(page.getByLabel('License key')).toBeVisible();
+  });
+});
+
 test.describe('AI mention log', () => {
   test('validates, saves, exports and deletes a mention', async ({ page }) => {
     await page.goto('/#/mentions');
@@ -416,7 +800,14 @@ test.describe('privacy and resilience', () => {
 
   test('never scrolls sideways at 320 CSS pixels (WCAG reflow)', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    for (const route of ['/', '/#/search-console', '/#/page-review', '/#/mentions', '/#/privacy']) {
+    for (const route of [
+      '/',
+      '/#/search-console',
+      '/#/page-review',
+      '/#/visibility',
+      '/#/mentions',
+      '/#/privacy',
+    ]) {
       await page.goto(route);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const overflow = await page.evaluate(

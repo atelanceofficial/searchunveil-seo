@@ -11,6 +11,103 @@ export const uiFr: UiCatalog = {
   'ui.nav.home': 'Vue d’ensemble',
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'Examen de page',
+  'ui.nav.visibility': 'Visibilité dans l’IA',
+  'ui.visibility.lead':
+    'Voyez si les assistants d’IA citent ou nomment votre site quand on leur pose vos questions.',
+  'ui.visibility.note':
+    'Fonctionne sur le serveur de SearchUnveil. Seules vos questions sont envoyées aux IA.',
+  'ui.visibility.no-server':
+    'Cette copie de SearchUnveil fonctionne uniquement sur votre appareil, elle ne peut donc pas interroger les IA. La vérification de visibilité dans l’IA fonctionne sur le serveur de SearchUnveil, avec une formule ou l’essai gratuit.',
+  'ui.visibility.key': 'Clé de licence',
+  'ui.visibility.key.hint':
+    'La clé reçue avec votre formule ou votre essai gratuit. Elle commence par su_.',
+  'ui.visibility.key.remember': 'La mémoriser sur cet appareil',
+  'ui.visibility.key.use': 'Utiliser cette clé',
+  'ui.visibility.key.forget': 'Oublier cette clé',
+  'ui.visibility.account.plan': 'Votre formule\u00A0: {plan}',
+  'ui.visibility.account.month':
+    'Il vous reste {remaining, plural, one {# question} other {# questions}} ce mois-ci.',
+  'ui.visibility.account.trial-ends': 'Votre essai gratuit se termine le {time}.',
+  'ui.visibility.site': 'Votre site',
+  'ui.visibility.site.hint': 'Son adresse, par exemple exemple.fr.',
+  'ui.visibility.brand': 'Le nom de votre marque',
+  'ui.visibility.brand.hint': 'Les réponses nomment parfois une marque sans lien vers elle.',
+  'ui.visibility.questions': 'Questions',
+  'ui.visibility.questions.hint':
+    'Une par ligne, comme on les poserait, jusqu’à 50. Une question compte une fois, quel que soit le nombre d’IA interrogées.',
+  'ui.visibility.competitors': 'Concurrents',
+  'ui.visibility.competitors.hint':
+    'Jusqu’à 5, un par ligne\u00A0: le site, puis une virgule et le nom si vous le souhaitez. Ils ne coûtent rien.',
+  'ui.visibility.level': 'Type de vérification',
+  'ui.visibility.engines': 'IA à interroger',
+  'ui.visibility.model': 'Modèle pour {ai}',
+  'ui.visibility.country': 'Pays depuis lequel chercher',
+  'ui.visibility.country.hint': 'Deux lettres, comme FR ou US.',
+  'ui.visibility.language': 'Langue',
+  'ui.visibility.language.hint': 'La langue de vos questions, comme fr ou en.',
+  'ui.visibility.repeats': 'Nombre de fois où chaque question est posée',
+  'ui.visibility.repeats.hint':
+    'Les réponses varient\u00A0; reposer la question transforme les résultats en taux. Chaque fois compte comme une question de plus.',
+  'ui.visibility.estimate': 'Voir ce qu’elle utilise',
+  'ui.visibility.run': 'Lancer la vérification',
+  'ui.visibility.change': 'Modifier la vérification',
+  'ui.visibility.running': 'Interrogation des IA en cours. Cela peut prendre une ou deux minutes.',
+  'ui.visibility.stop': 'Arrêter',
+  'ui.visibility.invalid':
+    'Quelque chose ne va pas dans la vérification. Regardez le site, les questions, le pays et la langue.',
+  'ui.visibility.too-large':
+    'Cette vérification est trop grande pour une seule fois. Posez moins de questions, à moins d’IA ou moins de fois.',
+  'ui.visibility.error':
+    '{reason, select, offline {Le serveur est injoignable. Vérifiez votre connexion et réessayez.} busy {Trop de demandes à la fois. Patientez une minute, puis réessayez.} unavailable {La vérification de visibilité dans l’IA n’est pas disponible sur ce serveur pour le moment.} other {Un problème est survenu sur le serveur. Réessayez.}}',
+  'ui.visibility.results': 'Résultats',
+  'ui.visibility.presence': '{brand} apparaît dans {rate} des réponses.',
+  'ui.visibility.approximate':
+    'Les résultats sont approximatifs\u00A0: les réponses à un programme peuvent différer de ce que l’on voit dans les applications, et elles changent d’un jour à l’autre.',
+  'ui.visibility.basic-note':
+    'Une vérification de base\u00A0: les IA n’ont pas cherché sur le web, leurs sources n’ont donc pas été vérifiées.',
+  'ui.visibility.brands': 'Votre marque et vos concurrents',
+  'ui.visibility.by-engine': 'Votre marque, par IA',
+  'ui.visibility.by-question': 'Votre marque, par question',
+  'ui.visibility.col.brand': 'Marque',
+  'ui.visibility.col.appears': 'Présente',
+  'ui.visibility.col.cited': 'Citée',
+  'ui.visibility.col.named': 'Nommée',
+  'ui.visibility.col.place': 'Meilleure place',
+  'ui.visibility.col.ai': 'IA',
+  'ui.visibility.col.question': 'Question',
+  'ui.visibility.col.site': 'Site',
+  'ui.visibility.col.answers': 'Réponses',
+  'ui.visibility.col.date': 'Date',
+  'ui.visibility.cell':
+    '{status, select, cited {Citée} named {Nommée} absent {Absente} other {Pas de réponse}}',
+  'ui.visibility.calls':
+    '{answered, plural, one {# réponse} other {# réponses}}, {reused} réutilisées des dernières 24 heures, {failed} sans réponse.',
+  'ui.visibility.download.json': 'Télécharger la vérification (JSON)',
+  'ui.visibility.download.csv': 'Télécharger les réponses (CSV)',
+  'ui.visibility.download.pdf': 'Enregistrer en PDF ou imprimer',
+  'ui.visibility.history': 'Vérifications précédentes sur cet appareil',
+  'ui.visibility.history.show': 'Afficher',
+  'ui.visibility.plans': 'Formules',
+  'ui.visibility.plans.lead':
+    'Une question compte une fois, quel que soit le nombre d’IA interrogées. Chaque formule peut poser jusqu’à {daily} questions par jour.',
+  'ui.visibility.plans.price': 'Prix par mois',
+  'ui.visibility.plans.questions': 'Questions par mois',
+  'ui.visibility.plans.daily': 'Questions par jour, au plus',
+  'ui.visibility.plans.unlimited': 'Sans limite',
+  'ui.visibility.plans.models': 'Choix du modèle pour chaque IA',
+  'ui.visibility.plans.sites': 'Sites suivis',
+  'ui.visibility.plans.history': 'Historique conservé',
+  'ui.visibility.plans.months': '{months, plural, one {# mois} other {# mois}}',
+  'ui.visibility.plans.weekly': 'Suivi hebdomadaire',
+  'ui.visibility.plans.reports': 'Rapports PDF et CSV',
+  'ui.visibility.yes': 'Oui',
+  'ui.visibility.no': 'Non',
+  'ui.visibility.plans.trial':
+    'L’essai gratuit dure 14 jours\u00A0: examens de page et analyses Search Console illimités, et une question posée à chaque IA avec son modèle standard. Il est accordé une fois par personne et par moyen de paiement.',
+  'ui.visibility.plans.soon': 'Les paiements ouvrent bientôt.',
+  'ui.visibility.loading': 'Vérification de votre clé de licence…',
+  'ui.visibility.level.trial':
+    'Les vérifications de base ne font pas partie de l’essai gratuit. Toutes les formules les incluent.',
   'ui.nav.mentions': 'Mentions par l’IA',
   'ui.nav.privacy': 'Vos données',
   'ui.language': 'Langue',
@@ -314,13 +411,13 @@ export const uiFr: UiCatalog = {
   'ui.privacy.address':
     'Quand vous examinez une adresse, le serveur télécharge cette page publique et son fichier robots.txt, puis les transmet à votre navigateur. Il ne garde rien.',
   'ui.privacy.visibility':
-    'La vérification de visibilité dans l’IA, que cette application ne propose pas encore, fonctionnera sur ce serveur\u00A0: seules vos questions sont envoyées aux services d’IA, via OpenRouter qui les transmet, jamais votre site ni votre marque. Le serveur garde les réponses 24 heures pour les réutiliser, ne journalise pas les questions et ne conserve les clés de licence que sous forme de hachage.',
+    'La vérification de visibilité dans l’IA fonctionne sur ce serveur\u00A0: seules vos questions sont envoyées aux services d’IA, via OpenRouter qui les transmet, jamais votre site ni votre marque. Le serveur garde les réponses 24 heures pour les réutiliser, ne journalise pas les questions et ne conserve les clés de licence que sous forme de hachage. Vos vérifications précédentes restent uniquement sur cet appareil.',
   'ui.privacy.network.server':
     'La politique de sécurité de la page ne l’autorise à se connecter qu’à son propre serveur.',
   'ui.privacy.files':
     'Les fichiers que vous analysez sont lus en mémoire. Ils ne sont jamais enregistrés ni envoyés.',
   'ui.privacy.stored':
-    'Ce navigateur enregistre uniquement votre journal des mentions par l’IA et vos choix de langue et de thème.',
+    'Ce navigateur enregistre uniquement votre journal des mentions par l’IA, vos choix de langue et de thème et, si vous utilisez la vérification de visibilité dans l’IA, vos vérifications précédentes et la clé de licence que vous lui avez demandé de mémoriser.',
   'ui.privacy.network':
     'Une fois la page chargée, sa politique de sécurité bloque toute connexion réseau\u202F: vos données ne peuvent pas quitter votre appareil.',
   'ui.privacy.tracking': 'Aucun cookie, aucune mesure d’audience, aucun traceur.',

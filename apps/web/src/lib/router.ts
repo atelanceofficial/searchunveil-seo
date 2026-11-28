@@ -3,7 +3,14 @@ import { useEffect, useState } from 'preact/hooks';
 /**
  * Hash-based routes, so the static build works from any folder or host without server rules.
  */
-export const ROUTES = ['home', 'search-console', 'page-review', 'mentions', 'privacy'] as const;
+export const ROUTES = [
+  'home',
+  'search-console',
+  'page-review',
+  'visibility',
+  'mentions',
+  'privacy',
+] as const;
 
 export type Route = (typeof ROUTES)[number] | 'not-found';
 

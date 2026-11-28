@@ -14,6 +14,102 @@ const messages = {
   'ui.nav.home': 'Overview',
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'Page review',
+  'ui.nav.visibility': 'AI visibility',
+  'ui.visibility.lead':
+    'See whether AI assistants cite or name your site when people ask them your questions.',
+  'ui.visibility.note': 'Runs on SearchUnveil’s server. Only your questions go to the AIs.',
+  'ui.visibility.no-server':
+    'This copy of SearchUnveil works on your device only, so it can’t ask the AIs. The AI visibility check runs on SearchUnveil’s server, with a plan or the free trial.',
+  'ui.visibility.key': 'License key',
+  'ui.visibility.key.hint':
+    'The key you received with your plan or free trial. It starts with su_.',
+  'ui.visibility.key.remember': 'Remember it on this device',
+  'ui.visibility.key.use': 'Use this key',
+  'ui.visibility.key.forget': 'Forget this key',
+  'ui.visibility.account.plan': 'Your plan: {plan}',
+  'ui.visibility.account.month':
+    'You have {remaining, plural, one {# question} other {# questions}} left this month.',
+  'ui.visibility.account.trial-ends': 'Your free trial ends on {time}.',
+  'ui.visibility.site': 'Your site',
+  'ui.visibility.site.hint': 'Its address, such as example.com.',
+  'ui.visibility.brand': 'Your brand’s name',
+  'ui.visibility.brand.hint': 'Answers sometimes name a brand without linking to it.',
+  'ui.visibility.questions': 'Questions',
+  'ui.visibility.questions.hint':
+    'One per line, as people would ask them, up to 50. A question counts once, however many AIs it is asked of.',
+  'ui.visibility.competitors': 'Competitors',
+  'ui.visibility.competitors.hint':
+    'Up to 5, one per line: the site, then a comma and the name if you like. They cost nothing.',
+  'ui.visibility.level': 'Kind of check',
+  'ui.visibility.engines': 'AIs to ask',
+  'ui.visibility.model': 'Model for {ai}',
+  'ui.visibility.country': 'Country to search from',
+  'ui.visibility.country.hint': 'Two letters, such as TR or US.',
+  'ui.visibility.language': 'Language',
+  'ui.visibility.language.hint': 'The language of your questions, such as tr or en.',
+  'ui.visibility.repeats': 'Times to ask each question',
+  'ui.visibility.repeats.hint':
+    'Answers vary, so asking again turns results into rates. Each time counts as another question.',
+  'ui.visibility.estimate': 'See what it uses',
+  'ui.visibility.run': 'Run the check',
+  'ui.visibility.change': 'Change the check',
+  'ui.visibility.running': 'Asking the AIs. This can take a minute or two.',
+  'ui.visibility.stop': 'Stop',
+  'ui.visibility.invalid':
+    'Something in the check isn’t right. Look at the site, the questions, the country and the language.',
+  'ui.visibility.too-large':
+    'This check is too large for one run. Ask fewer questions, fewer AIs or fewer times.',
+  'ui.visibility.error':
+    '{reason, select, offline {The server couldn’t be reached. Check your connection and try again.} busy {Too many requests at once. Please wait a minute and try again.} unavailable {The AI visibility check isn’t available on this server right now.} other {Something went wrong on the server. Please try again.}}',
+  'ui.visibility.results': 'Results',
+  'ui.visibility.presence': '{brand} appeared in {rate} of the answers.',
+  'ui.visibility.approximate':
+    'Results are approximate: answers asked by a program can differ from what people see in the apps, and they change from day to day.',
+  'ui.visibility.basic-note':
+    'A basic check: the AIs didn’t search the web, so their sources weren’t checked.',
+  'ui.visibility.brands': 'Your brand and competitors',
+  'ui.visibility.by-engine': 'Your brand, by AI',
+  'ui.visibility.by-question': 'Your brand, by question',
+  'ui.visibility.col.brand': 'Brand',
+  'ui.visibility.col.appears': 'Appears',
+  'ui.visibility.col.cited': 'Cited',
+  'ui.visibility.col.named': 'Named',
+  'ui.visibility.col.place': 'Best place',
+  'ui.visibility.col.ai': 'AI',
+  'ui.visibility.col.question': 'Question',
+  'ui.visibility.col.site': 'Site',
+  'ui.visibility.col.answers': 'Answers',
+  'ui.visibility.col.date': 'Date',
+  'ui.visibility.cell':
+    '{status, select, cited {Cited} named {Named} absent {Not there} other {No answer}}',
+  'ui.visibility.calls':
+    '{answered, plural, one {# answer} other {# answers}}, {reused} reused from the last 24 hours, {failed} without an answer.',
+  'ui.visibility.download.json': 'Download the check (JSON)',
+  'ui.visibility.download.csv': 'Download the answers (CSV)',
+  'ui.visibility.download.pdf': 'Save as PDF or print',
+  'ui.visibility.history': 'Earlier checks on this device',
+  'ui.visibility.history.show': 'Show',
+  'ui.visibility.plans': 'Plans',
+  'ui.visibility.plans.lead':
+    'A question counts once, however many AIs it is asked of. Every plan can ask up to {daily} questions a day.',
+  'ui.visibility.plans.price': 'Price a month',
+  'ui.visibility.plans.questions': 'Questions a month',
+  'ui.visibility.plans.daily': 'Questions a day, at most',
+  'ui.visibility.plans.unlimited': 'No limit',
+  'ui.visibility.plans.models': 'Choose the model for each AI',
+  'ui.visibility.plans.sites': 'Sites followed',
+  'ui.visibility.plans.history': 'History kept',
+  'ui.visibility.plans.months': '{months, plural, one {# month} other {# months}}',
+  'ui.visibility.plans.weekly': 'Weekly tracking',
+  'ui.visibility.plans.reports': 'PDF and CSV reports',
+  'ui.visibility.yes': 'Yes',
+  'ui.visibility.no': 'No',
+  'ui.visibility.plans.trial':
+    'The free trial lasts 14 days: unlimited page reviews and Search Console analysis, and one question asked of every AI with its standard model. It is given once per person and payment method.',
+  'ui.visibility.plans.soon': 'Payments open soon.',
+  'ui.visibility.loading': 'Checking your license key…',
+  'ui.visibility.level.trial':
+    'Basic checks aren’t part of the free trial. Every plan includes them.',
   'ui.nav.mentions': 'AI mentions',
   'ui.nav.privacy': 'Your data',
   'ui.language': 'Language',
@@ -308,11 +404,11 @@ const messages = {
   'ui.privacy.address':
     'When you review by address, the server downloads that public page and its robots.txt and passes them to your browser. It keeps nothing.',
   'ui.privacy.visibility':
-    'The AI visibility check, which this app doesn’t offer yet, will run on this server: only your questions go to the AI services, through OpenRouter, which passes them on; never your site or brand. The server keeps answers for 24 hours to reuse them, keeps no log of questions, and stores license keys only as hashes.',
+    'The AI visibility check runs on this server: only your questions go to the AI services, through OpenRouter, which passes them on; never your site or brand. The server keeps answers for 24 hours to reuse them, keeps no log of questions, and stores license keys only as hashes. Your earlier checks are kept on this device only.',
   'ui.privacy.network.server': 'The page’s security policy lets it connect only to its own server.',
   'ui.privacy.files': 'Files you analyze are read in memory. They are never stored or uploaded.',
   'ui.privacy.stored':
-    'This browser stores only your AI mention log and your language and theme choices.',
+    'This browser stores only your AI mention log, your language and theme choices, and, if you use the AI visibility check, your earlier checks and the license key you asked it to remember.',
   'ui.privacy.network':
     'After the page loads, its security policy blocks every network connection, so your data can’t leave your device.',
   'ui.privacy.tracking': 'There are no cookies, analytics or trackers.',

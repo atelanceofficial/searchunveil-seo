@@ -63,7 +63,7 @@ Perplexity ended support for Sonar Chat Completions on 27 September 2026. Its Ag
 
 ## How this changes earlier decisions
 
-- **[0001](0001-local-first-processing.md):** For this one feature, data leaves the person's device: their questions go to SearchUnveil's server, and from there to AI services. Their sites, brands and results do not. The static app still sends nothing anywhere, and page reviews are unchanged.
+- **[0001](0001-local-first-processing.md):** For this one feature, data leaves the person's device: their questions go to SearchUnveil's server, and from there to AI services. Their sites, brands and results do not. Results come back to the person's browser, which keeps the last ten checks and, if they ask, their license key, under the same "delete everything" control. The static app still sends nothing anywhere, and page reviews are unchanged.
 - **[0007](0007-no-api-keys.md):** People still never need an API key, and page reviews need none at all. The server now holds keys for the AI services in its environment, and it checks subscribers' license keys.
 - **[0009](0009-ai-visibility-check.md):** The provider is SearchUnveil's server, combining one provider per AI service. The question notice replaces the money notice for these checks.
 - **[0010](0010-skill-package.md):** In the skill, the assistant now asks AI engines through a marketplace's tools. That part will call these endpoints instead, which is planned as phase 4. Until then the skill package remains a draft.

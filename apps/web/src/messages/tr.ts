@@ -11,6 +11,101 @@ export const uiTr: UiCatalog = {
   'ui.nav.home': 'Genel bakış',
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'Sayfa incelemesi',
+  'ui.nav.visibility': 'Yapay zekâ görünürlüğü',
+  'ui.visibility.lead':
+    'İnsanlar sorularınızı yapay zekâ asistanlarına sorduğunda sitenizin kaynak gösterilip gösterilmediğini ya da adının geçip geçmediğini görün.',
+  'ui.visibility.note':
+    'SearchUnveil sunucusunda çalışır. Yapay zekâlara yalnızca sorularınız gider.',
+  'ui.visibility.no-server':
+    'SearchUnveil’in bu kopyası yalnızca cihazınızda çalışır, bu yüzden yapay zekâlara soru soramaz. Yapay zekâ görünürlüğü kontrolü SearchUnveil sunucusunda, bir paketle ya da ücretsiz denemeyle çalışır.',
+  'ui.visibility.key': 'Lisans anahtarı',
+  'ui.visibility.key.hint':
+    'Paketiniz ya da ücretsiz denemenizle birlikte aldığınız anahtar. su_ ile başlar.',
+  'ui.visibility.key.remember': 'Bu cihazda hatırla',
+  'ui.visibility.key.use': 'Bu anahtarı kullan',
+  'ui.visibility.key.forget': 'Bu anahtarı unut',
+  'ui.visibility.account.plan': 'Paketiniz: {plan}',
+  'ui.visibility.account.month': 'Bu ay {remaining} soru hakkınız kaldı.',
+  'ui.visibility.account.trial-ends': 'Ücretsiz denemeniz {time} itibarıyla sona eriyor.',
+  'ui.visibility.site': 'Siteniz',
+  'ui.visibility.site.hint': 'Adresi, örneğin ornek.com.',
+  'ui.visibility.brand': 'Markanızın adı',
+  'ui.visibility.brand.hint': 'Cevaplar bazen bir markanın adını bağlantı vermeden anar.',
+  'ui.visibility.questions': 'Sorular',
+  'ui.visibility.questions.hint':
+    'Her satıra bir soru, insanların soracağı gibi; en fazla 50. Bir soru, kaç yapay zekâya sorulursa sorulsun bir kez sayılır.',
+  'ui.visibility.competitors': 'Rakipler',
+  'ui.visibility.competitors.hint':
+    'En fazla 5, her satıra bir tane: site, isterseniz ardından virgül ve ad. Ücretsizdir.',
+  'ui.visibility.level': 'Kontrol türü',
+  'ui.visibility.engines': 'Sorulacak yapay zekâlar',
+  'ui.visibility.model': '{ai} için model',
+  'ui.visibility.country': 'Aramanın yapılacağı ülke',
+  'ui.visibility.country.hint': 'İki harf, örneğin TR ya da US.',
+  'ui.visibility.language': 'Dil',
+  'ui.visibility.language.hint': 'Sorularınızın dili, örneğin tr ya da en.',
+  'ui.visibility.repeats': 'Her sorunun kaç kez sorulacağı',
+  'ui.visibility.repeats.hint':
+    'Cevaplar değişir; tekrar sormak sonuçları orana çevirir. Her tekrar bir soru daha sayılır.',
+  'ui.visibility.estimate': 'Ne kadar kullanacağını gör',
+  'ui.visibility.run': 'Kontrolü başlat',
+  'ui.visibility.change': 'Kontrolü değiştir',
+  'ui.visibility.running': 'Yapay zekâlara soruluyor. Bu bir iki dakika sürebilir.',
+  'ui.visibility.stop': 'Durdur',
+  'ui.visibility.invalid': 'Kontrolde bir şey doğru değil. Siteye, sorulara, ülkeye ve dile bakın.',
+  'ui.visibility.too-large':
+    'Bu kontrol tek seferde çalışmak için fazla büyük. Daha az soru, daha az yapay zekâ ya da daha az tekrar seçin.',
+  'ui.visibility.error':
+    '{reason, select, offline {Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.} busy {Aynı anda çok fazla istek var. Lütfen bir dakika bekleyip yeniden deneyin.} unavailable {Yapay zekâ görünürlüğü kontrolü bu sunucuda şu an kullanılamıyor.} other {Sunucuda bir sorun oluştu. Lütfen yeniden deneyin.}}',
+  'ui.visibility.results': 'Sonuçlar',
+  'ui.visibility.presence': '{brand}, cevapların {rate} kadarında geçti.',
+  'ui.visibility.approximate':
+    'Sonuçlar yaklaşıktır: bir programın sorduğu sorulara verilen cevaplar, insanların uygulamalarda gördüklerinden farklı olabilir ve günden güne değişir.',
+  'ui.visibility.basic-note':
+    'Temel kontrol: yapay zekâlar web’de arama yapmadı, bu yüzden kaynakları kontrol edilmedi.',
+  'ui.visibility.brands': 'Markanız ve rakipleriniz',
+  'ui.visibility.by-engine': 'Markanız, yapay zekâya göre',
+  'ui.visibility.by-question': 'Markanız, soruya göre',
+  'ui.visibility.col.brand': 'Marka',
+  'ui.visibility.col.appears': 'Geçiyor',
+  'ui.visibility.col.cited': 'Kaynak',
+  'ui.visibility.col.named': 'Adı geçen',
+  'ui.visibility.col.place': 'En iyi sıra',
+  'ui.visibility.col.ai': 'Yapay zekâ',
+  'ui.visibility.col.question': 'Soru',
+  'ui.visibility.col.site': 'Site',
+  'ui.visibility.col.answers': 'Cevap',
+  'ui.visibility.col.date': 'Tarih',
+  'ui.visibility.cell':
+    '{status, select, cited {Kaynak} named {Adı geçti} absent {Yok} other {Cevap yok}}',
+  'ui.visibility.calls':
+    '{answered} cevap; {reused} tanesi son 24 saatten yeniden kullanıldı, {failed} tanesi cevapsız kaldı.',
+  'ui.visibility.download.json': 'Kontrolü indir (JSON)',
+  'ui.visibility.download.csv': 'Cevapları indir (CSV)',
+  'ui.visibility.download.pdf': 'PDF olarak kaydet ya da yazdır',
+  'ui.visibility.history': 'Bu cihazdaki önceki kontroller',
+  'ui.visibility.history.show': 'Göster',
+  'ui.visibility.plans': 'Paketler',
+  'ui.visibility.plans.lead':
+    'Bir soru, kaç yapay zekâya sorulursa sorulsun bir kez sayılır. Her pakette günde en fazla {daily} soru sorulabilir.',
+  'ui.visibility.plans.price': 'Aylık fiyat',
+  'ui.visibility.plans.questions': 'Aylık soru',
+  'ui.visibility.plans.daily': 'Günde en fazla soru',
+  'ui.visibility.plans.unlimited': 'Sınırsız',
+  'ui.visibility.plans.models': 'Her yapay zekâ için model seçimi',
+  'ui.visibility.plans.sites': 'Takip edilen site',
+  'ui.visibility.plans.history': 'Geçmişin saklanma süresi',
+  'ui.visibility.plans.months': '{months} ay',
+  'ui.visibility.plans.weekly': 'Haftalık takip',
+  'ui.visibility.plans.reports': 'PDF ve CSV raporları',
+  'ui.visibility.yes': 'Var',
+  'ui.visibility.no': 'Yok',
+  'ui.visibility.plans.trial':
+    'Ücretsiz deneme 14 gün sürer: sınırsız sayfa incelemesi ve Search Console analizi, ayrıca her yapay zekâya kendi standart modeliyle sorulan bir soru. Kişi ve ödeme yöntemi başına bir kez verilir.',
+  'ui.visibility.plans.soon': 'Ödemeler yakında açılıyor.',
+  'ui.visibility.loading': 'Lisans anahtarınız kontrol ediliyor…',
+  'ui.visibility.level.trial':
+    'Temel kontroller ücretsiz denemeye dahil değildir. Her pakette bulunur.',
   'ui.nav.mentions': 'Yapay zekâ bahsetmeleri',
   'ui.nav.privacy': 'Verileriniz',
   'ui.language': 'Dil',
@@ -306,12 +401,12 @@ export const uiTr: UiCatalog = {
   'ui.privacy.address':
     'Adresle inceleme yaptığınızda sunucu, herkese açık o sayfayı ve robots.txt dosyasını indirip tarayıcınıza iletir. Hiçbir şey saklamaz.',
   'ui.privacy.visibility':
-    'Bu uygulamada henüz bulunmayan yapay zekâ görünürlüğü kontrolü bu sunucuda çalışacak: yapay zekâ servislerine, onları ileten OpenRouter üzerinden yalnızca sorularınız gider; siteniz ya da markanız asla gitmez. Sunucu cevapları yeniden kullanmak için 24 saat saklar, soruların kaydını tutmaz ve lisans anahtarlarını yalnızca özet (hash) olarak saklar.',
+    'Yapay zekâ görünürlüğü kontrolü bu sunucuda çalışır: yapay zekâ servislerine, onları ileten OpenRouter üzerinden yalnızca sorularınız gider; siteniz ya da markanız asla gitmez. Sunucu cevapları yeniden kullanmak için 24 saat saklar, soruların kaydını tutmaz ve lisans anahtarlarını yalnızca özet (hash) olarak saklar. Önceki kontrolleriniz yalnızca bu cihazda saklanır.',
   'ui.privacy.network.server':
     'Sayfanın güvenlik politikası, yalnızca kendi sunucusuna bağlanmasına izin verir.',
   'ui.privacy.files': 'Analiz ettiğiniz dosyalar bellekte okunur. Asla saklanmaz veya yüklenmez.',
   'ui.privacy.stored':
-    'Bu tarayıcı yalnızca yapay zekâ bahsetme günlüğünüzü ve dil ile tema tercihlerinizi saklar.',
+    'Bu tarayıcı yalnızca yapay zekâ bahsetme günlüğünüzü, dil ile tema tercihlerinizi ve yapay zekâ görünürlüğü kontrolünü kullanırsanız önceki kontrollerinizi ve hatırlamasını istediğiniz lisans anahtarını saklar.',
   'ui.privacy.network':
     'Sayfa yüklendikten sonra güvenlik politikası tüm ağ bağlantılarını engeller; böylece verileriniz cihazınızdan çıkamaz.',
   'ui.privacy.tracking': 'Çerez, analiz aracı veya izleyici yok.',

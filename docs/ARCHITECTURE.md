@@ -63,6 +63,7 @@ flowchart TD
 | `POST /api/page` | Downloads one page by its address, with its robots.txt. | Public addresses only, checked for every DNS answer and pinned for the connection; standard ports; at most five redirects, each checked; 15-second deadline; 15 MB after decompression; HTML only; nothing stored. |
 | `GET /api/visibility/engines`, `GET /api/visibility/quota` | The AI engines offered; the subscriber's plan and what is left. | A valid license key on every request; keys kept only as SHA-256 hashes. |
 | `POST /api/visibility/estimate`, `POST /api/visibility/check` | How many questions a check uses; the check itself ([AI-VISIBILITY.md](AI-VISIBILITY.md#on-searchunveils-server)). | No AI call before the quota, the agreed number of questions and the daily limits allow it; questions reserved before any call; a free-trial daily budget; questions no AI answered not counted; only the question sent to the AI service; an emergency switch. |
+| `POST /api/visibility/stop` | Stops the subscriber's running check; the answers already received still come back. | A valid license key; only that subscriber's checks are stopped. |
 
 The server uses Node.js's built-in HTTP modules and the engine; it has no other dependency. Page reviews need no API key. The AI visibility check uses the operator's keys for the AI services, read from the server's environment ([ADR 0011](adr/0011-ai-visibility-on-our-server.md)).
 
@@ -116,7 +117,7 @@ Seven languages ship together: English, Spanish, German, French, Turkish, Simpli
 | Pasted HTML | Parsed with `DOMParser` into an inert document (no scripts, no resource loading; verified in a browser test) through the only Trusted Types policy the page allows. |
 | Cross-site scripting | No `innerHTML`; Preact escapes text; Trusted Types are required for any HTML sink. |
 | Spreadsheet formula injection | Exported CSV neutralizes cells that begin with `=`, `+`, `-`, `@` and their full-width forms. |
-| Stored data | Only the AI mention log and two preferences, in this browser's storage, with a "delete everything" control. |
+| Stored data | Only the AI mention log and two preferences, in this browser's storage, with a "delete everything" control. The server build also keeps the last ten AI visibility checks there, and the license key if the person asks. |
 | Single-file build | The standalone file carries the same policy: its inline script and styles are allowed only by their SHA-256 hashes, and `connect-src 'none'` still applies. A browser test opens it from disk. |
 | Supply chain | Exact versions, a lockfile, a 14-day release cooldown, no dependency install scripts, CI actions pinned to commit SHAs. See [ADR 0004](adr/0004-dependency-and-supply-chain-policy.md). |
 | Hidden characters in source | A repository check rejects invisible and bidirectional control characters ("Trojan Source"). |
@@ -171,7 +172,7 @@ The [technical direction](TECHNICAL-DIRECTION.md#release-gates) lists what must 
 - It does not connect to Google Search Console; it reads exports the person chooses.
 - The static app does not fetch web pages; people paste HTML or choose a saved file. The optional server build fetches one page at a time by its address; it does not crawl a site.
 - Its analysis uses no language model: SearchUnveil Analyst works from documented rules and text statistics on the device. Language models appear only as the subjects of the [AI visibility check](AI-VISIBILITY.md), which asks them questions.
-- It does not monitor AI assistants on its own. People record what they observed, or run an AI visibility check, which starts only after they agree to the questions it uses. The server asks Perplexity, OpenAI, Claude and Gemini through OpenRouter, and the web app has no screen for the check yet.
+- It does not monitor AI assistants on its own. People record what they observed, or run an AI visibility check, which starts only after they agree to the questions it uses. The server asks Perplexity, OpenAI, Claude and Gemini through OpenRouter, and the server build of the web app has a page for it.
 - It has no sign-up, sync or sharing. Subscribers' license keys are given out by the operator until payments are wired in.
 
 ---

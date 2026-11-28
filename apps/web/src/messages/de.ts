@@ -11,6 +11,102 @@ export const uiDe: UiCatalog = {
   'ui.nav.home': 'Übersicht',
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'Seitenprüfung',
+  'ui.nav.visibility': 'KI-Sichtbarkeit',
+  'ui.visibility.lead':
+    'Sehen Sie, ob KI-Assistenten Ihre Website als Quelle nennen oder erwähnen, wenn man ihnen Ihre Fragen stellt.',
+  'ui.visibility.note': 'Läuft auf dem Server von SearchUnveil. Nur Ihre Fragen gehen an die KIs.',
+  'ui.visibility.no-server':
+    'Diese Kopie von SearchUnveil arbeitet nur auf Ihrem Gerät und kann daher keine KIs fragen. Die Prüfung der KI-Sichtbarkeit läuft auf dem Server von SearchUnveil, mit einem Paket oder dem kostenlosen Test.',
+  'ui.visibility.key': 'Lizenzschlüssel',
+  'ui.visibility.key.hint':
+    'Der Schlüssel, den Sie mit Ihrem Paket oder kostenlosen Test erhalten haben. Er beginnt mit su_.',
+  'ui.visibility.key.remember': 'Auf diesem Gerät merken',
+  'ui.visibility.key.use': 'Diesen Schlüssel verwenden',
+  'ui.visibility.key.forget': 'Diesen Schlüssel vergessen',
+  'ui.visibility.account.plan': 'Ihr Paket: {plan}',
+  'ui.visibility.account.month':
+    'Sie haben diesen Monat noch {remaining, plural, one {# Frage} other {# Fragen}}.',
+  'ui.visibility.account.trial-ends': 'Ihr kostenloser Test endet am {time}.',
+  'ui.visibility.site': 'Ihre Website',
+  'ui.visibility.site.hint': 'Ihre Adresse, zum Beispiel beispiel.de.',
+  'ui.visibility.brand': 'Der Name Ihrer Marke',
+  'ui.visibility.brand.hint': 'Antworten nennen eine Marke manchmal, ohne auf sie zu verlinken.',
+  'ui.visibility.questions': 'Fragen',
+  'ui.visibility.questions.hint':
+    'Eine pro Zeile, so wie Menschen fragen würden, bis zu 50. Eine Frage zählt einmal, egal wie vielen KIs sie gestellt wird.',
+  'ui.visibility.competitors': 'Wettbewerber',
+  'ui.visibility.competitors.hint':
+    'Bis zu 5, einer pro Zeile: die Website, auf Wunsch gefolgt von einem Komma und dem Namen. Sie kosten nichts.',
+  'ui.visibility.level': 'Art der Prüfung',
+  'ui.visibility.engines': 'Zu fragende KIs',
+  'ui.visibility.model': 'Modell für {ai}',
+  'ui.visibility.country': 'Land, aus dem gesucht wird',
+  'ui.visibility.country.hint': 'Zwei Buchstaben, etwa DE oder US.',
+  'ui.visibility.language': 'Sprache',
+  'ui.visibility.language.hint': 'Die Sprache Ihrer Fragen, etwa de oder en.',
+  'ui.visibility.repeats': 'Wie oft jede Frage gestellt wird',
+  'ui.visibility.repeats.hint':
+    'Antworten schwanken; erneutes Fragen macht aus Ergebnissen Quoten. Jede Wiederholung zählt als weitere Frage.',
+  'ui.visibility.estimate': 'Verbrauch anzeigen',
+  'ui.visibility.run': 'Prüfung starten',
+  'ui.visibility.change': 'Prüfung ändern',
+  'ui.visibility.running': 'Die KIs werden gefragt. Das kann ein bis zwei Minuten dauern.',
+  'ui.visibility.stop': 'Anhalten',
+  'ui.visibility.invalid':
+    'Etwas an der Prüfung stimmt nicht. Prüfen Sie Website, Fragen, Land und Sprache.',
+  'ui.visibility.too-large':
+    'Diese Prüfung ist für einen Durchlauf zu groß. Stellen Sie weniger Fragen, an weniger KIs oder seltener.',
+  'ui.visibility.error':
+    '{reason, select, offline {Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.} busy {Zu viele Anfragen auf einmal. Bitte warten Sie eine Minute und versuchen Sie es erneut.} unavailable {Die Prüfung der KI-Sichtbarkeit ist auf diesem Server gerade nicht verfügbar.} other {Auf dem Server ist etwas schiefgegangen. Bitte versuchen Sie es erneut.}}',
+  'ui.visibility.results': 'Ergebnisse',
+  'ui.visibility.presence': '{brand} kam in {rate} der Antworten vor.',
+  'ui.visibility.approximate':
+    'Die Ergebnisse sind Näherungen: Antworten auf ein Programm können von dem abweichen, was Menschen in den Apps sehen, und sie ändern sich von Tag zu Tag.',
+  'ui.visibility.basic-note':
+    'Eine einfache Prüfung: Die KIs haben nicht im Web gesucht, daher wurden ihre Quellen nicht geprüft.',
+  'ui.visibility.brands': 'Ihre Marke und Wettbewerber',
+  'ui.visibility.by-engine': 'Ihre Marke, nach KI',
+  'ui.visibility.by-question': 'Ihre Marke, nach Frage',
+  'ui.visibility.col.brand': 'Marke',
+  'ui.visibility.col.appears': 'Kommt vor',
+  'ui.visibility.col.cited': 'Zitiert',
+  'ui.visibility.col.named': 'Genannt',
+  'ui.visibility.col.place': 'Bester Platz',
+  'ui.visibility.col.ai': 'KI',
+  'ui.visibility.col.question': 'Frage',
+  'ui.visibility.col.site': 'Website',
+  'ui.visibility.col.answers': 'Antworten',
+  'ui.visibility.col.date': 'Datum',
+  'ui.visibility.cell':
+    '{status, select, cited {Zitiert} named {Genannt} absent {Nicht dabei} other {Keine Antwort}}',
+  'ui.visibility.calls':
+    '{answered, plural, one {# Antwort} other {# Antworten}}, {reused} aus den letzten 24 Stunden wiederverwendet, {failed} ohne Antwort.',
+  'ui.visibility.download.json': 'Prüfung herunterladen (JSON)',
+  'ui.visibility.download.csv': 'Antworten herunterladen (CSV)',
+  'ui.visibility.download.pdf': 'Als PDF speichern oder drucken',
+  'ui.visibility.history': 'Frühere Prüfungen auf diesem Gerät',
+  'ui.visibility.history.show': 'Anzeigen',
+  'ui.visibility.plans': 'Pakete',
+  'ui.visibility.plans.lead':
+    'Eine Frage zählt einmal, egal wie vielen KIs sie gestellt wird. Jedes Paket kann bis zu {daily} Fragen am Tag stellen.',
+  'ui.visibility.plans.price': 'Preis im Monat',
+  'ui.visibility.plans.questions': 'Fragen im Monat',
+  'ui.visibility.plans.daily': 'Fragen am Tag, höchstens',
+  'ui.visibility.plans.unlimited': 'Unbegrenzt',
+  'ui.visibility.plans.models': 'Modell für jede KI wählen',
+  'ui.visibility.plans.sites': 'Verfolgte Websites',
+  'ui.visibility.plans.history': 'Verlauf gespeichert',
+  'ui.visibility.plans.months': '{months, plural, one {# Monat} other {# Monate}}',
+  'ui.visibility.plans.weekly': 'Wöchentliche Verfolgung',
+  'ui.visibility.plans.reports': 'PDF- und CSV-Berichte',
+  'ui.visibility.yes': 'Ja',
+  'ui.visibility.no': 'Nein',
+  'ui.visibility.plans.trial':
+    'Der kostenlose Test dauert 14 Tage: unbegrenzte Seitenprüfungen und Search-Console-Analysen sowie eine Frage, die jeder KI mit ihrem Standardmodell gestellt wird. Er wird einmal pro Person und Zahlungsmittel gewährt.',
+  'ui.visibility.plans.soon': 'Zahlungen werden bald freigeschaltet.',
+  'ui.visibility.loading': 'Ihr Lizenzschlüssel wird geprüft…',
+  'ui.visibility.level.trial':
+    'Einfache Prüfungen sind nicht Teil des kostenlosen Tests. Jedes Paket enthält sie.',
   'ui.nav.mentions': 'KI-Erwähnungen',
   'ui.nav.privacy': 'Ihre Daten',
   'ui.language': 'Sprache',
@@ -316,13 +412,13 @@ export const uiDe: UiCatalog = {
   'ui.privacy.address':
     'Wenn Sie per Adresse prüfen, lädt der Server diese öffentliche Seite und ihre robots.txt und gibt sie an Ihren Browser weiter. Er speichert nichts.',
   'ui.privacy.visibility':
-    'Die Prüfung der KI-Sichtbarkeit, die diese App noch nicht anbietet, wird auf diesem Server laufen: Nur Ihre Fragen gehen an die KI-Dienste, über OpenRouter, das sie weiterleitet; nie Ihre Website oder Marke. Der Server behält Antworten 24 Stunden lang, um sie wiederzuverwenden, protokolliert keine Fragen und speichert Lizenzschlüssel nur als Hash.',
+    'Die Prüfung der KI-Sichtbarkeit läuft auf diesem Server: Nur Ihre Fragen gehen an die KI-Dienste, über OpenRouter, das sie weiterleitet; nie Ihre Website oder Marke. Der Server behält Antworten 24 Stunden lang, um sie wiederzuverwenden, protokolliert keine Fragen und speichert Lizenzschlüssel nur als Hash. Ihre früheren Prüfungen bleiben nur auf diesem Gerät.',
   'ui.privacy.network.server':
     'Die Sicherheitsrichtlinie der Seite erlaubt Verbindungen nur zu ihrem eigenen Server.',
   'ui.privacy.files':
     'Dateien, die Sie analysieren, werden im Arbeitsspeicher gelesen. Sie werden nie gespeichert oder hochgeladen.',
   'ui.privacy.stored':
-    'Dieser Browser speichert nur Ihr Protokoll der KI-Erwähnungen sowie Ihre Sprach- und Designauswahl.',
+    'Dieser Browser speichert nur Ihr Protokoll der KI-Erwähnungen, Ihre Sprach- und Designauswahl und, wenn Sie die Prüfung der KI-Sichtbarkeit nutzen, Ihre früheren Prüfungen und den Lizenzschlüssel, den er sich merken soll.',
   'ui.privacy.network':
     'Nachdem die Seite geladen ist, blockiert ihre Sicherheitsrichtlinie jede Netzwerkverbindung. So können Ihre Daten Ihr Gerät nicht verlassen.',
   'ui.privacy.tracking': 'Es gibt keine Cookies, keine Analyse und keine Tracker.',

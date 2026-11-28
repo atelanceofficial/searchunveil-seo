@@ -12,11 +12,13 @@ import { NotFound } from './views/NotFound.tsx';
 import { PageReviewView } from './views/PageReviewView.tsx';
 import { PrivacyView } from './views/PrivacyView.tsx';
 import { SearchConsoleView } from './views/SearchConsoleView.tsx';
+import { VisibilityView } from './views/VisibilityView.tsx';
 
 const NAV_LABELS: Readonly<Record<(typeof ROUTES)[number], MessageKey>> = {
   home: 'ui.nav.home',
   'search-console': 'ui.nav.search-console',
   'page-review': 'ui.nav.page-review',
+  visibility: 'ui.nav.visibility',
   mentions: 'ui.nav.mentions',
   privacy: 'ui.nav.privacy',
 };
@@ -35,6 +37,8 @@ function View(props: { readonly route: Route }) {
       return <SearchConsoleView />;
     case 'page-review':
       return <PageReviewView />;
+    case 'visibility':
+      return <VisibilityView />;
     case 'mentions':
       return <MentionsView />;
     case 'privacy':

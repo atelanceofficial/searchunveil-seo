@@ -97,7 +97,7 @@ An early prototype now proposes answers to the first questions. Each is recorded
 
 - **Initial application stack:** a TypeScript workspace with a dependency-free analysis engine and a small Preact web app ([ADR 0002](adr/0002-typescript-workspace-and-dependency-free-engine.md)).
 - **Where uploaded data is processed:** on the person's own device, in the browser; nothing is uploaded ([ADR 0001](adr/0001-local-first-processing.md)).
-- **Whether any data is stored:** only the AI mention log and two preferences, in the person's browser, with a control to delete them ([ADR 0001](adr/0001-local-first-processing.md)).
+- **Whether any data is stored:** only the AI mention log and two preferences, in the person's browser, with a control to delete them ([ADR 0001](adr/0001-local-first-processing.md)). With the AI visibility check, also the last ten checks and, if the person asks, their license key, in the same place ([ADR 0011](adr/0011-ai-visibility-on-our-server.md)).
 
 Still open:
 

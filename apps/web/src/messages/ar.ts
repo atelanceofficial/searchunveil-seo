@@ -11,6 +11,102 @@ export const uiAr: UiCatalog = {
   'ui.nav.home': 'نظرة عامة',
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'مراجعة الصفحة',
+  'ui.nav.visibility': 'الظهور في الذكاء الاصطناعي',
+  'ui.visibility.lead':
+    'اعرف ما إذا كانت مساعدات الذكاء الاصطناعي تستشهد بموقعك أو تذكره عندما يطرح الناس أسئلتك عليها.',
+  'ui.visibility.note':
+    'يعمل على خادم SearchUnveil. لا يُرسل إلى أدوات الذكاء الاصطناعي إلا أسئلتك.',
+  'ui.visibility.no-server':
+    'تعمل هذه النسخة من SearchUnveil على جهازك فقط، لذا لا يمكنها سؤال أدوات الذكاء الاصطناعي. يعمل فحص الظهور في الذكاء الاصطناعي على خادم SearchUnveil، مع باقة أو مع التجربة المجانية.',
+  'ui.visibility.key': 'مفتاح الترخيص',
+  'ui.visibility.key.hint': 'المفتاح الذي تلقيته مع باقتك أو تجربتك المجانية، ويبدأ بـ su_.',
+  'ui.visibility.key.remember': 'تذكّره على هذا الجهاز',
+  'ui.visibility.key.use': 'استخدم هذا المفتاح',
+  'ui.visibility.key.forget': 'انسَ هذا المفتاح',
+  'ui.visibility.account.plan': 'باقتك: {plan}',
+  'ui.visibility.account.month':
+    'بقي لك هذا الشهر {remaining, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}.',
+  'ui.visibility.account.trial-ends': 'تنتهي تجربتك المجانية في {time}.',
+  'ui.visibility.site': 'موقعك',
+  'ui.visibility.site.hint': 'عنوانه، مثل example.com.',
+  'ui.visibility.brand': 'اسم علامتك التجارية',
+  'ui.visibility.brand.hint': 'تذكر الإجابات أحيانًا اسم علامة تجارية دون رابط إليها.',
+  'ui.visibility.questions': 'الأسئلة',
+  'ui.visibility.questions.hint':
+    'سؤال في كل سطر، كما يطرحه الناس، حتى 50. يُحتسب السؤال مرة واحدة مهما كان عدد الأدوات التي يُطرح عليها.',
+  'ui.visibility.competitors': 'المنافسون',
+  'ui.visibility.competitors.hint':
+    'حتى 5، واحد في كل سطر: الموقع، ثم فاصلة والاسم إن شئت. لا تكلّف شيئًا.',
+  'ui.visibility.level': 'نوع الفحص',
+  'ui.visibility.engines': 'أدوات الذكاء الاصطناعي التي تُسأل',
+  'ui.visibility.model': 'نموذج {ai}',
+  'ui.visibility.country': 'البلد الذي يُبحث منه',
+  'ui.visibility.country.hint': 'حرفان، مثل SA أو US.',
+  'ui.visibility.language': 'اللغة',
+  'ui.visibility.language.hint': 'لغة أسئلتك، مثل ar أو en.',
+  'ui.visibility.repeats': 'عدد مرات طرح كل سؤال',
+  'ui.visibility.repeats.hint':
+    'تتغير الإجابات، لذا تحوّل إعادة السؤال النتائج إلى نسب. كل مرة تُحتسب سؤالًا آخر.',
+  'ui.visibility.estimate': 'اعرف ما سيستخدمه',
+  'ui.visibility.run': 'ابدأ الفحص',
+  'ui.visibility.change': 'غيّر الفحص',
+  'ui.visibility.running': 'جارٍ سؤال أدوات الذكاء الاصطناعي. قد يستغرق ذلك دقيقة أو دقيقتين.',
+  'ui.visibility.stop': 'إيقاف',
+  'ui.visibility.invalid': 'هناك شيء غير صحيح في الفحص. راجع الموقع والأسئلة والبلد واللغة.',
+  'ui.visibility.too-large':
+    'هذا الفحص أكبر من أن يُجرى مرة واحدة. اطرح أسئلة أقل، أو على أدوات أقل، أو مرات أقل.',
+  'ui.visibility.error':
+    '{reason, select, offline {تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.} busy {هناك طلبات كثيرة في الوقت نفسه. انتظر دقيقة وحاول مرة أخرى.} unavailable {فحص الظهور في الذكاء الاصطناعي غير متاح على هذا الخادم الآن.} other {حدث خطأ في الخادم. حاول مرة أخرى.}}',
+  'ui.visibility.results': 'النتائج',
+  'ui.visibility.presence': 'ظهرت {brand} في {rate} من الإجابات.',
+  'ui.visibility.approximate':
+    'النتائج تقريبية: قد تختلف الإجابات التي يتلقاها برنامج عمّا يراه الناس في التطبيقات، وتتغير من يوم لآخر.',
+  'ui.visibility.basic-note':
+    'فحص أساسي: لم تبحث أدوات الذكاء الاصطناعي في الويب، لذا لم تُفحص مصادرها.',
+  'ui.visibility.brands': 'علامتك التجارية والمنافسون',
+  'ui.visibility.by-engine': 'علامتك التجارية حسب أداة الذكاء الاصطناعي',
+  'ui.visibility.by-question': 'علامتك التجارية حسب السؤال',
+  'ui.visibility.col.brand': 'العلامة التجارية',
+  'ui.visibility.col.appears': 'تظهر',
+  'ui.visibility.col.cited': 'مُستشهد بها',
+  'ui.visibility.col.named': 'مذكورة',
+  'ui.visibility.col.place': 'أفضل ترتيب',
+  'ui.visibility.col.ai': 'الذكاء الاصطناعي',
+  'ui.visibility.col.question': 'السؤال',
+  'ui.visibility.col.site': 'الموقع',
+  'ui.visibility.col.answers': 'الإجابات',
+  'ui.visibility.col.date': 'التاريخ',
+  'ui.visibility.cell':
+    '{status, select, cited {مُستشهد بها} named {مذكورة} absent {غير موجودة} other {لا إجابة}}',
+  'ui.visibility.calls':
+    '{answered, plural, zero {لا إجابات} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}، منها {reused} أُعيد استخدامها من آخر 24 ساعة، و{failed} بلا إجابة.',
+  'ui.visibility.download.json': 'نزّل الفحص (JSON)',
+  'ui.visibility.download.csv': 'نزّل الإجابات (CSV)',
+  'ui.visibility.download.pdf': 'احفظه بصيغة PDF أو اطبعه',
+  'ui.visibility.history': 'فحوص سابقة على هذا الجهاز',
+  'ui.visibility.history.show': 'اعرض',
+  'ui.visibility.plans': 'الباقات',
+  'ui.visibility.plans.lead':
+    'يُحتسب السؤال مرة واحدة مهما كان عدد الأدوات التي يُطرح عليها. يمكن لكل باقة طرح ما يصل إلى {daily} من الأسئلة يوميًا.',
+  'ui.visibility.plans.price': 'السعر الشهري',
+  'ui.visibility.plans.questions': 'الأسئلة شهريًا',
+  'ui.visibility.plans.daily': 'الحد الأقصى للأسئلة يوميًا',
+  'ui.visibility.plans.unlimited': 'بلا حد',
+  'ui.visibility.plans.models': 'اختيار النموذج لكل أداة',
+  'ui.visibility.plans.sites': 'المواقع المتابَعة',
+  'ui.visibility.plans.history': 'مدة حفظ السجل',
+  'ui.visibility.plans.months':
+    '{months, plural, zero {لا أشهر} one {شهر واحد} two {شهران} few {# أشهر} many {# شهرًا} other {# شهر}}',
+  'ui.visibility.plans.weekly': 'المتابعة الأسبوعية',
+  'ui.visibility.plans.reports': 'تقارير PDF وCSV',
+  'ui.visibility.yes': 'نعم',
+  'ui.visibility.no': 'لا',
+  'ui.visibility.plans.trial':
+    'تستمر التجربة المجانية 14 يومًا: مراجعات صفحات وتحليل Search Console بلا حد، وسؤال واحد يُطرح على كل أداة ذكاء اصطناعي بنموذجها القياسي. تُمنح مرة واحدة لكل شخص ووسيلة دفع.',
+  'ui.visibility.plans.soon': 'تُفتح المدفوعات قريبًا.',
+  'ui.visibility.loading': 'جارٍ التحقق من مفتاح الترخيص…',
+  'ui.visibility.level.trial':
+    'الفحوص الأساسية ليست جزءًا من التجربة المجانية. تتضمنها كل الباقات.',
   'ui.nav.mentions': 'إشارات الذكاء الاصطناعي',
   'ui.nav.privacy': 'بياناتك',
   'ui.language': 'اللغة',
@@ -299,11 +395,11 @@ export const uiAr: UiCatalog = {
   'ui.privacy.address':
     'عندما تراجع بالعنوان، ينزّل الخادم تلك الصفحة العامة وملف robots.txt الخاص بها ويمرّرهما إلى متصفحك. ولا يحتفظ بشيء.',
   'ui.privacy.visibility':
-    'سيعمل فحص الظهور في الذكاء الاصطناعي، الذي لا يقدّمه هذا التطبيق بعد، على هذا الخادم: لا يُرسل إلى خدمات الذكاء الاصطناعي إلا أسئلتك، عبر OpenRouter الذي ينقلها إليها، ولا يُرسل موقعك أو علامتك التجارية أبدًا. يحتفظ الخادم بالإجابات 24 ساعة لإعادة استخدامها، ولا يسجّل الأسئلة، ويحفظ مفاتيح الترخيص على هيئة تجزئة فقط.',
+    'يعمل فحص الظهور في الذكاء الاصطناعي على هذا الخادم: لا يُرسل إلى خدمات الذكاء الاصطناعي إلا أسئلتك، عبر OpenRouter الذي ينقلها إليها، ولا يُرسل موقعك أو علامتك التجارية أبدًا. يحتفظ الخادم بالإجابات 24 ساعة لإعادة استخدامها، ولا يسجّل الأسئلة، ويحفظ مفاتيح الترخيص على هيئة تجزئة فقط. تُحفظ فحوصك السابقة على هذا الجهاز فقط.',
   'ui.privacy.network.server': 'لا تسمح سياسة الأمان في الصفحة إلا بالاتصال بخادمها الخاص.',
   'ui.privacy.files': 'تُقرأ الملفات التي تحللها في الذاكرة، ولا تُحفظ أو تُحمَّل أبدًا.',
   'ui.privacy.stored':
-    'لا يحفظ هذا المتصفح سوى سجل إشارات الذكاء الاصطناعي واختياراتك للغة والمظهر.',
+    'لا يحفظ هذا المتصفح سوى سجل إشارات الذكاء الاصطناعي واختياراتك للغة والمظهر، وإذا استخدمت فحص الظهور في الذكاء الاصطناعي، فحوصك السابقة ومفتاح الترخيص الذي طلبت منه تذكّره.',
   'ui.privacy.network':
     'بعد تحميل الصفحة، تحظر سياسة الأمان الخاصة بها أي اتصال بالشبكة، لذا لا يمكن أن تغادر بياناتك جهازك.',
   'ui.privacy.tracking': 'لا توجد ملفات تعريف ارتباط ولا تحليلات ولا أدوات تتبع.',

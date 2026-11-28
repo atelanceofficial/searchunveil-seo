@@ -286,11 +286,14 @@ export function createTranslator<K extends string>(
 
   const formatMoney = (amount: number, currency: string): string => {
     const small = amount !== 0 && Math.abs(amount) < 1;
+    // A whole price reads as one: $10, not $10.00.
+    const whole = Number.isInteger(amount) && Math.abs(amount) >= 1;
     try {
       return numberFormat({
         style: 'currency',
         currency,
         ...(small ? { maximumFractionDigits: 4 } : {}),
+        ...(whole ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}),
       }).format(amount);
     } catch {
       // An unknown currency code: the amount is still worth showing.

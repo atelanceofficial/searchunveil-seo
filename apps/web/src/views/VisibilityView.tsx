@@ -1,0 +1,724 @@
+import {
+  dateTime,
+  DEFAULT_PRICING,
+  message,
+  percent,
+  serializeVisibilityRecord,
+  type CheckLevel,
+  type VisibilityRecord,
+} from '@searchunveil/core';
+import { useEffect, useId, useMemo, useState } from 'preact/hooks';
+import { DataTable } from '../components/DataTable.tsx';
+import { PageHeading } from '../components/PageHeading.tsx';
+import { PlansTable } from '../components/PlansTable.tsx';
+import { RESULTS_HEADING_ID, VisibilityReport } from '../components/VisibilityReport.tsx';
+import { VisibilityTrend } from '../components/VisibilityTrend.tsx';
+import { downloadText } from '../lib/download.ts';
+import { useI18n, type AppTranslator } from '../lib/i18n.tsx';
+import { SERVER_BUILD } from '../lib/server-api.ts';
+import { readStored, removeStored, writeStored } from '../lib/storage.ts';
+import {
+  visibilityApi,
+  type Account,
+  type ApiResult,
+  type EngineInfo,
+  type Estimate,
+} from '../lib/visibility-api.ts';
+import {
+  checkBody,
+  defaultCountry,
+  fileStem,
+  ownPresence,
+  recordToCsv,
+  type FormValues,
+} from '../lib/visibility-form.ts';
+import { keepCheck, loadChecks } from '../lib/visibility-history.ts';
+
+type Stage =
+  | { readonly kind: 'form' }
+  | { readonly kind: 'estimating' }
+  | { readonly kind: 'estimated'; readonly estimate: Estimate; readonly values: FormValues }
+  | { readonly kind: 'running'; readonly stopping: boolean };
+
+type Refusal = Extract<ApiResult<unknown>, { ok: false }>;
+
+/** Why a request was refused, in the person's language. */
+function problemOf(t: AppTranslator, result: Refusal): string[] {
+  if (result.notice.length > 0) return result.notice.map((entry) => t.message(entry));
+  if (result.status === 401) return [t.message(message('visibility.license.invalid'))];
+  if (['invalid-plan', 'invalid-level', 'level-unavailable'].includes(result.error)) {
+    return [t.t('ui.visibility.invalid')];
+  }
+  if (result.error === 'check-too-large') return [t.t('ui.visibility.too-large')];
+  if (result.error === 'paused') return [t.message(message('visibility.paused'))];
+  const reason =
+    result.status === 0
+      ? 'offline'
+      : result.status === 429
+        ? 'busy'
+        : result.status === 503
+          ? 'unavailable'
+          : 'other';
+  return [t.t('ui.visibility.error', { reason })];
+}
+
+/**
+ * The AIs a server offers, in its order, each with the models that answer at `level` and the
+ * standard one, which the free trial always uses.
+ */
+function familiesOf(engines: readonly EngineInfo[], level: CheckLevel) {
+  const families = new Map<string, EngineInfo[]>();
+  for (const engine of engines) {
+    if (!engine.levels.includes(level)) continue;
+    families.set(engine.family, [...(families.get(engine.family) ?? []), engine]);
+  }
+  return [...families.entries()].flatMap(([family, options]) => {
+    const standard = options.find((option) => option.default) ?? options[0];
+    return standard === undefined ? [] : [{ family, options, standard }];
+  });
+}
+
+/** Moves to a check's results once they are on the page, for keyboards and screen readers. */
+function focusResults(): void {
+  requestAnimationFrame(() => {
+    document.getElementById(RESULTS_HEADING_ID)?.focus();
+  });
+}
+
+export function VisibilityView() {
+  const { t, locale } = useI18n();
+  const id = useId();
+  const [key, setKey] = useState<string | null>(() => readStored('visibility-key'));
+  const [draftKey, setDraftKey] = useState('');
+  const [remember, setRemember] = useState(true);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [engines, setEngines] = useState<EngineInfo[]>([]);
+  const [problem, setProblem] = useState<string[] | null>(null);
+  const [stage, setStage] = useState<Stage>({ kind: 'form' });
+  const [history, setHistory] = useState<VisibilityRecord[]>(loadChecks);
+  const [shown, setShown] = useState<VisibilityRecord | null>(null);
+
+  const [site, setSite] = useState('');
+  const [brand, setBrand] = useState('');
+  const [competitors, setCompetitors] = useState('');
+  const [questions, setQuestions] = useState('');
+  const [level, setLevel] = useState<CheckLevel>('full');
+  const [asked, setAsked] = useState<Record<string, boolean>>({});
+  const [models, setModels] = useState<Record<string, string>>({});
+  const [country, setCountry] = useState(() => defaultCountry(locale));
+  const [language, setLanguage] = useState<string>(locale);
+  const [repeats, setRepeats] = useState(1);
+
+  const trial = account?.subscription.kind === 'trial';
+  const families = useMemo(() => familiesOf(engines, level), [engines, level]);
+
+  // A new key, or one remembered from before: whose it is, and what the server offers. Only a
+  // new key asks again; the translator merely words an error.
+  useEffect(() => {
+    if (key === null) return;
+    let current = true;
+    void Promise.all([visibilityApi.account(key), visibilityApi.engines(key)]).then(
+      ([accountReply, enginesReply]) => {
+        if (!current) return;
+        if (!accountReply.ok) {
+          setProblem(problemOf(t, accountReply));
+          if (accountReply.status === 401) {
+            setKey(null);
+            removeStored('visibility-key');
+          }
+          return;
+        }
+        setAccount(accountReply.value);
+        if (enginesReply.ok) setEngines(enginesReply.value);
+        else setProblem(problemOf(t, enginesReply));
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [key]);
+
+  // Each AI is asked, with its standard model, until the person chooses otherwise.
+  useEffect(() => {
+    setAsked(Object.fromEntries(families.map(({ family }) => [family, true])));
+    setModels(Object.fromEntries(families.map(({ family, standard }) => [family, standard.id])));
+  }, [families]);
+
+  const values = (): FormValues => ({
+    site,
+    brand,
+    competitors,
+    questions,
+    engines: families
+      .filter(({ family }) => asked[family] === true)
+      .map(({ family, standard }) => (trial ? standard.id : (models[family] ?? standard.id))),
+    repeats,
+    country,
+    language,
+    level,
+  });
+
+  const refreshAccount = async (active: string) => {
+    const reply = await visibilityApi.account(active);
+    if (reply.ok) setAccount(reply.value);
+  };
+
+  const estimate = async () => {
+    if (key === null) return;
+    const form = values();
+    setProblem(null);
+    setStage({ kind: 'estimating' });
+    const reply = await visibilityApi.estimate(key, checkBody(form));
+    if (!reply.ok) {
+      setProblem(problemOf(t, reply));
+      setStage({ kind: 'form' });
+      return;
+    }
+    setStage({ kind: 'estimated', estimate: reply.value, values: form });
+  };
+
+  // The request is never cut off from here: a stopped check still answers with what it asked,
+  // and a check that ends after the person has left this page is kept with the others.
+  const run = async (form: FormValues, agreed: number) => {
+    if (key === null) return;
+    setProblem(null);
+    setStage({ kind: 'running', stopping: false });
+    const reply = await visibilityApi.check(key, checkBody(form, agreed));
+    setStage({ kind: 'form' });
+    void refreshAccount(key);
+    if (!reply.ok) {
+      setProblem(problemOf(t, reply));
+      return;
+    }
+    setHistory(keepCheck(reply.value.record));
+    setShown(reply.value.record);
+    focusResults();
+  };
+
+  const stop = async () => {
+    if (key === null) return;
+    setStage({ kind: 'running', stopping: true });
+    const reply = await visibilityApi.stop(key);
+    if (!reply.ok) {
+      setProblem(problemOf(t, reply));
+      setStage((current) =>
+        current.kind === 'running' ? { kind: 'running', stopping: false } : current,
+      );
+    }
+  };
+
+  const plan =
+    account === null || account.subscription.kind === 'trial'
+      ? null
+      : DEFAULT_PRICING.plans[account.subscription.plan];
+  const locked = stage.kind !== 'form';
+  const runnable =
+    stage.kind === 'estimated' &&
+    stage.estimate.estimate.enough &&
+    !stage.estimate.blocked &&
+    !stage.estimate.paused;
+
+  return (
+    <>
+      <PageHeading lead={t.t('ui.visibility.lead')} note={t.t('ui.visibility.note')}>
+        {t.t('ui.nav.visibility')}
+      </PageHeading>
+
+      {!SERVER_BUILD ? (
+        <p class="callout">{t.t('ui.visibility.no-server')}</p>
+      ) : key === null ? (
+        <form
+          class="panel form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const value = draftKey.trim();
+            if (value === '') return;
+            setProblem(null);
+            if (remember) writeStored('visibility-key', value);
+            setKey(value);
+            setDraftKey('');
+          }}
+        >
+          <div class="field">
+            <label for={`${id}-key`}>{t.t('ui.visibility.key')}</label>
+            <p id={`${id}-key-hint`} class="hint">
+              {t.t('ui.visibility.key.hint')}
+            </p>
+            <input
+              id={`${id}-key`}
+              type="password"
+              autoComplete="off"
+              spellcheck={false}
+              dir="ltr"
+              required
+              aria-describedby={`${id}-key-hint`}
+              value={draftKey}
+              onInput={(event) => {
+                setDraftKey(event.currentTarget.value);
+              }}
+            />
+          </div>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(event) => {
+                setRemember(event.currentTarget.checked);
+              }}
+            />
+            {t.t('ui.visibility.key.remember')}
+          </label>
+          <div class="actions">
+            <button type="submit" class="button button--primary">
+              {t.t('ui.visibility.key.use')}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <section class="panel visibility-account" aria-label={t.t('ui.visibility.key')}>
+          {account === null ? (
+            <p class="progress" role="status">
+              {t.t('ui.visibility.loading')}
+            </p>
+          ) : (
+            <ul class="visibility-account__facts" role="list">
+              <li>
+                {t.t('ui.visibility.account.plan', {
+                  plan: t.message(message('plan.name', { plan: plan?.id ?? 'trial' })),
+                })}
+              </li>
+              <li>
+                {trial
+                  ? t.message(
+                      message('visibility.quota.remaining.trial', {
+                        remaining: account.full.remaining ?? 0,
+                      }),
+                    )
+                  : account.full.remaining === null
+                    ? t.message(message('visibility.quota.unlimited'))
+                    : t.t('ui.visibility.account.month', { remaining: account.full.remaining })}
+              </li>
+              {account.full.today === null ? null : (
+                <li>
+                  {t.message(
+                    message('visibility.quota.remaining.day', {
+                      remaining: account.full.today.remaining,
+                      limit: account.full.today.limit,
+                    }),
+                  )}
+                </li>
+              )}
+              {account.full.trialEnds === null ? null : (
+                <li>
+                  {t.t('ui.visibility.account.trial-ends', {
+                    time: dateTime(account.full.trialEnds),
+                  })}
+                </li>
+              )}
+              {account.paused ? <li>{t.message(message('visibility.paused'))}</li> : null}
+            </ul>
+          )}
+          <div class="actions">
+            <button
+              type="button"
+              class="button button--small"
+              disabled={stage.kind === 'running'}
+              onClick={() => {
+                removeStored('visibility-key');
+                setKey(null);
+                setAccount(null);
+                setEngines([]);
+                setProblem(null);
+                setStage({ kind: 'form' });
+              }}
+            >
+              {t.t('ui.visibility.key.forget')}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {problem === null ? null : (
+        <div class="alert" role="alert">
+          {problem.map((line, index) => (
+            <p key={index}>{line}</p>
+          ))}
+        </div>
+      )}
+
+      {SERVER_BUILD && key !== null && account !== null ? (
+        <form
+          class="panel form visibility-form"
+          aria-busy={stage.kind === 'estimating' || stage.kind === 'running'}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (stage.kind === 'form') void estimate();
+          }}
+        >
+          <fieldset class="form-grid visibility-form__fields" role="none" disabled={locked}>
+            <div class="field">
+              <label for={`${id}-site`}>{t.t('ui.visibility.site')}</label>
+              <p id={`${id}-site-hint`} class="hint">
+                {t.t('ui.visibility.site.hint')}
+              </p>
+              <input
+                id={`${id}-site`}
+                type="text"
+                inputMode="url"
+                dir="ltr"
+                autoCapitalize="none"
+                spellcheck={false}
+                required
+                aria-describedby={`${id}-site-hint`}
+                value={site}
+                onInput={(event) => {
+                  setSite(event.currentTarget.value);
+                }}
+              />
+            </div>
+            <div class="field">
+              <label for={`${id}-brand`}>
+                {t.t('ui.visibility.brand')}{' '}
+                <span class="optional">({t.t('ui.mentions.optional')})</span>
+              </label>
+              <p id={`${id}-brand-hint`} class="hint">
+                {t.t('ui.visibility.brand.hint')}
+              </p>
+              <input
+                id={`${id}-brand`}
+                type="text"
+                dir="auto"
+                aria-describedby={`${id}-brand-hint`}
+                value={brand}
+                onInput={(event) => {
+                  setBrand(event.currentTarget.value);
+                }}
+              />
+            </div>
+            <div class="field field--wide">
+              <label for={`${id}-questions`}>{t.t('ui.visibility.questions')}</label>
+              <p id={`${id}-questions-hint`} class="hint">
+                {t.t('ui.visibility.questions.hint')}
+              </p>
+              <textarea
+                id={`${id}-questions`}
+                rows={6}
+                dir="auto"
+                required
+                aria-describedby={`${id}-questions-hint`}
+                value={questions}
+                onInput={(event) => {
+                  setQuestions(event.currentTarget.value);
+                }}
+              />
+            </div>
+            <div class="field field--wide">
+              <label for={`${id}-competitors`}>
+                {t.t('ui.visibility.competitors')}{' '}
+                <span class="optional">({t.t('ui.mentions.optional')})</span>
+              </label>
+              <p id={`${id}-competitors-hint`} class="hint">
+                {t.t('ui.visibility.competitors.hint')}
+              </p>
+              <textarea
+                id={`${id}-competitors`}
+                rows={3}
+                dir="ltr"
+                spellcheck={false}
+                aria-describedby={`${id}-competitors-hint`}
+                value={competitors}
+                onInput={(event) => {
+                  setCompetitors(event.currentTarget.value);
+                }}
+              />
+            </div>
+
+            <fieldset class="field field--wide choice visibility-level">
+              <legend>{t.t('ui.visibility.level')}</legend>
+              {(['full', 'basic'] as const).map((option) => (
+                <label key={option} class="choice__option">
+                  <input
+                    type="radio"
+                    name={`${id}-level`}
+                    value={option}
+                    checked={level === option}
+                    disabled={option === 'basic' && !account.basic.included}
+                    onChange={() => {
+                      setLevel(option);
+                    }}
+                  />
+                  {t.message(
+                    message(option === 'full' ? 'visibility.level.full' : 'visibility.level.basic'),
+                  )}
+                </label>
+              ))}
+              {account.basic.included ? null : (
+                <p class="hint visibility-level__note">{t.t('ui.visibility.level.trial')}</p>
+              )}
+            </fieldset>
+
+            <fieldset class="field field--wide visibility-engines">
+              <legend>{t.t('ui.visibility.engines')}</legend>
+              {trial ? <p class="hint">{t.message(message('visibility.trial.models'))}</p> : null}
+              {families.map(({ family, options, standard }) => (
+                <div key={family} class="visibility-engine">
+                  <label class="check">
+                    <input
+                      type="checkbox"
+                      checked={asked[family] === true}
+                      onChange={(event) => {
+                        const on = event.currentTarget.checked;
+                        setAsked((current) => ({ ...current, [family]: on }));
+                      }}
+                    />
+                    {standard.label}
+                  </label>
+                  {trial || options.length < 2 ? null : (
+                    <label class="visibility-engine__model">
+                      <span class="visually-hidden">
+                        {t.t('ui.visibility.model', { ai: standard.label })}
+                      </span>
+                      <select
+                        value={models[family] ?? standard.id}
+                        disabled={asked[family] !== true}
+                        onChange={(event) => {
+                          const chosen = event.currentTarget.value;
+                          setModels((current) => ({ ...current, [family]: chosen }));
+                        }}
+                      >
+                        {options.map((option) => (
+                          <option key={option.id} value={option.id}>
+                            {option.model?.split('/').pop() ?? option.id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
+              ))}
+            </fieldset>
+
+            <div class="field">
+              <label for={`${id}-country`}>{t.t('ui.visibility.country')}</label>
+              <p id={`${id}-country-hint`} class="hint">
+                {t.t('ui.visibility.country.hint')}
+              </p>
+              <input
+                id={`${id}-country`}
+                type="text"
+                dir="ltr"
+                maxLength={2}
+                size={4}
+                autoCapitalize="characters"
+                spellcheck={false}
+                required
+                aria-describedby={`${id}-country-hint`}
+                value={country}
+                onInput={(event) => {
+                  setCountry(event.currentTarget.value);
+                }}
+              />
+            </div>
+            <div class="field">
+              <label for={`${id}-language`}>{t.t('ui.visibility.language')}</label>
+              <p id={`${id}-language-hint`} class="hint">
+                {t.t('ui.visibility.language.hint')}
+              </p>
+              <input
+                id={`${id}-language`}
+                type="text"
+                dir="ltr"
+                size={6}
+                autoCapitalize="none"
+                spellcheck={false}
+                required
+                aria-describedby={`${id}-language-hint`}
+                value={language}
+                onInput={(event) => {
+                  setLanguage(event.currentTarget.value);
+                }}
+              />
+            </div>
+            <div class="field">
+              <label for={`${id}-repeats`}>{t.t('ui.visibility.repeats')}</label>
+              <p id={`${id}-repeats-hint`} class="hint">
+                {t.t('ui.visibility.repeats.hint')}
+              </p>
+              <select
+                id={`${id}-repeats`}
+                aria-describedby={`${id}-repeats-hint`}
+                value={String(repeats)}
+                onChange={(event) => {
+                  setRepeats(Number(event.currentTarget.value));
+                }}
+              >
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <option key={value} value={String(value)}>
+                    {t.value(value)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </fieldset>
+
+          {stage.kind === 'estimated' ? (
+            <div class="callout visibility-notice" role="status">
+              {stage.estimate.paused ? <p>{t.message(message('visibility.paused'))}</p> : null}
+              {stage.estimate.notice.map((entry, index) => (
+                <p key={index}>{t.message(entry)}</p>
+              ))}
+            </div>
+          ) : null}
+
+          {stage.kind === 'running' ? (
+            <p class="progress" role="status">
+              {t.t('ui.visibility.running')}
+            </p>
+          ) : null}
+
+          <div class="actions">
+            {stage.kind === 'estimated' ? (
+              <>
+                {runnable ? (
+                  <button
+                    type="button"
+                    class="button button--primary"
+                    onClick={() => {
+                      void run(stage.values, stage.estimate.estimate.counted);
+                    }}
+                  >
+                    {t.t('ui.visibility.run')}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  class={runnable ? 'button' : 'button button--primary'}
+                  onClick={() => {
+                    setStage({ kind: 'form' });
+                  }}
+                >
+                  {t.t('ui.visibility.change')}
+                </button>
+              </>
+            ) : stage.kind === 'running' ? (
+              <button
+                type="button"
+                class="button"
+                disabled={stage.stopping}
+                onClick={() => {
+                  void stop();
+                }}
+              >
+                {t.t('ui.visibility.stop')}
+              </button>
+            ) : (
+              <button
+                type="submit"
+                class="button button--primary"
+                disabled={stage.kind === 'estimating'}
+              >
+                {t.t('ui.visibility.estimate')}
+              </button>
+            )}
+          </div>
+        </form>
+      ) : null}
+
+      {shown === null ? null : (
+        <VisibilityReport record={shown}>
+          <div class="actions">
+            <button
+              type="button"
+              class="button"
+              onClick={() => {
+                downloadText(
+                  `${fileStem(shown)}.json`,
+                  serializeVisibilityRecord(shown),
+                  'application/json',
+                );
+              }}
+            >
+              {t.t('ui.visibility.download.json')}
+            </button>
+            {plan?.reportDownloads === true ? (
+              <button
+                type="button"
+                class="button"
+                onClick={() => {
+                  // The byte order mark tells spreadsheets the file is UTF-8, so letters such as ş
+                  // and ı read right.
+                  downloadText(
+                    `${fileStem(shown)}.csv`,
+                    `\uFEFF${recordToCsv(shown)}`,
+                    'text/csv;charset=utf-8',
+                  );
+                }}
+              >
+                {t.t('ui.visibility.download.csv')}
+              </button>
+            ) : null}
+            {plan?.reportDownloads === true ? (
+              <button
+                type="button"
+                class="button"
+                onClick={() => {
+                  window.print();
+                }}
+              >
+                {t.t('ui.visibility.download.pdf')}
+              </button>
+            ) : null}
+          </div>
+        </VisibilityReport>
+      )}
+
+      {history.length === 0 ? null : (
+        <section class="panel" aria-labelledby={`${id}-history`}>
+          <h2 id={`${id}-history`}>{t.t('ui.visibility.history')}</h2>
+          <DataTable
+            caption={t.t('ui.visibility.history')}
+            captionHidden
+            columns={[
+              { label: t.t('ui.visibility.col.date') },
+              { label: t.t('ui.visibility.col.site') },
+              { label: t.t('ui.visibility.col.appears'), numeric: true },
+              { label: <span class="visually-hidden">{t.t('ui.visibility.history.show')}</span> },
+            ]}
+            rows={[...history].reverse().map((record) => {
+              const presence = ownPresence(record);
+              return [
+                t.value(dateTime(record.startedAt)),
+                <bdi dir="ltr">{record.plan.brand.site}</bdi>,
+                presence === null ? '—' : t.value(percent(presence)),
+                <button
+                  type="button"
+                  class="button button--small"
+                  aria-current={record === shown ? 'true' : undefined}
+                  onClick={() => {
+                    setShown(record);
+                    focusResults();
+                  }}
+                >
+                  {t.t('ui.visibility.history.show')}
+                </button>,
+              ];
+            })}
+          />
+          <VisibilityTrend records={history} />
+        </section>
+      )}
+
+      <section class="panel" aria-labelledby={`${id}-plans`}>
+        <h2 id={`${id}-plans`}>{t.t('ui.visibility.plans')}</h2>
+        <p>
+          {t.t('ui.visibility.plans.lead', {
+            daily: DEFAULT_PRICING.plans.starter.dailyQuestions,
+          })}
+        </p>
+        <PlansTable />
+        <p class="muted">{t.t('ui.visibility.plans.trial')}</p>
+        <p class="muted">{t.t('ui.visibility.plans.soon')}</p>
+      </section>
+    </>
+  );
+}

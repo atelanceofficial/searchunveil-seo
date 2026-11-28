@@ -223,6 +223,8 @@ export class VisibilityService {
   readonly #limits: VisibilityLimits;
   readonly #paused: () => boolean;
   readonly #now: () => Date;
+  /** Each subscriber's running checks, by the function that stops one. */
+  readonly #running = new Map<string, Set<() => void>>();
 
   constructor(options: VisibilityServiceOptions) {
     this.#provider = options.provider;
@@ -233,6 +235,30 @@ export class VisibilityService {
     this.#limits = { ...DEFAULT_VISIBILITY_LIMITS, ...options.limits };
     this.#paused = options.paused;
     this.#now = options.now ?? (() => new Date());
+  }
+
+  /**
+   * Stops the subscriber's running checks, when they ask: no new call is made, and the calls
+   * already made finish, so their answers reach the subscriber and only they are counted.
+   */
+  stop(subscriber: Subscriber): { readonly stopped: number } {
+    const running = this.#running.get(subscriber.id);
+    if (running === undefined) return { stopped: 0 };
+    for (const stopOne of running) stopOne();
+    return { stopped: running.size };
+  }
+
+  /** Keeps a running check stoppable; the function returned forgets it. */
+  #track(subscriberId: string, stopOne: () => void): () => void {
+    const running = this.#running.get(subscriberId) ?? new Set<() => void>();
+    running.add(stopOne);
+    this.#running.set(subscriberId, running);
+    return () => {
+      running.delete(stopOne);
+      if (running.size === 0 && this.#running.get(subscriberId) === running) {
+        this.#running.delete(subscriberId);
+      }
+    };
   }
 
   get pricing(): PricingTerms {
@@ -567,6 +593,10 @@ export class VisibilityService {
     }
 
     let calls = 0;
+    let stopped = false;
+    const untrack = this.#track(subscriber.id, () => {
+      stopped = true;
+    });
     const provider = this.#provider;
     const paused = this.#paused;
     const guarded: AnswerProvider = {
@@ -576,6 +606,8 @@ export class VisibilityService {
       engines: provider.engines,
       chargesFailedCalls: provider.chargesFailedCalls,
       ask(request, abort) {
+        // Stopped by the subscriber: the calls not yet made are not made, and say so.
+        if (stopped) return Promise.resolve({ ok: false, failure: 'stopped' });
         // The switch can be thrown while a check runs: the calls not yet made are not made.
         if (paused()) return Promise.resolve({ ok: false, failure: 'unavailable' });
         calls++;
@@ -621,6 +653,8 @@ export class VisibilityService {
     } catch (error) {
       await this.#store.settle(reservation, { questions: 0, calls });
       throw error;
+    } finally {
+      untrack();
     }
   }
 }
