@@ -49,7 +49,7 @@ const request: AnswerRequest = {
   attempt: 1,
   ...(values.basic ? { level: 'basic' as const } : {}),
 };
-const limits = { maxTokens: 3000, maxSearches: 2, maxCost: DEFAULT_MAX_COST_PER_CALL };
+const limits = { maxTokens: 2000, maxSearches: 2, maxCost: DEFAULT_MAX_COST_PER_CALL };
 out(`POST ${OPENROUTER_API}/chat/completions`);
 out(JSON.stringify(openRouterRequest(request, model, limits), null, 2));
 

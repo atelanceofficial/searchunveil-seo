@@ -124,6 +124,16 @@ describe('the OpenRouter request', () => {
     });
   });
 
+  it('lets a dearer model search less, to stay within the worst case', () => {
+    const body = openRouterRequest(
+      { ...REQUEST, engine: 'claude-sonnet-5.5' },
+      model('claude-sonnet-5.5'),
+      LIMITS,
+    );
+    expect(JSON.stringify(body['tools'])).toContain('"max_uses":1');
+    expect(body['stop_server_tools_when']).toContainEqual({ type: 'step_count_is', step_count: 2 });
+  });
+
   it('gives Perplexity no search tool, which would add another engine, only the country', () => {
     const body = openRouterRequest(
       { ...REQUEST, engine: 'perplexity-sonar' },
@@ -245,7 +255,10 @@ describe('OpenRouterProvider', () => {
     expect((calls[0]?.init.headers as Record<string, string>)['authorization']).toBe(
       'Bearer sk-or-test',
     );
-    expect(bodyOf(calls[0]?.init)['model']).toBe('anthropic/claude-haiku-5.5');
+    expect(bodyOf(calls[0]?.init)).toMatchObject({
+      model: 'anthropic/claude-haiku-5.5',
+      max_tokens: 2000,
+    });
     expect(JSON.stringify(calls[0]?.init.body)).not.toMatch(/ornekspor|Örnek Spor/);
     expect(overspent).toEqual([['claude-haiku-5.5', 0.25]]);
   });

@@ -153,7 +153,7 @@ What is measured is what each AI answers with its own web search, so the request
 - **Perplexity** searches by itself, so it gets no search tool, which would add another engine's search; only the country to search from.
 - **Basic checks** send no search at all. Perplexity always searches, so it offers full checks only.
 - **Only the question is sent,** with the country to search from. Providers that keep or train on data are excluded (`data_collection: deny`).
-- **Each call is capped:** the answer's length (3,000 tokens, any thinking included, with little thinking asked for), Claude's searches (2; other AIs have no such setting), and the tool loop's cost (`stop_server_tools_when`, `OPENROUTER_MAX_COST_PER_CALL`). A call that costs more than that is reported to the operator.
+- **Each call is capped:** the answer's length (2,000 tokens, any thinking included, with little thinking asked for), Claude's searches (2 for its standard model, 1 for the other; other AIs have no such setting), and the tool loop's cost (`stop_server_tools_when`, `OPENROUTER_MAX_COST_PER_CALL`). A call that costs more than that is reported to the operator.
 - **Cost:** what OpenRouter reports a call cost (`usage.cost`) is added up by day for the operator and taken out of the record the subscriber gets.
 
 The models that can be offered are listed in `OPENROUTER_MODELS`, each AI's standard model first. The first is the one a check starts with, and the only one on the free trial. The plans are priced for the worst case of these, so any other model stops the server from starting.

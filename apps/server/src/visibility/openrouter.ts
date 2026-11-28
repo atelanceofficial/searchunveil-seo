@@ -40,6 +40,11 @@ export interface OpenRouterModel {
   readonly providers: readonly string[];
   /** `core`: the model always searches by itself. `tool`: it searches with its own search tool. */
   readonly search: 'core' | 'tool';
+  /**
+   * The most searches for one answer, where the AI takes such a limit (Claude); the provider's
+   * default otherwise. A dearer model gets fewer, to stay within the worst case.
+   */
+  readonly maxSearches?: number;
 }
 
 /**
@@ -95,6 +100,7 @@ export const OPENROUTER_MODELS: readonly OpenRouterModel[] = [
     label: 'Claude',
     providers: ['anthropic'],
     search: 'tool',
+    maxSearches: 1,
   },
   {
     id: 'gemini-3.8-flash',
@@ -160,18 +166,19 @@ export function openRouterRequest(
     body['web_search_options'] = { user_location: { country: request.country } };
   }
   if (search && model.search === 'tool') {
+    const searches = model.maxSearches ?? limits.maxSearches;
     body['tools'] = [
       {
         type: 'openrouter:web_search',
         parameters: {
           engine: 'native',
-          max_uses: limits.maxSearches,
+          max_uses: searches,
           user_location: { type: 'approximate', country: request.country },
         },
       },
     ];
     body['stop_server_tools_when'] = [
-      { type: 'step_count_is', step_count: limits.maxSearches + 1 },
+      { type: 'step_count_is', step_count: searches + 1 },
       { type: 'max_cost', max_cost_in_dollars: limits.maxCost },
     ];
   }
@@ -282,7 +289,7 @@ export class OpenRouterProvider implements AnswerProvider {
     this.#fetch = options.fetch ?? fetch;
     this.#timeoutMs = options.timeoutMs ?? 90_000;
     this.#limits = {
-      maxTokens: options.maxTokens ?? 3000,
+      maxTokens: options.maxTokens ?? 2000,
       maxSearches: options.maxSearches ?? 2,
       maxCost: options.maxCostPerCall ?? DEFAULT_MAX_COST_PER_CALL,
     };
