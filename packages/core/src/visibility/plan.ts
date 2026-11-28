@@ -1,4 +1,5 @@
 import { isValidLanguageTag } from '../audit/review.ts';
+import type { CheckLevel } from './quota.ts';
 import { fold } from '../text/fold.ts';
 import { siteKey } from './match.ts';
 
@@ -71,6 +72,11 @@ export interface AnswerRequest {
   readonly language: string;
   /** Which time this question is asked of this engine, from 1. */
   readonly attempt: number;
+  /**
+   * The check's level, when the runner was given one: at `basic`, the AI answers without
+   * searching the web. Providers that always search offer only `full`.
+   */
+  readonly level?: CheckLevel;
 }
 
 /** Why a call brought no answer. `stopped`: the person stopped the check while it ran. */

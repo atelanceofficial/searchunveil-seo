@@ -71,9 +71,12 @@ Set these in the host's environment, never in the repository, the browser or the
 
 | Variable | What it does | Default |
 | :--- | :--- | :--- |
-| `PERPLEXITY_API_KEY` | Turns the check on, with Perplexity. | Not set: the check is off. |
+| `OPENROUTER_API_KEY` | Turns the check on, with the four AIs: Perplexity, OpenAI, Claude and Gemini, through OpenRouter. | Not set: the check is off, unless `PERPLEXITY_API_KEY` is set. |
+| `OPENROUTER_MODELS` | Engines offered, by id, from `OPENROUTER_MODELS` in `openrouter.ts`; any other stops the server from starting. | All of them |
+| `OPENROUTER_MAX_COST_PER_CALL` | The cost, in dollars, at which a call's tool loop stops searching; a call that costs more is reported in the log. | `0.10` |
+| `PERPLEXITY_API_KEY` | Perplexity alone, with its own key; used only without `OPENROUTER_API_KEY`. | Not set |
 | `PERPLEXITY_MODELS` | Models offered, cheapest first; the first is the default. Only `sonar` and `sonar-pro`: the plans are priced for their worst case, and any other model stops the server from starting. | `sonar,sonar-pro` |
-| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Reserved for the next providers (phase 2); not used yet. | |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Not used: these AIs are asked through OpenRouter. | |
 | `AI_CALLS_DISABLED` | The emergency switch: `1` stops every AI call at once, even during a check. | Off |
 | `VISIBILITY_STORE_FILE` | Subscribers, usage and daily totals, as JSON. Put it on a disk that survives deploys. | `data/visibility-store.json` |
 | `PRICING_FILE` | A JSON file of overrides for plans, the trial and quotas, such as `{"trial": {"questions": 2}}` or `{"plans": {"unlimited": {"dailyQuestions": 150}}}`. Each plan's fair-use limit of questions a day is set here. | The defaults in `packages/core/src/pricing.ts` |
@@ -108,19 +111,21 @@ node apps/server/scripts/subscribers.ts day 2026-11-27   # calls, free-trial que
 
 A new key is printed once and never stored, only its hash. A client sends it as `Authorization: Bearer <key>`.
 
-### One test query, with the owner's approval
+### One test question, with the owner's approval
 
-Tests never call an AI service: they use fake providers. A real query costs money. Run one only when the owner has approved it, to confirm the key and the shape of Perplexity's response:
+Tests never call an AI service: they use fake providers. A real question costs money. Ask one only when the owner has approved it, to confirm the key, the shape of the response and the real cost. With OpenRouter, ask each AI once:
 
 ```sh
-PERPLEXITY_API_KEY=… node apps/server/scripts/try-perplexity.ts \
-  --question "en iyi koşu ayakkabısı" --country TR --language tr --yes
+OPENROUTER_API_KEY=… node apps/server/scripts/try-openrouter.ts \
+  --engine claude-haiku-5.5 --question "en iyi koşu ayakkabısı" --country TR --language tr --yes
 ```
 
-Without `--yes`, it prints the request it would send and stops. With it, it sends that one request and prints:
+The engines are `perplexity-sonar`, `openai-gpt-6-luna`, `claude-haiku-5.5` and `gemini-3.8-flash`, and the other models in `OPENROUTER_MODELS`; `--basic` asks without web search. For Perplexity alone with its own key, `apps/server/scripts/try-perplexity.ts` takes `PERPLEXITY_API_KEY` and the same options.
+
+Without `--yes`, a script prints the request it would send and stops. With it, it sends that one request and prints:
 
 - the answer's text and its sources;
-- the cost Perplexity reports;
+- the cost the service reports;
 - the shape of the response: its parts' types, never their content.
 
 ## Build the skill package
@@ -166,7 +171,7 @@ Try the command line without building: `node apps/skill/src/main.ts --help`. [AD
 | `apps/web/e2e` | Browser tests with Playwright and axe-core. |
 | `packages/core/src/analyst` | SearchUnveil Analyst: language detection, key phrases, ideas and the ranked plan. |
 | `apps/server/src` | The optional server: page fetching (`fetch-page.ts`, `network.ts`) and the HTTP endpoints (`server.ts`, `http.ts`). |
-| `apps/server/src/visibility` | The AI visibility check on the server: the Perplexity provider, license keys, the store, the answer cache, the service and its endpoints. |
+| `apps/server/src/visibility` | The AI visibility check on the server: the OpenRouter and Perplexity providers, license keys, the store, the answer cache, the service and its endpoints. |
 | `apps/server/scripts` | Operator tools: subscribers and keys, and one approved test query. |
 | `packages/core/src/visibility` | The AI visibility check: plans, costs and notices, quotas (`quota.ts`), the answer cache (`cache.ts`), matching, reports, saved checks and trends. |
 | `packages/core/src/pricing.ts` | The plans, the free trial and the quotas, in one place. |

@@ -7,6 +7,7 @@ import {
   type CheckLevel,
 } from '@searchunveil/core';
 import { MemoryAnswerCache } from './memory-cache.ts';
+import { DEFAULT_MAX_COST_PER_CALL, OPENROUTER_MODELS, OpenRouterProvider } from './openrouter.ts';
 import { PERPLEXITY_MODELS, PerplexityProvider } from './perplexity.ts';
 import {
   combineProviders,
@@ -20,10 +21,14 @@ import { FileStore } from './store.ts';
  * The AI visibility check's settings, read from the environment. API keys live only there:
  * never in the browser, the skill or the repository.
  *
- *   PERPLEXITY_API_KEY                  turns on Perplexity (the only provider so far)
+ *   OPENROUTER_API_KEY                  turns on the four AIs (Perplexity, OpenAI, Claude, Gemini)
+ *                                       through OpenRouter, with one key
+ *   OPENROUTER_MODELS                   engines offered, from OPENROUTER_MODELS (all by default)
+ *   OPENROUTER_MAX_COST_PER_CALL        the cost, in dollars, at which a call stops searching (0.10)
+ *   PERPLEXITY_API_KEY                  Perplexity alone, directly; used only without OpenRouter
  *   PERPLEXITY_MODELS                   models offered, cheapest first: sonar, sonar-pro or both
  *   OPENAI_API_KEY, ANTHROPIC_API_KEY,
- *   GEMINI_API_KEY                      reserved for the next providers; not used yet
+ *   GEMINI_API_KEY                      not used: these AIs are asked through OpenRouter
  *   AI_CALLS_DISABLED=1                 the emergency switch: no AI service is called
  *   VISIBILITY_STORE_FILE               subscribers and usage (data/visibility-store.json)
  *   PRICING_FILE                        a JSON file of plan, trial and quota overrides
@@ -57,6 +62,16 @@ function whole(env: Environment, name: string, fallback: number): number {
   return number;
 }
 
+function dollars(env: Environment, name: string, fallback: number): number {
+  const value = env[name];
+  if (value === undefined || value.trim() === '') return fallback;
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) {
+    throw new Error(`${name} must be an amount in dollars, more than 0.`);
+  }
+  return number;
+}
+
 function list(value: string | undefined): string[] | null {
   const items = (value ?? '')
     .split(',')
@@ -72,8 +87,31 @@ export async function visibilityFromEnv(
   const notes: string[] = [];
   const providers: AnswerProvider[] = [];
   const levels: Record<string, readonly CheckLevel[]> = {};
+  const openRouterKey = env['OPENROUTER_API_KEY']?.trim() ?? '';
   const perplexityKey = env['PERPLEXITY_API_KEY']?.trim() ?? '';
-  if (perplexityKey !== '') {
+  if (openRouterKey !== '') {
+    const ids = list(env['OPENROUTER_MODELS']) ?? OPENROUTER_MODELS.map((model) => model.id);
+    // The plans are priced for the worst case of the catalogue's models: no other can be offered.
+    const unpriced = ids.filter((id) => !OPENROUTER_MODELS.some((model) => model.id === id));
+    if (unpriced.length > 0) {
+      throw new Error(
+        `OPENROUTER_MODELS: ${unpriced.join(', ')} can't be offered. The plans are priced for the worst case of ${OPENROUTER_MODELS.map((model) => model.id).join(', ')}; another model needs its cost checked against the plans first.`,
+      );
+    }
+    const openRouter = new OpenRouterProvider({
+      apiKey: openRouterKey,
+      models: ids,
+      maxCostPerCall: dollars(env, 'OPENROUTER_MAX_COST_PER_CALL', DEFAULT_MAX_COST_PER_CALL),
+      ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+    });
+    providers.push(openRouter);
+    Object.assign(levels, openRouter.levels);
+    if (perplexityKey !== '') {
+      notes.push(
+        'PERPLEXITY_API_KEY is set, but OpenRouter asks Perplexity too: the direct key is used only without OPENROUTER_API_KEY.',
+      );
+    }
+  } else if (perplexityKey !== '') {
     const models = list(env['PERPLEXITY_MODELS']) ?? PERPLEXITY_MODELS;
     // The plans are priced for the worst case of the models below: no other can be offered.
     const unpriced = models.filter((model) => !PERPLEXITY_MODELS.includes(model));
@@ -97,7 +135,7 @@ export async function visibilityFromEnv(
   }
   for (const name of NEXT_PROVIDERS) {
     if ((env[name] ?? '').trim() !== '')
-      notes.push(`${name} is set, but only Perplexity is asked so far.`);
+      notes.push(`${name} is set, but not used: this AI is asked through OpenRouter.`);
   }
   if (providers.length === 0) {
     return {

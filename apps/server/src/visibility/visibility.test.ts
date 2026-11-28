@@ -744,11 +744,49 @@ describe('the AI visibility endpoints', () => {
 });
 
 describe('visibilityFromEnv', () => {
+  it('turns on the four AIs with one OpenRouter key, and only the models priced for', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'searchunveil-env-'));
+    const env = { OPENROUTER_API_KEY: 'sk-or-test', PERPLEXITY_API_KEY: 'pplx-test' };
+    const { service, notes } = await visibilityFromEnv(env, { cwd: folder });
+    const engines = service?.engines().engines ?? [];
+    expect(new Set(engines.map((engine) => engine.family))).toEqual(
+      new Set(['perplexity', 'openai', 'anthropic', 'google']),
+    );
+    expect(engines.filter((engine) => engine.default).map((engine) => engine.id)).toEqual([
+      'perplexity-sonar',
+      'openai-gpt-6-luna',
+      'claude-haiku-5.5',
+      'gemini-3.8-flash',
+    ]);
+    expect(engines.find((engine) => engine.id === 'perplexity-sonar')?.levels).toEqual(['full']);
+    expect(notes.join(' ')).toContain('the direct key is used only without OPENROUTER_API_KEY');
+    const some = await visibilityFromEnv(
+      { OPENROUTER_API_KEY: 'k', OPENROUTER_MODELS: 'claude-haiku-5.5, gemini-3.8-flash' },
+      { cwd: folder },
+    );
+    expect(some.service?.engines().engines.map((engine) => engine.id)).toEqual([
+      'claude-haiku-5.5',
+      'gemini-3.8-flash',
+    ]);
+    await expect(
+      visibilityFromEnv(
+        { OPENROUTER_API_KEY: 'k', OPENROUTER_MODELS: 'openai/gpt-6.2-astra-pro' },
+        { cwd: folder },
+      ),
+    ).rejects.toThrow("OPENROUTER_MODELS: openai/gpt-6.2-astra-pro can't be offered");
+    await expect(
+      visibilityFromEnv(
+        { OPENROUTER_API_KEY: 'k', OPENROUTER_MAX_COST_PER_CALL: 'lots' },
+        { cwd: folder },
+      ),
+    ).rejects.toThrow('OPENROUTER_MAX_COST_PER_CALL must be an amount in dollars');
+  });
+
   it('stays off without a provider key, and never needs one for page reviews', async () => {
     const setupOff = await visibilityFromEnv({ OPENAI_API_KEY: 'sk-test' });
     expect(setupOff.service).toBeNull();
     expect(setupOff.notes).toEqual([
-      'OPENAI_API_KEY is set, but only Perplexity is asked so far.',
+      'OPENAI_API_KEY is set, but not used: this AI is asked through OpenRouter.',
       'AI visibility checks are off: no provider key is set.',
     ]);
   });

@@ -83,7 +83,7 @@ Read the [proposed technical approach](docs/TECHNICAL-DIRECTION.md) or the [desi
 | Website audit prototype | **Early prototype** in this repository |
 | Search Console CSV analysis | **Early prototype** in this repository |
 | AI mention log and clear reports | **Early prototype** in this repository |
-| AI visibility check: are you cited in AI answers? | **Early prototype**: matching, reports and weekly comparison are built and tested. On our own server, a Perplexity provider, four plans with monthly questions and a daily fair-use limit, the free trial, a 24-hour answer cache and license keys are built and tested without real AI calls. OpenAI, Claude and Gemini are planned, and there are no screens yet ([how it works](docs/AI-VISIBILITY.md)) |
+| AI visibility check: are you cited in AI answers? | **Early prototype**: matching, reports and weekly comparison are built and tested. On our own server, Perplexity, OpenAI, Claude and Gemini through one OpenRouter key, four plans with monthly questions and a daily fair-use limit, the free trial, a 24-hour answer cache and license keys are built and tested without real AI calls. There are no screens yet ([how it works](docs/AI-VISIBILITY.md)) |
 | SearchUnveil skill for AI assistants | **Draft package** in this repository: page reviews, Search Console analysis and the AI visibility check from an assistant such as Claude Code ([SKILL.md](apps/skill/skill/SKILL.md)). Its AI visibility check is planned to move to our server |
 | Accessibility, language, and security checks | **Automated checks in place**; manual and native-language reviews pending |
 | Public release | Planned between late November and late December 2026 |

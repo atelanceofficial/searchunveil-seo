@@ -32,7 +32,7 @@ Checks run on SearchUnveil's own server, with its own keys for the AI services, 
 | **Full check** | Search the web; the answers' sources are checked. | The plan's monthly quota, and its fair-use limit each day. |
 | **Basic check** | Answer from what the model learned, without web search. This shows whether it knows the brand at all. The report says that sources were not checked. | The same questions as full checks. Not part of the free trial. |
 
-Phase 1 offers full checks with Perplexity. Basic checks arrive with the next providers. A Gemini answer grounded in Google Search is not Google AI Overviews and is never labelled as one. AI Overviews has no official API.
+The server asks Perplexity, OpenAI, Claude and Gemini through OpenRouter. Basic checks are offered by OpenAI, Claude and Gemini; Perplexity always searches the web. A Gemini answer grounded in Google Search is not Google AI Overviews and is never labelled as one. AI Overviews has no official API.
 
 ### Plans and quotas
 
@@ -143,7 +143,33 @@ Every request needs `Authorization: Bearer <license key>`. The endpoints keep th
 | 429 | A rate limit or a daily limit was reached. Today's fair-use limit (`daily-quota`) carries the estimate, its options and the notice. Another daily limit's body says which (`scope`: `trial`, `subscriber` or `server`), when it renews (`renews`), and the notice to show. `Retry-After` gives the seconds until the limit renews. This comes before any agreement is asked for. |
 | 503 | The emergency switch is on, or no AI service is set up. |
 
-### Perplexity
+### Through OpenRouter: the four AIs with one key
+
+`OpenRouterProvider` (`apps/server/src/visibility/openrouter.ts`) asks Perplexity, OpenAI, Claude and Gemini through OpenRouter, with the server's one key (`OPENROUTER_API_KEY`). The answers come from each company's official API; OpenRouter passes the request on and bills it from one balance. Requests go to `POST https://openrouter.ai/api/v1/chat/completions`.
+
+What is measured is what each AI answers with its own web search, so the request is built for that:
+
+- **OpenAI, Claude and Gemini** get OpenRouter's web search tool with the `native` engine, which runs the AI's built-in search. Each request may go only to the providers that run that search (`provider.only`, no fallbacks): OpenAI's own endpoints, Anthropic's own, and Google AI Studio. Elsewhere, OpenRouter would quietly search with another engine, and the answer would no longer be that AI's.
+- **Perplexity** searches by itself, so it gets no search tool, which would add another engine's search; only the country to search from.
+- **Basic checks** send no search at all. Perplexity always searches, so it offers full checks only.
+- **Only the question is sent,** with the country to search from. Providers that keep or train on data are excluded (`data_collection: deny`).
+- **Each call is capped:** the answer's length (3,000 tokens, any thinking included, with little thinking asked for), Claude's searches (2; other AIs have no such setting), and the tool loop's cost (`stop_server_tools_when`, `OPENROUTER_MAX_COST_PER_CALL`). A call that costs more than that is reported to the operator.
+- **Cost:** what OpenRouter reports a call cost (`usage.cost`) is added up by day for the operator and taken out of the record the subscriber gets.
+
+The models that can be offered are listed in `OPENROUTER_MODELS`, each AI's standard model first. The first is the one a check starts with, and the only one on the free trial. The plans are priced for the worst case of these, so any other model stops the server from starting.
+
+| AI | Standard model | The other model a plan can choose |
+| :--- | :--- | :--- |
+| Perplexity | `perplexity/sonar` | `perplexity/sonar-pro` |
+| OpenAI | `openai/gpt-6-luna` | `openai/gpt-6.1-terra` |
+| Claude | `anthropic/claude-haiku-5.5` | `anthropic/claude-sonnet-5.5` |
+| Gemini | `google/gemini-3.8-flash` | `google/gemini-4-hydrogen` |
+
+These are answers from the AIs' APIs, not from their consumer apps: an app may answer the same question with another model or other instructions. A Gemini answer is not Google AI Overviews and is never labelled as one.
+
+One approved test question for each AI confirms the request and the reading of its answer before real use (see the [development guide](DEVELOPMENT.md#one-test-question-with-the-owners-approval)). Without `OPENROUTER_API_KEY`, the server can still ask Perplexity alone with its own key, as below.
+
+### Perplexity directly
 
 `PerplexityProvider` (`apps/server/src/visibility/perplexity.ts`) asks Perplexity's Agent API, `POST https://api.perplexity.ai/v1/responses`. That API took over from Sonar Chat Completions on 27 September 2026.
 
@@ -272,14 +298,14 @@ The [SearchUnveil skill](../apps/skill/skill/SKILL.md) runs the check inside an 
    - plans, quotas, the 24-hour cache, license keys;
    - the emergency switch and limits;
    - the question notice in seven languages.
-2. **Phase 2:** providers for OpenAI (web search), Anthropic Claude (web search) and Google Gemini (Google Search grounding), and basic checks without web search. The Anthropic provider takes its model names from the current Claude API documentation when it is written. Each provider offers only models whose worst case fits the prices, and its real cost per question is measured.
+2. **Phase 2, built:** OpenAI, Claude and Gemini through OpenRouter, each with its own web search, and basic checks without web search, all with one key. Still to do: one approved test question for each AI, to confirm the request, the reading of the answer and the real cost per question against the prices.
 3. **Phase 3:** screens for the plan, the question notice, the report, changes over time and report downloads.
 4. **Phase 4:** one remote MCP server over the same endpoints, for the Claude directory, ChatGPT apps and Apify. Also a ZIP with SKILL.md at its root for Agensi, saying plainly how a check runs, which tools it calls and what the buyer gets.
 5. **Phase 5:** payments and licenses. Each channel bills in its own way (a monthly card subscription, use-based billing, a store's own billing), so a central subscriber system will issue and revoke keys. The payment provider also checks that a payment method gets the free trial only once.
 
 ## What it does not do yet
 
-- **Only Perplexity.** The other AI services and basic checks come in phase 2.
+- **Not yet tried for real.** The four AIs are built and tested against recorded responses; one approved test question for each confirms them before use.
 - **No screens.** The web app shows nothing of the check yet. The static build keeps its promise to send nothing anywhere.
 - **Some plan features are not enforced yet:** history kept, sites followed, weekly tracking, extra packs.
 - **Keys are given out by the operator** until payments are wired in.

@@ -102,7 +102,10 @@ export async function runVisibilityCheck(
   const now = options.now ?? (() => new Date());
   const signal = options.signal ?? new AbortController().signal;
   const startedAt = now().toISOString();
-  const requests = requestsOf(plan);
+  const level = options.level;
+  const requests = requestsOf(plan).map((request) =>
+    level === undefined ? request : { ...request, level },
+  );
   const questionIndex = new Map(plan.questions.map((question, index) => [question, index]));
   const concurrency = Math.min(
     Math.max(Math.trunc(options.concurrency ?? DEFAULT_CONCURRENCY), 1),

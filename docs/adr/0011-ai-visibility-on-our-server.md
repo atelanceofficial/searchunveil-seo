@@ -17,7 +17,7 @@ Perplexity ended support for Sonar Chat Completions on 27 September 2026. Its Ag
 
 ## Decision
 
-1. **Keys stay on the server.** `PERPLEXITY_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` live only in the server's environment. They are never sent to the browser, the skill or the repository.
+1. **Keys stay on the server.** `OPENROUTER_API_KEY` (or `PERPLEXITY_API_KEY` alone) lives only in the server's environment. They are never sent to the browser, the skill or the repository.
 2. **Two levels.**
    - **Full checks** search the web, and their sources are checked. They count against the plan's monthly quota and its fair-use limit each day.
    - **Basic checks** answer from what the model learned, without web search, and the report says so. They use the same questions as full checks, and are not part of the free trial.
@@ -54,11 +54,12 @@ Perplexity ended support for Sonar Chat Completions on 27 September 2026. Its Ag
    - A largest check, in calls.
    - An emergency switch, `AI_CALLS_DISABLED`, that stops every AI call.
    - Spending limits set in each provider's own console.
-10. **Privacy.** Only the question goes to an AI service, with the country, the language and the model. The person's site and brand are never sent, and Perplexity is asked not to store the response.
+10. **Privacy.** Only the question goes to an AI service, with the country, the language and the model. The person's site and brand are never sent. Through OpenRouter, providers that keep or train on data are excluded; Perplexity's own API is asked not to store the response.
 
     The server keeps subscribers, usage counts, daily totals and the 24-hour cache. It keeps no log of questions and returns the check's record without keeping a copy.
 11. **The notice counts questions.** "This check will use 10 questions. You have 15 questions left this month. Do you want to continue?", in seven languages. The money notices remain for providers that people pay themselves.
 12. **Results stay approximate**, as before.
+13. **One key, through OpenRouter.** The four AIs are asked through OpenRouter with one key, one balance and one spending limit, rather than four accounts with four keys and four balances. The answers still come from each company's official API, with its own web search: requests may go only to the providers that run that search, with no fallback to another engine, and Perplexity, which searches by itself, gets no added search tool. The models offered are listed in one catalogue, and the plans are priced for its worst case.
 
 ## How this changes earlier decisions
 
@@ -69,7 +70,8 @@ Perplexity ended support for Sonar Chat Completions on 27 September 2026. Its Ag
 
 ## Consequences
 
-- **We carry the cost of every question.** The prices cover the worst case, so a plan earns more than it can cost; usual use costs far less. Perplexity reports each call's cost, and the server adds these up by day for the operator. The other providers' costs will be measured in phase 2, and the plans checked against them.
+- **We carry the cost of every question.** The prices cover the worst case, so a plan earns more than it can cost; usual use costs far less. OpenRouter reports each call's cost, and the server adds these up by day for the operator. One approved test question for each AI measures the real cost before use.
+- **OpenRouter sits between us and the AIs.** It sees the questions (never sites or brands), charges a fee on credits, and is a single point of failure: when it is down, all four AIs are. The direct Perplexity provider remains, for Perplexity alone without OpenRouter.
 - **One server process for now.** The store is a JSON file, so running more than one process needs a database. Free hosts often lose their disk on every deploy; the store needs a persistent one.
 - **Not built yet.** History kept per plan, the limit on sites followed, weekly tracking, extra packs, payments, and the check that a payment method gets the trial only once.
 - **More to protect.** The server now holds secrets and personal usage counts: its keys, its store and its logs need the same care as any service that bills people.

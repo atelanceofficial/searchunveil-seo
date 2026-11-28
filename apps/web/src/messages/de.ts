@@ -316,7 +316,7 @@ export const uiDe: UiCatalog = {
   'ui.privacy.address':
     'Wenn Sie per Adresse prüfen, lädt der Server diese öffentliche Seite und ihre robots.txt und gibt sie an Ihren Browser weiter. Er speichert nichts.',
   'ui.privacy.visibility':
-    'Die Prüfung der KI-Sichtbarkeit, die diese App noch nicht anbietet, wird auf diesem Server laufen: Nur Ihre Fragen gehen an die KI-Dienste, nie Ihre Website oder Marke. Der Server behält Antworten 24 Stunden lang, um sie wiederzuverwenden, protokolliert keine Fragen und speichert Lizenzschlüssel nur als Hash.',
+    'Die Prüfung der KI-Sichtbarkeit, die diese App noch nicht anbietet, wird auf diesem Server laufen: Nur Ihre Fragen gehen an die KI-Dienste, über OpenRouter, das sie weiterleitet; nie Ihre Website oder Marke. Der Server behält Antworten 24 Stunden lang, um sie wiederzuverwenden, protokolliert keine Fragen und speichert Lizenzschlüssel nur als Hash.',
   'ui.privacy.network.server':
     'Die Sicherheitsrichtlinie der Seite erlaubt Verbindungen nur zu ihrem eigenen Server.',
   'ui.privacy.files':

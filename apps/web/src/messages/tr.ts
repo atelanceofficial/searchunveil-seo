@@ -306,7 +306,7 @@ export const uiTr: UiCatalog = {
   'ui.privacy.address':
     'Adresle inceleme yaptığınızda sunucu, herkese açık o sayfayı ve robots.txt dosyasını indirip tarayıcınıza iletir. Hiçbir şey saklamaz.',
   'ui.privacy.visibility':
-    'Bu uygulamada henüz bulunmayan yapay zekâ görünürlüğü kontrolü bu sunucuda çalışacak: yapay zekâ servislerine yalnızca sorularınız gider, siteniz ya da markanız asla gitmez. Sunucu cevapları yeniden kullanmak için 24 saat saklar, soruların kaydını tutmaz ve lisans anahtarlarını yalnızca özet (hash) olarak saklar.',
+    'Bu uygulamada henüz bulunmayan yapay zekâ görünürlüğü kontrolü bu sunucuda çalışacak: yapay zekâ servislerine, onları ileten OpenRouter üzerinden yalnızca sorularınız gider; siteniz ya da markanız asla gitmez. Sunucu cevapları yeniden kullanmak için 24 saat saklar, soruların kaydını tutmaz ve lisans anahtarlarını yalnızca özet (hash) olarak saklar.',
   'ui.privacy.network.server':
     'Sayfanın güvenlik politikası, yalnızca kendi sunucusuna bağlanmasına izin verir.',
   'ui.privacy.files': 'Analiz ettiğiniz dosyalar bellekte okunur. Asla saklanmaz veya yüklenmez.',

@@ -171,7 +171,7 @@ The [technical direction](TECHNICAL-DIRECTION.md#release-gates) lists what must 
 - It does not connect to Google Search Console; it reads exports the person chooses.
 - The static app does not fetch web pages; people paste HTML or choose a saved file. The optional server build fetches one page at a time by its address; it does not crawl a site.
 - Its analysis uses no language model: SearchUnveil Analyst works from documented rules and text statistics on the device. Language models appear only as the subjects of the [AI visibility check](AI-VISIBILITY.md), which asks them questions.
-- It does not monitor AI assistants on its own. People record what they observed, or run an AI visibility check, which starts only after they agree to the questions it uses. The server asks only Perplexity so far, and the web app has no screen for the check yet.
+- It does not monitor AI assistants on its own. People record what they observed, or run an AI visibility check, which starts only after they agree to the questions it uses. The server asks Perplexity, OpenAI, Claude and Gemini through OpenRouter, and the web app has no screen for the check yet.
 - It has no sign-up, sync or sharing. Subscribers' license keys are given out by the operator until payments are wired in.
 
 ---

@@ -308,7 +308,7 @@ const messages = {
   'ui.privacy.address':
     'When you review by address, the server downloads that public page and its robots.txt and passes them to your browser. It keeps nothing.',
   'ui.privacy.visibility':
-    'The AI visibility check, which this app doesn’t offer yet, will run on this server: only your questions go to the AI services, never your site or brand. The server keeps answers for 24 hours to reuse them, keeps no log of questions, and stores license keys only as hashes.',
+    'The AI visibility check, which this app doesn’t offer yet, will run on this server: only your questions go to the AI services, through OpenRouter, which passes them on; never your site or brand. The server keeps answers for 24 hours to reuse them, keeps no log of questions, and stores license keys only as hashes.',
   'ui.privacy.network.server': 'The page’s security policy lets it connect only to its own server.',
   'ui.privacy.files': 'Files you analyze are read in memory. They are never stored or uploaded.',
   'ui.privacy.stored':
