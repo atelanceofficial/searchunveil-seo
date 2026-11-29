@@ -594,6 +594,23 @@
     color: var(--color-accent);
   }
 
+  /* The name's S, striped like the mark, in the text's colour. The letter stays in the text, so
+     it reads, copies and spaces as before; the threads are drawn over its place, sized to the
+     ink of Instrument Sans's S. */
+  .brand__initial {
+    -webkit-text-fill-color: transparent;
+    background-color: currentColor;
+    mask: url('../assets/brand/initial-s.svg') 0.0275em 0.24em / 0.5425em 0.74em no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .brand__initial {
+      -webkit-text-fill-color: currentColor;
+      background-color: transparent;
+      mask: none;
+    }
+  }
+
   .brand__badge {
     margin-inline-start: var(--space-1);
     padding: 0.05rem 0.55rem;

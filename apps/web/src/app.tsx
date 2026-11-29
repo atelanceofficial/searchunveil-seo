@@ -96,7 +96,8 @@ export function App() {
             <BrandMark />
             <span class="brand__lockup">
               <span class="brand__name">
-                Search<span class="brand__accent">Unveil</span>
+                <span class="brand__initial">S</span>earch
+                <span class="brand__accent">Unveil</span>
               </span>{' '}
               {/* Part of the logo, so it stays in English in every language. */}
               <span class="brand__byline" lang="en">
