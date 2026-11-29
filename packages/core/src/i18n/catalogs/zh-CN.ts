@@ -532,7 +532,7 @@ export const zhCN: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, =1 {每个问题只问一次} other {每个问题最多提问 # 次}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {改用入门版} pro {改用专业版} agency {改用机构版} unlimited {改用无限版} other {选择一个套餐}}：每月 {questions} 个问题',
+    '{plan, select, starter {改用入门版} pro {改用专业版} agency {改用机构版} unlimited {改用无限版} other {选择一个套餐}}：每月 {questions} 个问题，每天最多 {perDay} 个',
   'visibility.quota.option.extra-pack': '购买额外的问题包',
   'visibility.quota.option.wait': '等到 {date}，届时您的问题额度会更新',
   'visibility.trial.once':

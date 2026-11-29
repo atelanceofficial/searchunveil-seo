@@ -98,7 +98,7 @@ SearchUnveil is planned as four monthly plans, with a 14-day free trial for each
 | :--- | :--- | :--- | :--- | :--- |
 | Price a month | $10 | $29 | $75 | $1,149 |
 | AI visibility questions a month | 25 | 75 | 200 | No monthly limit |
-| AI visibility questions a day, at most | 25 | 75 | 100 | 100 |
+| AI visibility questions a day, at most | 10 | 25 | 100 | 100 |
 | Choose the model for each AI | Yes | Yes | Yes | Yes |
 | Sites followed | 1 | 3 | 10 | No limit |
 | History kept | 1 month | 3 months | 12 months | 24 months |
@@ -106,7 +106,7 @@ SearchUnveil is planned as four monthly plans, with a 14-day free trial for each
 | PDF and CSV reports | No | Yes | Yes | Yes |
 
 - **A question** counts once, however many AIs it is asked of. One question asked of OpenAI, Claude, Gemini and Perplexity is one question, and each AI answers it with one model. Each repeat counts as another question: 10 questions asked twice are 20.
-- **Questions a day:** never more than the month's. Starter and Pro can use their whole month in one day; Agency and Unlimited can ask up to 100 questions a day. This fair-use limit keeps a leaked license key or a runaway script from using up a bigger month at once, and on Unlimited it is the only limit.
+- **Questions a day:** a day holds one typical check: 10 questions on Starter, 25 on Pro (the most one check can hold when it asks all four AIs), and 100 on Agency and Unlimited. So a month lasts at least a few days, and a leaked license key or a runaway script can't use it up at once. On Unlimited, it is the only limit.
 - **Full checks** search the web and check the sources. **Basic checks** answer without web search. Both use the plan's questions.
 - **Models:** on every plan, you choose the model each AI answers with.
 - **The free trial** lasts 14 days from the day you start it. Page reviews and Search Console analysis are unlimited during the trial. The AI visibility check includes one free question, asked of every AI with its standard model. Models can't be chosen during the trial, and basic checks come with the plans.

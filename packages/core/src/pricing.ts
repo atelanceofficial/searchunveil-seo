@@ -39,10 +39,9 @@ export interface PlanTerms {
    */
   readonly monthlyQuestions: number | null;
   /**
-   * Questions a subscriber may ask in a UTC day, never more than the month's: a plan whose month
-   * fits in a day can use it all at once, in one bigger check. Above that, it is the fair-use
-   * limit: it keeps a leaked license key or a runaway script from using up a bigger month at
-   * once, and it bounds a plan with no monthly limit.
+   * Questions a subscriber may ask in a UTC day, never more than the month's. A day holds one
+   * typical check of the plan, so the month lasts at least a few days: a leaked license key or a
+   * runaway script can't use it up at once. It also bounds a plan with no monthly limit.
    */
   readonly dailyQuestions: number;
   /** How many sites a subscriber can follow, or `null` for no limit. */
@@ -88,6 +87,11 @@ function freeze<T>(value: T): T {
   return value;
 }
 
+/**
+ * The plans. A day holds one typical check: 10 questions on Starter, the usual size of a check;
+ * 25 on Pro, the most one check can hold when it asks all four AIs (100 calls); 100 on Agency
+ * and Unlimited. So Starter's and Pro's months last at least three days, and Agency's two.
+ */
 export const DEFAULT_PRICING: PricingTerms = freeze({
   currency: 'USD',
   plans: {
@@ -95,7 +99,7 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
       id: 'starter',
       monthlyPrice: 10,
       monthlyQuestions: 25,
-      dailyQuestions: 25,
+      dailyQuestions: 10,
       sites: 1,
       historyMonths: 1,
       weeklyTracking: false,
@@ -106,7 +110,7 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
       id: 'pro',
       monthlyPrice: 29,
       monthlyQuestions: 75,
-      dailyQuestions: 75,
+      dailyQuestions: 25,
       sites: 3,
       historyMonths: 3,
       weeklyTracking: false,

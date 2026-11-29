@@ -244,8 +244,8 @@ describe('the AI visibility endpoints', () => {
         remaining: 25,
         open: true,
         period: { id: '2026-11' },
-        // Starter's month fits in a day, so its day's limit is the month's.
-        today: { limit: 25, used: 0, remaining: 25 },
+        // Starter's day holds one check of 10 questions.
+        today: { limit: 10, used: 0, remaining: 10 },
       },
       basic: { limit: 25, used: 0, remaining: 25, period: { id: '2026-11' } },
     });
@@ -255,11 +255,13 @@ describe('the AI visibility endpoints', () => {
     const app = await setup();
     const reply = await call(app.base, 'estimate', { key: await app.key(), body: { plan: PLAN } });
     expect(reply.status).toBe(200);
+    // Today's 10 are what counts now, and the notice says both the month and today.
     expect(estimateOf(reply)).toMatchObject({
       questions: 2,
       calls: 4,
       counted: 2,
-      remaining: 25,
+      remaining: 10,
+      binding: 'day',
       enough: true,
     });
     expect((reply.body['plan'] as { engines: string[] }).engines).toEqual([
@@ -269,6 +271,7 @@ describe('the AI visibility endpoints', () => {
     expect((reply.body['notice'] as { key: string }[]).map((m) => m.key)).toEqual([
       'visibility.quota.uses',
       'visibility.quota.remaining',
+      'visibility.quota.remaining.day',
       'visibility.cost.confirm',
     ]);
     expect(app.requests).toHaveLength(0);
@@ -283,7 +286,8 @@ describe('the AI visibility endpoints', () => {
 
     const reply = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
     expect(reply.status).toBe(200);
-    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 23]);
+    // What is left is what can be asked now: 8 of today's 10 (the month has 23).
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 8]);
     expect(app.requests).toHaveLength(4);
     // Only the question goes out: never the site or the brand.
     expect(JSON.stringify(app.requests)).not.toMatch(/ornekspor|Örnek|rakip|Rakip/);
@@ -320,7 +324,7 @@ describe('the AI visibility endpoints', () => {
     expect(estimateOf(reply)).toMatchObject({ counted: 2, remaining: 1, enough: false });
     expect(estimateOf(reply)['options']).toEqual([
       { kind: 'fewer-questions', questions: 1 },
-      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 75 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 25 },
       { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
       { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);
@@ -474,7 +478,8 @@ describe('the AI visibility endpoints', () => {
       key: other,
       body: { plan: theirs, agreedQuestions: 0 },
     });
-    expect([reply.status, reply.body['counted'], reply.body['remaining']]).toEqual([200, 0, 75]);
+    // Pro's day holds 25 questions, all still there.
+    expect([reply.status, reply.body['counted'], reply.body['remaining']]).toEqual([200, 0, 25]);
     expect(app.requests).toHaveLength(4);
     const record = recordOf(reply);
     expect(record.answers.every(({ answer }) => answer.ok && answer.cachedAt !== undefined)).toBe(
@@ -500,7 +505,7 @@ describe('the AI visibility endpoints', () => {
       key: other,
       body: { plan: PLAN, agreedQuestions: 2 },
     });
-    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 23]);
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 8]);
     expect(app.requests).toHaveLength(4);
   });
 
@@ -515,7 +520,7 @@ describe('the AI visibility endpoints', () => {
       key: await app.key(),
       body: { plan: PLAN, agreedQuestions: 2 },
     });
-    expect([reply.body['counted'], reply.body['remaining']]).toEqual([1, 24]);
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([1, 9]);
     expect(app.requests).toHaveLength(4);
   });
 
@@ -591,7 +596,7 @@ describe('the AI visibility endpoints', () => {
       'stopped',
       'stopped',
     ]);
-    expect([reply.body['counted'], reply.body['remaining']]).toEqual([1, 24]);
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([1, 9]);
     expect((await call(app.base, 'stop', { key, body: {} })).body).toEqual({ stopped: 0 });
   });
 
@@ -623,7 +628,7 @@ describe('the AI visibility endpoints', () => {
     // Pro's own fair-use limit is higher, so moving there helps today.
     expect(estimateOf(mine)['options']).toEqual([
       { kind: 'fewer-questions', questions: 1 },
-      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 75 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 25 },
       { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
       { kind: 'wait', until: '2026-11-28T00:00:00.000Z', daily: true },
     ]);

@@ -652,7 +652,7 @@ export const de: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, one {Jede Frage nur einmal stellen} other {Jede Frage höchstens # Mal stellen}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Zu Starter wechseln} pro {Zu Pro wechseln} agency {Zu Agentur wechseln} unlimited {Zu Unbegrenzt wechseln} other {Ein Paket wählen}}: {questions, plural, one {# Frage} other {# Fragen}} im Monat',
+    '{plan, select, starter {Zu Starter wechseln} pro {Zu Pro wechseln} agency {Zu Agentur wechseln} unlimited {Zu Unbegrenzt wechseln} other {Ein Paket wählen}}: {questions, plural, one {# Frage} other {# Fragen}} im Monat, bis zu {perDay} am Tag',
   'visibility.quota.option.extra-pack': 'Ein Zusatzpaket mit Fragen kaufen',
   'visibility.quota.option.wait': 'Bis {date} warten, wenn Ihre Fragen erneuert werden',
   'visibility.trial.once':

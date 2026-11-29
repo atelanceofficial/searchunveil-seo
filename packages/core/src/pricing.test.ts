@@ -8,7 +8,7 @@ describe('the plans', () => {
         id: 'starter',
         monthlyPrice: 10,
         monthlyQuestions: 25,
-        dailyQuestions: 25,
+        dailyQuestions: 10,
         sites: 1,
         historyMonths: 1,
         weeklyTracking: false,
@@ -19,7 +19,7 @@ describe('the plans', () => {
         id: 'pro',
         monthlyPrice: 29,
         monthlyQuestions: 75,
-        dailyQuestions: 75,
+        dailyQuestions: 25,
         sites: 3,
         historyMonths: 3,
         weeklyTracking: false,
@@ -126,6 +126,7 @@ describe('resolvePricing', () => {
       },
     });
     expect(pricing.plans.starter).toMatchObject({ monthlyQuestions: 10, dailyQuestions: 10 });
+    // Pro's day is 25; asked for 500, it stops at the month's 75.
     expect(pricing.plans.pro).toMatchObject({ monthlyQuestions: 75, dailyQuestions: 75 });
     // A bigger month keeps the day's fair-use limit.
     expect(pricing.plans.agency).toMatchObject({ monthlyQuestions: 400, dailyQuestions: 100 });

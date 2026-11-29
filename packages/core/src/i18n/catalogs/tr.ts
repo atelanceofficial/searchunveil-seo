@@ -629,7 +629,7 @@ export const tr: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, one {Her soruyu bir kez sorun} other {Her soruyu en fazla # kez sorun}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Başlangıç paketine geçin} pro {Pro paketine geçin} agency {Ajans paketine geçin} unlimited {Sınırsız pakete geçin} other {Bir paket seçin}}: ayda {questions} soru',
+    '{plan, select, starter {Başlangıç paketine geçin} pro {Pro paketine geçin} agency {Ajans paketine geçin} unlimited {Sınırsız pakete geçin} other {Bir paket seçin}}: ayda {questions} soru, günde en fazla {perDay}',
   'visibility.quota.option.extra-pack': 'Ek soru paketi alın',
   'visibility.quota.option.wait': 'Soru haklarınızın yenileneceği {date} tarihini bekleyin',
   'visibility.trial.once':

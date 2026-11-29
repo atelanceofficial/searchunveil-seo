@@ -297,7 +297,7 @@ const STARTER_QUOTA = {
     limit: 25,
     used: 0,
     remaining: 25,
-    today: { limit: 25, used: 0, remaining: 25 },
+    today: { limit: 10, used: 0, remaining: 10 },
     included: true,
     open: true,
     trialEnds: null,
@@ -306,7 +306,7 @@ const STARTER_QUOTA = {
     limit: 25,
     used: 0,
     remaining: 25,
-    today: { limit: 25, used: 0, remaining: 25 },
+    today: { limit: 10, used: 0, remaining: 10 },
     included: true,
     open: true,
     trialEnds: null,
@@ -498,8 +498,10 @@ test.describe('AI visibility on the server', () => {
     await expect(plan).toContainText('Your plan:');
     await expect(plan).toContainText('Starter');
     await expect(page.getByText('You have 25 questions left this month.')).toBeVisible();
-    // Starter's month fits in a day, so there is no separate limit for today to mention.
-    await expect(page.getByText(/more questions? today/)).toHaveCount(0);
+    // Starter's day holds one check of 10 questions, fewer than the month: both are said.
+    await expect(
+      page.getByText('You can ask 10 more questions today, out of 10 questions a day.'),
+    ).toBeVisible();
     // Each AI starts with its standard model, and a plan can choose another.
     await expect(page.getByRole('combobox', { name: /Model for .?Claude/ })).toHaveValue(
       'claude-haiku-5.5',

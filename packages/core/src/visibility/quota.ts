@@ -304,6 +304,7 @@ function optionMessage(option: QuotaOption): CoreMessage {
         : message('visibility.quota.option.upgrade', {
             plan: option.plan,
             questions: option.questions,
+            perDay: option.perDay,
           });
     case 'extra-pack':
       return message('visibility.quota.option.extra-pack');

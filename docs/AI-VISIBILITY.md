@@ -42,7 +42,7 @@ Quotas count **questions**. A question counts once, however many AIs it is asked
 | :--- | :--- | :--- | :--- | :--- |
 | Price a month | $10 | $29 | $75 | $1,149 |
 | Full-check questions a month | 25 | 75 | 200 | No monthly limit |
-| Questions a day, at most | 25 | 75 | 100 | 100 |
+| Questions a day, at most | 10 | 25 | 100 | 100 |
 | Choose the model for each AI | Yes | Yes | Yes | Yes |
 | Sites followed | 1 | 3 | 10 | No limit |
 | History kept | 1 month | 3 months | 12 months | 24 months |
@@ -51,7 +51,7 @@ Quotas count **questions**. A question counts once, however many AIs it is asked
 | When the quota runs out | Pro or Agency | Agency or Unlimited | Unlimited, or an extra pack of questions | Wait for the next day |
 
 - **Prices are set for the worst case:** every question of the plan used, each AI answering with the most expensive model the server offers and the longest answer it allows, every search billed. Even then a plan leaves a profit after the payment provider's fees. The server offers only the models in [its catalogue](#through-openrouter-the-four-ais-with-one-key), each with a cap on its answer and its searches, so the worst case is bounded. A new model is added only after the prices are checked against it.
-- **Questions a day:** each plan sets how many questions a subscriber may ask in a UTC day (`dailyQuestions`), never more than its month. Starter's and Pro's months fit in a day, so they can be used at once, in one bigger check. Agency and Unlimited have a fair-use limit of 100 a day: it keeps a leaked license key or a runaway script from using up a bigger month at once, and it bounds Unlimited, which has no monthly limit. A server's pricing can't put a day above its month: the smaller of the two is the day's limit. When today's limit leaves fewer questions than the month, today's is the one that counts, and the notice and the page say what it leaves.
+- **Questions a day:** each plan sets how many questions a subscriber may ask in a UTC day (`dailyQuestions`), never more than its month. A day holds one typical check: 10 questions on Starter, the usual size of a check; 25 on Pro, the most one check can hold when it asks all four AIs; 100 on Agency and Unlimited. So a month lasts at least three days on Starter and Pro, and two on Agency: a leaked license key or a runaway script can't use it up at once. On Unlimited, which has no monthly limit, the day is what bounds the cost. A server's pricing can't put a day above its month: the smaller of the two is the day's limit. When today's limit leaves fewer questions than the month, today's is the one that counts, and the notice and the page say what it leaves.
 - **Free trial:** per person, 14 days from its own start. Page reviews and Search Console analysis are unlimited; the AI visibility check includes one full-check question, asked of every AI with its standard model. Models can't be chosen on the trial, and basic checks are not part of it: both come with the plans, and the notice says so. The trial is given once per person and payment method, and not again to another account of the same person; the notice says so before the trial's check. The payment method is checked by the payment provider, planned in phase 5. No device fingerprinting is used.
 - **Daily trial budget:** all free trials together may use 100 questions a UTC day (`VISIBILITY_TRIAL_DAILY_QUESTIONS`), a ceiling on what free trials can cost. It is a total for everyone on the trial, not a limit per person. Plans are not held back by it. When today's budget is used up, the next person on the trial is told before agreeing to anything, as shown below. Their free question is not spent, and they can ask it when the budget renews at midnight UTC.
 - **Basic checks** use the same questions as full checks, a month and a day, and are not part of the free trial. A free allowance of their own would leave the worst case of the smallest plan unbounded.
@@ -75,7 +75,7 @@ In Turkish:
 
 When the quota is not enough:
 
-> This check will use 10 questions. You have 5 questions left this month. That's more than you have left, so the check can't start. You can: Ask 5 questions at most · Move to Pro: 75 questions a month · Move to Agency: 200 questions a month · Wait until Dec 1, 2026, when your questions renew
+> This check will use 10 questions. You have 5 questions left this month. That's more than you have left, so the check can't start. You can: Ask 5 questions at most · Move to Pro: 75 questions a month, up to 25 a day · Move to Agency: 200 questions a month, up to 100 a day · Wait until Dec 1, 2026, when your questions renew
 
 On Unlimited:
 

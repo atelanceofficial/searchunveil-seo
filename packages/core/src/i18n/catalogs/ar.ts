@@ -619,7 +619,7 @@ export const ar: CoreCatalog = {
   'visibility.quota.option.repeats':
     '{count, plural, one {اطرح كل سؤال مرة واحدة فقط} two {اطرح كل سؤال مرتين على الأكثر} few {اطرح كل سؤال # مرات على الأكثر} many {اطرح كل سؤال # مرة على الأكثر} other {اطرح كل سؤال # مرة على الأكثر}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {انتقل إلى باقة المبتدئ} pro {انتقل إلى الباقة الاحترافية} agency {انتقل إلى باقة الوكالة} unlimited {انتقل إلى الباقة غير المحدودة} other {اختر باقة}}: {questions, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} شهريًا',
+    '{plan, select, starter {انتقل إلى باقة المبتدئ} pro {انتقل إلى الباقة الاحترافية} agency {انتقل إلى باقة الوكالة} unlimited {انتقل إلى الباقة غير المحدودة} other {اختر باقة}}: {questions, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} شهريًا، حتى {perDay} يوميًا',
   'visibility.quota.option.extra-pack': 'اشترِ حزمة أسئلة إضافية',
   'visibility.quota.option.wait': 'انتظر حتى {date}، حين تتجدد أسئلتك',
   'visibility.trial.once':

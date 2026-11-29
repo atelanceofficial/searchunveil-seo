@@ -85,7 +85,7 @@ describe('quota periods', () => {
   it('count basic checks against the same questions as full checks', () => {
     const basic = quotaFor({ kind: 'plan', plan: 'pro' }, 'basic', DEFAULT_PRICING, NOW);
     const full = quotaFor({ kind: 'plan', plan: 'pro' }, 'full', DEFAULT_PRICING, NOW);
-    expect([basic.period.id, basic.limit, basic.daily?.limit]).toEqual(['2026-11', 75, 75]);
+    expect([basic.period.id, basic.limit, basic.daily?.limit]).toEqual(['2026-11', 75, 25]);
     expect({ ...basic, level: 'full' }).toEqual(full);
   });
 });
@@ -95,20 +95,22 @@ describe('estimateQuestions', () => {
 
   it('counts a question once, however many AIs it is asked of, and asks before starting', () => {
     const estimate = estimateQuestions(forty, quota, 10, DEFAULT_PRICING);
+    // Starter's day holds one check of 10 questions: today's limit is what counts here.
     expect(estimate).toMatchObject({
       questions: 10,
       calls: 40,
       counted: 10,
-      remaining: 15,
+      remaining: 10,
+      binding: 'day',
       enough: true,
       options: [],
-      renews: '2026-12-01T00:00:00.000Z',
+      renews: '2026-11-28T00:00:00.000Z',
     });
     expect(read('en', quotaNotice(estimate))).toBe(
-      'This check will use 10 questions. You have 15 questions left this month. Do you want to continue?',
+      'This check will use 10 questions. You have 15 questions left this month. You can ask 10 more questions today, out of 10 questions a day. Do you want to continue?',
     );
     expect(read('tr', quotaNotice(estimate))).toBe(
-      'Bu kontrol 10 soru kullanacak. Bu ay 15 soru hakkınız kaldı. Devam etmek istiyor musunuz?',
+      'Bu kontrol 10 soru kullanacak. Bu ay 15 soru hakkınız kaldı. Bugün 10 soru daha sorabilirsiniz; günde en fazla 10 soru sorulabilir. Devam etmek istiyor musunuz?',
     );
   });
 
@@ -122,15 +124,16 @@ describe('estimateQuestions', () => {
     expect(estimate.enough).toBe(false);
     expect(estimate.options).toEqual([
       { kind: 'fewer-questions', questions: 3 },
-      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 75 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 25 },
       { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
       { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);
     expect(read('en', quotaNotice(estimate))).toBe(
       'This check will use 10 questions. You have 3 questions left this month. ' +
         'That’s more than you have left, so the check can’t start. You can: ' +
-        'Ask 3 questions at most Move to Pro: 75 questions a month ' +
-        'Move to Agency: 200 questions a month Wait until Dec 1, 2026, when your questions renew',
+        'Ask 3 questions at most Move to Pro: 75 questions a month, up to 25 a day ' +
+        'Move to Agency: 200 questions a month, up to 100 a day ' +
+        'Wait until Dec 1, 2026, when your questions renew',
     );
     const repeats = estimateQuestions(
       { ...forty, questions: ['one'], repeats: 5 },
@@ -245,8 +248,9 @@ describe('estimateQuestions', () => {
     expect(estimate.enough).toBe(false);
     expect(read('tr', quotaNotice(estimate))).toBe(
       'Ücretsiz denemeniz sona erdi. Kontrole devam etmek için bir paket seçin: ' +
-        'Başlangıç paketine geçin: ayda 25 soru Pro paketine geçin: ayda 75 soru ' +
-        'Ajans paketine geçin: ayda 200 soru ' +
+        'Başlangıç paketine geçin: ayda 25 soru, günde en fazla 10 ' +
+        'Pro paketine geçin: ayda 75 soru, günde en fazla 25 ' +
+        'Ajans paketine geçin: ayda 200 soru, günde en fazla 100 ' +
         'Sınırsız pakete geçin: aylık sınır yok, günde en fazla 100 soru',
     );
   });
@@ -262,8 +266,9 @@ describe('estimateQuestions', () => {
     ).toEqual(['starter', 'pro', 'agency', 'unlimited']);
     expect(read('tr', quotaNotice(estimate))).toBe(
       'Temel kontroller ücretsiz denemeye dahil değildir. Tüm paketlerde vardır: ' +
-        'Başlangıç paketine geçin: ayda 25 soru Pro paketine geçin: ayda 75 soru ' +
-        'Ajans paketine geçin: ayda 200 soru ' +
+        'Başlangıç paketine geçin: ayda 25 soru, günde en fazla 10 ' +
+        'Pro paketine geçin: ayda 75 soru, günde en fazla 25 ' +
+        'Ajans paketine geçin: ayda 200 soru, günde en fazla 100 ' +
         'Sınırsız pakete geçin: aylık sınır yok, günde en fazla 100 soru',
     );
     const allowed = resolvePricing({ trial: { basicChecks: true } });
@@ -276,7 +281,7 @@ describe('estimateQuestions', () => {
     const estimate = estimateQuestions(forty, basic, 22, DEFAULT_PRICING);
     expect(estimate.options).toEqual([
       { kind: 'fewer-questions', questions: 3 },
-      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 75 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 25 },
       { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
       { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);

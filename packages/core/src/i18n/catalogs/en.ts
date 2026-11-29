@@ -652,7 +652,7 @@ const messages = {
   'visibility.quota.option.repeats':
     '{count, plural, one {Ask each question once} other {Ask each question # times at most}}',
   'visibility.quota.option.upgrade':
-    '{plan, select, starter {Move to Starter} pro {Move to Pro} agency {Move to Agency} unlimited {Move to Unlimited} other {Choose a plan}}: {questions, plural, one {# question} other {# questions}} a month',
+    '{plan, select, starter {Move to Starter} pro {Move to Pro} agency {Move to Agency} unlimited {Move to Unlimited} other {Choose a plan}}: {questions, plural, one {# question} other {# questions}} a month, up to {perDay} a day',
   'visibility.quota.option.extra-pack': 'Buy an extra pack of questions',
   'visibility.quota.option.wait': 'Wait until {date}, when your questions renew',
   'visibility.trial.once':
