@@ -566,11 +566,23 @@
     fill: var(--color-gold);
   }
 
-  .brand-mark__bead {
-    fill: var(--color-mist);
+  /* The name, with the studio's byline beneath it. */
+  .brand__lockup {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .brand__byline {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
   }
 
   .brand__name {
+    line-height: 1.1;
     font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 650;

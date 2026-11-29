@@ -94,9 +94,15 @@ export function App() {
         <div class="site-header__bar">
           <a class="brand" href={href('home')}>
             <BrandMark />
-            <span class="brand__name">
-              Search<span class="brand__accent">Unveil</span>
-            </span>
+            <span class="brand__lockup">
+              <span class="brand__name">
+                Search<span class="brand__accent">Unveil</span>
+              </span>{' '}
+              {/* Part of the logo, so it stays in English in every language. */}
+              <span class="brand__byline" lang="en">
+                Built by Atelance
+              </span>
+            </span>{' '}
             <span class="brand__badge">{t.t('ui.app.preview')}</span>
           </a>
           <button
