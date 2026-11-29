@@ -95,7 +95,9 @@ export function App() {
           <a class="brand" href={href('home')}>
             <BrandMark />
             <span class="brand__lockup">
-              <span class="brand__name">
+              {/* A Latin name: it runs left to right in every language, so the drawn S stays
+                  over its letter. */}
+              <span class="brand__name" dir="ltr">
                 <span class="brand__initial">S</span>earch
                 <span class="brand__accent">Unveil</span>
               </span>{' '}

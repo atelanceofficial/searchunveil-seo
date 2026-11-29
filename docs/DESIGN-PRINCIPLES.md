@@ -56,7 +56,7 @@ Typography rules:
 
 | Element | Where it appears | What it is for |
 | :--- | :--- | :--- |
-| **Mark** | Header, footer, favicon | One thread of light drawn as an S: a gold strand with a dark line running through it, unbroken from end to end. In the header, the name's S is drawn with the same threads, in the text's colour, and "Built by Atelance" sits beneath the name, in English in every language, as part of the logo. |
+| **Mark** | Header, footer, favicon | Three fine gold threads running together as one S, unbroken from end to end; the gaps between them let the ground show through. In the header, the name's S is Instrument Sans's own S split into the same three threads, in the text's colour, and drawn heavier so that with its gaps it is as dark as the rest of the name (`scripts/brand/initial-s.py` draws it). Where a screen has fewer than about one and a half device pixels to the CSS pixel, threads that fine would blur, so the plain S stands in. "Built by Atelance" sits beneath the name, in English in every language, as part of the logo. |
 | **Threads** | The home page's cover, the sample section's far corner, the footer's far edge on wide screens | Threads of light lifted from a photograph without its ground: loops beside the title, strands dissolving towards the page's edge. They never pass behind words. |
 | **Ruler** | Under the cover and every page title, along the footer | Marks where content begins, like the scale on an instrument. |
 | **Graph paper** | The drop zone | A sheet for data to land on, with a heavier line every fifth square. |

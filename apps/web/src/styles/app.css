@@ -594,20 +594,29 @@
     color: var(--color-accent);
   }
 
-  /* The name's S, striped like the mark, in the text's colour. The letter stays in the text, so
-     it reads, copies and spaces as before; the threads are drawn over its place, sized to the
-     ink of Instrument Sans's S. */
-  .brand__initial {
-    -webkit-text-fill-color: transparent;
-    background-color: currentColor;
-    mask: url('../assets/brand/initial-s.svg') 0.0275em 0.24em / 0.5425em 0.74em no-repeat;
-  }
-
-  @media (forced-colors: active) {
+  /* The name's S. On screens with the pixels for them, the mark's threads are drawn in its
+     place: Instrument Sans's own S split into three and drawn heavier, so that with its gaps it is
+     as dark as the letters beside it (initial-s.css, made by scripts/brand/initial-s.py), in the
+     text's colour. The drawing's box is its ink box in em, set on the baseline, and the heavier S
+     gets the little extra room it needs. The letter stays in the text, unseen, so the name reads
+     and copies as before. Below about one and a half device pixels to the CSS pixel the threads
+     would blur into a grey S at this size, so the plain letter shows instead. */
+  @media (min-resolution: 1.5dppx) and (forced-colors: none) {
     .brand__initial {
-      -webkit-text-fill-color: currentColor;
-      background-color: transparent;
-      mask: none;
+      margin-inline-end: var(--brand-initial-extra);
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand__initial::before {
+      content: '';
+      display: inline-block;
+      inline-size: var(--brand-initial-width);
+      block-size: var(--brand-initial-height);
+      margin-inline: var(--brand-initial-left)
+        calc(-1 * (var(--brand-initial-left) + var(--brand-initial-width)));
+      vertical-align: var(--brand-initial-bottom);
+      background-color: currentColor;
+      mask: var(--brand-initial-threads) 0 0 / 100% 100% no-repeat;
     }
   }
 
