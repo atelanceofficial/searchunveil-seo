@@ -224,8 +224,13 @@ export const uiZhCN: UiCatalog = {
   'ui.page.fetching': '正在下载 {address}…',
   'ui.page.no-server.title': '这个副本无法下载网页',
   'ui.page.no-server.steps':
-    '在浏览器中打开 {address}，按 Ctrl+U（Mac 上为 ⌥⌘U）查看源代码。全部复制，然后粘贴到“粘贴的 HTML”中。',
+    '在电脑上用浏览器打开 {address}，按 Ctrl+U（Mac 上为 ⌥⌘U）查看源代码。全部复制，然后粘贴到“粘贴的 HTML”中。',
   'ui.page.no-server.switch': '改为粘贴 HTML',
+  'ui.page.address.online':
+    '此副本没有 SearchUnveil 的服务器，因此会把网址交给 SearchUnveil 在线版，在新标签页中检查。您也可以粘贴网页的 HTML。',
+  'ui.page.no-server.online':
+    'SearchUnveil 在线版可以：它会在新标签页中打开 {address} 并在那里检查，无需复制任何内容。',
+  'ui.page.no-server.open': '在 SearchUnveil 在线版中检查',
   'ui.page.fetch.invalid-address': '这看起来不像网站地址。请试试 example.com 这样的地址。',
   'ui.page.fetch.blocked-address': '出于安全考虑，只能下载使用标准网页端口的公开网站。',
   'ui.page.fetch.unknown-host': '这个地址没有网站响应。请检查拼写。',

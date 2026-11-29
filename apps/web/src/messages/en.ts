@@ -248,8 +248,13 @@ const messages = {
   'ui.page.fetching': 'Downloading {address}…',
   'ui.page.no-server.title': 'This copy can’t download pages',
   'ui.page.no-server.steps':
-    'Open {address} in your browser and press Ctrl+U (⌥⌘U on a Mac) to see its source. Copy all of it, then paste it under “Pasted HTML”.',
+    'On a computer, open {address} in your browser and press Ctrl+U (⌥⌘U on a Mac) to see its source. Copy all of it, then paste it under “Pasted HTML”.',
   'ui.page.no-server.switch': 'Paste the HTML instead',
+  'ui.page.address.online':
+    'This copy runs without SearchUnveil’s server, so it hands the address over to SearchUnveil online, which reviews it in a new tab. You can also paste the page’s HTML.',
+  'ui.page.no-server.online':
+    'SearchUnveil online can: it opens {address} in a new tab and reviews it there, with nothing to copy.',
+  'ui.page.no-server.open': 'Review on SearchUnveil online',
   'ui.page.fetch.invalid-address':
     'That doesn’t look like a website address. Try something like example.com.',
   'ui.page.fetch.blocked-address':

@@ -1,0 +1,19 @@
+# SearchUnveil on Render, from this repository: New, Blueprint, choose the repository and the
+# branch, then Apply. It builds the Dockerfile (the server version, which reviews pages by their
+# address) and keeps it running. See docs/DEVELOPMENT.md.
+services:
+  - type: web
+    name: searchunveil
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      # Render puts a proxy in front of the app: limits then apply per visitor.
+      - key: TRUST_PROXY
+        value: '1'
+      # The AI visibility check stays off without it. Render asks for it once; it may be left
+      # empty, and it is kept as a secret on Render, never in the repository.
+      - key: OPENROUTER_API_KEY
+        sync: false

@@ -7,6 +7,49 @@ import type { HttpFacts } from '@searchunveil/core';
  */
 export const SERVER_BUILD = import.meta.env.MODE === 'server';
 
+/** An address SearchUnveil runs at with its server: an https:// address, else `null`. */
+export function onlineUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' || url.username !== '' || url.password !== '') return null;
+    return `${url.origin}${url.pathname.replace(/\/*$/, '/')}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Where SearchUnveil runs with its server, for a copy without one, set when building it
+ * (`VITE_ONLINE_URL`). Such a copy hands reviews by address over there.
+ */
+export const ONLINE_URL: string | null = SERVER_BUILD
+  ? null
+  : onlineUrl(import.meta.env.VITE_ONLINE_URL);
+
+/** The online version's page review of `address`, which runs as the page opens. */
+export function onlineReviewUrl(address: string, base: string | null = ONLINE_URL): string | null {
+  if (base === null) return null;
+  const url = new URL(base);
+  url.searchParams.set('address', address);
+  url.hash = '#/page-review';
+  return url.href;
+}
+
+/**
+ * The address a link handed over (`?address=`), taken once: the link is cleaned, so that
+ * reloading the page doesn't review it again. Only the server build reads it.
+ */
+export function takeLinkedAddress(): string | null {
+  if (!SERVER_BUILD) return null;
+  const url = new URL(window.location.href);
+  const address = url.searchParams.get('address')?.trim() ?? '';
+  if (address === '') return null;
+  url.searchParams.delete('address');
+  window.history.replaceState(window.history.state, '', url.href);
+  return address.slice(0, 2048);
+}
+
 export interface ServerHealth {
   readonly fetch: boolean;
 }

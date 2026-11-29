@@ -246,8 +246,13 @@ export const uiDe: UiCatalog = {
   'ui.page.fetching': '{address} wird geladen …',
   'ui.page.no-server.title': 'Diese Kopie kann keine Seiten laden',
   'ui.page.no-server.steps':
-    'Öffnen Sie {address} in Ihrem Browser und drücken Sie Strg+U (auf dem Mac ⌥⌘U), um den Quelltext zu sehen. Kopieren Sie alles und fügen Sie es unter „Eingefügtes HTML“ ein.',
+    'Öffnen Sie {address} an einem Computer in Ihrem Browser und drücken Sie Strg+U (auf dem Mac ⌥⌘U), um den Quelltext zu sehen. Kopieren Sie alles und fügen Sie es unter „Eingefügtes HTML“ ein.',
   'ui.page.no-server.switch': 'Stattdessen HTML einfügen',
+  'ui.page.address.online':
+    'Diese Kopie läuft ohne den Server von SearchUnveil und gibt die Adresse an SearchUnveil online weiter, das sie in einem neuen Tab prüft. Sie können auch das HTML der Seite einfügen.',
+  'ui.page.no-server.online':
+    'SearchUnveil online kann es: Es öffnet {address} in einem neuen Tab und prüft die Seite dort, ohne dass Sie etwas kopieren.',
+  'ui.page.no-server.open': 'Bei SearchUnveil online prüfen',
   'ui.page.fetch.invalid-address':
     'Das sieht nicht nach einer Website-Adresse aus. Versuchen Sie etwas wie example.com.',
   'ui.page.fetch.blocked-address':

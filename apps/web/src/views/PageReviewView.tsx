@@ -19,7 +19,14 @@ import { StatusBadge } from '../components/StatusBadge.tsx';
 import { useAnnounce } from '../lib/announce.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { parseInertHtml } from '../lib/inert-html.ts';
-import { fetchPageByAddress, SERVER_BUILD, serverHealth } from '../lib/server-api.ts';
+import {
+  fetchPageByAddress,
+  ONLINE_URL,
+  onlineReviewUrl,
+  SERVER_BUILD,
+  serverHealth,
+  takeLinkedAddress,
+} from '../lib/server-api.ts';
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from '../samples/page.ts';
 
 type Mode = 'address' | 'html';
@@ -90,8 +97,8 @@ export function PageReviewView() {
     announce(t.t('ui.page.done'));
   };
 
-  const reviewAddress = async () => {
-    const normalized = siteAddress(address);
+  const reviewAddress = async (value = address) => {
+    const normalized = siteAddress(value);
     setAddressInvalid(normalized === null);
     if (normalized === null) return;
     const health = await serverHealth();
@@ -116,6 +123,15 @@ export function PageReviewView() {
       announce(fetchErrorText(reply.error, reply.detail));
     }
   };
+
+  // A link from a copy without a server (`?address=`) asks for this review: it runs at once.
+  useEffect(() => {
+    const linked = takeLinkedAddress();
+    if (linked === null) return;
+    setMode('address');
+    setAddress(linked);
+    void reviewAddress(linked);
+  }, []);
 
   const fetchErrorText = (error: string, detail: string | null) => {
     if (error === 'http-status') return t.t('ui.page.fetch.http-status', { detail: detail ?? '?' });
@@ -145,6 +161,8 @@ export function PageReviewView() {
   const hasErrors =
     state.kind === 'editing' && state.diagnostics.some((d) => d.severity === 'error');
   const busy = state.kind === 'fetching';
+  // SearchUnveil online, for a copy that can't download the page itself.
+  const online = state.kind === 'no-server' ? onlineReviewUrl(state.address) : null;
 
   return (
     <>
@@ -184,7 +202,13 @@ export function PageReviewView() {
           <div class="field">
             <label for={`${id}-address`}>{t.t('ui.page.address')}</label>
             <p id={`${id}-address-hint`} class="hint">
-              {t.t(SERVER_BUILD ? 'ui.page.address.hint' : 'ui.page.address.no-server')}
+              {t.t(
+                SERVER_BUILD
+                  ? 'ui.page.address.hint'
+                  : ONLINE_URL === null
+                    ? 'ui.page.address.no-server'
+                    : 'ui.page.address.online',
+              )}
             </p>
             <div class="address-input">
               <input
@@ -303,6 +327,21 @@ export function PageReviewView() {
             <p>
               <strong>{t.t('ui.page.no-server.title')}</strong>
             </p>
+            {online === null ? null : (
+              <>
+                <p>{t.t('ui.page.no-server.online', { address: state.address })}</p>
+                <p>
+                  <a
+                    class="button button--primary"
+                    href={online}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t.t('ui.page.no-server.open')}
+                  </a>
+                </p>
+              </>
+            )}
             <p>{t.t('ui.page.no-server.steps', { address: state.address })}</p>
             <p>
               <button

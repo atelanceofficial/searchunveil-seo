@@ -50,6 +50,20 @@ Reviews by address work wherever the server runs. The repository's `Dockerfile` 
 - a health check at `/api/health`;
 - `TRUST_PROXY=1`, because such hosts put a proxy in front of the app.
 
+On Render, the repository's `render.yaml` sets all of this up:
+
+1. In Render, choose **New**, then **Blueprint**, and connect this repository.
+2. Choose the branch to deploy, then **Apply**. Render asks for `OPENROUTER_API_KEY`; leave it empty unless the AI visibility check should be on.
+3. Once the service is live, open its address, such as `https://searchunveil.onrender.com`. Reviews by address work there, on phones too. Every push to the branch deploys again.
+
+The free plan sleeps after a while without visits, so the first visit after that takes a little longer, and it keeps no disk: the AI visibility check's subscribers need a paid plan with a disk.
+
+A copy without a server, such as the standalone file, can hand reviews by address over to the online version. Build it with that version's address, and its page review offers to open the address there, in a new tab, where the review runs at once:
+
+```sh
+VITE_ONLINE_URL=https://searchunveil.onrender.com npm run build:standalone
+```
+
 On any machine with Docker:
 
 ```sh

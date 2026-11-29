@@ -239,8 +239,13 @@ export const uiAr: UiCatalog = {
   'ui.page.fetching': 'جارٍ تنزيل {address}…',
   'ui.page.no-server.title': 'لا تستطيع هذه النسخة تنزيل الصفحات',
   'ui.page.no-server.steps':
-    'افتح {address} في متصفحك واضغط Ctrl+U (أو ⌥⌘U على Mac) لعرض المصدر. انسخه كله ثم الصقه في «رمز HTML ملصوق».',
+    'على حاسوب، افتح {address} في متصفحك واضغط Ctrl+U (أو ⌥⌘U على Mac) لعرض المصدر. انسخه كله ثم الصقه في «رمز HTML ملصوق».',
   'ui.page.no-server.switch': 'الصق رمز HTML بدلًا من ذلك',
+  'ui.page.address.online':
+    'تعمل هذه النسخة دون خادم SearchUnveil، لذا تنقل العنوان إلى SearchUnveil على الإنترنت ليراجعه في علامة تبويب جديدة. يمكنك أيضًا لصق رمز HTML للصفحة.',
+  'ui.page.no-server.online':
+    'يستطيع SearchUnveil على الإنترنت ذلك: يفتح {address} في علامة تبويب جديدة ويراجعه هناك، دون نسخ أي شيء.',
+  'ui.page.no-server.open': 'راجِعه على SearchUnveil على الإنترنت',
   'ui.page.fetch.invalid-address': 'لا يبدو هذا عنوان موقع ويب. جرّب عنوانًا مثل example.com.',
   'ui.page.fetch.blocked-address':
     'للأمان، لا يمكن تنزيل إلا المواقع العامة على منافذ الويب المعتادة.',

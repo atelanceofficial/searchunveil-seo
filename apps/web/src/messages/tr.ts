@@ -244,8 +244,13 @@ export const uiTr: UiCatalog = {
   'ui.page.fetching': '{address} indiriliyor…',
   'ui.page.no-server.title': 'Bu kopya sayfa indiremiyor',
   'ui.page.no-server.steps':
-    '{address} adresini tarayıcınızda açın ve kaynağını görmek için Ctrl+U’ya (Mac’te ⌥⌘U) basın. Tamamını kopyalayıp “HTML yapıştırarak” bölümüne yapıştırın.',
+    'Bir bilgisayarda {address} adresini tarayıcınızda açın ve kaynağını görmek için Ctrl+U’ya (Mac’te ⌥⌘U) basın. Tamamını kopyalayıp “HTML yapıştırarak” bölümüne yapıştırın.',
   'ui.page.no-server.switch': 'Bunun yerine HTML yapıştır',
+  'ui.page.address.online':
+    'Bu kopya SearchUnveil’in sunucusu olmadan çalışıyor; adresi, yeni bir sekmede inceleyecek olan SearchUnveil’in çevrimiçi sürümüne iletir. Sayfanın HTML’ini de yapıştırabilirsiniz.',
+  'ui.page.no-server.online':
+    'SearchUnveil’in çevrimiçi sürümü indirebilir: {address} adresini yeni bir sekmede açar ve orada inceler; hiçbir şey kopyalamanız gerekmez.',
+  'ui.page.no-server.open': 'SearchUnveil çevrimiçi sürümünde incele',
   'ui.page.fetch.invalid-address':
     'Bu bir web sitesi adresine benzemiyor. example.com gibi bir adres deneyin.',
   'ui.page.fetch.blocked-address':

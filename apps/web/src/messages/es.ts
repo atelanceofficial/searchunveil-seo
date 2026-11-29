@@ -249,8 +249,13 @@ export const uiEs: UiCatalog = {
   'ui.page.fetching': 'Descargando {address}…',
   'ui.page.no-server.title': 'Esta copia no puede descargar páginas',
   'ui.page.no-server.steps':
-    'Abre {address} en tu navegador y pulsa Ctrl+U (⌥⌘U en un Mac) para ver su código fuente. Cópialo todo y pégalo en «HTML pegado».',
+    'En un ordenador, abre {address} en tu navegador y pulsa Ctrl+U (⌥⌘U en un Mac) para ver su código fuente. Cópialo todo y pégalo en «HTML pegado».',
   'ui.page.no-server.switch': 'Pegar el HTML en su lugar',
+  'ui.page.address.online':
+    'Esta copia funciona sin el servidor de SearchUnveil, así que pasa la dirección a SearchUnveil en línea, que la revisa en una pestaña nueva. También puedes pegar el HTML de la página.',
+  'ui.page.no-server.online':
+    'SearchUnveil en línea sí puede: abre {address} en una pestaña nueva y la revisa allí, sin copiar nada.',
+  'ui.page.no-server.open': 'Revisar en SearchUnveil en línea',
   'ui.page.fetch.invalid-address':
     'Eso no parece la dirección de un sitio web. Prueba con algo como example.com.',
   'ui.page.fetch.blocked-address':

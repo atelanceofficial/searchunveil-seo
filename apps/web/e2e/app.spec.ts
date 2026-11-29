@@ -242,6 +242,40 @@ test.describe('server version', () => {
     await expectAccessible(page);
   });
 
+  test('reviews the address a link brings from a copy without a server', async ({ page }) => {
+    const requests: unknown[] = [];
+    await page.route('**/api/page', async (route) => {
+      requests.push(route.request().postDataJSON());
+      await route.fulfill({
+        json: {
+          html: FETCHED_PAGE,
+          http: {
+            requestedUrl: 'https://example.com/shop',
+            finalUrl: 'https://example.com/shop',
+            status: 200,
+            redirects: [],
+            elapsedMs: 120,
+            bytes: 1024,
+            contentType: 'text/html; charset=utf-8',
+            contentEncoding: null,
+            xRobotsTag: null,
+            hsts: true,
+            robotsTxt: { found: true, allowsPage: true, rule: null, sitemaps: [] },
+          },
+        },
+      });
+    });
+    await page.goto(`/?address=${encodeURIComponent('https://example.com/shop')}#/page-review`);
+    await expect(page.getByRole('heading', { name: 'Results', exact: true })).toBeFocused();
+    expect(requests).toEqual([{ address: 'https://example.com/shop' }]);
+    await expect(page.getByLabel('Website address')).toHaveValue('https://example.com/shop');
+    // Taken once: reloading the page doesn't review it again.
+    expect(new URL(page.url()).searchParams.has('address')).toBe(false);
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(requests).toHaveLength(1);
+  });
+
   test('says why a page could not be fetched', async ({ page }) => {
     // The browser reports the failed request itself; that report is expected here.
     allowConsole(page, /status of 502/);
