@@ -140,9 +140,16 @@ function singleFile(): Plugin {
   };
 }
 
+/**
+ * SearchUnveil online, which runs the server version: the standalone file hands reviews by address
+ * over to it. A build can name another with VITE_ONLINE_URL.
+ */
+const SEARCHUNVEIL_ONLINE = 'https://searchunveil-seo.onrender.com';
+
 export default defineConfig(({ mode }) => {
   const standalone = mode === 'standalone';
   const server = mode === 'server';
+  if (standalone) process.env['VITE_ONLINE_URL'] ??= SEARCHUNVEIL_ONLINE;
   return {
     // Relative asset URLs let the static build run from any folder or subpath.
     base: './',

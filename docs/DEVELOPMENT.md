@@ -54,16 +54,18 @@ On Render, the repository's `render.yaml` sets all of this up:
 
 1. In Render, choose **New**, then **Blueprint**, and connect this repository.
 2. Choose the branch to deploy, then **Apply**. Render asks for `OPENROUTER_API_KEY`; leave it empty unless the AI visibility check should be on.
-3. Once the service is live, open its address, such as `https://searchunveil.onrender.com`. Reviews by address work there, on phones too. Every push to the branch deploys again.
+3. Once the service is live, open its address, such as `https://searchunveil-seo.onrender.com`. Reviews by address work there, on phones too. Every push to the branch deploys again.
 
-The Blueprint asks for Render's smallest paid instance, Starter, which stays on: the free plan sleeps after 15 minutes without visits, and the next visit then waits about a minute for it to wake. Render shows the price before **Apply**; to try the app for free anyway, change `plan: starter` to `plan: free`. The AI visibility check's subscribers also need a disk, added to the service once the check is sold.
+SearchUnveil online, at `https://searchunveil-seo.onrender.com`, was set up by hand with the same settings, from the branch `claude/repo-analysis-coding-86seva`, before this file existed. A Blueprint doesn't take over a service made by hand: applying it would add a second one. Its settings are changed in Render instead, under the service's **Settings**, such as **Instance Type** for the plan.
+
+The Blueprint asks for Render's smallest paid instance, Starter, which stays on: the free plan sleeps after 15 minutes without visits, and the next visit then waits about a minute for it to wake. Render shows the price before **Apply**; to try the app for free anyway, change `plan: starter` to `plan: free`. For the service made by hand, choose **Settings**, then **Instance Type**, then **Starter**. The AI visibility check's subscribers also need a disk, added to the service once the check is sold.
 
 The server sends text compressed (Brotli, or gzip for browsers without it), prepared once as it starts, so a first visit downloads about a quarter of the app's code; built files are cached for a year, and the page itself is checked on every visit.
 
-A copy without a server, such as the standalone file, can hand reviews by address over to the online version. Build it with that version's address, and its page review offers to open the address there, in a new tab, where the review runs at once:
+A copy without a server, such as the standalone file, can hand reviews by address over to the online version. Built with that version's address, its page review offers to open the address there, in a new tab, where the review runs at once. The standalone file hands over to SearchUnveil online (its address is set in `apps/web/vite.config.ts`); another address can be given when building:
 
 ```sh
-VITE_ONLINE_URL=https://searchunveil.onrender.com npm run build:standalone
+VITE_ONLINE_URL=https://searchunveil.example npm run build:standalone
 ```
 
 On any machine with Docker:
