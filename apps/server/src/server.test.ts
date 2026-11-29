@@ -1,12 +1,13 @@
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
-import type http from 'node:http';
+import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FetchError } from './fetch-page.ts';
 import { RateLimiter } from './rate-limit.ts';
-import { createApp, type AppOptions } from './server.ts';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
+import { acceptedEncoding, createApp, type AppOptions } from './server.ts';
 
 const FACTS = {
   requestedUrl: 'https://example.com/',
@@ -23,6 +24,22 @@ const FACTS = {
 };
 
 let staticDir = '';
+const BIG_SCRIPT = 'console.log("SearchUnveil reviews pages by their address");\n'.repeat(300);
+
+/** A raw request, so that the bytes on the wire can be seen before any decompressing. */
+function raw(url: string, headers: Record<string, string>, method = 'GET') {
+  return new Promise<{ headers: http.IncomingHttpHeaders; body: Buffer }>((resolve, reject) => {
+    const request = http.request(url, { method, headers }, (response) => {
+      const chunks: Buffer[] = [];
+      response.on('data', (chunk: Buffer) => chunks.push(chunk));
+      response.on('end', () => {
+        resolve({ headers: response.headers, body: Buffer.concat(chunks) });
+      });
+    });
+    request.on('error', reject);
+    request.end();
+  });
+}
 
 async function start(options: Partial<AppOptions> = {}) {
   const server = createApp({
@@ -47,6 +64,8 @@ beforeAll(async () => {
   await mkdir(path.join(staticDir, 'assets'));
   await writeFile(path.join(staticDir, 'index.html'), '<!doctype html><title>App</title>');
   await writeFile(path.join(staticDir, 'assets', 'app-1a2b.js'), 'console.log(1)');
+  await writeFile(path.join(staticDir, 'assets', 'big-3c4d.js'), BIG_SCRIPT);
+  await writeFile(path.join(staticDir, 'assets', 'font-5e6f.woff2'), BIG_SCRIPT);
   await writeFile(path.join(tmpdir(), 'searchunveil-secret.txt'), 'secret');
   const app = await start();
   servers.push(app.server);
@@ -72,7 +91,52 @@ function post(url: string, body: unknown, headers: Record<string, string> = {}) 
   });
 }
 
+describe('acceptedEncoding', () => {
+  it('prefers Brotli, then gzip, among what a browser accepts', () => {
+    expect(acceptedEncoding('gzip, deflate, br, zstd')).toBe('br');
+    expect(acceptedEncoding('gzip, deflate')).toBe('gzip');
+    expect(acceptedEncoding('br;q=0, gzip;q=0.5')).toBe('gzip');
+    expect(acceptedEncoding('BR')).toBe('br');
+    expect(acceptedEncoding('*')).toBe('br');
+    expect(acceptedEncoding('*, br;q=0')).toBe('gzip');
+    expect(acceptedEncoding('identity')).toBeNull();
+    expect(acceptedEncoding('gzip;q=0')).toBeNull();
+    expect(acceptedEncoding(undefined)).toBeNull();
+  });
+});
+
 describe('the server', () => {
+  it('sends text compressed, the best way the browser accepts, and fonts as they are', async () => {
+    const url = `${base}/assets/big-3c4d.js`;
+    const br = await raw(url, { 'accept-encoding': 'gzip, deflate, br' });
+    expect([br.headers['content-encoding'], br.headers.vary]).toEqual(['br', 'accept-encoding']);
+    expect(Number(br.headers['content-length'])).toBe(br.body.length);
+    expect(br.body.length).toBeLessThan(BIG_SCRIPT.length / 10);
+    expect(brotliDecompressSync(br.body).toString()).toBe(BIG_SCRIPT);
+    expect(br.headers['cache-control']).toContain('immutable');
+
+    const gz = await raw(url, { 'accept-encoding': 'gzip' });
+    expect(gz.headers['content-encoding']).toBe('gzip');
+    expect(gunzipSync(gz.body).toString()).toBe(BIG_SCRIPT);
+
+    const plain = await raw(url, {});
+    expect(plain.headers['content-encoding']).toBeUndefined();
+    expect(plain.headers.vary).toBe('accept-encoding');
+    expect(plain.body.toString()).toBe(BIG_SCRIPT);
+
+    const head = await raw(url, { 'accept-encoding': 'br' }, 'HEAD');
+    expect(head.headers['content-length']).toBe(br.headers['content-length']);
+    expect(head.body.length).toBe(0);
+
+    // Too small to gain anything: sent as it is.
+    const tiny = await raw(`${base}/assets/app-1a2b.js`, { 'accept-encoding': 'br' });
+    expect(tiny.headers['content-encoding']).toBeUndefined();
+
+    const font = await raw(`${base}/assets/font-5e6f.woff2`, { 'accept-encoding': 'br' });
+    expect(font.headers['content-encoding']).toBeUndefined();
+    expect(font.headers.vary).toBeUndefined();
+  });
+
   it('says what it offers', async () => {
     const response = await fetch(`${base}/api/health`);
     expect(await response.json()).toEqual({ fetch: true, visibility: false });

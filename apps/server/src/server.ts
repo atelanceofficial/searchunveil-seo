@@ -1,7 +1,9 @@
-import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { createReadStream, type Stats } from 'node:fs';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
+import { promisify } from 'node:util';
+import { brotliCompress, constants as zlib, gzip } from 'node:zlib';
 import { FetchError, type FetchedPage } from './fetch-page.ts';
 import { clientAddress, HttpError, readJson, sameOrigin, SECURITY_HEADERS, send } from './http.ts';
 import { RateLimiter } from './rate-limit.ts';
@@ -57,6 +59,32 @@ const CONTENT_TYPES: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+/** Text the server sends compressed; fonts and images come compressed already. */
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.json', '.webmanifest', '.txt']);
+
+export type ContentEncoding = 'br' | 'gzip';
+
+/** The best encoding a request accepts among those the server sends: Brotli, then gzip. */
+export function acceptedEncoding(header: string | undefined): ContentEncoding | null {
+  const quality = new Map<string, number>();
+  for (const part of (header ?? '').split(',')) {
+    const [name = '', ...params] = part.split(';').map((piece) => piece.trim().toLowerCase());
+    if (name === '') continue;
+    const q = params.find((param) => param.startsWith('q='));
+    const value = q === undefined ? 1 : Number(q.slice(2));
+    quality.set(name, Number.isFinite(value) ? value : 0);
+  }
+  const accepts = (name: string) => (quality.get(name) ?? quality.get('*') ?? 0) > 0;
+  if (accepts('br')) return 'br';
+  if (accepts('gzip')) return 'gzip';
+  return null;
+}
+
+const brotli = promisify(brotliCompress);
+const gzipped = promisify(gzip);
+
+type Compressed = Readonly<Record<ContentEncoding, Buffer>>;
+
 export function createApp(options: AppOptions): http.Server {
   const limits = { ...DEFAULT_SERVER_LIMITS, ...options.limits };
   const pageLimiter = new RateLimiter(limits.pagesPerMinute, MINUTE);
@@ -64,6 +92,46 @@ export function createApp(options: AppOptions): http.Server {
     trustProxy: options.trustProxy === true,
     limits: limits.visibility ?? {},
   });
+
+  // Each built file compressed both ways, made once: a phone downloads a third as much, and
+  // nobody waits for the compressing, which starts as the server does.
+  const compressed = new Map<string, Promise<Compressed | null>>();
+  const compressedOf = (file: string, info: Stats): Promise<Compressed | null> => {
+    const key = `${file}\0${String(info.mtimeMs)}\0${String(info.size)}`;
+    let entry = compressed.get(key);
+    if (entry === undefined) {
+      entry = readFile(file)
+        .then(async (data) => {
+          const [br, gz] = await Promise.all([
+            brotli(data, {
+              params: {
+                [zlib.BROTLI_PARAM_QUALITY]: zlib.BROTLI_MAX_QUALITY,
+                [zlib.BROTLI_PARAM_SIZE_HINT]: data.length,
+              },
+            }),
+            gzipped(data, { level: zlib.Z_BEST_COMPRESSION }),
+          ]);
+          // Only worth sending when it is smaller.
+          return br.length < data.length && gz.length < data.length ? { br, gzip: gz } : null;
+        })
+        .catch(() => null);
+      compressed.set(key, entry);
+    }
+    return entry;
+  };
+  if (options.staticDir !== null) {
+    const root = path.resolve(options.staticDir);
+    void readdir(root, { recursive: true })
+      .then(async (names) => {
+        for (const name of names) {
+          if (!COMPRESSIBLE.has(path.extname(name).toLowerCase())) continue;
+          const file = path.join(root, name);
+          const info = await stat(file);
+          if (info.isFile()) await compressedOf(file, info);
+        }
+      })
+      .catch(() => undefined);
+  }
 
   const handle = async (request: http.IncomingMessage, response: http.ServerResponse) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
@@ -149,15 +217,29 @@ export function createApp(options: AppOptions): http.Server {
     }
     const info = await stat(file).catch(() => null);
     if (!info?.isFile()) throw new HttpError(404, 'not-found');
-    const type = CONTENT_TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
+    const extension = path.extname(file).toLowerCase();
     // Built assets carry a content hash in their names, so they never change.
     const immutable = relative.startsWith('/assets/');
-    response.writeHead(200, {
+    const compressible = COMPRESSIBLE.has(extension);
+    const headers = {
       ...SECURITY_HEADERS,
-      'content-type': type,
-      'content-length': info.size,
+      'content-type': CONTENT_TYPES[extension] ?? 'application/octet-stream',
       'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
-    });
+      ...(compressible ? { vary: 'accept-encoding' } : {}),
+    };
+    const encoding = compressible ? acceptedEncoding(request.headers['accept-encoding']) : null;
+    const packed = encoding === null ? null : await compressedOf(file, info);
+    if (encoding !== null && packed !== null) {
+      const body = packed[encoding];
+      response.writeHead(200, {
+        ...headers,
+        'content-encoding': encoding,
+        'content-length': body.length,
+      });
+      response.end(request.method === 'HEAD' ? undefined : body);
+      return;
+    }
+    response.writeHead(200, { ...headers, 'content-length': info.size });
     if (request.method === 'HEAD') {
       response.end();
       return;

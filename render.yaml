@@ -6,7 +6,9 @@ services:
     name: searchunveil
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: free
+    # Always on. The free plan sleeps after 15 minutes without visits, and the next visit then
+    # waits about a minute for it to wake: too long for anyone trying the app.
+    plan: starter
     region: frankfurt
     healthCheckPath: /api/health
     envVars:

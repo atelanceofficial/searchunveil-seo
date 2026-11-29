@@ -56,7 +56,9 @@ On Render, the repository's `render.yaml` sets all of this up:
 2. Choose the branch to deploy, then **Apply**. Render asks for `OPENROUTER_API_KEY`; leave it empty unless the AI visibility check should be on.
 3. Once the service is live, open its address, such as `https://searchunveil.onrender.com`. Reviews by address work there, on phones too. Every push to the branch deploys again.
 
-The free plan sleeps after a while without visits, so the first visit after that takes a little longer, and it keeps no disk: the AI visibility check's subscribers need a paid plan with a disk.
+The Blueprint asks for Render's smallest paid instance, Starter, which stays on: the free plan sleeps after 15 minutes without visits, and the next visit then waits about a minute for it to wake. Render shows the price before **Apply**; to try the app for free anyway, change `plan: starter` to `plan: free`. The AI visibility check's subscribers also need a disk, added to the service once the check is sold.
+
+The server sends text compressed (Brotli, or gzip for browsers without it), prepared once as it starts, so a first visit downloads about a quarter of the app's code; built files are cached for a year, and the page itself is checked on every visit.
 
 A copy without a server, such as the standalone file, can hand reviews by address over to the online version. Build it with that version's address, and its page review offers to open the address there, in a new tab, where the review runs at once:
 
