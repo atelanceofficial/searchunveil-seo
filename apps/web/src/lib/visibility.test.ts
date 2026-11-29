@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   messagesOf,
+  planErrorsOf,
   readAccount,
   readCheck,
   readEngines,
@@ -22,6 +23,7 @@ import {
   defaultCountry,
   fileStem,
   ownPresence,
+  planProblems,
   readCompetitors,
   readQuestions,
   recordToCsv,
@@ -161,6 +163,55 @@ describe('the AI visibility form', () => {
       level: 'full',
     });
     expect(checkBody(values, 4)).toEqual({ ...body, agreedQuestions: 4 });
+  });
+});
+
+describe('what makes a check unusable', () => {
+  it('becomes a message for each problem, and the fields to mark', () => {
+    const { fields, problems } = planProblems([
+      { field: 'brand.site', code: 'invalid' },
+      { field: 'questions', code: 'too-long', index: 2, max: 300 },
+      { field: 'competitor.site', code: 'same-as-brand', index: 1 },
+      { field: 'competitor.site', code: 'duplicate', index: 3 },
+      { field: 'engines', code: 'required' },
+      { field: 'engines', code: 'unknown-engine', index: 1 },
+      { field: 'country', code: 'invalid' },
+      { field: 'repeats', code: 'out-of-range', max: 5 },
+    ]);
+    expect(fields).toEqual([
+      'brand.site',
+      'questions',
+      'competitor.site',
+      'engines',
+      'country',
+      'repeats',
+    ]);
+    expect(problems).toEqual([
+      { key: 'ui.visibility.problem.site', params: {} },
+      { key: 'ui.visibility.problem.questions.too-long', params: { index: 2, max: 300 } },
+      { key: 'ui.visibility.problem.competitor', params: { code: 'same-as-brand', index: 1 } },
+      { key: 'ui.visibility.problem.competitor', params: { code: 'duplicate', index: 3 } },
+      // Two problems with the AIs make one message.
+      { key: 'ui.visibility.problem.engines', params: {} },
+      { key: 'ui.visibility.problem.country', params: {} },
+      { key: 'ui.visibility.invalid', params: {} },
+    ]);
+  });
+
+  it('reads the plan’s errors in a refusal, keeping only those of a known shape', () => {
+    expect(
+      planErrorsOf([
+        { field: 'engines', code: 'required' },
+        { field: 'questions', code: 'too-many', max: 50, index: 'x' },
+        { field: 'colour', code: 'required' },
+        { field: 'language', code: 'mystery' },
+        'engines',
+      ]),
+    ).toEqual([
+      { field: 'engines', code: 'required' },
+      { field: 'questions', code: 'too-many', max: 50 },
+    ]);
+    expect(planErrorsOf(null)).toEqual([]);
   });
 });
 
@@ -381,15 +432,17 @@ describe('earlier checks on this device', () => {
     expect(loadChecks()).toEqual([]);
   });
 
-  it('let the oldest go when there is no room, and keep nothing rather than fail', () => {
+  it('let the oldest go when there is no room, but never for a check that can’t be kept', () => {
     keepCheck(sample('2026-11-01T09:00:00.000Z'));
     room = serializeVisibilityRecord(sample()).length + 2;
     const kept = keepCheck(sample('2026-11-02T09:00:00.000Z'));
     expect(kept.map((record) => record.startedAt)).toEqual(['2026-11-02T09:00:00.000Z']);
     expect(loadChecks()).toEqual(kept);
+    // Too large to keep even alone: it isn't kept, and the earlier check stays.
     room = 10;
-    expect(keepCheck(sample('2026-11-03T09:00:00.000Z'))).toEqual([]);
-    expect(loadChecks()).toEqual([]);
+    const after = keepCheck(sample('2026-11-03T09:00:00.000Z'));
+    expect(after.map((record) => record.startedAt)).toEqual(['2026-11-02T09:00:00.000Z']);
+    expect(loadChecks()).toEqual(after);
   });
 
   it('ignore what isn’t a list of checks', () => {

@@ -42,7 +42,7 @@ Quotas count **questions**. A question counts once, however many AIs it is asked
 | :--- | :--- | :--- | :--- | :--- |
 | Price a month | $10 | $29 | $75 | $1,149 |
 | Full-check questions a month | 25 | 75 | 200 | No monthly limit |
-| Fair use: questions a day, at most | 100 | 100 | 100 | 100 |
+| Questions a day, at most | 25 | 75 | 100 | 100 |
 | Choose the model for each AI | Yes | Yes | Yes | Yes |
 | Sites followed | 1 | 3 | 10 | No limit |
 | History kept | 1 month | 3 months | 12 months | 24 months |
@@ -50,8 +50,8 @@ Quotas count **questions**. A question counts once, however many AIs it is asked
 | PDF and CSV reports | No | Yes | Yes | Yes |
 | When the quota runs out | Pro or Agency | Agency or Unlimited | Unlimited, or an extra pack of questions | Wait for the next day |
 
-- **Prices are set for the worst case:** every question of the plan used, each AI answering with the most expensive model the server offers and the longest answer it allows, every search billed. Even then a plan leaves a profit after the payment provider's fees. The server offers only models whose cost has a known ceiling, so the worst case is bounded: Perplexity's `sonar` and `sonar-pro` for now. A new model is added only after the prices are checked against it.
-- **Fair use:** each plan sets how many questions a subscriber may ask in a UTC day (`dailyQuestions`, 100 on every plan). It keeps a leaked license key or a runaway script from using up a month's questions at once, and it bounds Unlimited, which has no monthly limit. When today's limit leaves fewer questions than the month, today's is the one that counts, and the notice says what it leaves.
+- **Prices are set for the worst case:** every question of the plan used, each AI answering with the most expensive model the server offers and the longest answer it allows, every search billed. Even then a plan leaves a profit after the payment provider's fees. The server offers only the models in [its catalogue](#through-openrouter-the-four-ais-with-one-key), each with a cap on its answer and its searches, so the worst case is bounded. A new model is added only after the prices are checked against it.
+- **Questions a day:** each plan sets how many questions a subscriber may ask in a UTC day (`dailyQuestions`), never more than its month. Starter's and Pro's months fit in a day, so they can be used at once, in one bigger check. Agency and Unlimited have a fair-use limit of 100 a day: it keeps a leaked license key or a runaway script from using up a bigger month at once, and it bounds Unlimited, which has no monthly limit. A server's pricing can't put a day above its month: the smaller of the two is the day's limit. When today's limit leaves fewer questions than the month, today's is the one that counts, and the notice and the page say what it leaves.
 - **Free trial:** per person, 14 days from its own start. Page reviews and Search Console analysis are unlimited; the AI visibility check includes one full-check question, asked of every AI with its standard model. Models can't be chosen on the trial, and basic checks are not part of it: both come with the plans, and the notice says so. The trial is given once per person and payment method, and not again to another account of the same person; the notice says so before the trial's check. The payment method is checked by the payment provider, planned in phase 5. No device fingerprinting is used.
 - **Daily trial budget:** all free trials together may use 100 questions a UTC day (`VISIBILITY_TRIAL_DAILY_QUESTIONS`), a ceiling on what free trials can cost. It is a total for everyone on the trial, not a limit per person. Plans are not held back by it. When today's budget is used up, the next person on the trial is told before agreeing to anything, as shown below. Their free question is not spent, and they can ask it when the budget renews at midnight UTC.
 - **Basic checks** use the same questions as full checks, a month and a day, and are not part of the free trial. A free allowance of their own would leave the worst case of the smallest plan unbounded.
@@ -138,7 +138,7 @@ Every request needs `Authorization: Bearer <license key>`. The endpoints keep th
 | Status | Meaning |
 | :--- | :--- |
 | 401 | No valid license key. |
-| 400 | The plan is not valid, or it chooses two models of one AI (`one-model-per-ai`). |
+| 400 | The plan is not valid (`invalid-plan`, with `errors`), it chooses two models of one AI (`one-model-per-ai`), or the check needs more calls than one run allows (`check-too-large`, with `max`). The estimate already says a check is too large, before anyone agrees to it. Naming no engines asks each AI's standard model; an empty list of engines is not valid. |
 | 402 | The quota is not enough (`quota`), the trial has ended (`trial-ended`), the level is not part of the trial (`not-included`), or the trial chose a model (`model-choice-needs-plan`). The body carries the notice, and for the quota the estimate and its options. |
 | 409 | The client agreed to fewer questions than the check counts. |
 | 429 | A rate limit or a daily limit was reached. Today's fair-use limit (`daily-quota`) carries the estimate, its options and the notice. Another daily limit's body says which (`scope`: `trial`, `subscriber` or `server`), when it renews (`renews`), and the notice to show. `Retry-After` gives the seconds until the limit renews. This comes before any agreement is asked for. |
@@ -189,7 +189,7 @@ The field names follow the types in Perplexity's official SDK, `@perplexity-ai/p
 ### Protection against abuse and runaway costs
 
 - **Rate limits:** per client address (60 requests a minute, before the key is checked) and per subscriber (6 checks a minute).
-- **Daily limits:** 2,000 calls to the AI services for the whole server, configurable, and each plan's fair-use limit of 100 questions a day, set in the pricing.
+- **Daily limits:** 2,000 calls to the AI services for the whole server, configurable, and each plan's questions a day (never more than its month, and 100 at most), set in the pricing.
 - **Daily trial budget:** 100 free-trial questions a day, for all trials together, configurable.
 - **Largest check:** 100 calls (questions × AIs × repeats), so that a check finishes within one request.
 - **Emergency switch:** `AI_CALLS_DISABLED=1` stops every AI call, even during a check.
@@ -295,11 +295,11 @@ The server build of the web app has an AI visibility page.
 
 1. **The license key.** The person enters it once, and the page can remember it on the device. The page shows the plan, what is left this month and today, and when a free trial ends.
 2. **The check.** The site, the brand's name, the questions, competitors, the kind of check, the AIs to ask (with the model of each on a plan), the country, the language, and how many times each question is asked. On the free trial, each AI answers with its standard model, and the page says that models and basic checks come with the plans.
-3. **What it uses, before anything is asked.** "See what it uses" asks the server for the estimate and shows its notice. The fields are locked while the notice is shown. The check starts only with "Run the check", which sends the number of questions agreed to.
+3. **What it uses, before anything is asked.** The page first checks the plan itself: the site's address, the questions, at least one AI, the country and the language. It lists every problem at once, in the person's language, and marks each field. Then "See what it uses" asks the server for the estimate and shows its notice; a check too large for one run is refused there, with how many questions fit. The fields are locked while the notice is shown. The check starts only with "Run the check", which sends the number of questions agreed to.
 4. **Stopping.** "Stop" asks the server to make no new call. The answers already received are shown, and only their questions count.
-5. **The report.** How often the brand appeared, by AI and by question, how competitors fared, which sites were cited instead, and how many answers came back, were reused or failed. It is always marked approximate.
+5. **The report.** How often the brand appeared, by AI and by question, how competitors fared, which sites were cited instead, and how many answers came back, were reused or failed, and why they failed. It is always marked approximate.
 6. **Downloads.** Every check as JSON. On plans with reports, also every answer as CSV and the report saved as PDF. The CSV has one row per call, with each brand's presence in that very answer, and cells a spreadsheet can't run as formulas. The PDF is the browser's own "save as PDF", with print styles that keep the report alone.
-7. **Earlier checks and changes over time.** The last ten checks stay on the device, never on the server. Once two checks of the same site, country and language can be compared, a table shows how each brand's presence changed, on the questions and AIs they share.
+7. **Earlier checks and changes over time.** The last ten checks stay on the device, never on the server. A check too large for the browser's storage is not kept, and the page says so; the earlier ones stay. Once two checks of the same site, country and language can be compared, a table shows how each brand's presence changed, on the questions and AIs they share.
 8. **Plans.** The four plans side by side, read from the same pricing the server enforces.
 
 The static build shows only the plans and says that the check runs on SearchUnveil's server: it still sends nothing anywhere.

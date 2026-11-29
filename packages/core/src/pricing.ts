@@ -39,9 +39,10 @@ export interface PlanTerms {
    */
   readonly monthlyQuestions: number | null;
   /**
-   * Questions a subscriber may ask in a UTC day: the fair-use limit. It keeps a leaked license
-   * key or a runaway script from using up the month's questions at once, and it bounds a plan
-   * with no monthly limit.
+   * Questions a subscriber may ask in a UTC day, never more than the month's: a plan whose month
+   * fits in a day can use it all at once, in one bigger check. Above that, it is the fair-use
+   * limit: it keeps a leaked license key or a runaway script from using up a bigger month at
+   * once, and it bounds a plan with no monthly limit.
    */
   readonly dailyQuestions: number;
   /** How many sites a subscriber can follow, or `null` for no limit. */
@@ -94,7 +95,7 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
       id: 'starter',
       monthlyPrice: 10,
       monthlyQuestions: 25,
-      dailyQuestions: 100,
+      dailyQuestions: 25,
       sites: 1,
       historyMonths: 1,
       weeklyTracking: false,
@@ -105,7 +106,7 @@ export const DEFAULT_PRICING: PricingTerms = freeze({
       id: 'pro',
       monthlyPrice: 29,
       monthlyQuestions: 75,
-      dailyQuestions: 100,
+      dailyQuestions: 75,
       sites: 3,
       historyMonths: 3,
       weeklyTracking: false,
@@ -206,11 +207,15 @@ function planWith(base: PlanTerms, changes: unknown, where: string): PlanTerms {
   }
   const pick = <T>(key: string, read: (value: unknown, where: string) => T, fallback: T): T =>
     changes[key] === undefined ? fallback : read(changes[key], `${where}.${key}`);
+  const monthlyQuestions = pick('monthlyQuestions', limitOrNone, base.monthlyQuestions);
+  const dailyQuestions = pick('dailyQuestions', count, base.dailyQuestions);
   return {
     id: base.id,
     monthlyPrice: typeof price === 'number' ? price : base.monthlyPrice,
-    monthlyQuestions: pick('monthlyQuestions', limitOrNone, base.monthlyQuestions),
-    dailyQuestions: pick('dailyQuestions', count, base.dailyQuestions),
+    monthlyQuestions,
+    // A day never holds more than the month: the smaller of the two is the day's limit.
+    dailyQuestions:
+      monthlyQuestions === null ? dailyQuestions : Math.min(dailyQuestions, monthlyQuestions),
     sites: pick('sites', limitOrNone, base.sites),
     historyMonths: pick('historyMonths', count, base.historyMonths),
     weeklyTracking: pick('weeklyTracking', flag, base.weeklyTracking),

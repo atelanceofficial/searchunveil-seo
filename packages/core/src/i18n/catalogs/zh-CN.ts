@@ -522,7 +522,8 @@ export const zhCN: CoreCatalog = {
   'visibility.level.basic':
     '基础检查，不进行网络搜索：显示 AI 是否凭已学到的知识认识您的品牌。不检查来源。',
   'visibility.quota.uses': '此检查将使用 {questions} 个问题。',
-  'visibility.quota.cached': '另有 {cached} 个问题已在过去 24 小时内由所有 AI 回答，不计入额度。',
+  'visibility.quota.cached':
+    '其中 {cached} 个问题已在过去 24 小时内由所有 AI 回答，因此不计入额度。',
   'visibility.quota.remaining': '本月您还剩 {remaining} 个问题。',
   'visibility.quota.remaining.trial': '您的免费试用还剩 {remaining} 个问题。',
   'visibility.quota.not-enough': '这超过了您的剩余额度，因此检查无法开始。您可以：',

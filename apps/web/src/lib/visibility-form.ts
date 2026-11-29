@@ -5,8 +5,12 @@ import {
   type Brand,
   type CheckLevel,
   type Locale,
+  type PlanError,
+  type PlanField,
+  type VisibilityPlan,
   type VisibilityRecord,
 } from '@searchunveil/core';
+import type { UiMessageKey } from '../messages/en.ts';
 
 /**
  * What the AI visibility form turns into, and what a finished check turns into: the plan sent
@@ -59,8 +63,14 @@ export interface FormValues {
   readonly level: CheckLevel;
 }
 
+export interface CheckBody {
+  readonly plan: VisibilityPlan;
+  readonly level: CheckLevel;
+  readonly agreedQuestions?: number;
+}
+
 /** The request body the server's estimate and check take. */
-export function checkBody(values: FormValues, agreedQuestions?: number): Record<string, unknown> {
+export function checkBody(values: FormValues, agreedQuestions?: number): CheckBody {
   return {
     plan: {
       brand: { site: values.site.trim(), name: values.brand.trim() },
@@ -74,6 +84,63 @@ export function checkBody(values: FormValues, agreedQuestions?: number): Record<
     level: values.level,
     ...(agreedQuestions === undefined ? {} : { agreedQuestions }),
   };
+}
+
+/** A problem with the check, as a message of the interface. */
+export interface Problem {
+  readonly key: UiMessageKey;
+  readonly params: Readonly<Record<string, string | number>>;
+}
+
+/** What makes the check's plan unusable, for the person: the fields to mark, and why. */
+export function planProblems(errors: readonly PlanError[]): {
+  readonly fields: readonly PlanField[];
+  readonly problems: readonly Problem[];
+} {
+  const problems: Problem[] = [];
+  const add = (key: UiMessageKey, params: Problem['params'] = {}) => {
+    const same = (p: Problem) =>
+      p.key === key && JSON.stringify(p.params) === JSON.stringify(params);
+    if (!problems.some(same)) problems.push({ key, params });
+  };
+  for (const { field, code, index = 0, max = 0 } of errors) {
+    switch (field) {
+      case 'brand.site':
+        add('ui.visibility.problem.site');
+        break;
+      case 'brand.name':
+        add('ui.visibility.problem.brand', { max });
+        break;
+      case 'questions':
+        if (code === 'too-many') add('ui.visibility.problem.questions.too-many', { max });
+        else if (code === 'too-long')
+          add('ui.visibility.problem.questions.too-long', { index, max });
+        else add('ui.visibility.problem.questions.required');
+        break;
+      case 'competitors':
+        add('ui.visibility.problem.competitors.too-many', { max });
+        break;
+      case 'competitor.site':
+      case 'competitor.name':
+        add('ui.visibility.problem.competitor', { code, index });
+        break;
+      case 'engines':
+        add('ui.visibility.problem.engines');
+        break;
+      case 'country':
+        add('ui.visibility.problem.country');
+        break;
+      case 'language':
+        add('ui.visibility.problem.language');
+        break;
+      case 'brand.aliases':
+      case 'competitor.aliases':
+      case 'repeats':
+        add('ui.visibility.invalid');
+        break;
+    }
+  }
+  return { fields: [...new Set(errors.map((error) => error.field))], problems };
 }
 
 /**

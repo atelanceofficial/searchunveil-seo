@@ -635,7 +635,7 @@ export const es: CoreCatalog = {
   'visibility.quota.uses':
     'Esta comprobación usará {questions, plural, one {# pregunta} other {# preguntas}}.',
   'visibility.quota.cached':
-    '{cached, plural, one {# pregunta más ya la respondieron todas las IA en las últimas 24 horas y no cuenta.} other {# preguntas más ya las respondieron todas las IA en las últimas 24 horas y no cuentan.}}',
+    '{cached, plural, one {# de sus preguntas ya la respondieron todas las IA en las últimas 24 horas, así que no cuenta.} other {# de sus preguntas ya las respondieron todas las IA en las últimas 24 horas, así que no cuentan.}}',
   'visibility.quota.remaining':
     'Te {remaining, plural, one {queda # pregunta} other {quedan # preguntas}} este mes.',
   'visibility.quota.remaining.trial':

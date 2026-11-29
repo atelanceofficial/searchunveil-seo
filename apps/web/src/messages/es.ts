@@ -43,8 +43,8 @@ export const uiEs: UiCatalog = {
   'ui.visibility.model': 'Modelo de {ai}',
   'ui.visibility.country': 'País desde el que buscar',
   'ui.visibility.country.hint': 'Dos letras, como ES o US.',
-  'ui.visibility.language': 'Idioma',
-  'ui.visibility.language.hint': 'El idioma de tus preguntas, como es o en.',
+  'ui.visibility.language': 'Idioma de las preguntas',
+  'ui.visibility.language.hint': 'Un código como es, en o de.',
   'ui.visibility.repeats': 'Veces que se hace cada pregunta',
   'ui.visibility.repeats.hint':
     'Las respuestas varían, así que repetir convierte los resultados en tasas. Cada vez cuenta como otra pregunta.',
@@ -57,6 +57,23 @@ export const uiEs: UiCatalog = {
     'Algo de la comprobación no está bien. Revisa el sitio, las preguntas, el país y el idioma.',
   'ui.visibility.too-large':
     'Esta comprobación es demasiado grande para una sola vez. Haz menos preguntas, a menos IA o menos veces.',
+  'ui.visibility.account.trial-ended': 'Tu prueba gratuita terminó el {time}.',
+  'ui.visibility.too-large.questions':
+    '{questions, plural, one {Esta comprobación es demasiado grande para una sola vez. Con estas IA y repeticiones, haz # pregunta como máximo a la vez.} other {Esta comprobación es demasiado grande para una sola vez. Con estas IA y repeticiones, haz # preguntas como máximo a la vez.}}',
+  'ui.visibility.history.full':
+    'Este navegador no tiene espacio para guardar esta comprobación, así que no está entre las anteriores. Descárgala para conservarla.',
+  'ui.visibility.problem.site': 'Tu sitio: escribe su dirección, por ejemplo ejemplo.com.',
+  'ui.visibility.problem.brand': 'El nombre de tu marca: {max} caracteres como máximo.',
+  'ui.visibility.problem.questions.required': 'Preguntas: escribe al menos una.',
+  'ui.visibility.problem.questions.too-many': 'Preguntas: {max} como máximo en una comprobación.',
+  'ui.visibility.problem.questions.too-long':
+    'La pregunta {index} es demasiado larga: {max} caracteres como máximo.',
+  'ui.visibility.problem.competitors.too-many': 'Competidores: {max} como máximo.',
+  'ui.visibility.problem.competitor':
+    '{code, select, same-as-brand {El competidor {index} es tu propio sitio.} duplicate {El competidor {index} aparece dos veces.} too-long {El competidor {index}: su nombre es demasiado largo.} other {El competidor {index}: escribe la dirección de su sitio, por ejemplo ejemplo.com.}}',
+  'ui.visibility.problem.engines': 'IA a las que preguntar: elige al menos una.',
+  'ui.visibility.problem.country': 'País: dos letras, como ES o US.',
+  'ui.visibility.problem.language': 'Idioma de las preguntas: un código como es o en.',
   'ui.visibility.error':
     '{reason, select, offline {No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.} busy {Hay demasiadas peticiones a la vez. Espera un minuto y vuelve a intentarlo.} unavailable {La comprobación de visibilidad en IA no está disponible ahora en este servidor.} other {Algo falló en el servidor. Vuelve a intentarlo.}}',
   'ui.visibility.results': 'Resultados',
@@ -88,8 +105,7 @@ export const uiEs: UiCatalog = {
   'ui.visibility.history': 'Comprobaciones anteriores en este dispositivo',
   'ui.visibility.history.show': 'Ver',
   'ui.visibility.plans': 'Planes',
-  'ui.visibility.plans.lead':
-    'Una pregunta cuenta una vez, a cuantas IA se le haga. Cada plan puede hacer hasta {daily} preguntas al día.',
+  'ui.visibility.plans.lead': 'Una pregunta cuenta una vez, a cuantas IA se le haga.',
   'ui.visibility.plans.price': 'Precio al mes',
   'ui.visibility.plans.questions': 'Preguntas al mes',
   'ui.visibility.plans.daily': 'Preguntas al día, como máximo',

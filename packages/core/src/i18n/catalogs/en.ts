@@ -639,7 +639,7 @@ const messages = {
   'visibility.quota.uses':
     'This check will use {questions, plural, one {# question} other {# questions}}.',
   'visibility.quota.cached':
-    '{cached, plural, one {# more question was answered by every AI in the last 24 hours and doesn’t count.} other {# more questions were answered by every AI in the last 24 hours and don’t count.}}',
+    '{cached, plural, one {# of its questions was answered by every AI in the last 24 hours, so it doesn’t count.} other {# of its questions were answered by every AI in the last 24 hours, so they don’t count.}}',
   'visibility.quota.remaining':
     'You have {remaining, plural, one {# question} other {# questions}} left this month.',
   'visibility.quota.remaining.trial':

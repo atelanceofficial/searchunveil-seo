@@ -42,8 +42,8 @@ export const uiTr: UiCatalog = {
   'ui.visibility.model': '{ai} için model',
   'ui.visibility.country': 'Aramanın yapılacağı ülke',
   'ui.visibility.country.hint': 'İki harf, örneğin TR ya da US.',
-  'ui.visibility.language': 'Dil',
-  'ui.visibility.language.hint': 'Sorularınızın dili, örneğin tr ya da en.',
+  'ui.visibility.language': 'Soruların dili',
+  'ui.visibility.language.hint': 'Bir kod, örneğin tr, en ya da de.',
   'ui.visibility.repeats': 'Her sorunun kaç kez sorulacağı',
   'ui.visibility.repeats.hint':
     'Cevaplar değişir; tekrar sormak sonuçları orana çevirir. Her tekrar bir soru daha sayılır.',
@@ -55,6 +55,22 @@ export const uiTr: UiCatalog = {
   'ui.visibility.invalid': 'Kontrolde bir şey doğru değil. Siteye, sorulara, ülkeye ve dile bakın.',
   'ui.visibility.too-large':
     'Bu kontrol tek seferde çalışmak için fazla büyük. Daha az soru, daha az yapay zekâ ya da daha az tekrar seçin.',
+  'ui.visibility.account.trial-ended': 'Ücretsiz denemeniz {time} itibarıyla sona erdi.',
+  'ui.visibility.too-large.questions':
+    'Bu kontrol tek seferde çalışmak için fazla büyük. Bu yapay zekâlar ve tekrar sayısıyla tek seferde en fazla {questions} soru sorabilirsiniz.',
+  'ui.visibility.history.full':
+    'Tarayıcıda bu kontrolü saklayacak yer kalmadı, bu yüzden önceki kontroller arasında yer almıyor. Saklamak için indirin.',
+  'ui.visibility.problem.site': 'Siteniz: adresini yazın, örneğin ornek.com.',
+  'ui.visibility.problem.brand': 'Markanızın adı: en fazla {max} karakter.',
+  'ui.visibility.problem.questions.required': 'Sorular: en az bir soru yazın.',
+  'ui.visibility.problem.questions.too-many': 'Sorular: tek kontrolde en fazla {max}.',
+  'ui.visibility.problem.questions.too-long': '{index}. soru çok uzun: en fazla {max} karakter.',
+  'ui.visibility.problem.competitors.too-many': 'Rakipler: en fazla {max}.',
+  'ui.visibility.problem.competitor':
+    '{code, select, same-as-brand {{index}. rakip sizin kendi siteniz.} duplicate {{index}. rakip iki kez yazılmış.} too-long {{index}. rakibin adı çok uzun.} other {{index}. rakip: sitesinin adresini yazın, örneğin ornek.com.}}',
+  'ui.visibility.problem.engines': 'Sorulacak yapay zekâlar: en az birini seçin.',
+  'ui.visibility.problem.country': 'Ülke: iki harf, örneğin TR ya da US.',
+  'ui.visibility.problem.language': 'Soruların dili: tr ya da en gibi bir kod.',
   'ui.visibility.error':
     '{reason, select, offline {Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.} busy {Aynı anda çok fazla istek var. Lütfen bir dakika bekleyip yeniden deneyin.} unavailable {Yapay zekâ görünürlüğü kontrolü bu sunucuda şu an kullanılamıyor.} other {Sunucuda bir sorun oluştu. Lütfen yeniden deneyin.}}',
   'ui.visibility.results': 'Sonuçlar',
@@ -86,8 +102,7 @@ export const uiTr: UiCatalog = {
   'ui.visibility.history': 'Bu cihazdaki önceki kontroller',
   'ui.visibility.history.show': 'Göster',
   'ui.visibility.plans': 'Paketler',
-  'ui.visibility.plans.lead':
-    'Bir soru, kaç yapay zekâya sorulursa sorulsun bir kez sayılır. Her pakette günde en fazla {daily} soru sorulabilir.',
+  'ui.visibility.plans.lead': 'Bir soru, kaç yapay zekâya sorulursa sorulsun bir kez sayılır.',
   'ui.visibility.plans.price': 'Aylık fiyat',
   'ui.visibility.plans.questions': 'Aylık soru',
   'ui.visibility.plans.daily': 'Günde en fazla soru',

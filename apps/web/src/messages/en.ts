@@ -45,8 +45,8 @@ const messages = {
   'ui.visibility.model': 'Model for {ai}',
   'ui.visibility.country': 'Country to search from',
   'ui.visibility.country.hint': 'Two letters, such as TR or US.',
-  'ui.visibility.language': 'Language',
-  'ui.visibility.language.hint': 'The language of your questions, such as tr or en.',
+  'ui.visibility.language': 'Language of the questions',
+  'ui.visibility.language.hint': 'A code such as tr, en or de.',
   'ui.visibility.repeats': 'Times to ask each question',
   'ui.visibility.repeats.hint':
     'Answers vary, so asking again turns results into rates. Each time counts as another question.',
@@ -59,6 +59,23 @@ const messages = {
     'Something in the check isn’t right. Look at the site, the questions, the country and the language.',
   'ui.visibility.too-large':
     'This check is too large for one run. Ask fewer questions, fewer AIs or fewer times.',
+  'ui.visibility.account.trial-ended': 'Your free trial ended on {time}.',
+  'ui.visibility.too-large.questions':
+    '{questions, plural, one {This check is too large for one run. With these AIs and repeats, ask # question at most at once.} other {This check is too large for one run. With these AIs and repeats, ask # questions at most at once.}}',
+  'ui.visibility.history.full':
+    'This browser has no room to keep this check, so it isn’t among the earlier checks. Download it to keep it.',
+  'ui.visibility.problem.site': 'Your site: write its address, such as example.com.',
+  'ui.visibility.problem.brand': 'Your brand’s name: {max} characters at most.',
+  'ui.visibility.problem.questions.required': 'Questions: write at least one.',
+  'ui.visibility.problem.questions.too-many': 'Questions: {max} at most in one check.',
+  'ui.visibility.problem.questions.too-long':
+    'Question {index} is too long: {max} characters at most.',
+  'ui.visibility.problem.competitors.too-many': 'Competitors: {max} at most.',
+  'ui.visibility.problem.competitor':
+    '{code, select, same-as-brand {Competitor {index} is your own site.} duplicate {Competitor {index} is listed twice.} too-long {Competitor {index}: its name is too long.} other {Competitor {index}: write its site’s address, such as example.com.}}',
+  'ui.visibility.problem.engines': 'AIs to ask: choose at least one.',
+  'ui.visibility.problem.country': 'Country: two letters, such as TR or US.',
+  'ui.visibility.problem.language': 'Language of the questions: a code such as tr or en.',
   'ui.visibility.error':
     '{reason, select, offline {The server couldn’t be reached. Check your connection and try again.} busy {Too many requests at once. Please wait a minute and try again.} unavailable {The AI visibility check isn’t available on this server right now.} other {Something went wrong on the server. Please try again.}}',
   'ui.visibility.results': 'Results',
@@ -90,8 +107,7 @@ const messages = {
   'ui.visibility.history': 'Earlier checks on this device',
   'ui.visibility.history.show': 'Show',
   'ui.visibility.plans': 'Plans',
-  'ui.visibility.plans.lead':
-    'A question counts once, however many AIs it is asked of. Every plan can ask up to {daily} questions a day.',
+  'ui.visibility.plans.lead': 'A question counts once, however many AIs it is asked of.',
   'ui.visibility.plans.price': 'Price a month',
   'ui.visibility.plans.questions': 'Questions a month',
   'ui.visibility.plans.daily': 'Questions a day, at most',

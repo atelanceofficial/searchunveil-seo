@@ -28,16 +28,20 @@ export function loadChecks(): VisibilityRecord[] {
   });
 }
 
-/** Adds a check and returns what is kept: as many of the latest as fit. */
+/**
+ * Adds a check and returns what is kept: as many of the latest as fit, the oldest going first.
+ * A check too large to be kept even alone is not kept, and the earlier ones stay as they were.
+ */
 export function keepCheck(record: VisibilityRecord): VisibilityRecord[] {
-  let kept = [...loadChecks(), record].slice(-HISTORY_LIMIT);
+  const earlier = loadChecks();
+  let kept = [...earlier, record].slice(-HISTORY_LIMIT);
   while (kept.length > 0) {
     const text = `[${kept.map((entry) => serializeVisibilityRecord(entry)).join(',')}]`;
     if (writeStored('visibility-records', text)) return kept;
+    if (kept.length === 1) break;
     kept = kept.slice(1);
   }
-  removeStored('visibility-records');
-  return [];
+  return earlier;
 }
 
 export function forgetChecks(): void {

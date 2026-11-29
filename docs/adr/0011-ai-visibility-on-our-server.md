@@ -30,7 +30,7 @@ Perplexity ended support for Sonar Chat Completions on 27 September 2026. Its Ag
    | :--- | :--- | :--- | :--- | :--- |
    | Price a month | $10 | $29 | $75 | $1,149 |
    | Full-check questions a month | 25 | 75 | 200 | No monthly limit |
-   | Fair use: questions a day, at most | 100 | 100 | 100 | 100 |
+   | Questions a day, at most | 25 | 75 | 100 | 100 |
    | Choose the model for each AI | Yes | Yes | Yes | Yes |
    | Sites followed | 1 | 3 | 10 | No limit |
    | History kept | 1 month | 3 months | 12 months | 24 months |
@@ -38,9 +38,9 @@ Perplexity ended support for Sonar Chat Completions on 27 September 2026. Its Ag
    | PDF and CSV reports | No | Yes | Yes | Yes |
    | When the quota runs out | Pro or Agency | Agency or Unlimited | Unlimited, or an extra pack | Wait for the next day |
 
-   **Prices are set for the worst case,** not the usual one: every question of the plan used, each AI answering with the most expensive model the server offers and the longest answer it allows, every search billed. Even then a plan leaves a profit after the payment provider's fees. The server therefore offers only models whose cost has a known ceiling (Perplexity's `sonar` and `sonar-pro` so far, enforced at start-up), and a model is added only after the prices are checked against it. Basic checks share the plan's questions for the same reason.
+   **Prices are set for the worst case,** not the usual one: every question of the plan used, each AI answering with the most expensive model the server offers and the longest answer it allows, every search billed. Even then a plan leaves a profit after the payment provider's fees. The server therefore offers only the models in its catalogue (point 13), each with a cap on its answer and its searches, enforced at start-up, and a model is added only after the prices are checked against it. Basic checks share the plan's questions for the same reason.
 
-   Every plan has a fair-use limit of questions a day. It keeps a leaked key or a runaway script from using up a month's questions at once, and it is what bounds Unlimited: a plan with no limit at all would leave the cost of one subscriber unbounded. "Unlimited" is always written with its daily limit beside it.
+   Every plan has a limit of questions a day, never more than its month. Starter's and Pro's months fit in a day, so they can be used in one bigger check. Agency and Unlimited have a fair-use limit of 100 a day: it keeps a leaked key or a runaway script from using up a bigger month at once, and it is what bounds Unlimited, since a plan with no limit at all would leave the cost of one subscriber unbounded. "Unlimited" is always shown with its daily limit. An earlier draft gave every plan 100 a day, more than Starter's and Pro's months, which read as a contradiction.
 
    The trial is per person: 14 days from its own start, with unlimited page reviews and Search Console analysis and one full-check question, asked of every AI with its standard model, the least costly the server offers. Models can't be chosen on the trial, and basic checks are not part of it; the notice says both come with the plans. It is given once per person and payment method, and not again to another account of the same person, and the notice says so. The payment provider checks the payment method (phase 5); there is no device fingerprinting. All trials together have a daily budget of 100 questions, a ceiling on their cost: a total for everyone on the trial, not a limit per person. When it is used up, the next person on the trial is told why before agreeing to anything, that their question is kept, and when they can ask it, in their own time zone. Launch offers, if any, are price campaigns, not bigger trials.
 5. **No check starts without enough quota.** The person sees how many questions the check uses and how many are left. When that is not enough, nothing is called. The person sees the ways to make the check fit: fewer questions or fewer repeats, a bigger plan, or waiting for the quota to renew. Quotas renew on the first day of each month, in UTC.

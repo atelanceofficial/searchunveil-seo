@@ -618,7 +618,7 @@ export const tr: CoreCatalog = {
     'Temel kontrol, web araması olmadan: yapay zekânın markanızı öğrendiklerinden tanıyıp tanımadığını gösterir. Kaynaklar kontrol edilmez.',
   'visibility.quota.uses': 'Bu kontrol {questions} soru kullanacak.',
   'visibility.quota.cached':
-    '{cached} soru daha son 24 saatte tüm yapay zekâlarca cevaplandı ve sayılmıyor.',
+    'Sorularından {cached} tanesi son 24 saatte tüm yapay zekâlarca cevaplandığı için sayılmıyor.',
   'visibility.quota.remaining': 'Bu ay {remaining} soru hakkınız kaldı.',
   'visibility.quota.remaining.trial': 'Ücretsiz denemenizde {remaining} soru hakkınız kaldı.',
   'visibility.quota.not-enough':

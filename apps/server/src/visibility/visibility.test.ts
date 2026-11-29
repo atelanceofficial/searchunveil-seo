@@ -244,7 +244,8 @@ describe('the AI visibility endpoints', () => {
         remaining: 25,
         open: true,
         period: { id: '2026-11' },
-        today: { limit: 100, used: 0, remaining: 100 },
+        // Starter's month fits in a day, so its day's limit is the month's.
+        today: { limit: 25, used: 0, remaining: 25 },
       },
       basic: { limit: 25, used: 0, remaining: 25, period: { id: '2026-11' } },
     });
@@ -319,7 +320,7 @@ describe('the AI visibility endpoints', () => {
     expect(estimateOf(reply)).toMatchObject({ counted: 2, remaining: 1, enough: false });
     expect(estimateOf(reply)['options']).toEqual([
       { kind: 'fewer-questions', questions: 1 },
-      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 100 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 75 },
       { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
       { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);
@@ -622,7 +623,7 @@ describe('the AI visibility endpoints', () => {
     // Pro's own fair-use limit is higher, so moving there helps today.
     expect(estimateOf(mine)['options']).toEqual([
       { kind: 'fewer-questions', questions: 1 },
-      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 100 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 75 },
       { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
       { kind: 'wait', until: '2026-11-28T00:00:00.000Z', daily: true },
     ]);
@@ -760,6 +761,24 @@ describe('the AI visibility endpoints', () => {
     expect(estimateOf(basic)).toMatchObject({ level: 'basic', questions: 2, calls: 2, limit: 25 });
     const big = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
     expect([big.status, big.body['error'], big.body['max']]).toEqual([400, 'check-too-large', 3]);
+    // The estimate says so too, before the person agrees to a check that could never start.
+    const tooBig = await call(app.base, 'estimate', { key, body: { plan: PLAN } });
+    expect([tooBig.status, tooBig.body['error'], tooBig.body['max']]).toEqual([
+      400,
+      'check-too-large',
+      3,
+    ]);
+    expect(estimateOf(tooBig)).toMatchObject({ calls: 4 });
+    // Naming no engines means the standard models; an empty list is a mistake, not that.
+    const none = await call(app.base, 'estimate', {
+      key,
+      body: { plan: { ...PLAN, engines: [] } },
+    });
+    expect([none.status, none.body['error'], none.body['errors']]).toEqual([
+      400,
+      'invalid-plan',
+      [{ field: 'engines', code: 'required' }],
+    ]);
     expect(app.requests).toHaveLength(0);
   });
 

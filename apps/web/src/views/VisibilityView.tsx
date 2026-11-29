@@ -4,7 +4,9 @@ import {
   message,
   percent,
   serializeVisibilityRecord,
+  validatePlan,
   type CheckLevel,
+  type PlanField,
   type VisibilityRecord,
 } from '@searchunveil/core';
 import { useEffect, useId, useMemo, useState } from 'preact/hooks';
@@ -29,6 +31,7 @@ import {
   defaultCountry,
   fileStem,
   ownPresence,
+  planProblems,
   recordToCsv,
   type FormValues,
 } from '../lib/visibility-form.ts';
@@ -42,14 +45,28 @@ type Stage =
 
 type Refusal = Extract<ApiResult<unknown>, { ok: false }>;
 
-/** Why a request was refused, in the person's language. */
-function problemOf(t: AppTranslator, result: Refusal): string[] {
+/**
+ * Why a request was refused, in the person's language. `callsPerQuestion` (the AIs times the
+ * repeats) turns the server's limit on calls into the questions a check can hold.
+ */
+function problemOf(t: AppTranslator, result: Refusal, callsPerQuestion = 0): string[] {
   if (result.notice.length > 0) return result.notice.map((entry) => t.message(entry));
   if (result.status === 401) return [t.message(message('visibility.license.invalid'))];
+  if (result.errors.length > 0) {
+    return planProblems(result.errors).problems.map(({ key, params }) => t.t(key, params));
+  }
   if (['invalid-plan', 'invalid-level', 'level-unavailable'].includes(result.error)) {
     return [t.t('ui.visibility.invalid')];
   }
-  if (result.error === 'check-too-large') return [t.t('ui.visibility.too-large')];
+  if (result.error === 'check-too-large') {
+    const questions =
+      result.max === null || callsPerQuestion < 1 ? 0 : Math.floor(result.max / callsPerQuestion);
+    return [
+      questions >= 1
+        ? t.t('ui.visibility.too-large.questions', { questions })
+        : t.t('ui.visibility.too-large'),
+    ];
+  }
   if (result.error === 'paused') return [t.message(message('visibility.paused'))];
   const reason =
     result.status === 0
@@ -78,6 +95,22 @@ function familiesOf(engines: readonly EngineInfo[], level: CheckLevel) {
   });
 }
 
+/** The field of the form each part of the plan comes from. */
+const FIELD_INPUT: Readonly<Record<PlanField, string>> = {
+  'brand.site': 'site',
+  'brand.name': 'brand',
+  'brand.aliases': 'brand',
+  competitors: 'competitors',
+  'competitor.site': 'competitors',
+  'competitor.name': 'competitors',
+  'competitor.aliases': 'competitors',
+  questions: 'questions',
+  engines: 'engines',
+  repeats: 'repeats',
+  country: 'country',
+  language: 'language',
+};
+
 /** Moves to a check's results once they are on the page, for keyboards and screen readers. */
 function focusResults(): void {
   requestAnimationFrame(() => {
@@ -97,6 +130,8 @@ export function VisibilityView() {
   const [stage, setStage] = useState<Stage>({ kind: 'form' });
   const [history, setHistory] = useState<VisibilityRecord[]>(loadChecks);
   const [shown, setShown] = useState<VisibilityRecord | null>(null);
+  // The fields of the form that make the check's plan unusable.
+  const [invalid, setInvalid] = useState<ReadonlySet<string>>(new Set());
 
   const [site, setSite] = useState('');
   const [brand, setBrand] = useState('');
@@ -138,10 +173,25 @@ export function VisibilityView() {
     };
   }, [key]);
 
-  // Each AI is asked, with its standard model, until the person chooses otherwise.
+  // Each AI is asked, with its standard model, until the person chooses otherwise; their choices
+  // stay when they switch between full and basic checks, wherever they still apply.
   useEffect(() => {
-    setAsked(Object.fromEntries(families.map(({ family }) => [family, true])));
-    setModels(Object.fromEntries(families.map(({ family, standard }) => [family, standard.id])));
+    setAsked((current) =>
+      Object.fromEntries(families.map(({ family }) => [family, current[family] ?? true])),
+    );
+    setModels((current) =>
+      Object.fromEntries(
+        families.map(({ family, options, standard }) => {
+          const chosen = current[family];
+          return [
+            family,
+            chosen !== undefined && options.some((option) => option.id === chosen)
+              ? chosen
+              : standard.id,
+          ];
+        }),
+      ),
+    );
   }, [families]);
 
   const values = (): FormValues => ({
@@ -163,14 +213,39 @@ export function VisibilityView() {
     if (reply.ok) setAccount(reply.value);
   };
 
+  /** Marks the fields a plan's errors point to, and moves to the first. */
+  const markInvalid = (fields: readonly PlanField[]) => {
+    const marked = new Set(fields.map((field) => FIELD_INPUT[field]));
+    setInvalid(marked);
+    const first = ['site', 'brand', 'questions', 'competitors', 'engines', 'country', 'language']
+      .filter((name) => marked.has(name))
+      .map((name) =>
+        name === 'engines'
+          ? document.querySelector<HTMLElement>(`#${CSS.escape(`${id}-engines`)} input`)
+          : document.getElementById(`${id}-${name}`),
+      )[0];
+    requestAnimationFrame(() => first?.focus());
+  };
+
   const estimate = async () => {
     if (key === null) return;
     const form = values();
+    const body = checkBody(form);
     setProblem(null);
+    // What the page can tell by itself is said at once, without asking the server.
+    const errors = validatePlan(body.plan, engines);
+    if (errors.length > 0) {
+      const { fields, problems } = planProblems(errors);
+      setProblem(problems.map(({ key: text, params }) => t.t(text, params)));
+      markInvalid(fields);
+      return;
+    }
+    setInvalid(new Set());
     setStage({ kind: 'estimating' });
-    const reply = await visibilityApi.estimate(key, checkBody(form));
+    const reply = await visibilityApi.estimate(key, body);
     if (!reply.ok) {
-      setProblem(problemOf(t, reply));
+      setProblem(problemOf(t, reply, form.engines.length * form.repeats));
+      if (reply.errors.length > 0) markInvalid(planProblems(reply.errors).fields);
       setStage({ kind: 'form' });
       return;
     }
@@ -187,7 +262,7 @@ export function VisibilityView() {
     setStage({ kind: 'form' });
     void refreshAccount(key);
     if (!reply.ok) {
-      setProblem(problemOf(t, reply));
+      setProblem(problemOf(t, reply, form.engines.length * form.repeats));
       return;
     }
     setHistory(keepCheck(reply.value.record));
@@ -288,17 +363,24 @@ export function VisibilityView() {
                 })}
               </li>
               <li>
-                {trial
-                  ? t.message(
-                      message('visibility.quota.remaining.trial', {
-                        remaining: account.full.remaining ?? 0,
-                      }),
-                    )
-                  : account.full.remaining === null
-                    ? t.message(message('visibility.quota.unlimited'))
-                    : t.t('ui.visibility.account.month', { remaining: account.full.remaining })}
+                {trial && !account.full.open && account.full.trialEnds !== null
+                  ? t.t('ui.visibility.account.trial-ended', {
+                      time: dateTime(account.full.trialEnds),
+                    })
+                  : trial
+                    ? t.message(
+                        message('visibility.quota.remaining.trial', {
+                          remaining: account.full.remaining ?? 0,
+                        }),
+                      )
+                    : account.full.remaining === null
+                      ? t.message(message('visibility.quota.unlimited'))
+                      : t.t('ui.visibility.account.month', { remaining: account.full.remaining })}
               </li>
-              {account.full.today === null ? null : (
+              {account.full.today === null ||
+              (account.full.remaining !== null &&
+                account.full.today.remaining >= account.full.remaining) ? null : (
+                // Today's limit only when it, not the month, is what stops a check.
                 <li>
                   {t.message(
                     message('visibility.quota.remaining.day', {
@@ -308,7 +390,7 @@ export function VisibilityView() {
                   )}
                 </li>
               )}
-              {account.full.trialEnds === null ? null : (
+              {account.full.trialEnds === null || !account.full.open ? null : (
                 <li>
                   {t.t('ui.visibility.account.trial-ends', {
                     time: dateTime(account.full.trialEnds),
@@ -347,8 +429,11 @@ export function VisibilityView() {
       )}
 
       {SERVER_BUILD && key !== null && account !== null ? (
+        // The page checks the plan itself, so every problem is listed at once, in the person's
+        // language, rather than one at a time in the browser's.
         <form
           class="panel form visibility-form"
+          noValidate
           aria-busy={stage.kind === 'estimating' || stage.kind === 'running'}
           onSubmit={(event) => {
             event.preventDefault();
@@ -363,6 +448,7 @@ export function VisibilityView() {
               </p>
               <input
                 id={`${id}-site`}
+                aria-invalid={invalid.has('site') ? 'true' : undefined}
                 type="text"
                 inputMode="url"
                 dir="ltr"
@@ -386,6 +472,7 @@ export function VisibilityView() {
               </p>
               <input
                 id={`${id}-brand`}
+                aria-invalid={invalid.has('brand') ? 'true' : undefined}
                 type="text"
                 dir="auto"
                 aria-describedby={`${id}-brand-hint`}
@@ -402,6 +489,7 @@ export function VisibilityView() {
               </p>
               <textarea
                 id={`${id}-questions`}
+                aria-invalid={invalid.has('questions') ? 'true' : undefined}
                 rows={6}
                 dir="auto"
                 required
@@ -422,6 +510,7 @@ export function VisibilityView() {
               </p>
               <textarea
                 id={`${id}-competitors`}
+                aria-invalid={invalid.has('competitors') ? 'true' : undefined}
                 rows={3}
                 dir="ltr"
                 spellcheck={false}
@@ -457,7 +546,11 @@ export function VisibilityView() {
               )}
             </fieldset>
 
-            <fieldset class="field field--wide visibility-engines">
+            <fieldset
+              id={`${id}-engines`}
+              class="field field--wide visibility-engines"
+              aria-invalid={invalid.has('engines') ? 'true' : undefined}
+            >
               <legend>{t.t('ui.visibility.engines')}</legend>
               {trial ? <p class="hint">{t.message(message('visibility.trial.models'))}</p> : null}
               {families.map(({ family, options, standard }) => (
@@ -505,6 +598,7 @@ export function VisibilityView() {
               </p>
               <input
                 id={`${id}-country`}
+                aria-invalid={invalid.has('country') ? 'true' : undefined}
                 type="text"
                 dir="ltr"
                 maxLength={2}
@@ -526,6 +620,7 @@ export function VisibilityView() {
               </p>
               <input
                 id={`${id}-language`}
+                aria-invalid={invalid.has('language') ? 'true' : undefined}
                 type="text"
                 dir="ltr"
                 size={6}
@@ -626,6 +721,10 @@ export function VisibilityView() {
 
       {shown === null ? null : (
         <VisibilityReport record={shown}>
+          {/* A check missing from the kept ones is one this browser had no room for. */}
+          {history.includes(shown) ? null : (
+            <p class="callout">{t.t('ui.visibility.history.full')}</p>
+          )}
           <div class="actions">
             <button
               type="button"
@@ -710,11 +809,7 @@ export function VisibilityView() {
 
       <section class="panel" aria-labelledby={`${id}-plans`}>
         <h2 id={`${id}-plans`}>{t.t('ui.visibility.plans')}</h2>
-        <p>
-          {t.t('ui.visibility.plans.lead', {
-            daily: DEFAULT_PRICING.plans.starter.dailyQuestions,
-          })}
-        </p>
+        <p>{t.t('ui.visibility.plans.lead')}</p>
         <PlansTable />
         <p class="muted">{t.t('ui.visibility.plans.trial')}</p>
         <p class="muted">{t.t('ui.visibility.plans.soon')}</p>

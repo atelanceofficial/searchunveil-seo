@@ -638,7 +638,7 @@ export const de: CoreCatalog = {
   'visibility.quota.uses':
     'Diese Prüfung verbraucht {questions, plural, one {# Frage} other {# Fragen}}.',
   'visibility.quota.cached':
-    '{cached, plural, one {# weitere Frage wurde in den letzten 24 Stunden von allen KIs beantwortet und zählt nicht.} other {# weitere Fragen wurden in den letzten 24 Stunden von allen KIs beantwortet und zählen nicht.}}',
+    '{cached, plural, one {# ihrer Fragen wurde in den letzten 24 Stunden von allen KIs beantwortet und zählt daher nicht.} other {# ihrer Fragen wurden in den letzten 24 Stunden von allen KIs beantwortet und zählen daher nicht.}}',
   'visibility.quota.remaining':
     'Sie haben diesen Monat noch {remaining, plural, one {# Frage} other {# Fragen}}.',
   'visibility.quota.remaining.trial':

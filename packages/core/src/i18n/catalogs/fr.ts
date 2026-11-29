@@ -645,7 +645,7 @@ export const fr: CoreCatalog = {
   'visibility.quota.uses':
     'Cette vérification utilisera {questions, plural, one {# question} other {# questions}}.',
   'visibility.quota.cached':
-    '{cached, plural, one {# autre question a reçu la réponse de toutes les IA dans les dernières 24 heures et ne compte pas.} other {# autres questions ont reçu la réponse de toutes les IA dans les dernières 24 heures et ne comptent pas.}}',
+    '{cached, plural, one {# de ses questions a reçu la réponse de toutes les IA dans les dernières 24 heures, elle ne compte donc pas.} other {# de ses questions ont reçu la réponse de toutes les IA dans les dernières 24 heures, elles ne comptent donc pas.}}',
   'visibility.quota.remaining':
     'Il vous reste {remaining, plural, one {# question} other {# questions}} ce mois-ci.',
   'visibility.quota.remaining.trial':

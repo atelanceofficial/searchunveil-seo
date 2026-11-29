@@ -43,8 +43,8 @@ export const uiFr: UiCatalog = {
   'ui.visibility.model': 'Modèle pour {ai}',
   'ui.visibility.country': 'Pays depuis lequel chercher',
   'ui.visibility.country.hint': 'Deux lettres, comme FR ou US.',
-  'ui.visibility.language': 'Langue',
-  'ui.visibility.language.hint': 'La langue de vos questions, comme fr ou en.',
+  'ui.visibility.language': 'Langue des questions',
+  'ui.visibility.language.hint': 'Un code comme fr, en ou de.',
   'ui.visibility.repeats': 'Nombre de fois où chaque question est posée',
   'ui.visibility.repeats.hint':
     'Les réponses varient\u00A0; reposer la question transforme les résultats en taux. Chaque fois compte comme une question de plus.',
@@ -57,6 +57,23 @@ export const uiFr: UiCatalog = {
     'Quelque chose ne va pas dans la vérification. Regardez le site, les questions, le pays et la langue.',
   'ui.visibility.too-large':
     'Cette vérification est trop grande pour une seule fois. Posez moins de questions, à moins d’IA ou moins de fois.',
+  'ui.visibility.account.trial-ended': 'Votre essai gratuit s’est terminé le {time}.',
+  'ui.visibility.too-large.questions':
+    '{questions, plural, one {Cette vérification est trop grande pour une seule fois. Avec ces IA et ces répétitions, posez # question au plus à la fois.} other {Cette vérification est trop grande pour une seule fois. Avec ces IA et ces répétitions, posez # questions au plus à la fois.}}',
+  'ui.visibility.history.full':
+    'Ce navigateur n’a plus de place pour garder cette vérification, elle ne figure donc pas parmi les précédentes. Téléchargez-la pour la conserver.',
+  'ui.visibility.problem.site': 'Votre site\u00A0: écrivez son adresse, par exemple exemple.fr.',
+  'ui.visibility.problem.brand': 'Le nom de votre marque\u00A0: {max} caractères au plus.',
+  'ui.visibility.problem.questions.required': 'Questions\u00A0: écrivez-en au moins une.',
+  'ui.visibility.problem.questions.too-many': 'Questions\u00A0: {max} au plus par vérification.',
+  'ui.visibility.problem.questions.too-long':
+    'La question {index} est trop longue\u00A0: {max} caractères au plus.',
+  'ui.visibility.problem.competitors.too-many': 'Concurrents\u00A0: {max} au plus.',
+  'ui.visibility.problem.competitor':
+    '{code, select, same-as-brand {Le concurrent {index} est votre propre site.} duplicate {Le concurrent {index} figure deux fois.} too-long {Le concurrent {index}\u00A0: son nom est trop long.} other {Le concurrent {index}\u00A0: écrivez l’adresse de son site, par exemple exemple.fr.}}',
+  'ui.visibility.problem.engines': 'IA à interroger\u00A0: choisissez-en au moins une.',
+  'ui.visibility.problem.country': 'Pays\u00A0: deux lettres, comme FR ou US.',
+  'ui.visibility.problem.language': 'Langue des questions\u00A0: un code comme fr ou en.',
   'ui.visibility.error':
     '{reason, select, offline {Le serveur est injoignable. Vérifiez votre connexion et réessayez.} busy {Trop de demandes à la fois. Patientez une minute, puis réessayez.} unavailable {La vérification de visibilité dans l’IA n’est pas disponible sur ce serveur pour le moment.} other {Un problème est survenu sur le serveur. Réessayez.}}',
   'ui.visibility.results': 'Résultats',
@@ -89,7 +106,7 @@ export const uiFr: UiCatalog = {
   'ui.visibility.history.show': 'Afficher',
   'ui.visibility.plans': 'Formules',
   'ui.visibility.plans.lead':
-    'Une question compte une fois, quel que soit le nombre d’IA interrogées. Chaque formule peut poser jusqu’à {daily} questions par jour.',
+    'Une question compte une fois, quel que soit le nombre d’IA interrogées.',
   'ui.visibility.plans.price': 'Prix par mois',
   'ui.visibility.plans.questions': 'Questions par mois',
   'ui.visibility.plans.daily': 'Questions par jour, au plus',

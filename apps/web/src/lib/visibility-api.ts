@@ -6,6 +6,9 @@ import {
   type AnswerEngine,
   type CheckLevel,
   type CoreMessage,
+  type PlanError,
+  type PlanErrorCode,
+  type PlanField,
   type PlanId,
   type QuestionEstimate,
   type Subscription,
@@ -67,12 +70,61 @@ export type ApiResult<T> =
       readonly status: number;
       readonly error: string;
       readonly notice: readonly CoreMessage[];
+      /** What is wrong with the plan, for `invalid-plan`. */
+      readonly errors: readonly PlanError[];
+      /** The most calls a check may make, for `check-too-large`. */
+      readonly max: number | null;
     };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const count = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+const PLAN_FIELDS: readonly PlanField[] = [
+  'brand.site',
+  'brand.name',
+  'brand.aliases',
+  'competitors',
+  'competitor.site',
+  'competitor.name',
+  'competitor.aliases',
+  'questions',
+  'engines',
+  'repeats',
+  'country',
+  'language',
+];
+const PLAN_ERROR_CODES: readonly PlanErrorCode[] = [
+  'required',
+  'invalid',
+  'too-many',
+  'too-long',
+  'out-of-range',
+  'unknown-engine',
+  'same-as-brand',
+  'duplicate',
+];
+
+/** The plan's errors in a refusal, keeping only those of a known shape. */
+export function planErrorsOf(value: unknown): PlanError[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(isRecord).flatMap((entry): PlanError[] => {
+    const field = PLAN_FIELDS.find((known) => known === entry['field']);
+    const code = PLAN_ERROR_CODES.find((known) => known === entry['code']);
+    if (field === undefined || code === undefined) return [];
+    const index = count(entry['index']);
+    const max = count(entry['max']);
+    return [
+      {
+        field,
+        code,
+        ...(index === null ? {} : { index }),
+        ...(max === null ? {} : { max }),
+      },
+    ];
+  });
+}
 
 /** The messages of a notice, keeping only those the interface can translate. */
 export function messagesOf(value: unknown): CoreMessage[] {
@@ -201,6 +253,8 @@ async function call(
       status: 0,
       error: signal?.aborted === true ? 'cancelled' : 'offline',
       notice: [],
+      errors: [],
+      max: null,
     };
   }
   let value: unknown = null;
@@ -216,6 +270,8 @@ async function call(
     status: response.status,
     error: typeof reply['error'] === 'string' ? reply['error'] : 'failed',
     notice: messagesOf(reply['notice']),
+    errors: planErrorsOf(reply['errors']),
+    max: count(reply['max']),
   };
 }
 
@@ -224,7 +280,7 @@ function shaped<T>(result: ApiResult<unknown>, read: (value: unknown) => T | nul
   if (!result.ok) return result;
   const value = read(result.value);
   return value === null
-    ? { ok: false, status: 500, error: 'failed', notice: [] }
+    ? { ok: false, status: 500, error: 'failed', notice: [], errors: [], max: null }
     : { ok: true, value };
 }
 

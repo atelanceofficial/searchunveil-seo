@@ -368,6 +368,12 @@ export class VisibilityService {
       ? readPlan({ competitors: [], engines: [], repeats: DEFAULT_REPEATS, ...raw })
       : null;
     if (read === null) throw new VisibilityError(400, 'invalid-plan', { errors: [] });
+    // No engines named means each AI's standard model; an empty list is a mistake, not that.
+    if (isObject(raw) && Array.isArray(raw['engines']) && raw['engines'].length === 0) {
+      throw new VisibilityError(400, 'invalid-plan', {
+        errors: [{ field: 'engines', code: 'required' }],
+      });
+    }
     const engines = read.engines.length > 0 ? read.engines : this.#defaults(checkLevel);
     const plan = normalizePlan({ ...read, engines });
     const errors = validatePlan(plan, this.#provider.engines);
@@ -515,6 +521,13 @@ export class VisibilityService {
   ): Promise<EstimateResult> {
     const input = this.#input(subscriber, body);
     const { quota, estimate, dailyLimit } = await this.#estimate(subscriber, input);
+    // Said now, before the person agrees to a check that could never start.
+    if (estimate.calls > this.#limits.maxCallsPerCheck) {
+      throw new VisibilityError(400, 'check-too-large', {
+        max: this.#limits.maxCallsPerCheck,
+        estimate,
+      });
+    }
     const notice =
       dailyLimit === null
         ? quotaNotice(estimate)

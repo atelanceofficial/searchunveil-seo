@@ -1,5 +1,6 @@
 import {
   cellStatus,
+  list,
   message,
   type CellStatus,
   percent,
@@ -46,6 +47,8 @@ export function VisibilityReport(props: {
     const value = tally === undefined ? null : presenceRate(tally);
     return value === null ? '—' : t.value(percent(value));
   };
+  // Why calls brought no answer; calls the person stopped are told apart above.
+  const failures = report.calls.failures.filter(({ failure }) => failure !== 'stopped');
   const own = report.totals[0];
   const ownRate = own === undefined ? null : presenceRate(own);
   const ownBrand = report.brands[0];
@@ -141,6 +144,21 @@ export function VisibilityReport(props: {
           failed: report.calls.failed,
         })}
       </p>
+      {failures.length === 0 ? null : (
+        <p class="muted">
+          {t.message(
+            message('visibility.calls.failed', {
+              count: report.calls.failed,
+              reasons: list(
+                failures.map(
+                  ({ failure, count }) =>
+                    `${t.message(message('visibility.failure', { reason: failure }))} (${t.value(count)})`,
+                ),
+              ),
+            }),
+          )}
+        </p>
+      )}
       {props.children}
     </section>
   );

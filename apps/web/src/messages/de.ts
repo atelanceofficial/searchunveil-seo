@@ -42,8 +42,8 @@ export const uiDe: UiCatalog = {
   'ui.visibility.model': 'Modell für {ai}',
   'ui.visibility.country': 'Land, aus dem gesucht wird',
   'ui.visibility.country.hint': 'Zwei Buchstaben, etwa DE oder US.',
-  'ui.visibility.language': 'Sprache',
-  'ui.visibility.language.hint': 'Die Sprache Ihrer Fragen, etwa de oder en.',
+  'ui.visibility.language': 'Sprache der Fragen',
+  'ui.visibility.language.hint': 'Ein Code wie de, en oder fr.',
   'ui.visibility.repeats': 'Wie oft jede Frage gestellt wird',
   'ui.visibility.repeats.hint':
     'Antworten schwanken; erneutes Fragen macht aus Ergebnissen Quoten. Jede Wiederholung zählt als weitere Frage.',
@@ -56,6 +56,22 @@ export const uiDe: UiCatalog = {
     'Etwas an der Prüfung stimmt nicht. Prüfen Sie Website, Fragen, Land und Sprache.',
   'ui.visibility.too-large':
     'Diese Prüfung ist für einen Durchlauf zu groß. Stellen Sie weniger Fragen, an weniger KIs oder seltener.',
+  'ui.visibility.account.trial-ended': 'Ihr kostenloser Test endete am {time}.',
+  'ui.visibility.too-large.questions':
+    '{questions, plural, one {Diese Prüfung ist für einen Durchlauf zu groß. Mit diesen KIs und Wiederholungen können Sie höchstens # Frage auf einmal stellen.} other {Diese Prüfung ist für einen Durchlauf zu groß. Mit diesen KIs und Wiederholungen können Sie höchstens # Fragen auf einmal stellen.}}',
+  'ui.visibility.history.full':
+    'Dieser Browser hat keinen Platz, um diese Prüfung zu speichern, daher fehlt sie bei den früheren Prüfungen. Laden Sie sie herunter, um sie zu behalten.',
+  'ui.visibility.problem.site': 'Ihre Website: Geben Sie ihre Adresse ein, etwa beispiel.de.',
+  'ui.visibility.problem.brand': 'Der Name Ihrer Marke: höchstens {max} Zeichen.',
+  'ui.visibility.problem.questions.required': 'Fragen: Schreiben Sie mindestens eine.',
+  'ui.visibility.problem.questions.too-many': 'Fragen: höchstens {max} in einer Prüfung.',
+  'ui.visibility.problem.questions.too-long': 'Frage {index} ist zu lang: höchstens {max} Zeichen.',
+  'ui.visibility.problem.competitors.too-many': 'Wettbewerber: höchstens {max}.',
+  'ui.visibility.problem.competitor':
+    '{code, select, same-as-brand {Wettbewerber {index} ist Ihre eigene Website.} duplicate {Wettbewerber {index} steht zweimal in der Liste.} too-long {Wettbewerber {index}: Der Name ist zu lang.} other {Wettbewerber {index}: Geben Sie die Adresse der Website ein, etwa beispiel.de.}}',
+  'ui.visibility.problem.engines': 'Zu fragende KIs: Wählen Sie mindestens eine.',
+  'ui.visibility.problem.country': 'Land: zwei Buchstaben, etwa DE oder US.',
+  'ui.visibility.problem.language': 'Sprache der Fragen: ein Code wie de oder en.',
   'ui.visibility.error':
     '{reason, select, offline {Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.} busy {Zu viele Anfragen auf einmal. Bitte warten Sie eine Minute und versuchen Sie es erneut.} unavailable {Die Prüfung der KI-Sichtbarkeit ist auf diesem Server gerade nicht verfügbar.} other {Auf dem Server ist etwas schiefgegangen. Bitte versuchen Sie es erneut.}}',
   'ui.visibility.results': 'Ergebnisse',
@@ -87,8 +103,7 @@ export const uiDe: UiCatalog = {
   'ui.visibility.history': 'Frühere Prüfungen auf diesem Gerät',
   'ui.visibility.history.show': 'Anzeigen',
   'ui.visibility.plans': 'Pakete',
-  'ui.visibility.plans.lead':
-    'Eine Frage zählt einmal, egal wie vielen KIs sie gestellt wird. Jedes Paket kann bis zu {daily} Fragen am Tag stellen.',
+  'ui.visibility.plans.lead': 'Eine Frage zählt einmal, egal wie vielen KIs sie gestellt wird.',
   'ui.visibility.plans.price': 'Preis im Monat',
   'ui.visibility.plans.questions': 'Fragen im Monat',
   'ui.visibility.plans.daily': 'Fragen am Tag, höchstens',

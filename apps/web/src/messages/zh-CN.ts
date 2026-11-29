@@ -39,8 +39,8 @@ export const uiZhCN: UiCatalog = {
   'ui.visibility.model': '{ai} 的模型',
   'ui.visibility.country': '搜索所在的国家/地区',
   'ui.visibility.country.hint': '两个字母，例如 CN 或 US。',
-  'ui.visibility.language': '语言',
-  'ui.visibility.language.hint': '您的问题所用的语言，例如 zh-CN 或 en。',
+  'ui.visibility.language': '问题的语言',
+  'ui.visibility.language.hint': '语言代码，例如 zh-CN 或 en。',
   'ui.visibility.repeats': '每个问题提问的次数',
   'ui.visibility.repeats.hint': '回答会变化，多次提问可把结果变成比率。每多问一次算作一个问题。',
   'ui.visibility.estimate': '查看会用多少',
@@ -50,6 +50,22 @@ export const uiZhCN: UiCatalog = {
   'ui.visibility.stop': '停止',
   'ui.visibility.invalid': '检查中有内容不正确。请检查网站、问题、国家和语言。',
   'ui.visibility.too-large': '此检查太大，无法一次完成。请减少问题、AI 或提问次数。',
+  'ui.visibility.account.trial-ended': '您的免费试用已于 {time} 结束。',
+  'ui.visibility.too-large.questions':
+    '此检查太大，无法一次完成。使用这些 AI 和提问次数，一次最多可问 {questions} 个问题。',
+  'ui.visibility.history.full':
+    '此浏览器没有空间保存这次检查，因此它不在早期检查之列。请下载以保留。',
+  'ui.visibility.problem.site': '您的网站：请填写网址，例如 example.com。',
+  'ui.visibility.problem.brand': '品牌名称：最多 {max} 个字符。',
+  'ui.visibility.problem.questions.required': '问题：请至少填写一个。',
+  'ui.visibility.problem.questions.too-many': '问题：每次检查最多 {max} 个。',
+  'ui.visibility.problem.questions.too-long': '第 {index} 个问题太长：最多 {max} 个字符。',
+  'ui.visibility.problem.competitors.too-many': '竞争对手：最多 {max} 个。',
+  'ui.visibility.problem.competitor':
+    '{code, select, same-as-brand {第 {index} 个竞争对手是您自己的网站。} duplicate {第 {index} 个竞争对手重复了。} too-long {第 {index} 个竞争对手的名称太长。} other {第 {index} 个竞争对手：请填写其网站地址，例如 example.com。}}',
+  'ui.visibility.problem.engines': '要询问的 AI：请至少选择一个。',
+  'ui.visibility.problem.country': '国家/地区：两个字母，例如 CN 或 US。',
+  'ui.visibility.problem.language': '问题的语言：例如 zh-CN 或 en 这样的代码。',
   'ui.visibility.error':
     '{reason, select, offline {无法连接到服务器。请检查网络后重试。} busy {同时请求过多。请稍候一分钟再试。} unavailable {此服务器目前无法进行 AI 可见度检查。} other {服务器出现问题。请重试。}}',
   'ui.visibility.results': '结果',
@@ -80,8 +96,7 @@ export const uiZhCN: UiCatalog = {
   'ui.visibility.history': '此设备上的早期检查',
   'ui.visibility.history.show': '查看',
   'ui.visibility.plans': '套餐',
-  'ui.visibility.plans.lead':
-    '一个问题无论问多少个 AI 都只计一次。每个套餐每天最多可问 {daily} 个问题。',
+  'ui.visibility.plans.lead': '一个问题无论问多少个 AI 都只计一次。',
   'ui.visibility.plans.price': '每月价格',
   'ui.visibility.plans.questions': '每月问题数',
   'ui.visibility.plans.daily': '每天最多问题数',

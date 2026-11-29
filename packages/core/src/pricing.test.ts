@@ -8,7 +8,7 @@ describe('the plans', () => {
         id: 'starter',
         monthlyPrice: 10,
         monthlyQuestions: 25,
-        dailyQuestions: 100,
+        dailyQuestions: 25,
         sites: 1,
         historyMonths: 1,
         weeklyTracking: false,
@@ -19,7 +19,7 @@ describe('the plans', () => {
         id: 'pro',
         monthlyPrice: 29,
         monthlyQuestions: 75,
-        dailyQuestions: 100,
+        dailyQuestions: 75,
         sites: 3,
         historyMonths: 3,
         weeklyTracking: false,
@@ -57,6 +57,13 @@ describe('the plans', () => {
     });
     expect(DEFAULT_PRICING.cachedAnswersCount).toBe(false);
     expect(Object.isFrozen(DEFAULT_PRICING.plans.pro)).toBe(true);
+  });
+
+  it('never let a day hold more questions than the month', () => {
+    for (const id of PLAN_IDS) {
+      const { monthlyQuestions, dailyQuestions } = DEFAULT_PRICING.plans[id];
+      expect(dailyQuestions, id).toBeLessThanOrEqual(monthlyQuestions ?? Number.POSITIVE_INFINITY);
+    }
   });
 });
 
@@ -108,6 +115,20 @@ describe('resolvePricing', () => {
       dailyQuestions: 80,
     });
     expect(pricing.trial).toMatchObject({ basicChecks: true, modelChoice: true });
+  });
+
+  it('keeps a day within the month, whichever of the two a server changes', () => {
+    const pricing = resolvePricing({
+      plans: {
+        starter: { monthlyQuestions: 10 },
+        pro: { dailyQuestions: 500 },
+        agency: { monthlyQuestions: 400 },
+      },
+    });
+    expect(pricing.plans.starter).toMatchObject({ monthlyQuestions: 10, dailyQuestions: 10 });
+    expect(pricing.plans.pro).toMatchObject({ monthlyQuestions: 75, dailyQuestions: 75 });
+    // A bigger month keeps the day's fair-use limit.
+    expect(pricing.plans.agency).toMatchObject({ monthlyQuestions: 400, dailyQuestions: 100 });
   });
 
   it('names the first wrong setting', () => {

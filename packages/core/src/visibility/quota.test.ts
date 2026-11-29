@@ -85,7 +85,7 @@ describe('quota periods', () => {
   it('count basic checks against the same questions as full checks', () => {
     const basic = quotaFor({ kind: 'plan', plan: 'pro' }, 'basic', DEFAULT_PRICING, NOW);
     const full = quotaFor({ kind: 'plan', plan: 'pro' }, 'full', DEFAULT_PRICING, NOW);
-    expect([basic.period.id, basic.limit, basic.daily?.limit]).toEqual(['2026-11', 75, 100]);
+    expect([basic.period.id, basic.limit, basic.daily?.limit]).toEqual(['2026-11', 75, 75]);
     expect({ ...basic, level: 'full' }).toEqual(full);
   });
 });
@@ -122,7 +122,7 @@ describe('estimateQuestions', () => {
     expect(estimate.enough).toBe(false);
     expect(estimate.options).toEqual([
       { kind: 'fewer-questions', questions: 3 },
-      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 100 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 75 },
       { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
       { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);
@@ -211,7 +211,7 @@ describe('estimateQuestions', () => {
     const estimate = estimateQuestions(forty, quota, 10, DEFAULT_PRICING, 4);
     expect([estimate.cached, estimate.counted]).toEqual([4, 6]);
     expect(read('en', quotaNotice(estimate))).toContain(
-      'This check will use 6 questions. 4 more questions were answered by every AI in the last 24 hours and don’t count.',
+      'This check will use 6 questions. 4 of its questions were answered by every AI in the last 24 hours, so they don’t count.',
     );
     const counting = resolvePricing({ cachedAnswersCount: true });
     expect(estimateQuestions(forty, quota, 10, counting, 4).counted).toBe(10);
@@ -276,7 +276,7 @@ describe('estimateQuestions', () => {
     const estimate = estimateQuestions(forty, basic, 22, DEFAULT_PRICING);
     expect(estimate.options).toEqual([
       { kind: 'fewer-questions', questions: 3 },
-      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 100 },
+      { kind: 'upgrade', plan: 'pro', questions: 75, perDay: 75 },
       { kind: 'upgrade', plan: 'agency', questions: 200, perDay: 100 },
       { kind: 'wait', until: '2026-12-01T00:00:00.000Z', daily: false },
     ]);

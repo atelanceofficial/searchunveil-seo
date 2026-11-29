@@ -42,8 +42,8 @@ export const uiAr: UiCatalog = {
   'ui.visibility.model': 'نموذج {ai}',
   'ui.visibility.country': 'البلد الذي يُبحث منه',
   'ui.visibility.country.hint': 'حرفان، مثل SA أو US.',
-  'ui.visibility.language': 'اللغة',
-  'ui.visibility.language.hint': 'لغة أسئلتك، مثل ar أو en.',
+  'ui.visibility.language': 'لغة الأسئلة',
+  'ui.visibility.language.hint': 'رمز مثل ar أو en.',
   'ui.visibility.repeats': 'عدد مرات طرح كل سؤال',
   'ui.visibility.repeats.hint':
     'تتغير الإجابات، لذا تحوّل إعادة السؤال النتائج إلى نسب. كل مرة تُحتسب سؤالًا آخر.',
@@ -55,6 +55,23 @@ export const uiAr: UiCatalog = {
   'ui.visibility.invalid': 'هناك شيء غير صحيح في الفحص. راجع الموقع والأسئلة والبلد واللغة.',
   'ui.visibility.too-large':
     'هذا الفحص أكبر من أن يُجرى مرة واحدة. اطرح أسئلة أقل، أو على أدوات أقل، أو مرات أقل.',
+  'ui.visibility.account.trial-ended': 'انتهت تجربتك المجانية في {time}.',
+  'ui.visibility.too-large.questions':
+    '{questions, plural, zero {هذا الفحص أكبر من أن يُجرى مرة واحدة. اختر أدوات أقل أو مرات أقل.} one {هذا الفحص أكبر من أن يُجرى مرة واحدة. مع هذه الأدوات وعدد المرات، اطرح سؤالًا واحدًا على الأكثر في المرة الواحدة.} two {هذا الفحص أكبر من أن يُجرى مرة واحدة. مع هذه الأدوات وعدد المرات، اطرح سؤالين على الأكثر في المرة الواحدة.} few {هذا الفحص أكبر من أن يُجرى مرة واحدة. مع هذه الأدوات وعدد المرات، اطرح # أسئلة على الأكثر في المرة الواحدة.} many {هذا الفحص أكبر من أن يُجرى مرة واحدة. مع هذه الأدوات وعدد المرات، اطرح # سؤالًا على الأكثر في المرة الواحدة.} other {هذا الفحص أكبر من أن يُجرى مرة واحدة. مع هذه الأدوات وعدد المرات، اطرح # سؤال على الأكثر في المرة الواحدة.}}',
+  'ui.visibility.history.full':
+    'لا توجد مساحة في هذا المتصفح لحفظ هذا الفحص، لذا لا يظهر بين الفحوص السابقة. نزّله للاحتفاظ به.',
+  'ui.visibility.problem.site': 'موقعك: اكتب عنوانه، مثل example.com.',
+  'ui.visibility.problem.brand': 'اسم علامتك التجارية: {max} من الأحرف على الأكثر.',
+  'ui.visibility.problem.questions.required': 'الأسئلة: اكتب سؤالًا واحدًا على الأقل.',
+  'ui.visibility.problem.questions.too-many': 'الأسئلة: {max} على الأكثر في الفحص الواحد.',
+  'ui.visibility.problem.questions.too-long':
+    'السؤال {index} طويل جدًا: {max} من الأحرف على الأكثر.',
+  'ui.visibility.problem.competitors.too-many': 'المنافسون: {max} على الأكثر.',
+  'ui.visibility.problem.competitor':
+    '{code, select, same-as-brand {المنافس {index} هو موقعك أنت.} duplicate {المنافس {index} مكرر.} too-long {المنافس {index}: اسمه طويل جدًا.} other {المنافس {index}: اكتب عنوان موقعه، مثل example.com.}}',
+  'ui.visibility.problem.engines': 'أدوات الذكاء الاصطناعي التي تُسأل: اختر واحدة على الأقل.',
+  'ui.visibility.problem.country': 'البلد: حرفان، مثل SA أو US.',
+  'ui.visibility.problem.language': 'لغة الأسئلة: رمز مثل ar أو en.',
   'ui.visibility.error':
     '{reason, select, offline {تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.} busy {هناك طلبات كثيرة في الوقت نفسه. انتظر دقيقة وحاول مرة أخرى.} unavailable {فحص الظهور في الذكاء الاصطناعي غير متاح على هذا الخادم الآن.} other {حدث خطأ في الخادم. حاول مرة أخرى.}}',
   'ui.visibility.results': 'النتائج',
@@ -86,8 +103,7 @@ export const uiAr: UiCatalog = {
   'ui.visibility.history': 'فحوص سابقة على هذا الجهاز',
   'ui.visibility.history.show': 'اعرض',
   'ui.visibility.plans': 'الباقات',
-  'ui.visibility.plans.lead':
-    'يُحتسب السؤال مرة واحدة مهما كان عدد الأدوات التي يُطرح عليها. يمكن لكل باقة طرح ما يصل إلى {daily} من الأسئلة يوميًا.',
+  'ui.visibility.plans.lead': 'يُحتسب السؤال مرة واحدة مهما كان عدد الأدوات التي يُطرح عليها.',
   'ui.visibility.plans.price': 'السعر الشهري',
   'ui.visibility.plans.questions': 'الأسئلة شهريًا',
   'ui.visibility.plans.daily': 'الحد الأقصى للأسئلة يوميًا',

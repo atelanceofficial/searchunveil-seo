@@ -297,7 +297,7 @@ const STARTER_QUOTA = {
     limit: 25,
     used: 0,
     remaining: 25,
-    today: { limit: 100, used: 0, remaining: 100 },
+    today: { limit: 25, used: 0, remaining: 25 },
     included: true,
     open: true,
     trialEnds: null,
@@ -306,7 +306,7 @@ const STARTER_QUOTA = {
     limit: 25,
     used: 0,
     remaining: 25,
-    today: { limit: 100, used: 0, remaining: 100 },
+    today: { limit: 25, used: 0, remaining: 25 },
     included: true,
     open: true,
     trialEnds: null,
@@ -460,7 +460,9 @@ async function enterLicenseKey(page: Page): Promise<void> {
 async function askTwoQuestions(page: Page): Promise<void> {
   await page.getByLabel('Your site').fill('ornekspor.com');
   await page.getByLabel(/Your brand’s name/).fill('Örnek Spor');
-  await page.getByLabel('Questions').fill('best running shoes\nrunning shoes for beginners');
+  await page
+    .getByLabel('Questions', { exact: true })
+    .fill('best running shoes\nrunning shoes for beginners');
   await page.getByRole('button', { name: 'See what it uses' }).click();
 }
 
@@ -496,6 +498,8 @@ test.describe('AI visibility on the server', () => {
     await expect(plan).toContainText('Your plan:');
     await expect(plan).toContainText('Starter');
     await expect(page.getByText('You have 25 questions left this month.')).toBeVisible();
+    // Starter's month fits in a day, so there is no separate limit for today to mention.
+    await expect(page.getByText(/more questions? today/)).toHaveCount(0);
     // Each AI starts with its standard model, and a plan can choose another.
     await expect(page.getByRole('combobox', { name: /Model for .?Claude/ })).toHaveValue(
       'claude-haiku-5.5',
@@ -588,6 +592,27 @@ test.describe('AI visibility on the server', () => {
     await expectAccessible(page);
   });
 
+  test('mentions today’s limit only when it, not the month, stops a check', async ({ page }) => {
+    await visibilityApi(page, {
+      quota: {
+        ...STARTER_QUOTA,
+        subscription: { kind: 'plan', plan: 'agency' },
+        full: {
+          ...STARTER_QUOTA.full,
+          limit: 200,
+          used: 120,
+          remaining: 80,
+          today: { limit: 100, used: 95, remaining: 5 },
+        },
+      },
+    });
+    await enterLicenseKey(page);
+    await expect(page.getByText('You have 80 questions left this month.')).toBeVisible();
+    await expect(
+      page.getByText('You can ask 5 more questions today, out of 100 questions a day.'),
+    ).toBeVisible();
+  });
+
   test('tells a free trial that models can’t be chosen, and basic checks need a plan', async ({
     page,
   }) => {
@@ -629,6 +654,39 @@ test.describe('AI visibility on the server', () => {
       page.getByText('You stopped the check, so these results cover only the answers received'),
     ).toBeVisible();
     expect(api.calls.filter((call) => call.path === 'check')).toHaveLength(1);
+  });
+
+  test('points to what makes a check unusable, without asking the server', async ({ page }) => {
+    const api = await visibilityApi(page);
+    await enterLicenseKey(page);
+    await page.getByLabel('Questions', { exact: true }).fill('best running shoes');
+    for (const box of await page
+      .getByRole('group', { name: 'AIs to ask' })
+      .getByRole('checkbox')
+      .all()) {
+      await box.uncheck();
+    }
+    await page.getByRole('button', { name: 'See what it uses' }).click();
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('Your site: write its address, such as example.com.');
+    await expect(alert).toContainText('AIs to ask: choose at least one.');
+    await expect(page.getByLabel('Your site')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByLabel('Your site')).toBeFocused();
+    expect(api.calls.map((call) => call.path)).not.toContain('estimate');
+    await expectAccessible(page);
+  });
+
+  test('says when a free trial has ended, rather than what is left', async ({ page }) => {
+    await visibilityApi(page, {
+      quota: {
+        ...TRIAL_QUOTA,
+        full: { ...TRIAL_QUOTA.full, open: false, trialEnds: '2026-11-20T10:00:00.000Z' },
+      },
+    });
+    await enterLicenseKey(page);
+    const facts = page.locator('.visibility-account__facts li');
+    await expect(facts.nth(1)).toContainText('Your free trial ended on');
+    await expect(page.getByText(/left in your free trial/)).toHaveCount(0);
   });
 
   test('says when a license key isn’t valid, and asks for it again', async ({ page }) => {
