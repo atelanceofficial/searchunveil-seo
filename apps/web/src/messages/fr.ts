@@ -140,7 +140,7 @@ export const uiFr: UiCatalog = {
     'Aucun cookie, aucune mesure d’audience. Les pages ne sont téléchargées qu’à votre demande, et examinées sur votre appareil.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.title': 'Voyez comment votre site est trouvé',
+  'ui.home.title': 'Voyez comment votre site est *trouvé*',
   'ui.home.lead':
     'Commencez par une seule source d’information. Ajoutez-la, comprenez-la et décidez de ce qu’il faut vérifier ensuite.',
   'ui.home.gsc.title': 'Comment mon site se comporte-t-il dans la recherche Google\u202F?',

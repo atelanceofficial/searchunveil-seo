@@ -140,7 +140,7 @@ const messages = {
     'No cookies and no analytics. Pages are downloaded only when you ask, and reviewed on your device.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.title': 'See how your website gets found',
+  'ui.home.title': 'See how your website gets *found*',
   'ui.home.lead':
     'Start with one source of information. Add it, understand it, and decide what to check next.',
   'ui.home.gsc.title': 'How is my website doing in Google Search?',

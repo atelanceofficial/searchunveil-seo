@@ -199,6 +199,12 @@ export function App() {
             <p>{t.t(DATA_MODE === 'server' ? 'ui.footer.privacy.server' : 'ui.footer.privacy')}</p>
           </div>
         </div>
+        {/* The name across the page's foot, its S drawn in threads at full size. Decorative: the
+            line above already names the product. */}
+        <p class="site-footer__wordmark" dir="ltr" aria-hidden="true">
+          <span class="brand__initial">S</span>earch
+          <span class="brand__accent">Unveil</span>
+        </p>
       </footer>
     </>
   );

@@ -6,8 +6,9 @@
  * tested for WCAG contrast in both themes (src/styles/contrast.test.ts).
  *
  * The look is an observing instrument at night: the cover's deep blue-black, brass for what
- * matters, mist for data. Instrument Sans sets headings and figures, Inter every sentence, and
- * IBM Plex Mono the short labels, like readouts engraved on an instrument. The home page opens
+ * matters, mist for data. One family, Instrument Sans, sets every Latin word: condensed and large
+ * for titles, upright and open for sentences, in small spaced capitals for labels engraved like
+ * an instrument's scale. IBM Plex Mono is kept for code and addresses. The home page opens
  * on threads of light lifted from a photograph; rulers and graph paper appear where something
  * is measured, hatching where periods are compared. Decoration never carries meaning, and it
  * disappears in forced colours, when more contrast is requested, and in print.
@@ -74,9 +75,10 @@
     color-scheme: light;
 
     --font-sans:
-      'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue',
-      Arial, 'Noto Sans Arabic', 'Geeza Pro', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-display: 'Instrument Sans Variable', 'Inter Variable', system-ui, sans-serif;
+      'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans',
+      'Helvetica Neue', Arial, 'Noto Sans Arabic', 'Geeza Pro', 'PingFang SC', 'Microsoft YaHei',
+      sans-serif;
+    --font-display: 'Instrument Sans Variable', system-ui, sans-serif;
     --font-mono:
       'IBM Plex Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas,
       monospace;
@@ -85,10 +87,11 @@
     --text-sm: 0.875rem;
     --text-base: 1rem;
     --text-lg: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
-    --text-xl: clamp(1.25rem, 1.12rem + 0.6vw, 1.5rem);
-    --text-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
-    --text-3xl: clamp(2rem, 1.45rem + 2.4vw, 3rem);
-    --text-hero: clamp(2.5rem, 1.7rem + 4.2vw, 4.5rem);
+    --text-xl: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+    --text-2xl: clamp(1.875rem, 1.4rem + 1.9vw, 2.875rem);
+    --text-3xl: clamp(2.625rem, 1.7rem + 3.9vw, 4.75rem);
+    --text-hero: clamp(3rem, 1.4rem + 6.8vw, 7.25rem);
+    --text-label: 0.8125rem;
 
     --space-1: 0.25rem;
     --space-2: 0.5rem;
@@ -99,24 +102,24 @@
     --space-7: 3rem;
     --space-8: 4.5rem;
 
-    --radius-s: 6px;
-    --radius-m: 10px;
-    --radius-l: 14px;
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 20px;
     --measure: 66ch;
     --gutter: clamp(1rem, 4vw, 2rem);
-    --page: 72rem;
+    --page: 76rem;
     --target: 44px;
 
     /* Colours: the light theme here; the dark theme redefines them below. */
-    --color-canvas: #f3f5f5;
+    --color-canvas: #f5f3ee;
     --color-surface: #ffffff;
-    --color-surface-sunken: #eaeeef;
-    --color-border: #d6dde0;
-    --color-border-strong: #6c7a80;
+    --color-surface-sunken: #ece9e1;
+    --color-border: #ddd8cc;
+    --color-border-strong: #6e7671;
     --color-text: #0b1319;
     --color-text-soft: #26303a;
     --color-text-muted: #3f4a55;
-    --color-text-faint: #5b6670;
+    --color-text-faint: #5a625d;
     --color-accent: #7a5a1f;
     --color-accent-soft: #f2ecdf;
     --color-gold: #9a7630;
@@ -133,15 +136,20 @@
     --color-info: #34597d;
     --color-info-soft: #e6eef6;
     --color-chart: #7a5a1f;
-    --color-chart-daily: #8b949a;
-    --color-band-previous: #e9eff2;
+    --color-chart-daily: #858d88;
+    --color-band-previous: #e8ebe9;
     --color-band-recent: #f4eee1;
     --color-band: #0a1218;
     --color-tick: rgb(11 19 25 / 34%);
     --color-grid-minor: rgb(11 19 25 / 5%);
     --color-grid-major: rgb(11 19 25 / 10%);
     --color-hatch: rgb(31 111 102 / 45%);
-    --shadow: 0 1px 2px rgb(10 18 24 / 5%), 0 10px 24px -16px rgb(10 18 24 / 22%);
+    --shadow:
+      0 1px 0 rgb(10 18 24 / 3%), 0 1px 3px rgb(10 18 24 / 4%),
+      0 24px 48px -30px rgb(10 18 24 / 22%);
+    --shadow-raised:
+      0 1px 0 rgb(10 18 24 / 3%), 0 2px 6px rgb(10 18 24 / 5%),
+      0 32px 64px -34px rgb(10 18 24 / 34%);
 
     --art-threads: url('../assets/hero/threads.webp');
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5l4 4 4-4' fill='none' stroke='%233f4a55' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -192,7 +200,8 @@
       --color-grid-minor: rgb(143 208 198 / 5%);
       --color-grid-major: rgb(143 208 198 / 10%);
       --color-hatch: rgb(143 208 198 / 26%);
-      --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 14px 30px -18px rgb(0 0 0 / 70%);
+      --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 24px 48px -30px rgb(0 0 0 / 75%);
+      --shadow-raised: 0 1px 2px rgb(0 0 0 / 30%), 0 32px 64px -32px rgb(0 0 0 / 85%);
       --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5l4 4 4-4' fill='none' stroke='%23b9c4c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
   }
@@ -233,21 +242,24 @@
     --color-grid-minor: rgb(143 208 198 / 5%);
     --color-grid-major: rgb(143 208 198 / 10%);
     --color-hatch: rgb(143 208 198 / 26%);
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 14px 30px -18px rgb(0 0 0 / 70%);
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 24px 48px -30px rgb(0 0 0 / 75%);
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 30%), 0 32px 64px -32px rgb(0 0 0 / 85%);
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5l4 4 4-4' fill='none' stroke='%23b9c4c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
-  /* The display face covers Latin scripts; Arabic and Chinese keep their own sans throughout. */
+  /* Instrument Sans covers Latin scripts only: Arabic and Chinese letters fall through to their own
+     sans, while the Latin words among them (names such as Search Console) stay in the family. */
   :lang(ar) {
     --font-sans:
-      'Noto Sans Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, 'Inter Variable', system-ui, sans-serif;
+      'Instrument Sans Variable', 'Noto Sans Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, system-ui,
+      sans-serif;
     --font-display: var(--font-sans);
   }
 
   :lang(zh) {
     --font-sans:
-      'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
-      system-ui, sans-serif;
+      'Instrument Sans Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+      'Noto Sans SC', system-ui, sans-serif;
     --font-display: var(--font-sans);
   }
 }
@@ -288,6 +300,8 @@
     color: var(--color-text);
   }
 
+  /* Titles narrow as they grow: condensed and tight at the top of a page, nearly upright in a
+     card, so each size keeps an even colour. */
   h1,
   h2,
   h3,
@@ -295,22 +309,26 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    font-stretch: 96%;
-    line-height: 1.15;
-    font-weight: 600;
-    letter-spacing: -0.012em;
+    font-stretch: 90%;
+    line-height: 1.1;
+    font-weight: 590;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
   h1 {
     font-size: var(--text-3xl);
-    line-height: 1.04;
-    letter-spacing: -0.028em;
+    font-stretch: 80%;
+    font-weight: 560;
+    line-height: 0.97;
+    letter-spacing: -0.035em;
   }
 
   h2 {
     font-size: var(--text-xl);
-    letter-spacing: -0.018em;
+    font-stretch: 86%;
+    line-height: 1.06;
+    letter-spacing: -0.022em;
   }
 
   h3 {
@@ -319,6 +337,8 @@
 
   h4 {
     font-size: var(--text-base);
+    font-stretch: 96%;
+    letter-spacing: -0.005em;
   }
 
   :lang(ar) :is(h1, h2, h3, h4, h5, h6),
@@ -452,29 +472,6 @@
       linear-gradient(to right, var(--color-tick) 1px, transparent 1px) 0 0 / 8px 5px repeat-x;
   }
 
-  /*
-   * On wide screens the cover's threads return at the footer's far edge: loops at the edge, strands
-   * dissolving before they reach the words.
-   */
-  @media (min-width: 48rem) {
-    .site-footer::after {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset-block: -4rem -10rem;
-      inset-inline-end: 0;
-      inline-size: min(30rem, 40%);
-      background: var(--art-threads) left top / cover no-repeat;
-      transform: scaleX(-1);
-      opacity: 0.4;
-      pointer-events: none;
-    }
-
-    [dir='rtl'] .site-footer::after {
-      transform: none;
-    }
-  }
-
   .site-footer__inner {
     display: grid;
     gap: var(--space-3);
@@ -495,6 +492,50 @@
     display: grid;
     gap: var(--space-1);
     max-inline-size: var(--measure);
+  }
+
+  /*
+   * The name across the foot of the page, as wide as the column, cut by the page's edge: quiet
+   * ivory with Unveil in champagne, its S drawn in threads (a size at which every screen can show
+   * them).
+   */
+  .site-footer__wordmark {
+    max-inline-size: var(--page);
+    margin: var(--space-4) auto 0;
+    padding-inline: var(--gutter);
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: min(
+      (100vw - 2 * var(--gutter)) / var(--wordmark-ems),
+      (var(--page) - 2 * var(--gutter)) / var(--wordmark-ems)
+    );
+    font-weight: 650;
+    font-stretch: 94%;
+    letter-spacing: -0.02em;
+    line-height: 0.78;
+    white-space: nowrap;
+    translate: 0 0.16em;
+    user-select: none;
+    --wordmark-ems: 5.66;
+  }
+
+  @media (forced-colors: none) {
+    .site-footer__wordmark .brand__initial {
+      margin-inline-end: var(--brand-initial-extra);
+      -webkit-text-fill-color: transparent;
+    }
+
+    .site-footer__wordmark .brand__initial::before {
+      content: '';
+      display: inline-block;
+      inline-size: var(--brand-initial-width);
+      block-size: var(--brand-initial-height);
+      margin-inline: var(--brand-initial-left)
+        calc(-1 * (var(--brand-initial-left) + var(--brand-initial-width)));
+      vertical-align: var(--brand-initial-bottom);
+      background-color: currentColor;
+      mask: var(--brand-initial-threads) 0 0 / 100% 100% no-repeat;
+    }
   }
 
   .section > * + * {
@@ -525,25 +566,37 @@
     transform: none;
   }
 
-  /* Small monospaced readouts, as engraved on an instrument. */
+  /* Labels, engraved like the scale of an instrument: small capitals, widely spaced. */
   .hero__label,
   .tool__name,
   .tile__label,
+  thead th {
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    font-weight: 620;
+    font-stretch: 100%;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  /* Readouts: quiet figures that line up. */
   .readout,
   .fact dt,
   th {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    line-height: 1.45;
-  }
-
-  :lang(ar) :is(.hero__label, .tool__name, .tile__label, .readout, .fact dt, th),
-  :lang(zh) :is(.hero__label, .tool__name, .tile__label, .readout, .fact dt, th) {
     font-family: var(--font-sans);
     font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Arabic and Chinese have no capitals; their labels keep their own size and spacing. */
+  :lang(ar) :is(.hero__label, .tool__name, .tile__label, thead th),
+  :lang(zh) :is(.hero__label, .tool__name, .tile__label, thead th) {
+    font-size: var(--text-sm);
     letter-spacing: 0;
+    text-transform: none;
   }
 
   /* Brand */
@@ -621,12 +674,13 @@
   }
 
   .brand__badge {
-    margin-inline-start: var(--space-1);
-    padding: 0.05rem 0.55rem;
+    margin-inline-start: var(--space-2);
+    padding: 0.2rem 0.65rem;
     border: 1px solid var(--color-border);
     border-radius: 999px;
     font-size: var(--text-xs);
-    font-weight: 600;
+    font-weight: 560;
+    letter-spacing: 0.01em;
     color: var(--color-text-muted);
     white-space: nowrap;
   }
@@ -734,6 +788,10 @@
       margin-inline-start: auto;
     }
 
+    .site-header__bar {
+      padding-block-end: 0;
+    }
+
     .site-nav {
       order: 2;
       flex-basis: 100%;
@@ -743,18 +801,35 @@
     .site-nav ul {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-1);
+      gap: var(--space-2);
     }
 
     .site-nav a {
-      min-block-size: 40px;
-      border-radius: 999px;
+      position: relative;
+      min-block-size: 46px;
+      border-radius: 0;
+      color: var(--color-text-muted);
       font-size: 0.9375rem;
-      font-weight: 550;
+      font-weight: 540;
+      transition: color 160ms ease;
     }
 
+    .site-nav a:hover,
+    .site-nav a[aria-current='page'] {
+      background: none;
+      color: var(--color-text);
+    }
+
+    /* The current page: a brass line along the header's foot, under its name. */
     .site-nav a[aria-current='page']::before {
-      display: none;
+      content: '';
+      position: absolute;
+      inset-inline: var(--space-3);
+      inset-block-end: -1px;
+      inline-size: auto;
+      block-size: 2px;
+      border-radius: 2px;
+      background: var(--color-accent);
     }
 
     /* Wide screens show icons beside the two selects; the words stay for screen readers. */
@@ -819,9 +894,9 @@
 
   @media (min-width: 60rem) {
     .hero__inner {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
       gap: var(--space-6);
-      padding-block: var(--space-7) var(--space-8);
+      padding-block: 5.5rem 4.5rem;
     }
   }
 
@@ -830,6 +905,10 @@
   }
 
   .hero__copy > * + * {
+    margin-block-start: var(--space-5);
+  }
+
+  .hero__copy > .hero__title {
     margin-block-start: var(--space-4);
   }
 
@@ -842,14 +921,23 @@
     white-space: nowrap;
   }
 
-  /* Sized to its own column, so the title keeps whole phrases together at every width. */
+  /* Sized to its own column, so the title keeps whole phrases together at every width: tall,
+     condensed letters, set close, with the word the sentence turns on in brass italics. */
   .hero__title {
     font-size: var(--text-hero);
-    font-size: clamp(2.5rem, 12cqi, 4.5rem);
-    font-weight: 600;
-    font-stretch: 90%;
-    line-height: 0.98;
+    font-size: clamp(3rem, 14.5cqi, 7.25rem);
+    font-weight: 540;
+    font-stretch: 78%;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  .hero__title em {
+    font-style: italic;
+    font-weight: 470;
     letter-spacing: -0.03em;
+    margin-inline-end: 0.08em;
+    color: var(--color-accent);
   }
 
   :lang(ar) .hero__title,
@@ -858,9 +946,14 @@
     line-height: 1.25;
   }
 
+  :lang(ar) .hero__title em,
+  :lang(zh) .hero__title em {
+    font-style: normal;
+  }
+
   .hero__lead {
-    max-inline-size: 31rem;
-    font-size: clamp(1.125rem, 1.04rem + 0.4vw, 1.3125rem);
+    max-inline-size: 33rem;
+    font-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.4375rem);
     line-height: 1.5;
     color: var(--color-text-soft);
   }
@@ -892,21 +985,23 @@
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
-    gap: var(--space-1);
-    padding-block-start: var(--space-3);
+    gap: var(--space-2);
+    padding-block-start: var(--space-4);
     border-block-start: 1px solid var(--color-border);
   }
 
   .fact dt {
     color: var(--color-text-muted);
+    font-variant-numeric: normal;
   }
 
   .fact dd {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font-size: clamp(2.75rem, 2rem + 2.6vw, 4.25rem);
+    font-weight: 400;
+    font-stretch: 80%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
     font-variant-numeric: lining-nums proportional-nums;
   }
 
@@ -939,15 +1034,44 @@
     transform: scaleX(-1);
   }
 
+  /* The threads settle into place once, as the page opens, like light coming into focus: under
+     three seconds, and never again; still when motion is unwanted. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__art::before {
+      animation: threads-settle 2.6s cubic-bezier(0.16, 0.7, 0.2, 1) both;
+    }
+  }
+
+  @keyframes threads-settle {
+    from {
+      opacity: 0;
+      translate: 2.5% -1.5%;
+      rotate: 2deg;
+    }
+  }
+
   /* Home: the three tools */
   .tools {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-5);
   }
 
   @media (min-width: 52rem) {
     .tools {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Each card's label, preview, title, text and link sit on rows shared across the three. */
+    @supports (grid-template-rows: subgrid) {
+      .tools {
+        grid-template-rows: repeat(5, auto);
+        row-gap: 0;
+      }
+
+      .tools > .tool {
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+      }
     }
   }
 
@@ -955,17 +1079,22 @@
     position: relative;
     display: grid;
     grid-template-rows: auto auto auto 1fr auto;
-    gap: var(--space-3);
-    padding: var(--space-5);
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-5) var(--space-4);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-l);
     background: var(--color-surface);
     box-shadow: var(--shadow);
-    transition: border-color 160ms ease;
+    transition:
+      border-color 200ms ease,
+      box-shadow 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      translate 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .tool:hover {
-    border-color: var(--color-accent);
+    border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-border));
+    box-shadow: var(--shadow-raised);
+    translate: 0 -3px;
   }
 
   .tool__name {
@@ -978,32 +1107,32 @@
   .tool__icon {
     display: grid;
     place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    inline-size: 2rem;
+    block-size: 2rem;
     flex: none;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-m);
-    background: var(--color-surface-sunken);
+    border: 1px solid color-mix(in oklab, var(--color-accent) 35%, var(--color-border));
+    border-radius: 50%;
     color: var(--color-accent);
   }
 
   .tool__icon .icon {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 1rem;
+    block-size: 1rem;
   }
 
   .tool__title {
     font-size: var(--text-xl);
-    line-height: 1.18;
-    letter-spacing: -0.018em;
+    font-stretch: 84%;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
   }
 
   /* The preview sits on graph paper, the way a reading sits on a chart. */
   .tool__preview {
     display: grid;
     align-content: center;
-    min-block-size: 6.5rem;
-    padding: var(--space-3) var(--space-4);
+    min-block-size: 7.5rem;
+    padding: var(--space-4);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-m);
     background:
@@ -1132,7 +1261,7 @@
   }
 
   .showcase__head > * + * {
-    margin-block-start: var(--space-2);
+    margin-block-start: var(--space-3);
   }
 
   .showcase__head h2 {
@@ -1173,7 +1302,8 @@
     display: inline-flex;
     align-items: center;
     min-block-size: var(--target);
-    font-weight: 650;
+    font-weight: 620;
+    text-decoration: none;
   }
 
   .tool__action .icon {
@@ -1215,6 +1345,8 @@
 
   .principles h2 {
     font-size: var(--text-2xl);
+    font-stretch: 80%;
+    letter-spacing: -0.03em;
   }
 
   .principles__list {
@@ -1245,9 +1377,8 @@
     inline-size: 2.5rem;
     block-size: 2.5rem;
     flex: none;
-    border: 1px solid var(--color-border);
+    border: 1px solid color-mix(in oklab, var(--color-accent) 35%, var(--color-border));
     border-radius: 50%;
-    background: var(--color-surface);
     color: var(--color-accent);
   }
 
@@ -1258,11 +1389,16 @@
   /* Page heading: the privacy promise, the title, its lead, and a ruler beneath them. */
   .page-heading {
     position: relative;
-    padding-block: var(--space-6);
+    padding-block: var(--space-7) var(--space-6);
   }
 
   .page-heading > * {
     max-inline-size: var(--measure);
+  }
+
+  .page-heading .lead {
+    max-inline-size: 42rem;
+    font-size: clamp(1.125rem, 1.02rem + 0.5vw, 1.375rem);
   }
 
   .page-heading > * + * {
@@ -1343,18 +1479,21 @@
     justify-content: center;
     gap: var(--space-2);
     min-block-size: var(--target);
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-2) 1.25rem;
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-m);
+    border-radius: 999px;
     background: var(--color-surface);
     color: var(--color-text);
     font-weight: 600;
     line-height: 1.2;
+    letter-spacing: 0.005em;
     text-decoration: none;
     cursor: pointer;
     transition:
-      background-color 120ms ease,
-      border-color 120ms ease;
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 240ms ease,
+      translate 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .button:hover {
@@ -1365,11 +1504,14 @@
     border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 8%) inset;
   }
 
   .button--primary:hover {
     background: var(--color-primary);
     filter: brightness(1.12);
+    translate: 0 -1px;
+    box-shadow: 0 10px 24px -14px color-mix(in oklab, var(--color-primary) 80%, transparent);
   }
 
   .button--danger {
@@ -1394,7 +1536,7 @@
 
   .button--small {
     min-block-size: 36px;
-    padding: var(--space-1) var(--space-3);
+    padding: var(--space-1) var(--space-4);
     font-size: var(--text-sm);
   }
 
@@ -1429,7 +1571,7 @@
 
   /* Panels and forms */
   .panel {
-    padding: var(--space-5);
+    padding: clamp(1.25rem, 0.8rem + 1.8vw, 2.25rem);
   }
 
   .panel > * + * {
@@ -1450,7 +1592,7 @@
     gap: var(--space-2);
     padding: var(--space-7) var(--space-4) var(--space-6);
     border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-l);
     background:
       linear-gradient(var(--color-grid-major) 1px, transparent 1px) -1px -1px / 60px 60px,
       linear-gradient(90deg, var(--color-grid-major) 1px, transparent 1px) -1px -1px / 60px 60px,
@@ -1561,12 +1703,21 @@
   select,
   textarea {
     inline-size: 100%;
-    min-block-size: var(--target);
-    padding: var(--space-2) var(--space-3);
+    min-block-size: 3rem;
+    padding: var(--space-2) var(--space-4);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-m);
     background: var(--color-surface);
     color: var(--color-text);
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  input:not([type='radio'], [type='checkbox'], [type='file']):hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-text-muted);
   }
 
   select {
@@ -1652,9 +1803,9 @@
     align-items: center;
     gap: var(--space-2);
     min-block-size: var(--target);
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-4);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-m);
+    border-radius: 999px;
     cursor: pointer;
   }
 
@@ -1672,11 +1823,16 @@
     font-weight: 600;
   }
 
+  .site-main > .callout {
+    margin-inline: calc((100% - min(100% - 2 * var(--gutter), var(--page) - 2 * var(--gutter))) / 2)
+      auto;
+  }
+
   .callout {
     max-inline-size: var(--measure);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-4) var(--space-5);
     border: 1px solid color-mix(in oklab, var(--color-info) 30%, transparent);
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-l);
     background: var(--color-info-soft);
   }
 
@@ -1981,6 +2137,8 @@
 
   .finding__title {
     font-size: var(--text-lg);
+    font-stretch: 88%;
+    letter-spacing: -0.015em;
   }
 
   /* The headline answers "what happened": a dark plate in both themes. */
@@ -1996,9 +2154,11 @@
 
   .headline .finding__title {
     font-size: var(--text-2xl);
-    line-height: 1.12;
-    letter-spacing: -0.022em;
-    max-inline-size: 24em;
+    font-stretch: 80%;
+    font-weight: 560;
+    line-height: 1;
+    letter-spacing: -0.032em;
+    max-inline-size: 18em;
   }
 
   :lang(ar) .headline .finding__title,
@@ -2101,6 +2261,14 @@
     gap: var(--space-3);
   }
 
+  /* A report's sections open with a larger, condensed title, like the parts of a printed report. */
+  .section > h2,
+  .section__title-row > h2 {
+    font-size: var(--text-2xl);
+    font-stretch: 82%;
+    letter-spacing: -0.03em;
+  }
+
   .file-list {
     display: flex;
     flex-wrap: wrap;
@@ -2168,11 +2336,18 @@
   }
 
   .serp__caption {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 500;
-    letter-spacing: 0.01em;
+    font-size: var(--text-label);
+    font-weight: 620;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--color-text-muted);
+  }
+
+  :lang(ar) .serp__caption,
+  :lang(zh) .serp__caption {
+    font-size: var(--text-sm);
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   /* A search result, drawn the way results pages set them: a site line, a title, a snippet. */
@@ -2323,8 +2498,10 @@
     padding: 0 0.35rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-s);
-    font-family: var(--font-mono);
     font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
     text-align: center;
     color: var(--color-text-muted);
   }
@@ -2481,10 +2658,18 @@
   }
 
   .priority__body dt {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 500;
+    font-size: var(--text-label);
+    font-weight: 620;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--color-text-muted);
+  }
+
+  :lang(ar) .priority__body dt,
+  :lang(zh) .priority__body dt {
+    font-size: var(--text-sm);
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .priority__body dd {
@@ -2589,16 +2774,17 @@
     grid-area: value;
     container-type: inline-size;
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 450;
+    font-stretch: 84%;
     line-height: 1.05;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     font-variant-numeric: lining-nums proportional-nums;
     white-space: nowrap;
   }
 
   /* About 0.62em per character, so the whole number always fits on one line. */
   .tile__number {
-    font-size: min(2.75rem, calc(100cqi / (var(--chars, 6) * 0.6)));
+    font-size: min(3.25rem, calc(100cqi / (var(--chars, 6) * 0.52)));
   }
 
   .tile__change {
@@ -2674,9 +2860,10 @@
 
   .chart__title {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 580;
+    font-stretch: 86%;
     font-size: var(--text-xl);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.022em;
   }
 
   .chart__note {
@@ -3058,8 +3245,8 @@
   .visibility-engine__model select {
     inline-size: auto;
     min-inline-size: min(100%, 13rem);
-    font-family: var(--font-mono);
     font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
   }
 
   .visibility-notice > * + * {
@@ -3127,8 +3314,8 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-base);
+  font-weight: 430;
   line-height: 1.6;
-  font-feature-settings: 'ss01';
   font-kerning: normal;
   font-optical-sizing: auto;
 }
@@ -3160,7 +3347,6 @@ body:lang(ar) {
     background: none;
   }
 
-  .site-footer::after,
   .hero__art::before,
   .showcase::before {
     display: none;
@@ -3185,7 +3371,6 @@ body:lang(ar) {
     border: 1px solid CanvasText;
   }
 
-  .site-footer::after,
   .hero__art,
   .showcase::before {
     display: none;

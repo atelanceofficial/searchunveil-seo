@@ -36,28 +36,32 @@ These are **brand references**, not final app color tokens. Interactive interfac
 
 ### How the prototype uses it
 
-The interface is an observing instrument at night: the cover's deep blue-black, brass for what matters, mist green for data.
+The interface is an observing instrument at night: the cover's deep blue-black, brass for what matters, mist green for data. In the light theme, pages sit on a warm ivory ground with white surfaces; the cover, the sample section, the headline finding and the footer stay night blue.
 
-Type comes in three voices, all bundled with the app and licensed under the SIL Open Font License, so every device renders the same letters:
+One family, Instrument Sans, sets every Latin word, using its width axis the way an editorial magazine uses its cuts. It is bundled with the app under the SIL Open Font License, so every device renders the same letters:
 
-| Voice | Typeface | Where |
+| Voice | Setting | Where |
 | :--- | :--- | :--- |
-| **Display** | Instrument Sans, slightly condensed, semibold | The wordmark, headings and large figures. |
-| **Text** | Inter, with open digits | Everything people read: sentences, buttons, chart labels. |
-| **Readout** | IBM Plex Mono, medium | Short labels engraved like an instrument's scale: tool names, metric names, table headers. |
+| **Display** | Condensed (78–86% width), close-set, tighter as it grows | The home title, page and section titles, card titles and large figures. |
+| **Emphasis** | Condensed italic in brass | The one word the home title turns on ("found", "bulunduğunu"), marked in each language's message. |
+| **Text** | Full width, weight 430 | Everything people read: sentences, buttons, form fields, chart labels. |
+| **Label** | 13 px capitals, spaced 0.1 em | Short names engraved like an instrument's scale: tool names, metric names, column headings. |
+| **Code** | IBM Plex Mono | HTML, addresses and other values people may copy. |
 
 Typography rules:
 
-- Nothing people need to read is smaller than 13 pixels, lighter than regular weight, or set in capitals with wide spacing.
+- Nothing people need to read is smaller than 13 pixels or lighter than the text weight. Spaced capitals are kept for short names; a sentence is never set in them.
 - Every text colour reaches 4.5:1 against what is really behind it, including placeholders and unavailable buttons, which use quieter colours instead of transparency.
 - The home title is sized to its own column, so whole phrases stay together on any screen.
+- Figures in tables and readouts are tabular, so they line up; large figures are proportional.
 - The page's ground, text colour and colour scheme sit outside the stylesheet's cascade layers. A page that wraps the app with its own reset, as the artifact preview does, therefore cannot turn text black on the dark theme; a browser test checks this.
-- Arabic and Chinese keep their own system typefaces at every level, without condensed widths or negative spacing.
+- Arabic and Chinese keep their own system typefaces at every level, without condensed widths, negative spacing, capitals or italics; the home title's word stands out in brass alone.
 
 | Element | Where it appears | What it is for |
 | :--- | :--- | :--- |
-| **Mark** | Header, footer, favicon | Three fine gold threads running together as one S, unbroken from end to end; the gaps between them let the ground show through. In the header, the name's S is Instrument Sans's own S split into the same three threads, in the text's colour, and drawn heavier so that with its gaps it is as dark as the rest of the name (`scripts/brand/initial-s.py` draws it). Where a screen has fewer than about one and a half device pixels to the CSS pixel, threads that fine would blur, so the plain S stands in. "Built by Atelance" sits beneath the name, in English in every language, as part of the logo. |
-| **Threads** | The home page's cover, the sample section's far corner, the footer's far edge on wide screens | Threads of light lifted from a photograph without its ground: loops beside the title, strands dissolving towards the page's edge. They never pass behind words. |
+| **Mark** | Header, footer, favicon | Three fine gold threads running together as one S, unbroken from end to end; the gaps between them let the ground show through. In the header, the name's S is Instrument Sans's own S split into the same three threads, in the text's colour, and drawn heavier so that with its gaps it is as dark as the rest of the name; its top end sweeps out like its bottom end (`scripts/brand/initial-s.py` draws it). Where a screen has fewer than about one and a half device pixels to the CSS pixel, threads that fine would blur, so the plain S stands in. "Built by Atelance" sits beneath the name, in English in every language, as part of the logo. |
+| **Threads** | The home page's cover, the sample section's far corner | Threads of light lifted from a photograph without its ground: loops beside the title, strands dissolving towards the page's edge. They never pass behind words. On the cover they settle into place once as the page opens, in under three seconds, and stay still when motion is unwanted. |
+| **Wordmark** | The foot of every page | The name as wide as the page's column, cut by the page's edge, its S drawn in threads at a size every screen can show. Decorative: the line above it names the product. |
 | **Ruler** | Under the cover and every page title, along the footer | Marks where content begins, like the scale on an instrument. |
 | **Graph paper** | The drop zone | A sheet for data to land on, with a heavier line every fifth square. |
 | **Hatching** | The chart's earlier period, the sample data label | Tells the two periods apart without relying on colour. |

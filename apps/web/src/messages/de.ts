@@ -137,7 +137,7 @@ export const uiDe: UiCatalog = {
     'Keine Cookies und keine Analyse. Seiten werden nur auf Ihren Wunsch geladen und auf Ihrem Gerät geprüft.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.title': 'Sehen Sie, wie Ihre Website gefunden wird',
+  'ui.home.title': 'Sehen Sie, wie Ihre Website *gefunden* wird',
   'ui.home.lead':
     'Beginnen Sie mit einer Informationsquelle. Fügen Sie sie hinzu, verstehen Sie sie und entscheiden Sie, was Sie als Nächstes prüfen.',
   'ui.home.gsc.title': 'Wie schneidet meine Website in der Google-Suche ab?',

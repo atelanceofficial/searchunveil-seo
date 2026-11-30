@@ -92,6 +92,16 @@ function ToolCard(props: {
   );
 }
 
+/**
+ * A title with the word it turns on marked between asterisks, as each language's message marks it:
+ * that word is set apart, in brass italics where the script has them.
+ */
+function emphasized(text: string) {
+  return text
+    .split(/\*([^*]+)\*/)
+    .map((part, index) => (index % 2 === 1 ? <em key={index}>{part}</em> : part));
+}
+
 export function Home() {
   const { t } = useI18n();
   const report = useSampleReport();
@@ -123,7 +133,7 @@ export function Home() {
               ))}
             </p>
             <h1 id="home-title" class="hero__title" tabIndex={-1} data-page-heading>
-              {t.t('ui.home.title')}
+              {emphasized(t.t('ui.home.title'))}
             </h1>
             <p class="hero__lead">{t.t('ui.home.lead')}</p>
             <p class="local-note">

@@ -128,7 +128,7 @@ export const uiZhCN: UiCatalog = {
     '没有 Cookie，没有统计分析。只有在您要求时才会下载网页，并在您的设备上检查。',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.title': '看看用户如何找到您的网站',
+  'ui.home.title': '看看用户如何*找到*您的网站',
   'ui.home.lead': '从一个信息来源开始：添加它、理解它，再决定下一步要检查什么。',
   'ui.home.gsc.title': '我的网站在 Google 搜索中的表现如何？',
   'ui.home.gsc.text': '上传 Search Console 导出文件，用通俗的语言查看点击和展示的趋势。',

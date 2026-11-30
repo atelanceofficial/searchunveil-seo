@@ -135,7 +135,7 @@ export const uiTr: UiCatalog = {
     'Çerez yok, analiz yok. Sayfalar yalnızca siz istediğinizde indirilir ve cihazınızda incelenir.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.title': 'Web sitenizin nasıl bulunduğunu görün',
+  'ui.home.title': 'Web sitenizin nasıl *bulunduğunu* görün',
   'ui.home.lead':
     'Tek bir bilgi kaynağıyla başlayın. Ekleyin, anlayın ve sırada neyi kontrol edeceğinize karar verin.',
   'ui.home.gsc.title': 'Web sitem Google Arama’da nasıl gidiyor?',

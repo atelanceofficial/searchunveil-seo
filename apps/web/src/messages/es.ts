@@ -139,7 +139,7 @@ export const uiEs: UiCatalog = {
     'Sin cookies y sin analítica. Las páginas solo se descargan cuando lo pides y se revisan en tu dispositivo.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.title': 'Descubre cómo encuentran tu sitio web',
+  'ui.home.title': 'Descubre cómo *encuentran* tu sitio web',
   'ui.home.lead':
     'Empieza con una sola fuente de información. Añádela, entiéndela y decide qué revisar después.',
   'ui.home.gsc.title': '¿Qué tal le va a mi sitio en la Búsqueda de Google?',
