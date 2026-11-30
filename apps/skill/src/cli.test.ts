@@ -229,7 +229,9 @@ describe('the AI visibility check', () => {
     await run(['visibility', 'trend', ...checks, path('broken.json')], io);
     expect(output()).toContain('## Change over time');
     expect(output()).toContain('| Örnek Spor | 8 of 11 | 8 of 11 |');
-    expect(output()).toContain('Compared on 2 questions and Perplexity and Google AI Overviews');
+    expect(output()).toContain(
+      'We compare only what every check has in common: 2 questions and Perplexity and Google AI Overviews',
+    );
     expect(output()).toContain('broken.json: visibility.invalid-json');
   });
 

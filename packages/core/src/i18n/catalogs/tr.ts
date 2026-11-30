@@ -14,9 +14,9 @@ export const tr: CoreCatalog = {
   'metric.clicks.help': 'Kullanıcıların Google Arama’dan sitenize kaç kez tıklayarak geldiği.',
   'metric.impressions.help':
     'Sitenize giden bir bağlantının, birinin gördüğü arama sonuçlarında kaç kez göründüğü.',
-  'metric.ctr.help': 'Gösterimlerin tıklamaya dönüşen payı.',
+  'metric.ctr.help': 'Siteniz arama sonuçlarında her 100 kez göründüğünde kaç kez tıklandığı.',
   'metric.position.help':
-    'Sitenizin sonuçlarda genellikle göründüğü yer. Düşük olan daha iyidir: 1, sayfanın en üstüdür.',
+    'Sitenizin sonuçlarda genellikle göründüğü sıra. Küçük sayı daha iyidir: 1, en üst sıradır.',
 
   'evidence.recent-period': 'Son dönem',
   'evidence.previous-period': 'Önceki dönem',
@@ -79,7 +79,8 @@ export const tr: CoreCatalog = {
   'gsc.headline.up-down': 'Sayfalarınız daha az görünmesine rağmen tıklamalar arttı.',
   'gsc.headline.flat-up':
     'Sayfalarınız aramada daha sık göründü, ancak tıklamalar yaklaşık aynı kaldı.',
-  'gsc.headline.flat-flat': 'Arama performansı yaklaşık aynı kaldı.',
+  'gsc.headline.flat-flat':
+    'Sayfalarınız aramada öncekiyle yaklaşık aynı sıklıkta göründü ve yaklaşık aynı sayıda tıklandı.',
   'gsc.headline.flat-down': 'Sayfalarınız daha az göründü, ancak tıklamalar yaklaşık aynı kaldı.',
   'gsc.headline.down-up': 'Sayfalarınız daha sık göründü, ancak daha az kişi tıkladı.',
   'gsc.headline.down-flat': 'Sayfalarınız yaklaşık aynı sıklıkta görünürken daha az kişi tıkladı.',
@@ -94,17 +95,17 @@ export const tr: CoreCatalog = {
     'Dönemleri güvenilir biçimde karşılaştırmak için henüz yeterli arama verisi yok.',
 
   'gsc.check.growth-drivers':
-    'Büyümenin arkasındaki sayfaları ve sorguları bulun; bu içeriği doğru ve güncel tutun.',
+    'Büyümeyi getiren sayfaları ve aramaları (sorguları) bulun; bu sayfaları doğru ve güncel tutun.',
   'gsc.check.queries-gained':
-    'Hangi sorguların gösterim kazandığını ve sayfalarınızın sunduğuyla örtüşüp örtüşmediğini görmek için iki dönemin sorgularını karşılaştırın.',
+    'İki dönemin aramalarını (sorgularını) karşılaştırın: Sayfalarınızın daha sık görünmesini hangileri sağladı ve bunlar sayfalarınızın sunduğuyla örtüşüyor mu?',
   'gsc.check.titles':
     'İlgili sayfaların başlıklarını ve açıklamalarını gözden geçirin. İnsanlar tıklamaya karar vermeden önce bunları okur.',
   'gsc.check.position-shift':
     'Ortalama konuma bakın: yeni görünümler çoğu zaman sayfanın daha aşağısında, daha az tıklanan yerlerde başlar.',
   'gsc.check.lost-visibility':
-    'Gösterim kaybeden sayfaları ve sorguları bulun; bu sayfaların hâlâ çalıştığını ve dizine eklenebildiğini kontrol edin.',
+    'Gösterim kaybeden sayfaları ve aramaları (sorguları) bulun. Bu sayfaların hâlâ açıldığını ve hiçbir şeyin arama motorlarına onları dışarıda bırakmasını söylemediğini kontrol edin.',
   'gsc.check.site-changes':
-    'Sitedeki son değişiklikleri düşünün: yeniden tasarım, taşınan ya da silinen sayfalar veya yeni robots kuralları gibi.',
+    'Sitedeki son değişiklikleri düşünün: yeniden tasarım, taşınan ya da silinen sayfalar veya robots.txt dosyanıza eklenen yeni kurallar gibi.',
   'gsc.check.seasonality':
     'Bir yıl önceki aynı haftalarla karşılaştırın. Pek çok konuya ilgi mevsimlere göre artıp azalır.',
   'gsc.check.serp-features':
@@ -159,7 +160,7 @@ export const tr: CoreCatalog = {
   'gsc.opportunity.near-top.page':
     '{count, plural, one {# sayfa} other {# sayfa}} ilk onun hemen altında sıralanıyor',
   'gsc.opportunity.near-top.summary':
-    'Ortalama konumları {from} ile {to} arasında ve sık aranıyorlar. Bunları yanıtlayan sayfayı iyileştirmek, sayfayı görünür alana taşıyabilir.',
+    'Ortalama sıraları {from} ile {to} arasında ve sık aranıyorlar. Bunları yanıtlayan sayfayı iyileştirmek, onu tıklamaların çoğunun gerçekleştiği ilk on sonuca taşıyabilir.',
   'gsc.opportunity.zero-click-pages':
     '{count, plural, one {# sayfa görünüyor ama hiç tıklanmıyor} other {# sayfa görünüyor ama hiç tıklanmıyor}}',
   'gsc.opportunity.zero-click-pages.summary':
@@ -337,7 +338,7 @@ export const tr: CoreCatalog = {
   'page.structured-data.invalid.summary':
     'Yapılandırılmış veri, sayfanızı arama motorlarına tanıtan koddur; içinde hata varsa yok sayılır. Hataları Google’ın Zengin Sonuçlar Testi gösterir.',
   'page.structured-data.found': 'Sayfada yapılandırılmış veri var: {types}',
-  'page.structured-data.untyped': 'Sayfada türü belirtilmemiş yapılandırılmış veri var',
+  'page.structured-data.untyped': 'Sayfada neyi tanımladığını belirtmeyen yapılandırılmış veri var',
   'page.structured-data.found.summary':
     'Okunabildiğini kontrol ettik. Arama sonucunuza yıldız ya da fiyat gibi ekler getirip getiremeyeceğini Google’ın Zengin Sonuçlar Testi gösterir.',
   'page.hreflang.invalid': 'Bazı dil etiketleri (hreflang) geçersiz kodlar kullanıyor: {values}',
@@ -570,7 +571,7 @@ export const tr: CoreCatalog = {
   // AI visibility check
   'visibility.approximate': 'Yaklaşık görünürlük',
   'visibility.approximate.why':
-    'Bir programın aldığı cevaplar, insanların uygulamalarda gördüğünden farklı olabilir ve günden güne değişir. Bu sonuçları bir ölçüm değil, bir tahmin olarak okuyun.',
+    'Soruları insanların kullandığı uygulamalardan değil, bir program aracılığıyla soruyoruz; bu yüzden cevaplar insanların gördüğünden farklı olabilir. Cevaplar günden güne de değişir. Bu sonuçları bir ölçüm değil, bir tahmin olarak okuyun.',
   'visibility.paid-tools': 'Bu kontrol, {provider} üzerindeki ücretli araçları kullanır.',
   'visibility.cost.calls':
     '{questions} soru × {engines} yapay zekâ × {repeats} tekrar = {calls} çağrı',
@@ -618,7 +619,7 @@ export const tr: CoreCatalog = {
   'visibility.trend.title': 'Zaman içindeki değişim',
   'visibility.trend.point': '{date}: {answers} cevabın {present} tanesi',
   'visibility.trend.basis':
-    'Tüm kontrollerde ortak olan {questions} soru ve {products} üzerinden karşılaştırıldı.',
+    'Yalnızca tüm kontrollerin ortak noktalarını karşılaştırıyoruz: {questions} soru ve {products}.',
   'visibility.trend.skipped':
     'Başka bir site, ülke veya dil için yapılan {count} kontrol dışarıda bırakıldı.',
   'visibility.trend.not-checked': 'Aranmadı',
@@ -694,13 +695,15 @@ export const tr: CoreCatalog = {
     'Bu dosya UTF-8 olarak kaydedilmemiş, bu yüzden {encoding} olarak okuduk. Harfler bozuk görünüyorsa dosyayı önce bir elektronik tabloda açmadan Search Console’dan yeniden dışa aktarın.',
   'diagnostic.encoding.utf16-without-bom':
     'Bu dosya {encoding} kodlamasında. Bunu otomatik olarak algıladık.',
-  'diagnostic.csv.no-header': 'Bu dosyada başlık satırı yok.',
-  'diagnostic.csv.unterminated-quote': 'Tırnak işaretiyle başlayan bir değer hiç kapanmıyor.',
+  'diagnostic.csv.no-header':
+    'Bu dosyada başlık satırı, yani sütunların adlarını (Tıklamalar, Gösterimler gibi) veren ilk satır yok. Dosyayı Search Console’dan yeniden dışa aktarın.',
+  'diagnostic.csv.unterminated-quote':
+    'Bir değer, hiç kapanmayan bir tırnak işaretiyle başlıyor; dosya yarım kalmış olabilir. Dosyayı Search Console’dan yeniden dışa aktarın.',
   'diagnostic.csv.stray-quote': 'Bir değerin içinde tırnak işareti var. Yazıldığı gibi bıraktık.',
   'diagnostic.csv.text-after-quote':
     'Kapanış tırnağından sonra metin var. Bunu değerin parçası olarak tuttuk.',
   'diagnostic.csv.field-count':
-    'Bu satırda {actual} değer var, ancak başlık satırında {expected} değer var.',
+    'Bu satırda {actual} değer var, ama ilk satırda {expected} sütun adı var.',
   'diagnostic.csv.too-many-rows':
     'Bu dosyada, okuyabildiğimiz en fazla satır sayısı olan {limit} satırdan fazlası var.',
   'diagnostic.csv.too-many-columns':
@@ -708,11 +711,12 @@ export const tr: CoreCatalog = {
   'diagnostic.csv.field-too-long':
     'Bir değer, okuyabildiğimiz en fazla uzunluk olan {limit} karakterden uzun.',
   'diagnostic.zip.invalid': 'Bu ZIP dosyası hasarlı veya eksik. Yeniden indirmeyi deneyin.',
-  'diagnostic.zip.multi-disk': 'Bu ZIP dosyası birkaç parçaya bölünmüş; bu desteklenmiyor.',
+  'diagnostic.zip.multi-disk':
+    'Bu ZIP dosyası birkaç parçaya bölünmüş. Search Console’un indirdiği gibi tek parça bir ZIP dosyası seçin.',
   'diagnostic.zip.encrypted':
     'Bu ZIP dosyası parola korumalı. Parolasız bir dışa aktarım kullanın.',
   'diagnostic.zip.unsupported-method':
-    'Bu ZIP dosyasındaki “{entry}”, okuyamadığımız bir sıkıştırma yöntemi kullanıyor.',
+    'Bu ZIP dosyasındaki “{entry}”, okuyamadığımız bir yöntemle sıkıştırılmış. Dosyayı bilgisayarınızda ZIP’ten çıkarın ve içindeki CSV dosyalarını seçin.',
   'diagnostic.zip.too-many-entries': 'Bu ZIP dosyasında {limit} dosyadan fazlası var.',
   'diagnostic.zip.entry-too-large':
     'Bu ZIP dosyasındaki “{entry}”, açıldığında {megabytes} MB’tan büyük.',
@@ -722,12 +726,14 @@ export const tr: CoreCatalog = {
     'Bu ZIP arşivindeki dosyalar üst üste biniyor. Bu, hasarlı veya güvensiz bir arşivin işareti; bu yüzden durduk.',
   'diagnostic.zip.corrupt-entry': 'Bu ZIP dosyasındaki “{entry}” hasarlı.',
   'diagnostic.zip.checksum-mismatch':
-    'Bu ZIP dosyasındaki “{entry}” bütünlük denetiminden geçemedi.',
-  'diagnostic.zip.no-csv': 'Bu ZIP dosyasında CSV dosyası yok.',
+    'Bu ZIP dosyasındaki “{entry}” bozuk gelmiş. ZIP dosyasını yeniden indirmeyi deneyin.',
+  'diagnostic.zip.no-csv':
+    'Bu ZIP dosyasında CSV dosyası yok. Search Console’un Performans raporundan indirdiği ZIP dosyasını seçin.',
   'diagnostic.zip.website':
     'Bu ZIP dosyası bir Search Console dışa aktarımı değil, bir web sitesi: {files, plural, one {# dosyanın} other {# dosyanın}} {pages, plural, one {# tanesi} other {# tanesi}} web sayfası. Sayfa incelemesi içindeki her sayfayı kontrol edebilir.',
 
-  'diagnostic.gsc.no-tables': 'Seçtiğiniz dosyalarda Search Console verisi bulamadık.',
+  'diagnostic.gsc.no-tables':
+    'Seçtiğiniz dosyalarda Search Console verisi bulamadık. Search Console’da Performans raporunu açın ve CSV olarak dışa aktarın.',
   'diagnostic.gsc.unrecognized-table':
     'Bu dosya bir Search Console performans dışa aktarımına benzemiyor.',
   'diagnostic.gsc.duplicate-table':
@@ -743,8 +749,9 @@ export const tr: CoreCatalog = {
   'diagnostic.gsc.ambiguous-dates':
     'Bu tarihlerin günle mi yoksa ayla mı başladığını anlayamıyoruz. Dosyayı düzenlemeden Search Console’dan yeniden dışa aktarın.',
   'diagnostic.gsc.mixed-decimal-separators':
-    '“{column}” sütununda ondalık nokta ve ondalık virgül birlikte kullanılmış.',
-  'diagnostic.gsc.decimal-comma': '“{column}” sütunu ondalık ayırıcı olarak virgül kullanıyor.',
+    '“{column}” sütununda ondalık nokta ve ondalık virgül birlikte kullanılmış (2.5 ve 2,5 gibi). Dosyayı önce bir elektronik tabloda açmadan Search Console’dan yeniden dışa aktarın.',
+  'diagnostic.gsc.decimal-comma':
+    '“{column}” sütununda ondalık için virgül kullanılmış (2,5 gibi). Doğru okuduk.',
   'diagnostic.gsc.ctr-as-fraction':
     '“{column}” sütunu tıklama oranını kesir olarak veriyor: 0,05, %5 anlamına gelir.',
   'diagnostic.gsc.clicks-exceed-impressions':
@@ -759,7 +766,8 @@ export const tr: CoreCatalog = {
   'diagnostic.gsc.empty-key': 'Bu satırın ilk sütunu boş, bu yüzden satırı atladık.',
   'diagnostic.gsc.empty-table': 'Bu tabloda kullanabileceğimiz satır yok.',
 
-  'diagnostic.mentions.invalid-json': 'Bu dosya geçerli bir JSON değil.',
+  'diagnostic.mentions.invalid-json':
+    'Bu dosyayı okuyamıyoruz. SearchUnveil’den kaydettiğiniz bir bahsetme günlüğü seçin.',
   'diagnostic.mentions.invalid-format': 'Bu dosya bir SearchUnveil bahsetme günlüğü değil.',
   'diagnostic.mentions.unsupported-version':
     'Bu bahsetme günlüğü SearchUnveil’in daha yeni bir sürümüyle oluşturulmuş (biçim {version}).',
@@ -769,7 +777,8 @@ export const tr: CoreCatalog = {
   'diagnostic.mentions.duplicate-id': '{index}. kayıt önceki bir kaydı tekrarlıyor. İlkini tuttuk.',
 
   // Diagnostics: saved AI visibility checks
-  'diagnostic.visibility.invalid-json': 'Bu dosya geçerli bir JSON değil.',
+  'diagnostic.visibility.invalid-json':
+    'Bu dosyayı okuyamıyoruz. SearchUnveil’den kaydettiğiniz bir yapay zekâ görünürlüğü kontrolü seçin.',
   'diagnostic.visibility.invalid-format':
     'Bu dosya, kaydedilmiş bir SearchUnveil yapay zekâ görünürlüğü kontrolü değil.',
   'diagnostic.visibility.unsupported-version':
@@ -786,7 +795,7 @@ export const tr: CoreCatalog = {
   'diagnostic.page.not-html':
     'Bu HTML’e benzemiyor. Sayfanın adresini değil, kaynak kodunu yapıştırın.',
   'diagnostic.page.invalid-url':
-    '“{value}” tam bir web adresi değil; bu yüzden bağlantıları sayfayla karşılaştıran kontroller atlandı.',
+    '“{value}” tam bir web adresi değil (https://example.com/sayfa gibi); bu yüzden adres gerektiren kontrolleri atladık.',
   'diagnostic.site.no-pages':
     'Seçtiğiniz dosyaların hiçbiri bir web sayfası (.html ya da .htm dosyası) değil.',
 

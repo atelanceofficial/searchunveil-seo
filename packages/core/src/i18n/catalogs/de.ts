@@ -14,9 +14,10 @@ export const de: CoreCatalog = {
   'metric.clicks.help': 'Wie oft Menschen aus der Google-Suche auf Ihre Website geklickt haben.',
   'metric.impressions.help':
     'Wie oft ein Link zu Ihrer Website in Suchergebnissen erschien, die jemand gesehen hat.',
-  'metric.ctr.help': 'Der Anteil der Impressionen, aus denen Klicks wurden.',
+  'metric.ctr.help':
+    'Wie oft jemand geklickt hat, von je 100 Malen, die Ihre Website in Suchergebnissen erschien.',
   'metric.position.help':
-    'Wo Ihre Website in den Ergebnissen meist erschien. Niedriger ist besser: 1 ist ganz oben auf der Seite.',
+    'Wo Ihre Website in den Ergebnissen meist erschien. Eine kleinere Zahl ist besser: 1 ist ganz oben.',
 
   'evidence.recent-period': 'Aktueller Zeitraum',
   'evidence.previous-period': 'Vorheriger Zeitraum',
@@ -80,7 +81,8 @@ export const de: CoreCatalog = {
   'gsc.headline.up-down': 'Die Klicks sind gestiegen, obwohl Ihre Seiten seltener erschienen.',
   'gsc.headline.flat-up':
     'Ihre Seiten erschienen häufiger in der Suche, aber die Klicks blieben etwa gleich.',
-  'gsc.headline.flat-flat': 'Die Suchleistung blieb etwa gleich.',
+  'gsc.headline.flat-flat':
+    'Ihre Seiten erschienen etwa so oft wie zuvor und bekamen etwa gleich viele Klicks.',
   'gsc.headline.flat-down': 'Ihre Seiten erschienen seltener, aber die Klicks blieben etwa gleich.',
   'gsc.headline.down-up': 'Ihre Seiten erschienen häufiger, aber weniger Menschen haben geklickt.',
   'gsc.headline.down-flat':
@@ -96,17 +98,17 @@ export const de: CoreCatalog = {
     'Es gibt noch nicht genug Suchdaten, um Zeiträume verlässlich zu vergleichen.',
 
   'gsc.check.growth-drivers':
-    'Finden Sie die Seiten und Suchanfragen hinter dem Wachstum und halten Sie diese Inhalte korrekt und aktuell.',
+    'Finden Sie die Seiten und Suchbegriffe (Suchanfragen) hinter dem Wachstum, und halten Sie diese Seiten korrekt und aktuell.',
   'gsc.check.queries-gained':
-    'Vergleichen Sie die Suchanfragen beider Zeiträume, um zu sehen, welche Impressionen gewonnen haben und ob sie zu Ihren Seiten passen.',
+    'Vergleichen Sie die Suchbegriffe (Suchanfragen) beider Zeiträume: Bei welchen erschienen Ihre Seiten häufiger, und passen sie zu dem, was Ihre Seiten bieten?',
   'gsc.check.titles':
     'Prüfen Sie Titel und Beschreibungen der betroffenen Seiten. Diese lesen Menschen, bevor sie entscheiden, ob sie klicken.',
   'gsc.check.position-shift':
     'Prüfen Sie die durchschnittliche Position: Neue Einblendungen beginnen oft weiter unten auf der Seite, wo weniger Menschen klicken.',
   'gsc.check.lost-visibility':
-    'Finden Sie die Seiten und Suchanfragen, die Impressionen verloren haben, und prüfen Sie, ob diese Seiten noch funktionieren und indexiert werden können.',
+    'Finden Sie die Seiten und Suchbegriffe (Suchanfragen), die Impressionen verloren haben. Prüfen Sie, ob diese Seiten noch öffnen und nichts Suchmaschinen anweist, sie wegzulassen.',
   'gsc.check.site-changes':
-    'Denken Sie an kürzliche Änderungen an der Website, etwa ein Redesign, verschobene oder gelöschte Seiten oder neue Robots-Regeln.',
+    'Denken Sie an kürzliche Änderungen an der Website, etwa ein Redesign, verschobene oder gelöschte Seiten oder neue Regeln in Ihrer robots.txt.',
   'gsc.check.seasonality':
     'Vergleichen Sie mit denselben Wochen des Vorjahres. Das Interesse an vielen Themen schwankt mit den Jahreszeiten.',
   'gsc.check.serp-features':
@@ -163,7 +165,7 @@ export const de: CoreCatalog = {
   'gsc.opportunity.near-top.page':
     '{count, plural, one {# Seite rankt} other {# Seiten ranken}} knapp hinter den ersten zehn',
   'gsc.opportunity.near-top.summary':
-    'Ihre durchschnittliche Position liegt zwischen {from} und {to}, und sie werden oft gesucht. Eine bessere Seite dazu könnte sie in Sichtweite bringen.',
+    'Ihre durchschnittliche Position liegt zwischen {from} und {to}, und sie werden oft gesucht. Eine bessere Seite dazu könnte es unter die ersten zehn schaffen, wo die meisten Klicks stattfinden.',
   'gsc.opportunity.zero-click-pages':
     '{count, plural, one {# Seite wird gesehen, aber nie angeklickt} other {# Seiten werden gesehen, aber nie angeklickt}}',
   'gsc.opportunity.zero-click-pages.summary':
@@ -345,7 +347,8 @@ export const de: CoreCatalog = {
   'page.structured-data.invalid.summary':
     'Strukturierte Daten sind Code, der Ihre Seite für Suchmaschinen beschreibt; enthält er Fehler, wird er ignoriert. Der Test für Rich-Suchergebnisse von Google zeigt die Fehler.',
   'page.structured-data.found': 'Die Seite enthält strukturierte Daten: {types}',
-  'page.structured-data.untyped': 'Die Seite enthält strukturierte Daten ohne Typ',
+  'page.structured-data.untyped':
+    'Die Seite enthält strukturierte Daten, die nicht sagen, was sie beschreiben',
   'page.structured-data.found.summary':
     'Wir haben geprüft, dass sie lesbar sind. Ob sie Ihrem Suchergebnis Extras wie Sterne oder Preise geben können, zeigt der Test für Rich-Suchergebnisse von Google.',
   'page.hreflang.invalid': 'Einige Sprach-Tags (hreflang) verwenden ungültige Codes: {values}',
@@ -503,7 +506,7 @@ export const de: CoreCatalog = {
     'Suchmaschinen und Besucher verstehen eine Seite über ihre Wörter. Bei sehr wenig Text erkennen sie nicht, was Sie anbieten.',
   'analyst.evidence.declared': 'Angegebene Sprache',
   'analyst.evidence.detected': 'Sprache des Texts',
-  'analyst.evidence.words': 'Wörter',
+  'analyst.evidence.words': 'Anzahl der Wörter',
   'analyst.note.topic-title':
     'Die Seite spricht am meisten über „{topic}“, ihr Titel erwähnt es aber nicht. Überlegen Sie, es aufzunehmen.',
   'analyst.note.topic-h1':
@@ -581,7 +584,7 @@ export const de: CoreCatalog = {
   // AI visibility check
   'visibility.approximate': 'Ungefähre Sichtbarkeit',
   'visibility.approximate.why':
-    'Antworten, die ein Programm abfragt, können von dem abweichen, was Menschen in den Apps sehen, und sie ändern sich von Tag zu Tag. Lesen Sie diese Ergebnisse als Schätzung, nicht als Messung.',
+    'Wir stellen die Fragen über ein Programm, nicht in den Apps, die Menschen nutzen. Die Antworten können daher von dem abweichen, was Menschen sehen, und sie ändern sich von Tag zu Tag. Lesen Sie diese Ergebnisse als Schätzung, nicht als Messung.',
   'visibility.paid-tools': 'Diese Prüfung nutzt kostenpflichtige Tools auf {provider}.',
   'visibility.cost.calls':
     '{questions, plural, one {# Frage} other {# Fragen}} × {engines, plural, one {# KI} other {# KIs}} × {repeats, plural, one {# Durchgang} other {# Durchgänge}} = {calls, plural, one {# Aufruf} other {# Aufrufe}}',
@@ -637,7 +640,7 @@ export const de: CoreCatalog = {
   'visibility.trend.title': 'Veränderung im Zeitverlauf',
   'visibility.trend.point': '{date}: {present} von {answers}',
   'visibility.trend.basis':
-    'Verglichen anhand von {questions, plural, one {# Frage} other {# Fragen}} und {products}, die alle Prüfungen gemeinsam haben.',
+    'Wir vergleichen nur, was alle Prüfungen gemeinsam haben: {questions, plural, one {# Frage} other {# Fragen}} und {products}.',
   'visibility.trend.skipped':
     '{count, plural, one {# Prüfung für eine andere Website, ein anderes Land oder eine andere Sprache wurde ausgelassen.} other {# Prüfungen für eine andere Website, ein anderes Land oder eine andere Sprache wurden ausgelassen.}}',
   'visibility.trend.not-checked': 'Nicht gesucht',
@@ -718,14 +721,16 @@ export const de: CoreCatalog = {
     'Diese Datei ist nicht als UTF-8 gespeichert, daher haben wir sie als {encoding} gelesen. Wenn Buchstaben falsch aussehen, exportieren Sie die Datei erneut aus der Search Console, ohne sie vorher in einer Tabellenkalkulation zu öffnen.',
   'diagnostic.encoding.utf16-without-bom':
     'Diese Datei verwendet die Kodierung {encoding}. Wir haben das automatisch erkannt.',
-  'diagnostic.csv.no-header': 'Diese Datei hat keine Kopfzeile.',
+  'diagnostic.csv.no-header':
+    'Diese Datei hat keine Kopfzeile, also keine erste Zeile mit den Spaltennamen (etwa Klicks und Impressionen). Exportieren Sie die Datei erneut aus der Search Console.',
   'diagnostic.csv.unterminated-quote':
-    'Ein Wert, der mit einem Anführungszeichen beginnt, endet nie.',
+    'Ein Wert beginnt mit einem Anführungszeichen, das nie geschlossen wird; die Datei ist womöglich abgeschnitten. Exportieren Sie sie erneut aus der Search Console.',
   'diagnostic.csv.stray-quote':
     'In einem Wert steht ein Anführungszeichen. Wir haben es so belassen.',
   'diagnostic.csv.text-after-quote':
     'Nach einem schließenden Anführungszeichen folgt Text. Wir haben ihn als Teil des Werts behalten.',
-  'diagnostic.csv.field-count': 'Diese Zeile hat {actual} Werte, die Kopfzeile aber {expected}.',
+  'diagnostic.csv.field-count':
+    'Diese Zeile hat {actual} Werte, die erste Zeile nennt aber {expected} Spalten.',
   'diagnostic.csv.too-many-rows':
     'Diese Datei hat mehr als {limit} Zeilen, das Maximum, das wir lesen können.',
   'diagnostic.csv.too-many-columns':
@@ -735,11 +740,11 @@ export const de: CoreCatalog = {
   'diagnostic.zip.invalid':
     'Diese ZIP-Datei ist beschädigt oder unvollständig. Laden Sie sie erneut herunter.',
   'diagnostic.zip.multi-disk':
-    'Diese ZIP-Datei ist in mehrere Teile aufgeteilt, was nicht unterstützt wird.',
+    'Diese ZIP-Datei ist in mehrere Teile aufgeteilt. Wählen Sie eine ZIP-Datei aus einem Stück, etwa die, die die Search Console herunterlädt.',
   'diagnostic.zip.encrypted':
     'Diese ZIP-Datei ist passwortgeschützt. Verwenden Sie einen Export ohne Passwort.',
   'diagnostic.zip.unsupported-method':
-    '„{entry}“ in dieser ZIP-Datei verwendet eine Komprimierungsmethode, die wir nicht lesen können.',
+    '„{entry}“ in dieser ZIP-Datei ist auf eine Weise gepackt, die wir nicht lesen können. Entpacken Sie die Datei auf Ihrem Computer, und wählen Sie stattdessen die CSV-Dateien.',
   'diagnostic.zip.too-many-entries': 'Diese ZIP-Datei enthält mehr als {limit} Dateien.',
   'diagnostic.zip.entry-too-large':
     '„{entry}“ in dieser ZIP-Datei ist entpackt größer als {megabytes}\u00A0MB.',
@@ -749,13 +754,14 @@ export const de: CoreCatalog = {
     'Die Dateien in diesem ZIP-Archiv überlappen sich, ein Zeichen für ein beschädigtes oder unsicheres Archiv. Wir haben deshalb abgebrochen.',
   'diagnostic.zip.corrupt-entry': '„{entry}“ in dieser ZIP-Datei ist beschädigt.',
   'diagnostic.zip.checksum-mismatch':
-    '„{entry}“ in dieser ZIP-Datei hat die Integritätsprüfung nicht bestanden.',
-  'diagnostic.zip.no-csv': 'Diese ZIP-Datei enthält keine CSV-Dateien.',
+    '„{entry}“ in dieser ZIP-Datei ist beschädigt angekommen. Laden Sie die ZIP-Datei noch einmal herunter.',
+  'diagnostic.zip.no-csv':
+    'Diese ZIP-Datei enthält keine CSV-Dateien. Wählen Sie die ZIP-Datei, die die Search Console aus dem Leistungsbericht herunterlädt.',
   'diagnostic.zip.website':
     'Diese ZIP-Datei enthält eine Website ({pages, plural, one {# Webseite} other {# Webseiten}} unter {files, plural, one {# Datei} other {# Dateien}}), keinen Search-Console-Export. Die Seitenprüfung kann jede Seite darin prüfen.',
 
   'diagnostic.gsc.no-tables':
-    'In den ausgewählten Dateien haben wir keine Search Console-Daten gefunden.',
+    'In den ausgewählten Dateien haben wir keine Search Console-Daten gefunden. Öffnen Sie in der Search Console den Leistungsbericht, und exportieren Sie ihn als CSV.',
   'diagnostic.gsc.unrecognized-table':
     'Diese Datei sieht nicht wie ein Leistungsexport der Search Console aus.',
   'diagnostic.gsc.duplicate-table':
@@ -771,9 +777,9 @@ export const de: CoreCatalog = {
   'diagnostic.gsc.ambiguous-dates':
     'Wir können nicht erkennen, ob diese Datumsangaben mit dem Tag oder dem Monat beginnen. Exportieren Sie die Datei erneut aus der Search Console, ohne sie zu bearbeiten.',
   'diagnostic.gsc.mixed-decimal-separators':
-    'Die Spalte „{column}“ mischt Dezimalpunkte und Dezimalkommas.',
+    'Die Spalte „{column}“ mischt Dezimalpunkte und Dezimalkommas, wie in 2.5 und 2,5. Exportieren Sie die Datei erneut aus der Search Console, ohne sie vorher in einer Tabellenkalkulation zu öffnen.',
   'diagnostic.gsc.decimal-comma':
-    'Die Spalte „{column}“ verwendet ein Komma als Dezimaltrennzeichen.',
+    'Die Spalte „{column}“ verwendet ein Komma für Dezimalstellen, wie in 2,5. Wir haben sie richtig gelesen.',
   'diagnostic.gsc.ctr-as-fraction':
     'Die Spalte „{column}“ gibt die Klickrate als Bruch an: 0,05 bedeutet 5\u00A0%.',
   'diagnostic.gsc.clicks-exceed-impressions':
@@ -790,7 +796,8 @@ export const de: CoreCatalog = {
     'Die erste Spalte dieser Zeile ist leer, daher haben wir sie übersprungen.',
   'diagnostic.gsc.empty-table': 'Diese Tabelle hat keine verwendbaren Zeilen.',
 
-  'diagnostic.mentions.invalid-json': 'Diese Datei ist kein gültiges JSON.',
+  'diagnostic.mentions.invalid-json':
+    'Wir können diese Datei nicht lesen. Wählen Sie ein Erwähnungsprotokoll, das Sie aus SearchUnveil gespeichert haben.',
   'diagnostic.mentions.invalid-format': 'Diese Datei ist kein SearchUnveil-Erwähnungsprotokoll.',
   'diagnostic.mentions.unsupported-version':
     'Dieses Erwähnungsprotokoll wurde mit einer neueren SearchUnveil-Version erstellt (Format {version}).',
@@ -801,7 +808,8 @@ export const de: CoreCatalog = {
     'Eintrag {index} wiederholt einen früheren Eintrag. Wir haben den ersten behalten.',
 
   // Diagnostics: saved AI visibility checks
-  'diagnostic.visibility.invalid-json': 'Diese Datei ist kein gültiges JSON.',
+  'diagnostic.visibility.invalid-json':
+    'Wir können diese Datei nicht lesen. Wählen Sie eine Prüfung der KI-Sichtbarkeit, die Sie aus SearchUnveil gespeichert haben.',
   'diagnostic.visibility.invalid-format':
     'Diese Datei ist keine gespeicherte SearchUnveil-Prüfung der KI-Sichtbarkeit.',
   'diagnostic.visibility.unsupported-version':
@@ -819,7 +827,7 @@ export const de: CoreCatalog = {
   'diagnostic.page.not-html':
     'Das sieht nicht nach HTML aus. Fügen Sie den Quellcode der Seite ein, nicht ihre Adresse.',
   'diagnostic.page.invalid-url':
-    '„{value}“ ist keine vollständige Webadresse, daher haben wir die Prüfungen übersprungen, die Links mit der Seite vergleichen.',
+    '„{value}“ ist keine vollständige Webadresse wie https://example.com/seite, daher haben wir die Prüfungen übersprungen, die eine brauchen.',
   'diagnostic.site.no-pages':
     'Keine der ausgewählten Dateien ist eine Webseite (eine .html- oder .htm-Datei).',
 

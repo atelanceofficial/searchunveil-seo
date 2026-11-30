@@ -13,8 +13,8 @@ export const zhCN: CoreCatalog = {
   'metric.position': '平均排名',
   'metric.clicks.help': '用户从 Google 搜索点击进入您网站的次数。',
   'metric.impressions.help': '指向您网站的链接出现在用户所见搜索结果中的次数。',
-  'metric.ctr.help': '展示中转化为点击的比例。',
-  'metric.position.help': '您的网站通常在搜索结果中出现的位置。数值越小越好：1 表示页面最上方。',
+  'metric.ctr.help': '您的网站在搜索结果中每出现 100 次，有多少次被点击。',
+  'metric.position.help': '您的网站通常在搜索结果中排在第几位。数字越小越好：1 表示排在最前面。',
 
   'evidence.recent-period': '近期',
   'evidence.previous-period': '上一时段',
@@ -76,7 +76,7 @@ export const zhCN: CoreCatalog = {
   'gsc.headline.up-flat': '您的网页出现频率大致不变，但点击的人更多了。',
   'gsc.headline.up-down': '尽管您的网页出现得更少，点击次数却增加了。',
   'gsc.headline.flat-up': '您的网页在搜索中出现得更频繁，但点击次数基本持平。',
-  'gsc.headline.flat-flat': '搜索效果基本持平。',
+  'gsc.headline.flat-flat': '您的网页出现的次数和获得的点击都与之前基本相同。',
   'gsc.headline.flat-down': '您的网页出现得更少，但点击次数基本持平。',
   'gsc.headline.down-up': '您的网页出现得更频繁，但点击的人更少了。',
   'gsc.headline.down-flat': '您的网页出现频率大致不变，但点击的人更少了。',
@@ -86,14 +86,16 @@ export const zhCN: CoreCatalog = {
   'gsc.headline.impressions-down': '您的网页在搜索中出现得更少。点击次数还太少，暂时无法比较。',
   'gsc.headline.insufficient': '搜索数据尚不足以可靠地比较不同时段。',
 
-  'gsc.check.growth-drivers': '找出带来增长的网页和查询，并保持这些内容准确、及时。',
+  'gsc.check.growth-drivers':
+    '找出带来增长的网页和搜索词（查询），并让这些网页保持准确、及时更新。',
   'gsc.check.queries-gained':
-    '比较两个时段的查询，看看哪些查询的展示次数增加了，以及它们是否与您网页提供的内容相符。',
+    '比较两个时段的搜索词（查询）：哪些让您的网页出现得更多？它们与您网页提供的内容相符吗？',
   'gsc.check.titles': '检查相关网页的标题和描述。用户在决定是否点击之前，读到的正是这些内容。',
   'gsc.check.position-shift': '查看平均排名：新出现的结果通常位置较低，而那里的点击较少。',
   'gsc.check.lost-visibility':
-    '找出展示次数减少的网页和查询，并确认这些网页仍能正常访问并可被编入索引。',
-  'gsc.check.site-changes': '回想网站最近的变更，例如改版、移动或删除网页，或新的 robots 规则。',
+    '找出展示次数减少的网页和搜索词（查询）。确认这些网页仍能打开，并且没有任何设置让搜索引擎把它们排除在外。',
+  'gsc.check.site-changes':
+    '回想网站最近的变更，例如改版、移动或删除网页，或 robots.txt 文件中的新规则。',
   'gsc.check.seasonality': '与去年同期的几周进行比较。人们对许多主题的兴趣会随季节起伏。',
   'gsc.check.serp-features':
     '亲自搜索您的主要查询。结果页上的广告、视频或 AI 生成的回答可能会分走点击。',
@@ -137,7 +139,7 @@ export const zhCN: CoreCatalog = {
   'gsc.opportunity.near-top.query': '{count} 个查询排在前十名之后不远处',
   'gsc.opportunity.near-top.page': '{count} 个网页排在前十名之后不远处',
   'gsc.opportunity.near-top.summary':
-    '它们的平均排名在 {from} 到 {to} 之间，而且搜索量较大。改进回答这些查询的网页，可能会让它进入用户的视野。',
+    '它们的平均排名在 {from} 到 {to} 之间，而且搜索量较大。改进回答这些查询的网页，可能让它进入前十名，大多数点击都发生在那里。',
   'gsc.opportunity.zero-click-pages': '{count} 个网页有人看到却无人点击',
   'gsc.opportunity.zero-click-pages.summary':
     '每个网页都在搜索结果中出现了至少 {min} 次，却没有获得一次点击。',
@@ -276,7 +278,7 @@ export const zhCN: CoreCatalog = {
   'page.structured-data.invalid.summary':
     '结构化数据是向搜索引擎介绍网页的代码，代码有错误时会被忽略。Google 的富媒体搜索结果测试会显示这些错误。',
   'page.structured-data.found': '此网页包含结构化数据：{types}',
-  'page.structured-data.untyped': '此网页包含未指定类型的结构化数据',
+  'page.structured-data.untyped': '此网页包含结构化数据，但没有说明它描述的是什么',
   'page.structured-data.found.summary':
     '我们确认了它可以读取。它能否给您的搜索结果加上星级或价格等额外信息，可以用 Google 的富媒体搜索结果测试查看。',
   'page.hreflang.invalid': '部分语言标记（hreflang）使用了无效代码：{values}',
@@ -487,7 +489,7 @@ export const zhCN: CoreCatalog = {
   // AI visibility check
   'visibility.approximate': '近似可见度',
   'visibility.approximate.why':
-    '程序获取的回答可能与人们在应用中看到的不同，而且每天都在变化。请把这些结果当作估计，而不是测量。',
+    '我们通过程序提问，而不是在人们使用的应用里提问，所以回答可能与人们看到的不同。回答也会每天变化。请把这些结果当作估计，而不是测量。',
   'visibility.paid-tools': '此检查使用 {provider} 上的付费工具。',
   'visibility.cost.calls': '{questions} 个问题 × {engines} 个 AI × {repeats} 次 = {calls} 次调用',
   'visibility.cost.estimate': '预计费用：{calls} 次调用，约 {amount}。',
@@ -530,7 +532,7 @@ export const zhCN: CoreCatalog = {
   'visibility.heading.cost': '费用',
   'visibility.trend.title': '随时间的变化',
   'visibility.trend.point': '{date}：{answers} 个回答中有 {present} 个',
-  'visibility.trend.basis': '基于所有检查共有的 {questions} 个问题和 {products} 进行比较。',
+  'visibility.trend.basis': '我们只比较所有检查共有的部分：{questions} 个问题和 {products}。',
   'visibility.trend.skipped': '已排除 {count} 次针对其他网站、国家或语言的检查。',
   'visibility.trend.not-checked': '未检查',
 
@@ -597,18 +599,22 @@ export const zhCN: CoreCatalog = {
   'diagnostic.encoding.legacy-fallback':
     '此文件不是以 UTF-8 保存的，因此我们按 {encoding} 读取了它。如果文字显示有误，请从 Search Console 重新导出文件，且不要先用电子表格打开。',
   'diagnostic.encoding.utf16-without-bom': '此文件使用 {encoding} 编码。我们已自动识别。',
-  'diagnostic.csv.no-header': '此文件没有标题行。',
-  'diagnostic.csv.unterminated-quote': '某个以引号开头的值没有结束引号。',
+  'diagnostic.csv.no-header':
+    '此文件没有标题行，也就是写有列名（例如“点击次数”和“展示”）的第一行。请从 Search Console 重新导出文件。',
+  'diagnostic.csv.unterminated-quote':
+    '某个值以引号开头，但引号一直没有闭合，文件可能不完整。请从 Search Console 重新导出。',
   'diagnostic.csv.stray-quote': '某个值中间出现了引号。我们按原样保留了它。',
   'diagnostic.csv.text-after-quote': '结束引号之后还有文字。我们将其保留为值的一部分。',
-  'diagnostic.csv.field-count': '这一行有 {actual} 个值，但标题行有 {expected} 个。',
+  'diagnostic.csv.field-count': '这一行有 {actual} 个值，但第一行列出了 {expected} 个列名。',
   'diagnostic.csv.too-many-rows': '此文件超过 {limit} 行，这是我们能读取的上限。',
   'diagnostic.csv.too-many-columns': '某一行超过 {limit} 列，这是我们能读取的上限。',
   'diagnostic.csv.field-too-long': '某个值超过 {limit} 个字符，这是我们能读取的上限。',
   'diagnostic.zip.invalid': '此 ZIP 文件已损坏或不完整。请尝试重新下载。',
-  'diagnostic.zip.multi-disk': '此 ZIP 文件被拆分成了多个部分，不受支持。',
+  'diagnostic.zip.multi-disk':
+    '此 ZIP 文件被拆分成了多个部分。请选择一个完整的 ZIP 文件，例如 Search Console 下载的那个。',
   'diagnostic.zip.encrypted': '此 ZIP 文件受密码保护。请使用没有密码的导出文件。',
-  'diagnostic.zip.unsupported-method': '此 ZIP 文件中的“{entry}”使用了我们无法读取的压缩方法。',
+  'diagnostic.zip.unsupported-method':
+    '此 ZIP 文件中的“{entry}”使用了我们无法读取的压缩方式。请先在电脑上解压，再选择其中的 CSV 文件。',
   'diagnostic.zip.too-many-entries': '此 ZIP 文件包含超过 {limit} 个文件。',
   'diagnostic.zip.entry-too-large': '此 ZIP 文件中的“{entry}”解压后超过 {megabytes} MB。',
   'diagnostic.zip.suspicious-ratio':
@@ -616,12 +622,14 @@ export const zhCN: CoreCatalog = {
   'diagnostic.zip.overlapping-entries':
     '此 ZIP 归档中的文件相互重叠，这表明归档已损坏或不安全，因此我们停止了处理。',
   'diagnostic.zip.corrupt-entry': '此 ZIP 文件中的“{entry}”已损坏。',
-  'diagnostic.zip.checksum-mismatch': '此 ZIP 文件中的“{entry}”未通过完整性检查。',
-  'diagnostic.zip.no-csv': '此 ZIP 文件中没有 CSV 文件。',
+  'diagnostic.zip.checksum-mismatch': '此 ZIP 文件中的“{entry}”已损坏。请重新下载 ZIP 文件。',
+  'diagnostic.zip.no-csv':
+    '此 ZIP 文件中没有 CSV 文件。请选择从 Search Console“效果”报告下载的 ZIP 文件。',
   'diagnostic.zip.website':
     '此 ZIP 文件包含的是一个网站，而不是 Search Console 导出文件：{files, plural, other {# 个文件}}中有 {pages, plural, other {# 个网页}}。网页检查可以检查其中的每个网页。',
 
-  'diagnostic.gsc.no-tables': '我们没有在您选择的文件中找到 Search Console 数据。',
+  'diagnostic.gsc.no-tables':
+    '我们没有在您选择的文件中找到 Search Console 数据。请在 Search Console 中打开“效果”报告，并导出为 CSV。',
   'diagnostic.gsc.unrecognized-table': '此文件看起来不像 Search Console 的效果导出文件。',
   'diagnostic.gsc.duplicate-table':
     '您选择了多个{kind, select, date {按日数据} query {“查询”} page {“网页”} country {“国家/地区”} device {“设备”} searchAppearance {“搜索结果呈现”} other {同类}}表。我们使用了第一个。',
@@ -635,8 +643,9 @@ export const zhCN: CoreCatalog = {
   'diagnostic.gsc.invalid-date': '“{value}”不是有效的日期。',
   'diagnostic.gsc.ambiguous-dates':
     '我们无法判断这些日期是以日还是以月开头。请从 Search Console 重新导出文件，不要进行编辑。',
-  'diagnostic.gsc.mixed-decimal-separators': '“{column}”列混用了小数点和小数逗号。',
-  'diagnostic.gsc.decimal-comma': '“{column}”列使用逗号作为小数分隔符。',
+  'diagnostic.gsc.mixed-decimal-separators':
+    '“{column}”列混用了小数点和小数逗号，例如 2.5 和 2,5。请从 Search Console 重新导出文件，且不要先用电子表格打开。',
+  'diagnostic.gsc.decimal-comma': '“{column}”列用逗号表示小数，例如 2,5。我们已正确读取。',
   'diagnostic.gsc.ctr-as-fraction': '“{column}”列以小数形式给出点击率：0.05 表示 5%。',
   'diagnostic.gsc.clicks-exceed-impressions':
     '这一行的点击次数（{clicks}）多于展示次数（{impressions}），而 Search Console 从不会报告这种情况。',
@@ -649,7 +658,8 @@ export const zhCN: CoreCatalog = {
   'diagnostic.gsc.empty-key': '这一行的第一列为空，因此我们跳过了它。',
   'diagnostic.gsc.empty-table': '此表中没有可用的行。',
 
-  'diagnostic.mentions.invalid-json': '此文件不是有效的 JSON。',
+  'diagnostic.mentions.invalid-json':
+    '我们无法读取此文件。请选择您从 SearchUnveil 保存的提及记录。',
   'diagnostic.mentions.invalid-format': '此文件不是 SearchUnveil 提及记录。',
   'diagnostic.mentions.unsupported-version':
     '此提及记录由更新版本的 SearchUnveil 创建（格式 {version}）。',
@@ -658,7 +668,8 @@ export const zhCN: CoreCatalog = {
   'diagnostic.mentions.duplicate-id': '第 {index} 条与之前的某条记录重复。我们保留了第一条。',
 
   // Diagnostics: saved AI visibility checks
-  'diagnostic.visibility.invalid-json': '此文件不是有效的 JSON。',
+  'diagnostic.visibility.invalid-json':
+    '我们无法读取此文件。请选择您从 SearchUnveil 保存的 AI 可见度检查。',
   'diagnostic.visibility.invalid-format': '此文件不是 SearchUnveil 保存的 AI 可见度检查。',
   'diagnostic.visibility.unsupported-version':
     '此检查由更新版本的 SearchUnveil 保存（格式 {version}）。',
@@ -670,7 +681,7 @@ export const zhCN: CoreCatalog = {
   'diagnostic.page.too-large': '此 HTML 超过 {limit} 个字符，这是我们能检查的上限。',
   'diagnostic.page.not-html': '这看起来不像 HTML。请粘贴网页的源代码，而不是它的网址。',
   'diagnostic.page.invalid-url':
-    '“{value}”不是完整的网址，因此我们跳过了将链接与网页进行比较的检查。',
+    '“{value}”不是完整的网址（例如 https://example.com/page），因此我们跳过了需要网址的检查。',
   'diagnostic.site.no-pages': '您选择的文件中没有网页（.html 或 .htm 文件）。',
 
   'diagnostic.diagnostic.more': '……另有 {count} 处类似问题。',

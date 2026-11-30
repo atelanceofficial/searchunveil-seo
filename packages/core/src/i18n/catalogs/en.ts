@@ -25,9 +25,10 @@ const messages = {
   'metric.clicks.help': 'How many times people clicked through to your site from Google Search.',
   'metric.impressions.help':
     'How many times a link to your site appeared in search results someone saw.',
-  'metric.ctr.help': 'The share of impressions that became clicks.',
+  'metric.ctr.help':
+    'Out of every 100 times your site appeared in search results, how many times someone clicked.',
   'metric.position.help':
-    'Where your site usually appeared in results. Lower is better: 1 is the top of the page.',
+    'Where your site usually appeared in results. A lower number is better: 1 is the very top.',
 
   // Evidence and tables
   'evidence.recent-period': 'Recent period',
@@ -93,7 +94,8 @@ const messages = {
   'gsc.headline.up-down': 'Clicks rose even though your pages appeared less often.',
   'gsc.headline.flat-up':
     'Your pages appeared in search more often, but clicks stayed about the same.',
-  'gsc.headline.flat-flat': 'Search performance stayed about the same.',
+  'gsc.headline.flat-flat':
+    'Your pages appeared about as often as before, and got about as many clicks.',
   'gsc.headline.flat-down': 'Your pages appeared less often, but clicks stayed about the same.',
   'gsc.headline.down-up': 'Your pages appeared more often, but fewer people clicked.',
   'gsc.headline.down-flat': 'Fewer people clicked, while your pages appeared about as often.',
@@ -108,17 +110,17 @@ const messages = {
 
   // Search Console: suggested checks
   'gsc.check.growth-drivers':
-    'Find the pages and queries behind the growth, and keep that content accurate and up to date.',
+    'Find the pages and searches (queries) behind the growth, and keep those pages accurate and up to date.',
   'gsc.check.queries-gained':
-    'Compare queries between the two periods to see which gained impressions, and whether they match what your pages offer.',
+    'Compare the searches (queries) of the two periods: which ones made your pages appear more often, and do they match what your pages offer?',
   'gsc.check.titles':
     'Review the titles and descriptions of the pages involved. They are what people read before deciding to click.',
   'gsc.check.position-shift':
     'Check average position: new appearances often start lower on the page, where fewer people click.',
   'gsc.check.lost-visibility':
-    'Find the pages and queries that lost impressions, and check that those pages still work and can be indexed.',
+    'Find the pages and searches (queries) that lost impressions. Check that those pages still open, and that nothing tells search engines to leave them out.',
   'gsc.check.site-changes':
-    'Think about recent changes to the site, such as a redesign, moved or deleted pages, or new robots rules.',
+    'Think about recent changes to the site, such as a redesign, moved or deleted pages, or new rules in your robots.txt file.',
   'gsc.check.seasonality':
     'Compare with the same weeks a year earlier. Interest in many topics rises and falls with the seasons.',
   'gsc.check.serp-features':
@@ -176,7 +178,7 @@ const messages = {
   'gsc.opportunity.near-top.page':
     '{count, plural, one {# page ranks} other {# pages rank}} just below the top ten',
   'gsc.opportunity.near-top.summary':
-    'Their average position is between {from} and {to}, and people search for them often. Improving the page that answers them could bring it into view.',
+    'Their average position is between {from} and {to}, and people search for them often. Improving the page that answers them could bring it into the top ten, where most clicks happen.',
   'gsc.opportunity.zero-click-pages':
     '{count, plural, one {# page is seen but never clicked} other {# pages are seen but never clicked}}',
   'gsc.opportunity.zero-click-pages.summary':
@@ -350,7 +352,7 @@ const messages = {
   'page.structured-data.invalid.summary':
     'Structured data is code that describes your page to search engines, and they ignore it when it has mistakes. Google’s Rich Results Test shows the mistakes.',
   'page.structured-data.found': 'The page has structured data: {types}',
-  'page.structured-data.untyped': 'The page has structured data without a type',
+  'page.structured-data.untyped': 'The page has structured data that doesn’t say what it describes',
   'page.structured-data.found.summary':
     'We checked that it can be read. Google’s Rich Results Test shows whether it can add extras, such as stars or prices, to your search result.',
   'page.hreflang.invalid': 'Some language tags (hreflang) use invalid codes: {values}',
@@ -509,7 +511,7 @@ const messages = {
     'Search engines and visitors understand a page from its words. With very little text, they can’t tell what you offer.',
   'analyst.evidence.declared': 'Declared language',
   'analyst.evidence.detected': 'Text reads as',
-  'analyst.evidence.words': 'Words',
+  'analyst.evidence.words': 'Number of words',
   'analyst.note.topic-title':
     'The page talks most about “{topic}”, but its title doesn’t mention it. Consider adding it.',
   'analyst.note.topic-h1': 'The main heading doesn’t mention “{topic}”, the page’s main subject.',
@@ -586,7 +588,7 @@ const messages = {
   // AI visibility check
   'visibility.approximate': 'Approximate visibility',
   'visibility.approximate.why':
-    'Answers asked by a program can differ from what people see in the apps, and they change from one day to the next. Read these results as an estimate, not a measurement.',
+    'We ask the questions through a program, not in the apps people use, so the answers can differ from what people see. Answers also change from one day to the next. Read these results as an estimate, not a measurement.',
   'visibility.paid-tools': 'This check uses paid tools on {provider}.',
   'visibility.cost.calls':
     '{questions, plural, one {# question} other {# questions}} × {engines, plural, one {# AI} other {# AIs}} × {repeats, plural, one {# time} other {# times}} = {calls, plural, one {# call} other {# calls}}',
@@ -640,7 +642,7 @@ const messages = {
   'visibility.trend.title': 'Change over time',
   'visibility.trend.point': '{date}: {present} of {answers}',
   'visibility.trend.basis':
-    'Compared on {questions, plural, one {# question} other {# questions}} and {products}, which every check shares.',
+    'We compare only what every check has in common: {questions, plural, one {# question} other {# questions}} and {products}.',
   'visibility.trend.skipped':
     '{count, plural, one {# check for another site, country or language was left out.} other {# checks for another site, country or language were left out.}}',
   'visibility.trend.not-checked': 'Not looked for',
@@ -719,22 +721,26 @@ const messages = {
     'This file isn’t saved as UTF-8, so we read it as {encoding}. If letters look wrong, export the file again from Search Console without opening it in a spreadsheet first.',
   'diagnostic.encoding.utf16-without-bom':
     'This file uses {encoding} text. We detected it automatically.',
-  'diagnostic.csv.no-header': 'This file has no header row.',
-  'diagnostic.csv.unterminated-quote': 'A value that starts with a quotation mark never ends.',
+  'diagnostic.csv.no-header':
+    'This file has no header row, the first row that names the columns (such as Clicks and Impressions). Export the file again from Search Console.',
+  'diagnostic.csv.unterminated-quote':
+    'A value starts with a quotation mark that never closes, so the file may be cut off. Export it again from Search Console.',
   'diagnostic.csv.stray-quote': 'A quotation mark appears inside a value. We kept it as written.',
   'diagnostic.csv.text-after-quote':
     'Text follows a closing quotation mark. We kept it as part of the value.',
-  'diagnostic.csv.field-count': 'This row has {actual} values, but the header has {expected}.',
+  'diagnostic.csv.field-count':
+    'This row has {actual} values, but the first row names {expected} columns.',
   'diagnostic.csv.too-many-rows': 'This file has more than {limit} rows, the most we can read.',
   'diagnostic.csv.too-many-columns': 'A row has more than {limit} columns, the most we can read.',
   'diagnostic.csv.field-too-long':
     'A value is longer than {limit} characters, the most we can read.',
   'diagnostic.zip.invalid': 'This ZIP file is damaged or incomplete. Try downloading it again.',
-  'diagnostic.zip.multi-disk': 'This ZIP file is split into several parts, which isn’t supported.',
+  'diagnostic.zip.multi-disk':
+    'This ZIP file is split into several parts. Choose a ZIP file in one piece, such as the one Search Console downloads.',
   'diagnostic.zip.encrypted':
     'This ZIP file is password-protected. Use an export without a password.',
   'diagnostic.zip.unsupported-method':
-    '“{entry}” in this ZIP file uses a compression method we can’t read.',
+    '“{entry}” in this ZIP file is packed in a way we can’t read. Unzip the file on your computer, and choose the CSV files instead.',
   'diagnostic.zip.too-many-entries': 'This ZIP file contains more than {limit} files.',
   'diagnostic.zip.entry-too-large':
     '“{entry}” in this ZIP file is larger than {megabytes} MB when unpacked.',
@@ -743,13 +749,16 @@ const messages = {
   'diagnostic.zip.overlapping-entries':
     'The files in this ZIP archive overlap, a sign of a damaged or unsafe archive, so we stopped.',
   'diagnostic.zip.corrupt-entry': '“{entry}” in this ZIP file is damaged.',
-  'diagnostic.zip.checksum-mismatch': '“{entry}” in this ZIP file failed its integrity check.',
-  'diagnostic.zip.no-csv': 'This ZIP file contains no CSV files.',
+  'diagnostic.zip.checksum-mismatch':
+    '“{entry}” in this ZIP file didn’t arrive intact. Try downloading the ZIP file again.',
+  'diagnostic.zip.no-csv':
+    'This ZIP file contains no CSV files. Choose the ZIP file Search Console downloads from its Performance report.',
   'diagnostic.zip.website':
     'This ZIP file holds a website ({pages, plural, one {# web page} other {# web pages}} among {files, plural, one {# file} other {# files}}), not a Search Console export. Page review can check every page in it.',
 
   // Diagnostics: Search Console exports
-  'diagnostic.gsc.no-tables': 'We couldn’t find Search Console data in the files you chose.',
+  'diagnostic.gsc.no-tables':
+    'We couldn’t find Search Console data in the files you chose. In Search Console, open the Performance report and export it as CSV.',
   'diagnostic.gsc.unrecognized-table':
     'This file doesn’t look like a Search Console performance export.',
   'diagnostic.gsc.duplicate-table':
@@ -765,8 +774,9 @@ const messages = {
   'diagnostic.gsc.ambiguous-dates':
     'We can’t tell whether these dates start with the day or the month. Export the file again from Search Console without editing it.',
   'diagnostic.gsc.mixed-decimal-separators':
-    'The column “{column}” mixes decimal points and decimal commas.',
-  'diagnostic.gsc.decimal-comma': 'The column “{column}” uses a comma as the decimal separator.',
+    'The column “{column}” mixes decimal points and decimal commas, as in 2.5 and 2,5. Export the file again from Search Console without opening it in a spreadsheet first.',
+  'diagnostic.gsc.decimal-comma':
+    'The column “{column}” uses a comma for decimals, as in 2,5. We read it correctly.',
   'diagnostic.gsc.ctr-as-fraction': 'The column “{column}” gives CTR as a fraction: 0.05 means 5%.',
   'diagnostic.gsc.clicks-exceed-impressions':
     'This row has more clicks ({clicks}) than impressions ({impressions}), which Search Console never reports.',
@@ -781,7 +791,8 @@ const messages = {
   'diagnostic.gsc.empty-table': 'This table has no rows we could use.',
 
   // Diagnostics: AI mention logs
-  'diagnostic.mentions.invalid-json': 'This file isn’t valid JSON.',
+  'diagnostic.mentions.invalid-json':
+    'We can’t read this file. Choose a mention log you saved from SearchUnveil.',
   'diagnostic.mentions.invalid-format': 'This file isn’t a SearchUnveil mention log.',
   'diagnostic.mentions.unsupported-version':
     'This mention log was made by a newer version of SearchUnveil (format {version}).',
@@ -790,7 +801,8 @@ const messages = {
   'diagnostic.mentions.duplicate-id': 'Entry {index} repeats an earlier entry. We kept the first.',
 
   // Diagnostics: saved AI visibility checks
-  'diagnostic.visibility.invalid-json': 'This file isn’t valid JSON.',
+  'diagnostic.visibility.invalid-json':
+    'We can’t read this file. Choose an AI visibility check you saved from SearchUnveil.',
   'diagnostic.visibility.invalid-format':
     'This file isn’t a saved SearchUnveil AI visibility check.',
   'diagnostic.visibility.unsupported-version':
@@ -808,7 +820,7 @@ const messages = {
   'diagnostic.page.not-html':
     'This doesn’t look like HTML. Paste the page’s source code, not its address.',
   'diagnostic.page.invalid-url':
-    '“{value}” isn’t a full web address, so checks that compare links with the page were skipped.',
+    '“{value}” isn’t a full web address, such as https://example.com/page, so we skipped the checks that need one.',
   'diagnostic.site.no-pages': 'None of the files you chose is a web page (an .html or .htm file).',
 
   'diagnostic.diagnostic.more':

@@ -16,9 +16,9 @@ export const ar: CoreCatalog = {
   'metric.position': 'متوسط الموضع',
   'metric.clicks.help': 'عدد مرات النقر للانتقال إلى موقعك من بحث Google.',
   'metric.impressions.help': 'عدد مرات ظهور رابط إلى موقعك في نتائج بحث شاهدها أحدهم.',
-  'metric.ctr.help': 'نسبة مرات الظهور التي تحولت إلى نقرات.',
+  'metric.ctr.help': 'من كل 100 مرة ظهر فيها موقعك في نتائج البحث، كم مرة نقر عليه أحدهم.',
   'metric.position.help':
-    'الموضع الذي ظهر فيه موقعك عادةً في النتائج. الرقم الأقل أفضل: 1 هو أعلى الصفحة.',
+    'الموضع الذي ظهر فيه موقعك عادةً في النتائج. الرقم الأصغر أفضل: 1 هو الأعلى.',
 
   'evidence.recent-period': 'الفترة الأخيرة',
   'evidence.previous-period': 'الفترة السابقة',
@@ -80,7 +80,8 @@ export const ar: CoreCatalog = {
   'gsc.headline.up-flat': 'نقر عدد أكبر من الأشخاص، بينما ظهرت صفحاتك بالقدر نفسه تقريبًا.',
   'gsc.headline.up-down': 'ارتفعت النقرات رغم أن صفحاتك ظهرت بشكل أقل.',
   'gsc.headline.flat-up': 'ظهرت صفحاتك في البحث أكثر من قبل، لكن النقرات بقيت على حالها تقريبًا.',
-  'gsc.headline.flat-flat': 'بقي أداء البحث على حاله تقريبًا.',
+  'gsc.headline.flat-flat':
+    'ظهرت صفحاتك بالقدر نفسه تقريبًا كما في السابق، وحصلت على عدد النقرات نفسه تقريبًا.',
   'gsc.headline.flat-down': 'ظهرت صفحاتك بشكل أقل، لكن النقرات بقيت على حالها تقريبًا.',
   'gsc.headline.down-up': 'ظهرت صفحاتك أكثر من قبل، لكن عدد من نقروا أصبح أقل.',
   'gsc.headline.down-flat': 'نقر عدد أقل من الأشخاص، بينما ظهرت صفحاتك بالقدر نفسه تقريبًا.',
@@ -94,17 +95,17 @@ export const ar: CoreCatalog = {
   'gsc.headline.insufficient': 'لا تتوفر بعدُ بيانات بحث كافية لمقارنة الفترات بشكل موثوق.',
 
   'gsc.check.growth-drivers':
-    'حدِّد الصفحات وطلبات البحث التي تقف وراء النمو، وحافظ على دقة هذا المحتوى وتحديثه.',
+    'حدِّد الصفحات وعبارات البحث (طلبات البحث) التي تقف وراء النمو، وأبقِ هذه الصفحات دقيقة ومحدَّثة.',
   'gsc.check.queries-gained':
-    'قارن طلبات البحث بين الفترتين لمعرفة أيها حصل على مرات ظهور أكثر، وهل تتوافق مع ما تقدمه صفحاتك.',
+    'قارن عبارات البحث (طلبات البحث) في الفترتين: أيها جعل صفحاتك تظهر أكثر، وهل تتوافق مع ما تقدمه صفحاتك؟',
   'gsc.check.titles':
     'راجع عناوين الصفحات المعنية وأوصافها؛ فهي ما يقرؤه الناس قبل أن يقرروا النقر.',
   'gsc.check.position-shift':
     'تحقق من متوسط الموضع: كثيرًا ما تبدأ مرات الظهور الجديدة في مواضع أدنى من الصفحة، حيث ينقر عدد أقل من الأشخاص.',
   'gsc.check.lost-visibility':
-    'حدِّد الصفحات وطلبات البحث التي فقدت مرات ظهور، وتأكد من أن هذه الصفحات ما زالت تعمل ويمكن فهرستها.',
+    'حدِّد الصفحات وعبارات البحث (طلبات البحث) التي فقدت مرات ظهور. وتأكد من أن هذه الصفحات ما زالت تُفتح، وأن لا شيء يطلب من محركات البحث استبعادها.',
   'gsc.check.site-changes':
-    'فكّر في التغييرات الأخيرة على الموقع، مثل إعادة التصميم أو نقل الصفحات أو حذفها أو قواعد robots جديدة.',
+    'فكّر في التغييرات الأخيرة على الموقع، مثل إعادة التصميم أو نقل الصفحات أو حذفها أو قواعد جديدة في ملف robots.txt.',
   'gsc.check.seasonality':
     'قارن بالأسابيع نفسها من العام السابق؛ فالاهتمام بكثير من المواضيع يرتفع وينخفض مع المواسم.',
   'gsc.check.serp-features':
@@ -159,7 +160,7 @@ export const ar: CoreCatalog = {
   'gsc.opportunity.near-top.page':
     'يأتي ترتيب {count, plural, one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحةً} other {# صفحة}} مباشرةً بعد المراكز العشرة الأولى',
   'gsc.opportunity.near-top.summary':
-    'يتراوح متوسط موضعها بين {from} و{to}، ويكثر البحث عنها. وقد يؤدي تحسين الصفحة التي تجيب عنها إلى ظهورها أمام الباحثين.',
+    'يتراوح متوسط موضعها بين {from} و{to}، ويكثر البحث عنها. وقد يؤدي تحسين الصفحة التي تجيب عنها إلى إدخالها ضمن أول عشر نتائج، حيث تحدث معظم النقرات.',
   'gsc.opportunity.zero-click-pages':
     '{count, plural, one {صفحة واحدة تظهر} two {صفحتان تظهران} few {# صفحات تظهر} many {# صفحةً تظهر} other {# صفحة تظهر}} دون أن ينقر عليها أحد',
   'gsc.opportunity.zero-click-pages.summary':
@@ -322,7 +323,7 @@ export const ar: CoreCatalog = {
   'page.structured-data.invalid.summary':
     'البيانات المنظمة شيفرة تعرّف محركات البحث بصفحتك، وهي تتجاهلها إن كان فيها أخطاء. يُظهر اختبار النتائج الغنية من Google هذه الأخطاء.',
   'page.structured-data.found': 'تحتوي الصفحة على بيانات منظَّمة: {types}',
-  'page.structured-data.untyped': 'تحتوي الصفحة على بيانات منظَّمة بلا نوع',
+  'page.structured-data.untyped': 'تحتوي الصفحة على بيانات منظَّمة لا تذكر ما الذي تصفه',
   'page.structured-data.found.summary':
     'تحققنا من أنه يمكن قراءتها. ويُظهر اختبار النتائج الغنية من Google هل يمكنها إضافة عناصر إلى نتيجتك في البحث، مثل النجوم أو الأسعار.',
   'page.hreflang.invalid': 'بعض وسوم اللغة (hreflang) تستخدم رموزًا غير صالحة: {values}',
@@ -549,7 +550,7 @@ export const ar: CoreCatalog = {
   // AI visibility check
   'visibility.approximate': 'ظهور تقريبي',
   'visibility.approximate.why':
-    'قد تختلف الإجابات التي يحصل عليها برنامج عمّا يراه الناس في التطبيقات، كما أنها تتغير من يوم لآخر. اقرأ هذه النتائج على أنها تقدير لا قياس.',
+    'نطرح الأسئلة عبر برنامج، لا في التطبيقات التي يستخدمها الناس، لذا قد تختلف الإجابات عمّا يرونه. كما أنها تتغير من يوم لآخر. اقرأ هذه النتائج على أنها تقدير لا قياس.',
   'visibility.paid-tools': 'يستخدم هذا الفحص أدوات مدفوعة على {provider}.',
   'visibility.cost.calls':
     '{questions, plural, one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} × {engines, plural, one {أداة ذكاء اصطناعي واحدة} two {أداتا ذكاء اصطناعي} few {# أدوات ذكاء اصطناعي} many {# أداة ذكاء اصطناعي} other {# أداة ذكاء اصطناعي}} × {repeats, plural, one {مرة واحدة} two {مرتان} few {# مرات} many {# مرة} other {# مرة}} = {calls, plural, one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}}',
@@ -603,7 +604,7 @@ export const ar: CoreCatalog = {
   'visibility.trend.title': 'التغير بمرور الوقت',
   'visibility.trend.point': '{date}: {present} من {answers}',
   'visibility.trend.basis':
-    'المقارنة على أساس {questions, plural, one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}} و{products} المشتركة بين كل الفحوص.',
+    'نقارن فقط ما تشترك فيه كل الفحوص: {questions, plural, one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} و{products}.',
   'visibility.trend.skipped':
     '{count, plural, one {استُبعد فحص واحد لموقع أو بلد أو لغة أخرى.} two {استُبعد فحصان لموقع أو بلد أو لغة أخرى.} few {استُبعدت # فحوص لموقع أو بلد أو لغة أخرى.} many {استُبعد # فحصًا لموقع أو بلد أو لغة أخرى.} other {استُبعد # فحص لموقع أو بلد أو لغة أخرى.}}',
   'visibility.trend.not-checked': 'لم يُبحث عنه',
@@ -680,12 +681,14 @@ export const ar: CoreCatalog = {
     'لم يُحفظ هذا الملف بترميز UTF-8، لذا قرأناه بترميز {encoding}. إذا ظهرت الأحرف بشكل خاطئ، فصدِّر الملف مرة أخرى من Search Console دون فتحه أولًا في برنامج جداول بيانات.',
   'diagnostic.encoding.utf16-without-bom':
     'يستخدم هذا الملف ترميز {encoding}. اكتشفنا ذلك تلقائيًا.',
-  'diagnostic.csv.no-header': 'لا يحتوي هذا الملف على صف عناوين.',
-  'diagnostic.csv.unterminated-quote': 'قيمة تبدأ بعلامة اقتباس لا تنتهي أبدًا.',
+  'diagnostic.csv.no-header':
+    'لا يحتوي هذا الملف على صف عناوين، أي الصف الأول الذي يسمّي الأعمدة (مثل النقرات ومرات الظهور). صدِّر الملف مرة أخرى من Search Console.',
+  'diagnostic.csv.unterminated-quote':
+    'تبدأ قيمة بعلامة اقتباس لا تُغلق أبدًا، فقد يكون الملف ناقصًا. صدِّره مرة أخرى من Search Console.',
   'diagnostic.csv.stray-quote': 'تظهر علامة اقتباس داخل قيمة. أبقيناها كما هي.',
   'diagnostic.csv.text-after-quote': 'يلي علامةَ الاقتباس الختامية نصٌّ. أبقيناه جزءًا من القيمة.',
   'diagnostic.csv.field-count':
-    'يحتوي هذا الصف على {actual} من القيم، لكن صف العناوين يحتوي على {expected}.',
+    'يحتوي هذا الصف على {actual} من القيم، لكن الصف الأول يسمّي {expected} من الأعمدة.',
   'diagnostic.csv.too-many-rows':
     'يحتوي هذا الملف على أكثر من {limit} صف، وهو الحد الأقصى الذي يمكننا قراءته.',
   'diagnostic.csv.too-many-columns':
@@ -693,10 +696,11 @@ export const ar: CoreCatalog = {
   'diagnostic.csv.field-too-long':
     'تتجاوز إحدى القيم {limit} حرف، وهو الحد الأقصى الذي يمكننا قراءته.',
   'diagnostic.zip.invalid': 'ملف ZIP هذا تالف أو غير مكتمل. حاول تنزيله مرة أخرى.',
-  'diagnostic.zip.multi-disk': 'ملف ZIP هذا مقسّم إلى عدة أجزاء، وهذا غير مدعوم.',
+  'diagnostic.zip.multi-disk':
+    'ملف ZIP هذا مقسّم إلى عدة أجزاء. اختر ملف ZIP من جزء واحد، مثل الذي تنزّله Search Console.',
   'diagnostic.zip.encrypted': 'ملف ZIP هذا محمي بكلمة مرور. استخدم ملفًا مُصدَّرًا بلا كلمة مرور.',
   'diagnostic.zip.unsupported-method':
-    'يستخدم «{entry}» في ملف ZIP هذا طريقة ضغط لا يمكننا قراءتها.',
+    '«{entry}» في ملف ZIP هذا مضغوط بطريقة لا يمكننا قراءتها. فُكّ ضغط الملف على حاسوبك، ثم اختر ملفات CSV بدلًا منه.',
   'diagnostic.zip.too-many-entries':
     'يحتوي ملف ZIP هذا على أكثر من {limit, plural, few {# ملفات} many {# ملفًا} other {# ملف}}.',
   'diagnostic.zip.entry-too-large':
@@ -706,12 +710,15 @@ export const ar: CoreCatalog = {
   'diagnostic.zip.overlapping-entries':
     'تتداخل الملفات في أرشيف ZIP هذا، وهذه علامة على أرشيف تالف أو غير آمن، لذا توقفنا.',
   'diagnostic.zip.corrupt-entry': '«{entry}» في ملف ZIP هذا تالف.',
-  'diagnostic.zip.checksum-mismatch': 'لم يجتز «{entry}» في ملف ZIP هذا فحص السلامة.',
-  'diagnostic.zip.no-csv': 'لا يحتوي ملف ZIP هذا على ملفات CSV.',
+  'diagnostic.zip.checksum-mismatch':
+    'وصل «{entry}» في ملف ZIP هذا تالفًا. جرّب تنزيل ملف ZIP مرة أخرى.',
+  'diagnostic.zip.no-csv':
+    'لا يحتوي ملف ZIP هذا على ملفات CSV. اختر ملف ZIP الذي تنزّله Search Console من تقرير «الأداء».',
   'diagnostic.zip.website':
     'يحتوي ملف ZIP هذا على موقع ويب، لا على بيانات مُصدَّرة من Search Console: {pages, plural, zero {لا صفحات ويب} one {صفحة ويب واحدة} two {صفحتا ويب} few {# صفحات ويب} many {# صفحة ويب} other {# صفحة ويب}} من بين {files, plural, zero {لا ملفات} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}}. يمكن لمراجعة الصفحة فحص كل صفحة فيه.',
 
-  'diagnostic.gsc.no-tables': 'لم نعثر على بيانات Search Console في الملفات التي اخترتها.',
+  'diagnostic.gsc.no-tables':
+    'لم نعثر على بيانات Search Console في الملفات التي اخترتها. في Search Console، افتح تقرير «الأداء» وصدِّره بصيغة CSV.',
   'diagnostic.gsc.unrecognized-table': 'لا يبدو هذا الملف ملف تصدير لأداء Search Console.',
   'diagnostic.gsc.duplicate-table':
     'اخترت أكثر من جدول {kind, select, date {للبيانات اليومية} query {لطلبات البحث} page {للصفحات} country {للبلدان} device {للأجهزة} searchAppearance {لمظهر البحث} other {من النوع نفسه}}. استخدمنا الجدول الأول.',
@@ -726,8 +733,9 @@ export const ar: CoreCatalog = {
   'diagnostic.gsc.ambiguous-dates':
     'لا يمكننا معرفة ما إذا كانت هذه التواريخ تبدأ باليوم أم بالشهر. صدِّر الملف مرة أخرى من Search Console دون تعديله.',
   'diagnostic.gsc.mixed-decimal-separators':
-    'يخلط العمود «{column}» بين النقطة العشرية والفاصلة العشرية.',
-  'diagnostic.gsc.decimal-comma': 'يستخدم العمود «{column}» الفاصلة فاصلًا عشريًا.',
+    'يخلط العمود «{column}» بين النقطة العشرية والفاصلة العشرية، مثل 2.5 و2,5. صدِّر الملف مرة أخرى من Search Console دون فتحه أولًا في برنامج جداول بيانات.',
+  'diagnostic.gsc.decimal-comma':
+    'يستخدم العمود «{column}» الفاصلة للكسور العشرية، مثل 2,5. وقد قرأناه بشكل صحيح.',
   'diagnostic.gsc.ctr-as-fraction':
     'يعرض العمود «{column}» نسبة النقر إلى الظهور ككسر: 0.05 تعني 5%.',
   'diagnostic.gsc.clicks-exceed-impressions':
@@ -741,7 +749,8 @@ export const ar: CoreCatalog = {
   'diagnostic.gsc.empty-key': 'العمود الأول في هذا الصف فارغ، لذا تخطّيناه.',
   'diagnostic.gsc.empty-table': 'لا يحتوي هذا الجدول على صفوف يمكن استخدامها.',
 
-  'diagnostic.mentions.invalid-json': 'هذا الملف ليس JSON صالحًا.',
+  'diagnostic.mentions.invalid-json':
+    'لا يمكننا قراءة هذا الملف. اختر سجل إشارات حفظته من SearchUnveil.',
   'diagnostic.mentions.invalid-format': 'هذا الملف ليس سجل إشارات من SearchUnveil.',
   'diagnostic.mentions.unsupported-version':
     'أُنشئ سجل الإشارات هذا بإصدار أحدث من SearchUnveil (التنسيق {version}).',
@@ -751,7 +760,8 @@ export const ar: CoreCatalog = {
   'diagnostic.mentions.duplicate-id': 'الإدخال {index} يكرر إدخالًا سابقًا. احتفظنا بالأول.',
 
   // Diagnostics: saved AI visibility checks
-  'diagnostic.visibility.invalid-json': 'هذا الملف ليس JSON صالحًا.',
+  'diagnostic.visibility.invalid-json':
+    'لا يمكننا قراءة هذا الملف. اختر فحصًا لظهورك في إجابات الذكاء الاصطناعي حفظته من SearchUnveil.',
   'diagnostic.visibility.invalid-format':
     'هذا الملف ليس فحصًا محفوظًا من SearchUnveil لظهورك في إجابات الذكاء الاصطناعي.',
   'diagnostic.visibility.unsupported-version':
@@ -765,7 +775,7 @@ export const ar: CoreCatalog = {
     'يتجاوز رمز HTML هذا {limit} حرف، وهو الحد الأقصى الذي يمكننا مراجعته.',
   'diagnostic.page.not-html': 'لا يبدو هذا رمز HTML. الصق الرمز المصدري للصفحة، لا عنوانها.',
   'diagnostic.page.invalid-url':
-    '«{value}» ليس عنوان ويب كاملًا، لذا تخطّينا عمليات التحقق التي تقارن الروابط بالصفحة.',
+    '«{value}» ليس عنوان ويب كاملًا، مثل https://example.com/page، لذا تخطّينا عمليات التحقق التي تحتاج إليه.',
   'diagnostic.site.no-pages':
     'لا يوجد بين الملفات التي اخترتها أي صفحة ويب (ملف بامتداد html أو htm).',
 
