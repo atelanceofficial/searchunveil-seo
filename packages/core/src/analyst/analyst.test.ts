@@ -288,6 +288,22 @@ describe('analyzePage', () => {
     expect(analysis.caveats.map((c) => c.key)).toContain('analyst.caveat.pasted');
   });
 
+  it('names the zoom problem, and shows examples only when it has some', () => {
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Shoes</title></head><body><h1>Shoes</h1><p>Buy shoes.</p></body></html>`;
+    const analysis = analyzePage(review(html, 'https://shoes.example/'));
+    expect(analysis.actions.find((a) => a.id === 'viewport')?.title.key).toBe('analyst.do.zoom');
+    const description = analysis.actions.find((a) => a.id === 'description');
+    expect(description?.how.params?.['suggested']).toBe('no');
+    const en = renderAnalystReport(analysis, createTranslator('en', CORE_CATALOGS.en));
+    expect(en.priorities.map((p) => p.how).join('\n')).toContain('In place of …, write one or two');
+
+    const workshop = analyzePage(review(WORKSHOP, WORKSHOP_HTTP.finalUrl, WORKSHOP_HTTP));
+    const title = workshop.actions.find((a) => a.id === 'title');
+    expect(title?.how.params?.['suggested']).toBe('yes');
+  });
+
   it('gives the same answer every time', () => {
     const report = review(WORKSHOP, WORKSHOP_HTTP.finalUrl, WORKSHOP_HTTP);
     expect(analyzePage(report)).toEqual(analyzePage(report));

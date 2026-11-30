@@ -26,17 +26,17 @@ export const tr: CoreCatalog = {
   'evidence.last-day': 'Son gün',
   'evidence.impressions-on': '{day} tarihindeki gösterimler',
   'evidence.typical-impressions': 'Olağan bir gün',
-  'evidence.head-breaker': 'Head bölümünü sonlandıran',
+  'evidence.head-breaker': 'Yanlış yerdeki öğe',
   'evidence.title': 'Sayfa başlığı',
-  'evidence.description': 'Açıklama',
-  'evidence.viewport': 'Görüntü alanı',
-  'evidence.canonical': 'Kanonik bağlantı',
+  'evidence.description': 'Tanıtım yazısı',
+  'evidence.viewport': 'Telefon ayarı (viewport)',
+  'evidence.canonical': 'Asıl adres etiketi (canonical)',
   'evidence.heading': 'Başlık',
   'evidence.heading-level': 'h{level}',
-  'evidence.status': 'Durum kodu',
+  'evidence.status': 'Sunucunun yanıt kodu',
   'evidence.final-address': 'Son adres',
   'evidence.redirect': 'Yönlendirmeler',
-  'evidence.header': 'Üst bilgi',
+  'evidence.header': 'Sunucu talimatı',
   'evidence.robots-rule': 'robots.txt kuralı',
   'evidence.response-time': 'Yanıt süresi (saniye)',
   'table.query': 'Sorgu',
@@ -196,341 +196,359 @@ export const tr: CoreCatalog = {
   'gsc.note.filters': 'Dışa aktarma ayarları',
 
   'page.limit.source':
-    'Sağladığınız HTML’i inceledik. Sayfa yüklendikten sonra JavaScript’in eklediği içerik buna dahil değil.',
+    'Bize verdiğiniz sayfa kodunu inceledik. Sayfa açıldıktan sonra bir programın (JavaScript) eklediği metinler buna dahil değil.',
   'page.limit.scope':
-    'HTTP üst bilgileri, robots.txt, hız ve diğer sitelerden gelen bağlantılar da arama için önemlidir. Bunlar bu incelemenin kapsamında değil.',
+    'Sunucunuzun ayarları, robots.txt dosyanız, hız ve başka sitelerden gelen bağlantılar da arama için önemlidir. Bunlar bu incelemeye dahil değil.',
   'page.limit.width':
-    'Arama sonuçları genişliği karakterle değil pikselle ölçer; bu nedenle bu bir tahmindir.',
-  'page.head.ok': 'Önemli etiketlerin tümü head bölümünde',
+    'Arama sonuçları uzunluğu karakterle değil pikselle ölçer; bu yüzden bu bir tahmindir.',
+  'page.head.ok': 'Önemli etiketlerin hepsi yerinde, sayfa kodunun başında',
   'page.head.broken':
-    '{count, plural, one {# önemli etiket} other {# önemli etiket}} head bölümünün dışına düştü',
+    '{count, plural, one {# önemli etiket} other {# önemli etiket}} sayfa kodunun yanlış bölümünde',
   'page.head.broken.summary':
-    'Head bölümüne ait olmayan bir şey {count, plural, one {bu etiketten} other {bu etiketlerden}} önce geldiği için tarayıcı head bölümünü erken bitirdi. Arama motorları head dışındaki bu etiketleri yok sayar.',
+    'Sayfa kodunun başındaki <head> bölümü, arama motorlarına yönelik etiketleri taşır. Görünen sayfaya ait bir şey {count, plural, one {bu etiketten} other {bu etiketlerden}} önce geldiği için tarayıcılar <head> bölümünü erken bitiriyor; arama motorları da {count, plural, one {bu etiketi} other {bu etiketleri}} yok sayıyor.',
   'page.head.noscript':
-    '{count, plural, one {Bir noscript bloğundan sonraki # etiket yok sayılabilir} other {Bir noscript bloğundan sonraki # etiket yok sayılabilir}}',
+    '{count, plural, one {# etiket} other {# etiket}} bir noscript bloğu yüzünden yok sayılabilir',
   'page.head.noscript.summary':
-    'Head içindeki bir noscript bloğunda yer alan görsel veya benzeri bir öğe, JavaScript çalıştırmayan araçlar için head bölümünü sonlandırır. JavaScript çalıştıran tarayıcılar bundan etkilenmez.',
+    '<head> bölümündeki bir noscript bloğu (program çalıştırmayan tarayıcılar için içerik) bir görsel ya da benzeri bir öğe içeriyor. JavaScript çalıştırmayan araçlar <head> bölümünü orada okumayı bırakır. Normal tarayıcılar etkilenmez.',
   'page.check.head':
-    'Beklenmeyen öğeyi head bölümünün altına taşıyın ya da bu etiketleri onun üstüne alın.',
+    'Yerinde olmayan öğeyi aşağıya, görünen sayfaya (<body>) taşıyın ya da bu etiketleri onun üstüne alın.',
   'page.check.noscript':
-    'Noscript bloğunu head bölümünün sonuna, önemli etiketlerden sonraya taşıyın.',
+    'noscript bloğunu <head> bölümünün sonuna, önemli etiketlerin ardına taşıyın.',
   'page.robots.noindex': 'Sayfa, arama motorlarından kendisini sonuçlarda göstermemelerini istiyor',
   'page.robots.noindex.summary':
-    'noindex ile işaretlenen sayfalar arama sonuçlarında görünmez. Bu, özel veya kopya sayfalar için doğrudur; diğer her yerde pahalı bir hatadır.',
+    'noindex etiketi taşıyan sayfalar arama sonuçlarında hiç görünmez. Bu, özel ya da kopya sayfalar için doğrudur; başka her yerde pahalı bir hatadır.',
   'page.check.robots':
-    'Bu sayfanın aramada görünmesi gerekiyorsa robots meta etiketinden noindex’i kaldırın.',
+    'Bu sayfa aramada görünmeliyse <head> bölümündeki robots etiketinden noindex’i kaldırın ya da sitenizin ayarlarındaki “arama motorlarından gizle” seçeneğini kapatın.',
   'page.robots.nofollow': 'Sayfa, arama motorlarından bağlantılarını izlememelerini istiyor',
   'page.robots.nofollow.summary':
-    'Arama motorları bu sayfadaki bağlantıları başka sayfaları keşfetmek için kullanmaz.',
+    'Arama motorları bu sayfadaki bağlantıları diğer sayfalarınızı bulmak için kullanmaz.',
   'page.robots.limited': 'Sayfa, arama motorlarının kendisini nasıl gösterebileceğini sınırlıyor',
   'page.robots.limited.summary':
-    'nosnippet veya max-snippet gibi kurallar sayfanın sonuçlarda nasıl görüneceğini değiştirir.',
-  'page.robots.indexable': 'HTML’deki hiçbir şey dizine eklemeyi engellemiyor',
+    'nosnippet ya da max-snippet gibi kurallar, sayfanın arama sonuçlarında ne kadarının görüneceğini değiştirir.',
+  'page.robots.indexable': 'Sayfa kodundaki hiçbir şey onu aramadan gizlemiyor',
   'page.robots.indexable.summary':
-    'Sayfada noindex kuralı bulamadık. Kurallar, HTML’de görünmeyen HTTP üst bilgilerinden veya robots.txt dosyasından da gelebilir.',
+    'noindex etiketi bulmadık. Böyle bir talimat sunucunuzun ayarlarından ya da robots.txt dosyanızdan da gelebilir; bunlar sayfa kodunda görünmez.',
   'page.title.why':
-    'Arama motorları sayfa başlığını genellikle sayfanıza giden bağlantı olarak gösterir; tarayıcılar da onu sekmelerde ve yer imlerinde gösterir.',
+    'Sayfa başlığı, arama sonuçlarında insanların tıkladığı mavi bağlantı ve tarayıcı sekmesindeki sayfa adıdır.',
   'page.check.title':
-    'Sayfanın ne sunduğunu söyleyen, en önemli kelimeleri başta olan kısa ve benzersiz bir sayfa başlığı yazın.',
+    'Sayfanın ne sunduğunu söyleyen, en önemli kelimeleri başta kısa bir başlık yazın. Her sayfaya kendine ait bir başlık verin.',
   'page.title.missing': 'Sayfanın başlığı yok',
   'page.title.empty': 'Sayfa başlığı boş',
   'page.title.multiple': 'Sayfada {count} sayfa başlığı var',
   'page.title.multiple.summary':
-    'Tarayıcılar ilkini kullanır, arama motorları ise herhangi birini kullanabilir. Yalnızca bir tane bırakın.',
+    'Tarayıcılar ilkini kullanır, arama motorları ise herhangi birini seçebilir. Yalnızca bir tane bırakın.',
   'page.title.short': 'Sayfa başlığı çok kısa',
   'page.title.short.summary':
-    '“Ana Sayfa” gibi bir başlık, sayfanın ne sunduğunu arama yapanlara nadiren anlatır.',
-  'page.title.long': 'Sayfa başlığı arama sonuçlarında kısaltılabilir',
+    '“Ana Sayfa” gibi bir başlık, insanlara sayfanın ne sunduğunu söylemez.',
+  'page.title.long': 'Sayfa başlığı arama sonuçlarında kesilebilir',
   'page.title.long.summary':
-    'Uzunluğu yaklaşık {length} karakter. Arama sonuçları kesmeden önce genellikle yaklaşık {fit} karakter sığar.',
+    'Yaklaşık {length} karakter uzunluğunda. Arama sonuçları genellikle yaklaşık {fit} karakterini gösterip gerisini keser.',
   'page.title.ok': 'Sayfa başlığı var ve uzunluğu makul',
   'page.description.why':
-    'Meta açıklama isteğe bağlıdır ve Google çoğu zaman kendi snippet’ini yazar. Yine de iyi bir açıklama, insanların sizin sonucunuzu seçmesine yardımcı olabilir.',
+    'Bu, arama sonuçlarında mavi bağlantının altındaki kısa yazıdır. Zorunlu değildir ve Google çoğu zaman kendisi yazar; ama iyi bir yazı, insanların sizin sayfanızı seçmesine yardım eder.',
   'page.check.description':
-    'Tıklayıp tıklamamaya karar veren birine sayfayı özetleyen bir veya iki cümle yazın.',
-  'page.description.missing': 'Sayfanın meta açıklaması yok',
-  'page.description.empty': 'Meta açıklama boş',
-  'page.description.multiple': 'Sayfada {count} meta açıklama var',
+    'Arama sonuçlarındaki birine sayfanızın neden tıklanmaya değer olduğunu anlatan bir ya da iki cümle yazın.',
+  'page.description.missing': 'Sayfanın arama sonuçları için tanıtım yazısı (meta açıklama) yok',
+  'page.description.empty': 'Arama sonuçları için tanıtım yazısı boş',
+  'page.description.multiple': 'Sayfada arama sonuçları için {count} tanıtım yazısı var',
   'page.description.multiple.summary':
     'Hangisinin kullanılacağı açık olsun diye yalnızca bir tane bırakın.',
-  'page.description.long': 'Açıklama arama sonuçlarında kısaltılabilir',
+  'page.description.long': 'Tanıtım yazısı arama sonuçlarında kesilebilir',
   'page.description.long.summary':
-    'Uzunluğu yaklaşık {length} karakter. Bir snippet’e genellikle yaklaşık {fit} karakter sığar.',
-  'page.description.ok': 'Sayfanın meta açıklaması var',
-  'page.lang.missing': 'Sayfa dilini belirtmiyor',
+    'Yaklaşık {length} karakter uzunluğunda. Bağlantının altına genellikle yaklaşık {fit} karakter sığar.',
+  'page.description.ok': 'Sayfanın arama sonuçları için tanıtım yazısı var',
+  'page.lang.missing': 'Sayfa hangi dilde olduğunu söylemiyor',
   'page.lang.invalid': '{value} dil kodu geçerli değil',
   'page.lang.why':
-    'Ekran okuyucular metni doğru telaffuz etmek için dili kullanır; tarayıcılar da çeviri önermek için kullanır.',
-  'page.check.lang': 'html öğesine lang="tr" veya lang="en" gibi bir lang özniteliği ekleyin.',
+    'Ekran okuyucular metni doğru telaffuzla sesli okumak için, tarayıcılar da çeviri önermek için bu bilgiyi kullanır.',
+  'page.check.lang':
+    'Dili sayfa kodunun ilk etiketine ekleyin: örneğin Türkçe için <html lang="tr">, İngilizce için <html lang="en">.',
   'page.lang.ok': 'Sayfa dilini belirtiyor: {value}',
   'page.viewport.missing': 'Sayfa telefonlar için ayarlanmamış',
   'page.viewport.why':
-    'Viewport meta etiketi olmadan telefonlar sayfayı bir masaüstü sayfası gibi uzaklaştırılmış gösterir. Google dizine eklemede ağırlıklı olarak sayfaların mobil sürümünü kullanır.',
+    'Telefon ayarı (viewport etiketi) olmadan telefonlar sayfayı küçültülmüş bir masaüstü sayfası gibi gösterir. Google ağırlıklı olarak sayfaların telefon sürümüne bakar.',
   'page.check.viewport':
-    'Head bölümüne <meta name="viewport" content="width=device-width, initial-scale=1"> ekleyin.',
-  'page.viewport.zoom-blocked': 'Sayfa, ziyaretçilerin yakınlaştırmasını engelliyor',
+    'Sayfa kodunun başındaki <head> bölümüne şu satırı ekleyin: <meta name="viewport" content="width=device-width, initial-scale=1">',
+  'page.viewport.zoom-blocked': 'Sayfa ziyaretçilerin yakınlaştırmasını engelliyor',
   'page.viewport.zoom-blocked.summary':
-    'Yakınlaştırmayı engellemek, az gören kişilerin metni okumasını zorlaştırır. user-scalable=no ifadesini ve 2’nin altındaki maximum-scale değerlerini kaldırın.',
+    'Az gören kişiler okumak için yakınlaştırır; bu sayfa buna izin vermiyor.',
+  'page.check.zoom':
+    'Telefon ayarından (viewport etiketi) user-scalable=no ifadesini ve 2’nin altındaki maximum-scale değerlerini kaldırın.',
   'page.viewport.ok': 'Sayfa telefonlar için ayarlanmış',
-  'page.canonical.missing': 'Sayfanın kanonik bağlantısı yok',
+  'page.canonical.missing': 'Sayfada asıl adres etiketi (canonical) yok',
   'page.canonical.missing.summary':
-    'Çoğu sayfa için sorun değil. Aynı içerik birkaç adreste bulunuyorsa kanonik bağlantı, arama motorlarına hangisini tercih ettiğinizi söyler.',
-  'page.canonical.multiple': 'Sayfada birbiriyle çelişen {count} kanonik bağlantı var',
+    'Çoğu sayfa için sorun değil. Aynı sayfa birkaç adreste açılıyorsa bu etiket, arama motorlarına asıl adresin hangisi olduğunu söyler.',
+  'page.canonical.multiple':
+    'Sayfada birbiriyle çelişen {count} asıl adres etiketi (canonical) var',
   'page.canonical.multiple.summary':
-    'Kanonik bağlantılar farklı sayfaları gösterdiğinde arama motorları hepsini yok sayabilir.',
-  'page.canonical.invalid': '{href} kanonik bağlantısı geçerli bir adres değil',
-  'page.canonical.relative': 'Kanonik bağlantı göreli bir adres kullanıyor',
+    'Bu etiketler farklı adresleri gösterince arama motorları hepsini yok sayabilir.',
+  'page.canonical.invalid': 'Asıl adres etiketindeki (canonical) {href} geçerli bir adres değil',
+  'page.canonical.relative': 'Asıl adres etiketinde (canonical) eksik bir adres var',
   'page.canonical.relative.summary':
-    'Çalışır, ancak https:// ile başlayan tam bir adres hataları önler ve Google da bunu önerir.',
-  'page.canonical.other-site': 'Kanonik bağlantı başka bir web sitesini gösteriyor: {host}',
+    'Eksik bir adres de çalışır, ama https:// ile başlayan tam bir adres hataları önler; Google da bunu önerir.',
+  'page.canonical.other-site':
+    'Asıl adres etiketi (canonical) başka bir web sitesini gösteriyor: {host}',
   'page.canonical.other-site.summary':
-    'Arama motorları bu sayfa yerine o sitenin sayfasını gösterebilir. Bu, yalnızca bu sayfa bir kopyaysa istenen sonuçtur.',
-  'page.canonical.other-page': 'Kanonik bağlantı farklı bir sayfayı gösteriyor',
+    'Arama motorları sizin sayfanız yerine o sitenin sayfasını gösterebilir. Bu, yalnızca bu sayfa onun bir kopyasıysa doğrudur.',
+  'page.canonical.other-page': 'Asıl adres etiketi (canonical) farklı bir sayfayı gösteriyor',
   'page.canonical.other-page.summary':
-    'Arama motorları bu sayfayı bir kopya sayıp onun yerine diğer sayfayı gösterebilir.',
-  'page.canonical.self': 'Kanonik bağlantı bu sayfayı gösteriyor',
-  'page.canonical.present': 'Sayfanın bir kanonik bağlantısı var',
+    'Arama motorları bu sayfayı bir kopya sayıp yerine diğer sayfayı gösterebilir.',
+  'page.canonical.self': 'Asıl adres etiketi (canonical) bu sayfayı gösteriyor',
+  'page.canonical.present': 'Sayfanın bir asıl adres etiketi (canonical) var',
   'page.h1.missing': 'Sayfanın ana başlığı (h1) yok',
   'page.h1.why':
-    'Ana başlık, ekran okuyucu kullananlar dahil ziyaretçilere sayfanın neyle ilgili olduğunu söyler.',
+    'Ana başlık, ekran okuyucu kullananlar dahil her ziyaretçiye sayfanın neyle ilgili olduğunu söyler.',
   'page.h1.multiple': 'Sayfada {count} ana başlık (h1) var',
   'page.h1.multiple.summary':
-    'Buna izin verilir. Yine de tek bir ana başlık genellikle yapıyı daha anlaşılır kılar.',
-  'page.headings.skipped': 'Başlık düzeyleri h{from} düzeyinden h{to} düzeyine atlıyor',
+    'Buna izin var; ama tek bir ana başlık sayfayı genellikle daha anlaşılır kılar.',
+  'page.headings.skipped': 'Başlıklar bir düzey atlıyor: h{from} düzeyinden h{to} düzeyine',
   'page.headings.skipped.summary':
-    'Ekran okuyucu kullananların çoğu sayfada başlıklar arasında gezinir. Atlanan bir düzey, içeriğin eksik olduğunu düşündürebilir.',
+    'Ekran okuyucu kullananların çoğu sayfada, bir içindekiler listesindeymiş gibi başlıklar arasında gezinir. Atlanan bir düzey, sanki bir şey eksikmiş gibi görünmesine yol açar.',
   'page.headings.empty': '{count, plural, one {# başlık boş} other {# başlık boş}}',
   'page.headings.empty.summary':
-    'Ekran okuyucular boş başlıkları duyurur, ancak bu başlıklar hiçbir şey söylemez.',
+    'Ekran okuyucular bu başlıkları okur, ama başlıklar hiçbir şey söylemez.',
   'page.headings.ok':
     '{count, plural, one {Başlık} other {# başlık}} anlaşılır bir ana hat oluşturuyor',
   'page.images.missing-alt':
-    '{count, plural, one {# görselin} other {# görselin}} metin alternatifi yok',
+    '{count, plural, one {# görselin} other {# görselin}} açıklaması (alt metni) yok',
   'page.images.missing-alt.summary':
-    'Ekran okuyucular bu görselleri tarif edemez, arama motorları da onları daha az anlar. Her görseli alt özniteliğinde tarif edin; yalnızca süs amaçlı görseller için boş bir alt kullanın.',
+    'Görselleri göremeyen kişiler ve arama motorları, görsellerde ne olduğunu bilemez.',
+  'page.check.alt':
+    'Her görseli alt metninde birkaç kelimeyle tarif edin. Yalnızca süs amaçlı görsellerde boş bırakın.',
   'page.images.ok':
-    '{count, plural, one {Görselin} other {# görselin tümünün}} metin alternatifi var',
+    '{count, plural, one {Görselin} other {# görselin tümünün}} açıklaması (alt metni) var',
   'page.links.unnamed': '{count, plural, one {# bağlantının} other {# bağlantının}} metni yok',
   'page.links.unnamed.summary':
-    'Ekran okuyucular bu bağlantıları nereye gittiklerini söylemeden okur. Görünür bir metin ekleyin; simge bağlantıları için aria-label kullanın.',
+    'Ekran okuyucular bu bağlantıları nereye gittiklerini söylemeden okur.',
+  'page.check.link-names':
+    'Her bağlantıya görünür birkaç kelime yazın. Bağlantı yalnızca bir simgeyse ona gizli bir ad (aria-label) verin.',
   'page.links.javascript':
-    '{count, plural, one {# bağlantı} other {# bağlantı}} bir adresi göstermek yerine JavaScript çalıştırıyor',
+    '{count, plural, one {# bağlantı} other {# bağlantı}} bir adres göstermek yerine program çalıştırıyor',
   'page.links.javascript.summary':
-    'Arama motorları bu bağlantıları izleyemez. Her bağlantının href özniteliğine gerçek bir adres yazın.',
+    'Arama motorları bu bağlantıları izleyemez; arkalarındaki sayfaları bulamayabilirler.',
+  'page.check.links-javascript':
+    'Bu bağlantıların her birine gerçek bir adres yazın; örneğin href="/iletisim".',
   'page.links.summary':
-    'Sayfa {total, plural, one {# adrese} other {# adrese}} bağlantı veriyor: {internal} tanesi bu sitede, {external} tanesi başka yerde',
+    '{total, plural, =0 {Sayfada hiç bağlantı yok} other {Sayfa # adrese bağlantı veriyor: {internal} tanesi bu sitede, {external} tanesi başka yerde}}',
   'page.links.nofollow':
-    '{count, plural, one {# bağlantı} other {# bağlantı}} nofollow olarak işaretli.',
+    '{count, plural, one {# bağlantı} other {# bağlantı}} nofollow olarak işaretli: arama motorlarından bu bağlantıları izlememeleri isteniyor.',
   'page.structured-data.invalid':
     '{count, plural, one {# yapılandırılmış veri bloğu} other {# yapılandırılmış veri bloğu}} okunamıyor',
   'page.structured-data.invalid.summary':
-    'Arama motorları geçerli JSON olmayan yapılandırılmış verileri yok sayar.',
+    'Yapılandırılmış veri, sayfanızı arama motorlarına tanıtan koddur; içinde hata varsa yok sayılır. Hataları Google’ın Zengin Sonuçlar Testi gösterir.',
   'page.structured-data.found': 'Sayfada yapılandırılmış veri var: {types}',
   'page.structured-data.untyped': 'Sayfada türü belirtilmemiş yapılandırılmış veri var',
   'page.structured-data.found.summary':
-    'Okunabildiğini kontrol ettik. Zengin sonuçlara uygun olup olmadığını Google’ın Zengin Sonuçlar Testi gösterir.',
-  'page.hreflang.invalid': 'Bazı dil ek açıklamaları geçersiz kodlar kullanıyor: {values}',
+    'Okunabildiğini kontrol ettik. Arama sonucunuza yıldız ya da fiyat gibi ekler getirip getiremeyeceğini Google’ın Zengin Sonuçlar Testi gösterir.',
+  'page.hreflang.invalid': 'Bazı dil etiketleri (hreflang) geçersiz kodlar kullanıyor: {values}',
   'page.hreflang.invalid.summary':
-    'en, en-GB veya zh-Hans gibi dil kodlarını ya da x-default değerini kullanın. Birleşik Krallık’ın kodu UK değil, GB’dir.',
-  'page.hreflang.no-self': 'Dil ek açıklamaları bu sayfayı içermiyor',
+    'Arama motorları tanımadıkları kodları taşıyan dil etiketlerini yok sayar. Birleşik Krallık’ın kodu UK değil, GB’dir.',
+  'page.hreflang.no-self': 'Dil etiketleri (hreflang) bu sayfayı içermiyor',
   'page.hreflang.no-self.summary':
     'Her dil sürümü, diğerlerinin yanında kendisini de listelemelidir.',
   'page.hreflang.ok':
     'Sayfa {count, plural, one {# dil sürümünü} other {# dil sürümünü}} listeliyor',
   'page.hreflang.limit':
-    'Yalnızca bu sayfayı kontrol edebiliyoruz. Listelediği her sayfanın da bu sayfaya geri bağlantı vermesi gerekir; yoksa arama motorları ek açıklamaları yok sayar.',
-  'page.charset.missing': 'Sayfa karakter kodlamasını belirtmiyor',
+    'Yalnızca bu sayfayı kontrol edebiliyoruz. Listelediği her sayfa da bu sayfayı listelemeli; yoksa arama motorları etiketleri yok sayar.',
+  'page.charset.missing': 'Sayfa harflerinin nasıl kodlandığını belirtmiyor',
   'page.charset.missing.summary':
-    'Sunucu belirtmedikçe tarayıcılar yanlış tahmin edip karakterleri bozabilir. Head bölümünün başına <meta charset="utf-8"> ekleyin.',
-  'page.charset.legacy': 'Sayfa {value} karakter kodlamasını kullanıyor',
-  'page.charset.legacy.summary': 'Web için UTF-8 önerilir; tüm dilleri kapsar.',
-  'page.charset.ok': 'Sayfa UTF-8 kodlamasını belirtiyor',
-  'page.social.missing': 'Bağlantı önizlemeleri eksik olabilir: {tags} yok',
+    'Sunucunuz bunu belirtmiyorsa tarayıcılar yanlış tahmin edip ğ, ş, ü gibi harfleri tuhaf işaretler olarak gösterebilir.',
+  'page.check.charset':
+    'Sayfa kodunun başındaki <head> bölümünün ilk satırı olarak <meta charset="utf-8"> ekleyin.',
+  'page.charset.legacy': 'Sayfa harfleri için eski {value} kodlamasını kullanıyor',
+  'page.charset.legacy.summary': 'Web’in standardı UTF-8’dir: tüm dillerin harflerini kapsar.',
+  'page.charset.ok': 'Sayfa UTF-8 kullanıyor; harfleri doğru görünür',
+  'page.social.missing': 'Paylaşılan bağlantılar eksik görünebilir: {tags} yok',
   'page.social.missing.summary':
-    'Sosyal ağlar ve mesajlaşma uygulamaları bağlantı önizlemelerini Open Graph etiketleriyle oluşturur. Bunlar arama sıralamasını etkilemez.',
+    'WhatsApp, sosyal ağlar ve mesajlaşma uygulamaları bağlantı önizlemesini bu etiketlerden (Open Graph) oluşturur: bir başlık, kısa bir yazı ve bir görsel. Arama sonuçlarındaki sıranızı etkilemezler.',
   'page.social.ok': 'Sayfada bağlantı önizleme etiketleri var',
   'page.limit.fetched':
-    'Bu adres için sunucunun gönderdiği HTML’i inceledik. Sayfa yüklendikten sonra JavaScript’in eklediği içerik buna dahil değil.',
+    'Sunucunuzun bu adres için gönderdiği sayfa kodunu inceledik. Sayfa açıldıktan sonra bir programın (JavaScript) eklediği metinler buna dahil değil.',
   'page.limit.scope.fetched':
     'Yükleme hızı ve diğer sitelerden gelen bağlantılar da arama için önemlidir. Bunlar bu incelemenin kapsamında değil.',
 
-  'http.status': 'Sunucu sayfa yerine {status} durum koduyla yanıt verdi',
+  'http.status': 'Sunucu, sayfa yerine {status} koduyla yanıt verdi',
   'http.status.summary':
-    'Arama motorları, başarılı durum koduyla (200) yanıt veren sayfaları dizine ekler. Hata ve yönlendirme kodları bu adresi sonuçların dışında tutar.',
+    'Arama motorları yalnızca normal açılan sayfaları (200 kodu) gösterir. 404 “bulunamadı” gibi hata kodları ve yönlendirmeler bu adresi arama sonuçlarının dışında tutar.',
   'http.check.status':
-    'Adresi bir tarayıcıda açın ve bu kodu döndüren sunucu ya da barındırma ayarını kontrol edin.',
-  'http.https': 'Sayfa HTTPS olmadan sunuluyor',
+    'Adresi tarayıcınızda açın. Sayfa görünmüyorsa web sitenizin bu adresle ilgili ayarlarını kontrol edin ya da barındırma firmanıza sorun.',
+  'http.https': 'Sayfa güvenli bağlantıda (HTTPS) değil',
   'http.https.summary':
-    'Tarayıcılar HTTPS kullanmayan sayfaları “güvenli değil” diye işaretler; arama motorları da sayfanın güvenli sürümünü tercih eder.',
-  'http.check.https': 'Bir sertifika kurun ve her http:// adresini https:// sürümüne yönlendirin.',
+    'Tarayıcılar HTTPS kullanmayan sayfaların yanında “Güvenli değil” yazar; arama motorları da sayfanın güvenli sürümünü tercih eder.',
+  'http.check.https':
+    'Barındırma panelinizden bir SSL sertifikası etkinleştirin (çoğu zaman ücretsizdir) ve her http:// adresinin kendiliğinden https:// sürümünü açmasını sağlayın.',
   'http.x-robots-tag': 'Sunucu, arama motorlarına sayfayı sonuçlarda göstermemelerini söylüyor',
   'http.x-robots-tag.summary':
-    'X-Robots-Tag üst bilgisi robots meta etiketi gibi çalışır ama onu sunucu ekler; bu yüzden HTML’e bakarken gözden kaçması kolaydır.',
+    'Sunucunuz bu talimatı sayfayla birlikte gizli bir üst bilgide (X-Robots-Tag) gönderiyor; bu yüzden sayfa kodunda görünmez ve gözden kaçması kolaydır.',
   'http.check.x-robots-tag':
-    'Bu sayfanın aramada görünmesi gerekiyorsa sunucu ya da barındırma ayarlarındaki X-Robots-Tag üst bilgisinden noindex’i kaldırın.',
-  'http.robots-txt': 'robots.txt, arama motorlarının bu sayfaya erişmesini engelliyor',
+    'Bu sayfa aramada görünmeliyse sunucu, barındırma ya da CDN ayarlarınızdaki X-Robots-Tag ayarından noindex’i kaldırın ya da bu ayarları yöneten kişiden isteyin.',
+  'http.robots-txt': 'robots.txt dosyanız arama motorlarının bu sayfayı okumasını engelliyor',
   'http.robots-txt.summary':
-    'Googlebot, robots.txt’nin yasakladığı adresleri taramaz; bu yüzden bu sayfanın içeriğini okuyamaz.',
+    'robots.txt, arama motorlarına hangi sayfalara girebileceklerini söyleyen dosyadır. Google bu dosyanın engellediği sayfaları okumaz; bu yüzden bu sayfanın içeriğini göremez.',
   'http.check.robots-txt':
-    'Bu sayfanın aramada görünmesi gerekiyorsa robots.txt’deki kuralı kaldırın ya da daraltın.',
-  'http.robots-txt.unreadable': 'Sitenin robots.txt dosyasını okuyamadık',
+    'Bu sayfa aramada görünmeliyse kuralı robots.txt dosyasından silin ya da yalnızca gizlemek istediklerinizi engelleyecek şekilde değiştirin.',
+  'http.robots-txt.unreadable': 'Sitenizin robots.txt dosyasını açamadık',
   'http.robots-txt.unreadable.summary':
-    'robots.txt sunucu hatası verirse Google, dosyayı yeniden okuyabilene kadar sitenin tamamını taramayı durdurur. Dosyanın açıldığını kontrol edin.',
+    'robots.txt sunucu hatası verirse Google, dosyayı yeniden açabilene kadar sitenizin tamamını okumayı durdurur. Dosyanın açıldığını kontrol edin.',
   'http.redirects':
-    'Adres, sayfaya ulaşana kadar {count, plural, one {bir kez} other {# kez}} yönlendiriliyor',
+    'Adres, sayfa açılmadan önce ziyaretçiyi {count, plural, one {bir kez} other {# kez}} başka bir adrese gönderiyor',
   'http.redirects.summary':
-    'Her yönlendirme, ziyaretçiler ve arama motoru botları için fazladan bir istek demektir. Bağlantılarda doğrudan son adresi kullanın.',
-  'http.ok': 'Sunucu sayfayı engelsiz sunuyor',
+    'Her yönlendirme, sayfayı ziyaretçiler ve arama motorları için yavaşlatan fazladan bir adımdır. Bağlantılarda doğrudan son adresi kullanın.',
+  'http.ok': 'Sunucu sayfayı sorunsuz sunuyor',
   'http.ok.summary':
-    'HTTPS üzerinden başarıyla yanıt veriyor; ne robots.txt ne de sunucunun üst bilgileri arama motorlarını uzak tutuyor.',
+    'Sayfa güvenli bağlantıda (HTTPS) normal açılıyor; ne robots.txt dosyanız ne de sunucunuzun ayarları arama motorlarını uzak tutuyor.',
 
-  'analyst.do.status': 'Bu adresin sayfayı döndürmesini sağlayın',
+  'analyst.do.status': 'Bu adresin sayfayı açmasını sağlayın',
   'analyst.do.status.how':
-    'Sunucu {status} durum koduyla yanıt veriyor. Sayfa taşındıysa eski adresi 301 ile yenisine yönlendirin; yanlışlıkla kaldırıldıysa geri yükleyin; sunucu hata veriyorsa barındırma firmanızdan hata kayıtlarını incelemesini isteyin.',
-  'analyst.do.https': 'Siteyi HTTPS’e taşıyın',
+    'Bu adresi açtığımızda sunucu, sayfa yerine {status} koduyla yanıt verdi.\n1. Sayfa başka bir adrese taşındıysa, eski adresi açanları kalıcı yönlendirmeyle (301) yeni adrese gönderin.\n2. Sayfa yanlışlıkla silindiyse geri yükleyin.\n3. Sunucu hata veriyorsa barındırma (hosting) firmanızdan sorunu incelemesini isteyin.',
+  'analyst.do.https': 'Siteyi güvenli bağlantıya (HTTPS) geçirin',
   'analyst.do.https.how':
-    'Barındırma panelinizden bir sertifika etkinleştirin (çoğu firma ücretsiz Let’s Encrypt sertifikası sunar), her http:// adresini 301 ile https:// sürümüne yönlendirin, ardından standart bağlantıda ve site haritasında {url} adresini kullanın.',
-  'analyst.do.header-noindex': 'Sunucu üst bilgilerinden noindex’i kaldırın',
+    '1. Barındırma (hosting) panelinizden bir SSL sertifikası etkinleştirin. Çoğu firma bunu ücretsiz verir (Let’s Encrypt).\n2. Her http:// adresinin kendiliğinden https:// sürümünü açmasını sağlayın (301 yönlendirme).\n3. Site haritanızda ve sayfanın asıl adres etiketinde (canonical) güvenli adresi kullanın: {url}',
+  'analyst.do.header-noindex': 'Sunucunun sayfayı aramadan gizlemesini durdurun',
   'analyst.do.header-noindex.how':
-    'Sunucu {header} gönderiyor. Bu üst bilgideki noindex’i sunucu, barındırma ya da CDN ayarlarınızdan kaldırın; ardından sayfayı yeniden inceleyerek doğrulayın.',
-  'analyst.do.robots-txt': 'Arama motorlarının bu sayfayı taramasına izin verin',
+    'Sunucunuzun gönderdiği talimat şu: {header}.\n1. Bunu sunucu, barındırma ya da CDN ayarlarınızda bulun (CDN, Cloudflare gibi bir hizmettir) ya da bu ayarları yöneten kişiden isteyin.\n2. Talimattaki noindex kelimesini kaldırın.\n3. Kontrol etmek için sayfayı burada yeniden inceleyin.',
+  'analyst.do.robots-txt': 'Arama motorlarının bu sayfayı okumasına izin verin',
   'analyst.do.robots-txt.how':
-    'robots.txt dosyasında {path} adresini kapsayan {rule} kuralı var. Bu satırı silin ya da yalnızca gerçekten dışarıda tutmak istediğiniz adreslerle sınırlayın.',
-  'analyst.do.robots-txt-error': 'robots.txt dosyasının sorunsuz açılmasını sağlayın',
+    'robots.txt dosyanızdaki {rule} kuralı {path} adresini engelliyor.\n1. Sitenizin ana klasöründeki robots.txt dosyasını ya da sitenizin SEO ayarlarındaki karşılığını açın.\n2. Bu satırı silin ya da yalnızca gerçekten gizlemek istediğiniz sayfaları engelleyecek şekilde değiştirin.',
+  'analyst.do.robots-txt-error': 'robots.txt dosyanızın hatasız açılmasını sağlayın',
   'analyst.do.robots-txt-error.how':
-    '{url} adresini açın. Dosya 200 durum koduyla hızlıca açılmalı; hiç kurala ihtiyacınız yoksa 404 de olur, ama asla sunucu hatası vermemeli.',
+    '{url} adresini tarayıcınızda açın.\n1. Dosya hızlıca açılmalı ve kısa bir kural listesi göstermeli.\n2. Hiç kurala ihtiyacınız yoksa “bulunamadı” sayfası (404) da olur.\n3. Asla sunucu hatası vermemeli. Hata veriyorsa barındırma firmanızdan düzeltmesini isteyin.',
   'analyst.do.redirects': 'Bağlantılarda doğrudan son adresi kullanın',
   'analyst.do.redirects.how':
-    'Bağlantılarınızı, site haritanızı ve standart bağlantınızı {url} adresine yöneltin; eski adreslerin her biri oraya tek adımda yönlensin.',
-  'analyst.do.noindex': 'Arama motorlarının sayfayı dizine eklemesine izin verin',
-  'analyst.do.noindex.how': 'robots meta etiketini kaldırın ya da {snippet} olarak değiştirin.',
-  'analyst.do.nofollow': 'Sayfadaki bağlantıların izlenip izlenmeyeceğini kontrol edin',
+    '1. Menülerinizde, bağlantılarınızda, site haritanızda ve sayfanın asıl adres etiketinde (canonical) son adresi kullanın: {url}\n2. Her eski adres tek adımda, doğrudan oraya gitsin.',
+  'analyst.do.noindex': 'Arama motorlarının sayfayı göstermesine izin verin',
+  'analyst.do.noindex.how':
+    '1. Sayfa kodunun başındaki `<head>` bölümünde robots etiketini ya da sitenizin ayarlarındaki “arama motorlarından gizle” seçeneğini bulun.\n2. Etiketi {snippet} olarak değiştirin ya da seçeneği kapatın.',
+  'analyst.do.nofollow':
+    'Arama motorlarının bu sayfadaki bağlantıları izleyip izlemeyeceğine karar verin',
   'analyst.do.nofollow.how':
-    'Arama motorlarının bu sayfadaki bağlantıları izlemesi gerekiyorsa robots meta etiketinden nofollow’u kaldırın.',
-  'analyst.do.head': 'Önemli etiketleri head bölümüne geri taşıyın',
+    'Arama motorlarının bu sayfadaki bağlantıları izlemesini istiyorsanız sayfa kodunun başındaki `<head>` bölümündeki robots etiketinden nofollow’u kaldırın.',
+  'analyst.do.head': 'Önemli etiketleri sayfa kodunun başına geri taşıyın',
   'analyst.do.head.how':
-    'Gövdeye (body) ait bir öğe head bölümünün başında yer alıyor ve onu erkenden sonlandırıyor. Bu öğeyi title, meta ve link etiketlerinin ardından body içine taşıyın.',
+    '1. Aşağıdaki dayanakta adı geçen öğeyi bulun.\n2. Onu `<head>` bölümünden çıkarıp görünen sayfaya (`<body>`), title, meta ve link etiketlerinin altına taşıyın.',
   'analyst.do.title-missing': 'Sayfaya bir başlık verin',
   'analyst.do.title-missing.how':
-    'Bunu head bölümüne ekleyin, sonra kendi üslubunuza göre düzenleyin: {snippet}',
-  'analyst.do.title': 'Başlığı yeniden yazın',
+    '1. Bu satırı sayfa kodunun başındaki `<head>` bölümüne ekleyin ya da sitenizin ayarlarındaki “başlık” alanına yazın: {snippet}\n2. {suggested, select, yes {Kelimeleri kendi üslubunuza göre değiştirin.} other {… yerine sayfanın ne sunduğunu yazın; yaklaşık 60 karakteri geçmeyin.}}',
+  'analyst.do.title': 'Sayfa başlığını yeniden yazın',
   'analyst.do.title.how':
-    'Önce sayfanın ne sunduğunu, en sonda markanızı yazın; yaklaşık 60 karakteri geçmeyin. Örneğin: {snippet}',
-  'analyst.do.description': 'Bir meta açıklama yazın',
+    '1. Önce sayfanın ne sunduğunu yazın, markanızı en sona koyun.\n2. Yaklaşık 60 karakteri geçmeyin; yoksa arama sonuçlarında kesilir.{suggested, select, yes {\nÖrneğin: {snippet}} other {}}',
+  'analyst.do.description': 'Arama sonuçları için kısa bir tanıtım yazısı yazın',
   'analyst.do.description.how':
-    'Bunu head bölümüne ekleyin, sonra kendi üslubunuza göre düzenleyin: {snippet}',
-  'analyst.do.lang': 'Sayfanın dilini belirtin',
+    '1. Bu satırı sayfa kodunun başındaki `<head>` bölümüne ekleyin ya da sitenizin ayarlarındaki “açıklama” alanına yazın: {snippet}\n2. {suggested, select, yes {Kelimeleri kendi üslubunuza göre değiştirin.} other {… yerine, insanlara sayfanızın neden tıklanmaya değer olduğunu anlatan bir iki cümle yazın.}}',
+  'analyst.do.lang': 'Sayfanın dilini tarayıcılara bildirin',
   'analyst.do.lang.how':
-    'Sayfayı {snippet} ile başlatın; böylece ekran okuyucular metni doğru seslendirir, tarayıcılar da doğru çeviriyi önerir.',
-  'analyst.do.language-mismatch': 'Metnin gerçekten yazıldığı dili belirtin',
+    'Sayfa kodunun ilk etiketini {snippet} yapın. Pek çok site oluşturucuda bunun adı “site dili” ayarıdır.',
+  'analyst.do.language-mismatch': 'Metnin gerçek dilini tarayıcılara bildirin',
   'analyst.do.language-mismatch.how':
-    'Sayfa {declaredLanguage} olduğunu söylüyor, ancak metni {detectedLanguage} yazılmış. html etiketini {snippet} olarak değiştirin.',
+    'Sayfa {declaredLanguage} olduğunu söylüyor, ama metni {detectedLanguage}. Sayfa kodunun ilk etiketini {snippet} olarak değiştirin.',
   'analyst.do.viewport': 'Sayfayı telefon ekranlarına uydurun',
-  'analyst.do.viewport.how': 'head bölümüne {snippet} ekleyin ve yakınlaştırmayı engellemeyin.',
-  'analyst.do.canonical': 'Standart bağlantıyı düzeltin',
+  'analyst.do.viewport.how':
+    '1. Sayfa kodunun başındaki `<head>` bölümünde `<meta name="viewport"` ile başlayan satırı bulun. Yoksa şu satırı ekleyin: {snippet}\n2. O satırda user-scalable=no ya da 2’nin altında bir maximum-scale varsa, ziyaretçiler yakınlaştırabilsin diye o kısmı silin.',
+  'analyst.do.zoom': 'Ziyaretçilerin yakınlaştırmasına izin verin',
+  'analyst.do.canonical': 'Asıl adres etiketini (canonical) düzeltin',
   'analyst.do.canonical.how':
-    'head bölümünde, sonuçlarda görünmesini istediğiniz sayfanın tam adresini içeren tek bir standart bağlantı bırakın: {snippet}',
+    'Bir sayfa birden fazla adreste açılıyorsa bu etiket, arama motorlarına asıl adresin hangisi olduğunu söyler.\n1. Sayfa kodunun başındaki `<head>` bölümünde bu etiketten yalnızca bir tane bırakın.\n2. İçine, insanların arama sonuçlarında görmesini istediğiniz tam adresi yazın: {snippet}',
   'analyst.do.h1': 'Sayfaya tek bir ana başlık verin',
   'analyst.do.h1.how':
-    'Sayfanın üst kısmına, ne sunduğunuzu söyleyen tek bir h1 ekleyin; örneğin {snippet}.',
+    'Ana başlık, sayfanın en üstündeki büyük başlıktır; koddaki adı h1’dir.\nÜst kısma, sayfanın ne sunduğunu söyleyen bir tane ekleyin; örneğin {snippet}.',
   'analyst.do.generic-heading': 'Ana başlık sayfanın ne sunduğunu söylesin',
   'analyst.do.generic-heading.how':
-    '“{heading}” herhangi bir sitede olabilir. Bunun yerine konuyu yazın; örneğin {snippet}.',
-  'analyst.do.heading-order': 'Başlık düzeylerini düzeltin',
+    '“{heading}” herhangi bir web sitesinin başlığı olabilir. Bunun yerine bu sayfanın konusunu yazın; örneğin {snippet}.',
+  'analyst.do.heading-order': 'Başlıkları sıraya koyun',
   'analyst.do.heading-order.how':
-    'Ana bölümler için h2, onların içinde h3 kullanın; düzey atlamayın.',
+    'Başlıklar bir içindekiler listesi gibi çalışır: önce ana başlık (h1), sonra bölüm başlıkları (h2), sonra bir bölümün içindeki alt başlıklar (h3).\nHer bölüme bir h2, bir bölümün her parçasına bir h3 verin; arada düzey atlamayın.',
   'analyst.do.heading-empty': 'Boş başlıkları doldurun ya da kaldırın',
   'analyst.do.heading-empty.how':
-    'Her başlığa görünür bir metin verin; yalnızca boşluk için kullanılıyorsa kaldırın.',
-  'analyst.do.alt': 'Anlam taşıyan görselleri tanımlayın',
+    'Her boş başlığa birkaç kelime yazın; yalnızca boşluk bırakmak için konduysa silin.',
+  'analyst.do.alt': 'Önemli görselleri tarif edin',
   'analyst.do.alt.how':
-    '{count, plural, one {Bu görsele alt metin ekleyin} other {Bu # görsele alt metin ekleyin}}: her birinin ne gösterdiğini birkaç kelimeyle anlatın. Süs amaçlı görsellerde alt değerini boş bırakın. {examples} ile başlayın.',
+    '{count} görselin açıklamaya (alt metne) ihtiyacı var.\n1. Her görsel için ne gösterdiğini birkaç kelimeyle yazın; örneğin “kırmızı koşu ayakkabısı, yandan görünüm”.\n2. Görsel yalnızca süs içinse açıklamasını boş bırakın.\n{examples} ile başlayın.',
   'analyst.do.link-names': 'Her bağlantıya bir ad verin',
   'analyst.do.link-names.how':
-    '{count, plural, one {Bu bağlantıya} other {Bu # bağlantıya}} görünür bir metin, simge bağlantılarına da aria-label verin. {examples} ile başlayın.',
+    '{count} bağlantının bir ada ihtiyacı var.\n1. Her bağlantıya görünür birkaç kelime yazın; örneğin “Fiyatlarımızı görün”.\n2. Bağlantı yalnızca bir simgeyse ona ekran okuyucular için gizli bir ad verin; örneğin `aria-label="Instagram"`.\n{examples} ile başlayın.',
   'analyst.do.crawlable': 'Bağlantılarda gerçek adresler kullanın',
   'analyst.do.crawlable.how':
-    'javascript: bağlantılarını, açtıkları sayfanın normal adresini (href) içeren bağlantılarla değiştirin; böylece arama motorları onları izleyebilir.',
+    'Bu bağlantılar bir adres göstermek yerine küçük bir program çalıştırıyor (javascript:).\nHer birini, açtığı sayfanın adresini taşıyan normal bir bağlantıya çevirin; örneğin `href="/iletisim"`.',
   'analyst.do.structured-data': 'Yapılandırılmış veriyi düzeltin',
   'analyst.do.structured-data.how':
-    'Her JSON-LD bloğunu Google’ın Zengin Sonuçlar Testi’ne yapıştırın, gösterdiği hataları düzeltin ve yeniden test edin.',
-  'analyst.do.hreflang': 'Dil işaretlerini düzeltin',
+    '1. Google’ın Zengin Sonuçlar Testi’ni açın: search.google.com/test/rich-results\n2. Sayfanın adresini girin ve listelenen hataları düzeltin.\n3. Hata kalmayana kadar yeniden test edin.',
+  'analyst.do.hreflang': 'Sayfanızın dil sürümlerini birbirine bağlayın',
   'analyst.do.hreflang.how':
-    'en, en-GB ya da tr gibi kodlar kullanın, bu sayfayı kendi alternatifleri arasında listeleyin ve listelenen her sayfanın geri bağlantı vermesini sağlayın.',
-  'analyst.do.charset': 'UTF-8 kodlamasını belirtin',
-  'analyst.do.charset.how': 'head bölümünün en başına {snippet} ekleyin.',
+    'Dil etiketleri (hreflang), arama motorlarına her dili konuşan kişilere sayfanızın hangi sürümünü göstereceklerini söyler.\n1. Standart kodlar kullanın: Türkçe için tr, İngilizce için en, İngiltere İngilizcesi için en-GB.\n2. Her sürümün `<head>` bölümünde, sayfanın kendisi dahil tüm sürümleri listeleyin.\n3. Aynı listeyi listedeki her sayfaya koyun; sürümler birbirini karşılıklı göstersin.',
+  'analyst.do.charset': 'Harflerin doğru görünmesini sağlayın (UTF-8)',
+  'analyst.do.charset.how':
+    'Sayfa kodunun başındaki `<head>` bölümünün ilk satırı bu olsun: {snippet}',
   'analyst.do.social': 'Bağlantı önizleme etiketlerini ekleyin',
   'analyst.do.social.how':
-    'Paylaşılan bağlantılarda başlık, metin ve görsel görünsün diye bunları head bölümüne ekleyin: {snippet}',
+    'Bu satırları sayfa kodunun başındaki `<head>` bölümüne ekleyin, sonra içlerine kendi başlığınızı, yazınızı ve görsel adresinizi yazın: {snippet}',
   'analyst.do.thin': 'Sunduklarınızı daha ayrıntılı anlatın',
   'analyst.do.thin.how':
-    'Sayfada {words} kelime var. Kendi sözlerinizle ne sunduğunuzu, kimin için olduğunu, nerede olduğunu ve bir sonraki adımın ne olduğunu anlatın.',
+    'Kendi sözlerinizle şunları ekleyin:\n1. Ne sunduğunuz.\n2. Kimin için olduğu.\n3. Önemliyse nerede olduğunuz.\n4. Ziyaretçinin bir sonraki adımı: örneğin aramak, randevu almak ya da satın almak.',
   'analyst.why.language-mismatch':
-    'Ekran okuyucular metni belirtilen dile göre seslendirir; tarayıcılar da çeviri önerirken bu dili kullanır.',
+    'Ekran okuyucular metni sayfanın bildirdiği dilde sesli okur; tarayıcılar da çeviri önerirken bu dili kullanır.',
   'analyst.why.generic-heading':
-    'Ana başlık ziyaretçilere ve arama motorlarına sayfanın ne hakkında olduğunu söyler; bir selamlama hiçbir şey söylemez.',
+    'Ana başlık, ziyaretçilere ve arama motorlarına sayfanın konusunu söyler. “Hoş geldiniz” gibi bir selamlama hiçbir şey söylemez.',
   'analyst.why.generic-title':
-    '“{title}” herhangi bir sayfanın başlığı olabilir; oysa başlık, arama yapanların ilk okuduğu şeydir.',
+    '“{title}” herhangi bir sayfanın başlığı olabilir; oysa başlık, insanların arama sonuçlarında ilk okuduğu şeydir.',
   'analyst.why.thin':
-    'Arama motorları ve ziyaretçiler bir sayfayı kelimelerinden anlar. Çok az metin, onlara dayanacak çok az şey bırakır.',
+    'Arama motorları ve ziyaretçiler bir sayfayı kelimelerinden anlar. Metin çok azsa ne sunduğunuzu anlayamazlar.',
   'analyst.evidence.declared': 'Belirtilen dil',
   'analyst.evidence.detected': 'Metnin dili',
   'analyst.evidence.words': 'Kelime sayısı',
   'analyst.note.topic-title':
-    'Sayfa en çok “{topic}” hakkında konuşuyor, ama başlık bundan bahsetmiyor.',
-  'analyst.note.topic-h1':
-    'Ana başlık, sayfanın asıl konusu olan “{topic}” ifadesine yer vermiyor.',
-  'analyst.note.topic-description': 'Açıklama “{topic}” ifadesine yer vermiyor.',
+    'Sayfa en çok “{topic}” konusunu anlatıyor, ama başlığında bu geçmiyor. Eklemeyi düşünün.',
+  'analyst.note.topic-h1': 'Ana başlıkta, sayfanın asıl konusu olan “{topic}” geçmiyor.',
+  'analyst.note.topic-description': 'Arama sonuçlarındaki tanıtım yazısında “{topic}” geçmiyor.',
   'analyst.note.brand':
-    'Başlıkta markanız (“{brand}”) yok. Sona eklemek, insanların sizi sonuçlarda tanımasına yardımcı olur.',
+    'Başlıkta markanız (“{brand}”) yok. Sona eklerseniz insanlar sizi arama sonuçlarında tanır.',
   'analyst.note.thin':
-    'Metin oldukça kısa ({words} kelime). İnsanların aradığı soruları yanıtladığından emin olun.',
+    'Metin oldukça kısa ({words} kelime). Müşterilerinizin sorduğu soruları yanıtladığından emin olun.',
   'analyst.note.long-sentences':
     'Cümleler ortalama {average} kelime. Kısa cümleler, özellikle telefonda daha kolay okunur.',
   'analyst.note.same-title-description':
-    'Başlık ve açıklama aynı şeyi söylüyor; açıklama bunun yerine ayrıntı ekleyebilir.',
+    'Başlık ve tanıtım yazısı aynı şeyi söylüyor. Tanıtım yazısında ayrıntı verin: fiyat, yer ya da sizi farklı kılan şey gibi.',
   'analyst.note.description-short':
-    'Açıklama kısa ({count} karakter); tıklamaya teşvik eden bir cümleye daha yer var.',
+    'Tanıtım yazısı kısa ({count} karakter). İnsanları tıklamaya isteklendiren bir cümleye daha yer var.',
   'analyst.note.headings-few':
-    'Sayfada bölüm başlığı yok. Başlıklar, ziyaretçilerin sayfayı göz gezdirerek okumasına, arama motorlarının da yapısını anlamasına yardım eder.',
+    'Sayfada bölüm başlığı yok. Başlıklar ziyaretçilerin sayfaya göz gezdirmesini sağlar, arama motorlarına da sayfanın nasıl düzenlendiğini gösterir.',
   'analyst.note.internal-links':
     'Sayfa, sitenizdeki başka hiçbir sayfaya bağlantı vermiyor. İlgili sayfalara verilen bağlantılar, ziyaretçilerin ve arama motorlarının onları bulmasını sağlar.',
   'analyst.note.contact':
-    'Sayfada iletişim bilgileri var. LocalBusiness ya da Organization türündeki yapılandırılmış veri, işletmenizi arama motorlarına tanıtabilir.',
+    'Sayfada iletişim bilgileri var. LocalBusiness ya da Organization türünde yapılandırılmış veri, işletmenizi arama motorlarına tanıtabilir: adınızı, adresinizi, telefonunuzu ve çalışma saatlerinizi.',
   'analyst.note.prices':
-    'Sayfada fiyatlar geçiyor. Product ya da Offer türündeki yapılandırılmış veri, bunları arama motorlarına anlatabilir.',
+    'Sayfada fiyatlar geçiyor. Product ya da Offer türünde yapılandırılmış veri bunları arama motorlarına tanıtabilir; fiyatlar böylece arama sonuçlarında da görünebilir.',
   'analyst.note.slow':
-    'Sunucunun HTML’i göndermesi {seconds} saniye sürdü. Bir saniyenin epey altını hedefleyin; önbellek ya da daha hızlı barındırma işe yarar.',
+    'Sunucunun sayfayı göndermesi {seconds} saniye sürdü. Bir saniyenin epey altını hedefleyin; barındırma firmanıza önbellekleme (cache) ya da daha hızlı barındırma sorun.',
   'analyst.note.compression':
-    'HTML ({kilobytes} KB) sıkıştırılmadan gönderiliyor. Sunucuda gzip ya da Brotli’yi açmak onu küçültür ve hızlandırır.',
+    'Sayfanın kodu ({kilobytes} KB) sıkıştırılmadan gönderiliyor. Sunucuda sıkıştırmayı (gzip ya da Brotli) açmak onu küçültür ve hızlandırır; barındırma firmanız bunu yapabilir.',
   'analyst.note.heavy':
-    'Yalnızca HTML {kilobytes} KB tutuyor. Büyük sayfalar telefonda yavaş açılır; dışarı taşıyabileceğiniz satır içi veri ya da betikleri arayın.',
+    'Yalnızca sayfanın kodu {kilobytes} KB tutuyor; büyük sayfalar telefonda yavaş açılır. Sayfanın içine yazılmış, ayrı dosyalara taşınabilecek veri ya da betikleri arayın.',
   'analyst.note.hsts':
-    'HTTPS çalışıyor, ama sunucu HSTS göndermiyor; HSTS, tarayıcılara her zaman güvenli sürümü kullanmalarını söyler.',
+    'Güvenli bağlantı (HTTPS) çalışıyor, ama sunucu tarayıcılara onu her zaman kullanmalarını söylemiyor. Barındırma firmanız bu ayarı (HSTS) açabilir.',
   'analyst.note.sitemap':
-    'robots.txt dosyasında site haritası yok. Site haritanızın adresini içeren bir “Sitemap:” satırı, arama motorlarının her sayfayı bulmasına yardım eder.',
+    'robots.txt dosyanız site haritanızın (tüm sayfalarınızın listesi) nerede olduğunu söylemiyor. Arama motorları her sayfayı bulsun diye kendi adresinizle “Sitemap: https://ornek.com/sitemap.xml” gibi bir satır ekleyin.',
   'analyst.caveat.scope':
-    'Bu analiz yalnızca bu sayfayı okur. Sıralamaları, rakipleri, başka sitelerden gelen bağlantıları ya da sayfanın telefonda ne kadar hızlı açıldığını göremez.',
+    'Bu analiz yalnızca bu sayfayı okur. Sıralamanızı, rakiplerinizi, başka sitelerden gelen bağlantıları ya da sayfanın telefonda ne kadar hızlı açıldığını göremez.',
   'analyst.caveat.pasted':
-    'HTML doğrudan verildiği için sunucunun yanıtı ve robots.txt kontrol edilmedi.',
+    'Sayfanın kodunu yapıştırdığınız için sunucunuzun nasıl yanıt verdiğini ve robots.txt dosyanızı kontrol edemedik.',
   'analyst.caveat.little-text':
-    'HTML çok az metin içeriyor. İçerik JavaScript ile geliyorsa arama motorları ziyaretçilerden daha azını görebilir.',
+    'Sayfanın kodunda çok az metin var. Metin sonradan bir programla (JavaScript) ekleniyorsa arama motorları ziyaretçilerinizden daha azını görebilir.',
   'analyst.caveat.no-language':
-    'Sayfanın dili metninden anlaşılamadığı için kelimelere dayanan kontroller atlandı.',
+    'Sayfanın dilini metninden anlayamadığımız için kelimelere dayanan kontrolleri atladık.',
   'analyst.caveat.ideas':
-    'Başlık ve açıklama önerileri sayfanın kendi kelimelerinden kurulur; size benzesin diye düzenleyin.',
+    'Başlık ve tanıtım yazısı önerileri sayfanın kendi kelimelerinden oluşturuldu. Size benzesin diye düzenleyin.',
   'analyst.summary.strong':
-    'Sayfa iyi durumda: onu aramanın dışında tutan bir şey bulunmadı ve temel öğeleri yerinde.',
+    'Sayfa iyi durumda: onu aramadan uzak tutan bir şey bulmadık ve temel öğeler yerinde.',
   'analyst.summary.fair':
     'Sayfa bulunabiliyor, ama {count, plural, one {# sorun} other {# sorun}} onu geride tutuyor.',
   'analyst.summary.weak':
-    '{count, plural, one {# ciddi sorun} other {# ciddi sorun}} bu sayfanın bulunmasını ya da kullanılmasını engelleyebilir.',
+    '{count, plural, one {# ciddi sorun} other {# ciddi sorun}} insanların bu sayfayı bulmasını ya da kullanmasını engelleyebilir.',
   'analyst.summary.blocked':
-    'Şu hâliyle arama motorlarına bu sayfayı göstermemeleri söyleniyor ya da sayfaya ulaşamıyorlar.',
+    'Şu anda arama motorlarına bu sayfayı göstermemeleri söyleniyor ya da sayfaya ulaşamıyorlar.',
   'analyst.summary.topic': 'Metni ağırlıklı olarak “{topic}” hakkında.',
   'analyst.summary.start': 'İlk iş: {action}.',
   'analyst.summary.done':
-    'Acil bir şey kalmadı: metni güncel tutun ve değişikliklerden sonra sayfayı yeniden inceleyin.',
+    'Acil bir şey kalmadı. Metni güncel tutun ve değiştirdikten sonra sayfayı yeniden inceleyin.',
 
   'mentions.kind.citation': 'Bağlantıyla kaynak gösterildi',
   'mentions.kind.mention': 'Bağlantısız olarak adı geçti',

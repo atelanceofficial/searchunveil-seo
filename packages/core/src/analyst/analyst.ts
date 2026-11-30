@@ -244,6 +244,9 @@ function act(
 
 const snippet = (value: string) => code(value);
 
+/** Whether a snippet holds one of our ideas, or only a gap (…) for the reader to fill in. */
+const suggested = (ideas: readonly string[]) => (ideas.length > 0 ? 'yes' : 'no');
+
 /** The first examples a finding's table lists, such as image addresses. */
 function examples(finding: Finding, count = 3): string[] {
   return (finding.table?.rows ?? [])
@@ -369,6 +372,7 @@ const FROM_FINDINGS: Readonly<Record<string, Build>> = {
       message(missing ? 'analyst.do.title-missing' : 'analyst.do.title'),
       message(missing ? 'analyst.do.title-missing.how' : 'analyst.do.title.how', {
         snippet: snippet(titleSnippet(c)),
+        suggested: suggested(c.titleIdeas),
       }),
       missing ? 'high' : 'medium',
       'low',
@@ -382,7 +386,10 @@ const FROM_FINDINGS: Readonly<Record<string, Build>> = {
           'description',
           f,
           message('analyst.do.description'),
-          message('analyst.do.description.how', { snippet: snippet(descriptionSnippet(c)) }),
+          message('analyst.do.description.how', {
+            snippet: snippet(descriptionSnippet(c)),
+            suggested: suggested(c.descriptionIdeas),
+          }),
           'medium',
           'low',
         ),
@@ -401,7 +408,9 @@ const FROM_FINDINGS: Readonly<Record<string, Build>> = {
     act(
       'viewport',
       f,
-      message('analyst.do.viewport'),
+      message(
+        f.title.key === 'page.viewport.zoom-blocked' ? 'analyst.do.zoom' : 'analyst.do.viewport',
+      ),
       message('analyst.do.viewport.how', {
         snippet: snippet('<meta name="viewport" content="width=device-width, initial-scale=1">'),
       }),
@@ -585,7 +594,10 @@ function analystActions(
         'title',
         null,
         message('analyst.do.title'),
-        message('analyst.do.title.how', { snippet: snippet(titleSnippet(context)) }),
+        message('analyst.do.title.how', {
+          snippet: snippet(titleSnippet(context)),
+          suggested: suggested(context.titleIdeas),
+        }),
         'high',
         'low',
         message('analyst.why.generic-title', { title: text(title) }),
@@ -600,7 +612,7 @@ function analystActions(
         'thin',
         null,
         message('analyst.do.thin'),
-        message('analyst.do.thin.how', { words: facts.words }),
+        message('analyst.do.thin.how'),
         'medium',
         'medium',
         message('analyst.why.thin'),

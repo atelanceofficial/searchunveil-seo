@@ -590,6 +590,7 @@ function viewportRules(page: PageSnapshot): Finding[] {
         title: message('page.viewport.zoom-blocked'),
         summary: message('page.viewport.zoom-blocked.summary'),
         evidence: [textEvidence(message('evidence.viewport'), page.viewport)],
+        nextChecks: [message('page.check.zoom')],
         references: [REFERENCES.wcagResize],
       }),
     ];
@@ -786,6 +787,7 @@ function imageRules(page: PageSnapshot): Finding[] {
       status: 'attention',
       title: message('page.images.missing-alt', { count: missing.length }),
       summary: message('page.images.missing-alt.summary'),
+      nextChecks: [message('page.check.alt')],
       table: {
         columns: [{ label: message('table.image'), numeric: false }],
         rows: missing.slice(0, PAGE_THRESHOLDS.listSize).map((image) => [code(image.src)]),
@@ -805,6 +807,7 @@ function linkRules(page: PageSnapshot): Finding[] {
         status: 'attention',
         title: message('page.links.unnamed', { count: unnamed.length }),
         summary: message('page.links.unnamed.summary'),
+        nextChecks: [message('page.check.link-names')],
         table: {
           columns: [{ label: message('table.link'), numeric: false }],
           rows: unnamed.slice(0, PAGE_THRESHOLDS.listSize).map((link) => [code(link.href)]),
@@ -821,6 +824,7 @@ function linkRules(page: PageSnapshot): Finding[] {
         status: 'review',
         title: message('page.links.javascript', { count: scripted.length }),
         summary: message('page.links.javascript.summary'),
+        nextChecks: [message('page.check.links-javascript')],
         table: {
           columns: [{ label: message('table.link'), numeric: false }],
           rows: scripted.slice(0, PAGE_THRESHOLDS.listSize).map((link) => [code(link.href)]),
@@ -936,6 +940,7 @@ function charsetRules(page: PageSnapshot): Finding[] {
         status: 'review',
         title: message('page.charset.missing'),
         summary: message('page.charset.missing.summary'),
+        nextChecks: [message('page.check.charset')],
       }),
     ];
   }

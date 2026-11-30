@@ -96,7 +96,7 @@ describe('the command line', () => {
     expect(output()).toContain('## Sayfa incelemesi: Koşu');
     expect(output()).toContain('### Uzman analizi');
     expect(output()).toContain('<https://ornekspor.com/kosu>');
-    expect(output()).toMatch(/Head bölümünü sonlandıran: <div>/);
+    expect(output()).toMatch(/Yanlış yerdeki öğe: <div>/);
     expect(output()).not.toMatch(/[\u2068\u2069]/);
   });
 

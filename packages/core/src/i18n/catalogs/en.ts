@@ -38,17 +38,17 @@ const messages = {
   'evidence.last-day': 'Last day',
   'evidence.impressions-on': 'Impressions on {day}',
   'evidence.typical-impressions': 'Typical day',
-  'evidence.head-breaker': 'Ended the head',
-  'evidence.title': 'Title',
-  'evidence.description': 'Description',
-  'evidence.viewport': 'Viewport',
-  'evidence.canonical': 'Canonical link',
+  'evidence.head-breaker': 'Out-of-place element',
+  'evidence.title': 'Page title',
+  'evidence.description': 'Description for search results',
+  'evidence.viewport': 'Phone setting (viewport)',
+  'evidence.canonical': 'Main-address tag (canonical)',
   'evidence.heading': 'Heading',
   'evidence.heading-level': 'h{level}',
-  'evidence.status': 'Status',
+  'evidence.status': 'Server’s answer code',
   'evidence.final-address': 'Final address',
   'evidence.redirect': 'Redirects',
-  'evidence.header': 'Header',
+  'evidence.header': 'Server instruction',
   'evidence.robots-rule': 'robots.txt rule',
   'evidence.response-time': 'Response time (seconds)',
   'table.query': 'Query',
@@ -214,337 +214,356 @@ const messages = {
 
   // Page review
   'page.limit.source':
-    'We reviewed the HTML you provided. Content that JavaScript adds after the page loads isn’t included.',
+    'We reviewed the page code you gave us. Text that a program (JavaScript) adds after the page opens isn’t included.',
   'page.limit.scope':
-    'HTTP headers, robots.txt, speed and links from other sites also matter for search. They aren’t part of this review.',
+    'Your server’s settings, your robots.txt file, speed and links from other sites also matter for search. They aren’t part of this review.',
   'page.limit.width':
-    'Search results measure width in pixels, not characters, so this is an estimate.',
-  'page.head.ok': 'Important tags are all inside the head',
+    'Search results measure length in pixels, not characters, so this is an estimate.',
+  'page.head.ok': 'The important tags are all in place, at the top of the page’s code',
   'page.head.broken':
-    '{count, plural, one {# important tag ended up} other {# important tags ended up}} outside the head',
+    '{count, plural, one {# important tag is} other {# important tags are}} in the wrong part of the page’s code',
   'page.head.broken.summary':
-    'Something that doesn’t belong in the head appeared before {count, plural, one {this tag} other {these tags}}, so the browser ended the head early. Search engines ignore these tags outside the head.',
+    'The top of the page’s code, the <head> section, holds the tags meant for search engines. Something that belongs to the visible page appears there before {count, plural, one {this tag} other {these tags}}, so browsers end the <head> early, and search engines ignore {count, plural, one {it} other {them}}.',
   'page.head.noscript':
-    '{count, plural, one {# tag after a noscript block may be ignored} other {# tags after a noscript block may be ignored}}',
+    '{count, plural, one {# tag may be ignored} other {# tags may be ignored}} because of a noscript block',
   'page.head.noscript.summary':
-    'An image or similar element inside noscript in the head ends the head for tools that don’t run JavaScript. Browsers that run JavaScript aren’t affected.',
-  'page.check.head': 'Move the unexpected element below the head, or move these tags above it.',
+    'A noscript block (content for browsers that don’t run programs) holds an image or similar element in the <head> section. Tools that don’t run JavaScript stop reading the <head> there. Ordinary browsers aren’t affected.',
+  'page.check.head':
+    'Move the out-of-place element down into the visible page (the <body>), or move these tags above it.',
   'page.check.noscript':
-    'Move the noscript block to the end of the head, after the important tags.',
+    'Move the noscript block to the end of the <head> section, after the important tags.',
   'page.robots.noindex': 'The page asks search engines not to show it in results',
   'page.robots.noindex.summary':
-    'Pages marked noindex don’t appear in search results. That’s right for private or duplicate pages, and a costly mistake anywhere else.',
+    'Pages with a noindex tag never appear in search results. That’s right for private or duplicate pages, and a costly mistake anywhere else.',
   'page.check.robots':
-    'If this page should appear in search, remove noindex from its robots meta tag.',
+    'If this page should appear in search, remove noindex from the robots tag in its <head> section, or turn off “hide from search engines” in your site’s settings.',
   'page.robots.nofollow': 'The page asks search engines not to follow its links',
   'page.robots.nofollow.summary':
-    'Search engines won’t use the links on this page to discover other pages.',
+    'Search engines won’t use the links on this page to find your other pages.',
   'page.robots.limited': 'The page limits how search engines may show it',
   'page.robots.limited.summary':
-    'Rules such as nosnippet or max-snippet change how the page appears in results.',
-  'page.robots.indexable': 'Nothing in the HTML blocks indexing',
+    'Rules such as nosnippet or max-snippet change how much of the page appears in search results.',
+  'page.robots.indexable': 'Nothing in the page’s code hides it from search',
   'page.robots.indexable.summary':
-    'We found no noindex rule in the page. Rules can also come from HTTP headers or robots.txt, which the HTML doesn’t show.',
+    'We found no noindex tag. Such an instruction can also come from your server’s settings or your robots.txt file, which the page’s code doesn’t show.',
   'page.title.why':
-    'Search engines usually show the title as the link to your page, and browsers show it in tabs and bookmarks.',
+    'The title is the blue link people click in search results, and the page’s name on the browser tab.',
   'page.check.title':
-    'Write a short, unique title that says what the page offers, with the most important words first.',
+    'Write a short title that says what the page offers, with the most important words first. Give every page its own title.',
   'page.title.missing': 'The page has no title',
   'page.title.empty': 'The page’s title is empty',
   'page.title.multiple': 'The page has {count} titles',
   'page.title.multiple.summary':
-    'Browsers use the first one, and search engines may use either. Keep exactly one.',
+    'Browsers use the first one, and search engines may pick either. Keep exactly one.',
   'page.title.short': 'The title is very short',
-  'page.title.short.summary': 'A title like “Home” rarely tells searchers what the page offers.',
-  'page.title.long': 'The title may be shortened in search results',
+  'page.title.short.summary': 'A title such as “Home” doesn’t tell people what the page offers.',
+  'page.title.long': 'The title may be cut off in search results',
   'page.title.long.summary':
-    'Its length is about {length} characters. Around {fit} usually fit before search results cut it.',
+    'It is about {length} characters long. Search results usually show about {fit} before cutting it off.',
   'page.title.ok': 'The title is present and a sensible length',
   'page.description.why':
-    'A meta description is optional, and Google often writes its own snippet. A good one can still help people choose your result.',
+    'This is the short text under the blue link in search results. It’s optional, and Google often writes its own, but a good one helps people choose your page.',
   'page.check.description':
-    'Write one or two sentences that summarize the page for someone deciding whether to click.',
-  'page.description.missing': 'The page has no meta description',
-  'page.description.empty': 'The meta description is empty',
-  'page.description.multiple': 'The page has {count} meta descriptions',
+    'Write one or two sentences that tell someone in search results why your page is worth a click.',
+  'page.description.missing': 'The page has no description for search results (meta description)',
+  'page.description.empty': 'The description for search results is empty',
+  'page.description.multiple': 'The page has {count} descriptions for search results',
   'page.description.multiple.summary': 'Keep exactly one, so it’s clear which one to use.',
-  'page.description.long': 'The description may be shortened in search results',
+  'page.description.long': 'The description may be cut off in search results',
   'page.description.long.summary':
-    'Its length is about {length} characters. Around {fit} usually fit in a snippet.',
-  'page.description.ok': 'The page has a meta description',
-  'page.lang.missing': 'The page doesn’t declare its language',
+    'It is about {length} characters long. About {fit} usually fit under the link.',
+  'page.description.ok': 'The page has a description for search results',
+  'page.lang.missing': 'The page doesn’t say what language it is in',
   'page.lang.invalid': 'The language code {value} isn’t valid',
   'page.lang.why':
-    'Screen readers use the language to pronounce text correctly, and browsers use it to offer translation.',
-  'page.check.lang': 'Add a lang attribute to the html element, such as lang="en" or lang="tr".',
+    'Screen readers use it to read the text aloud with the right pronunciation, and browsers use it to offer a translation.',
+  'page.check.lang':
+    'Add the language to the first tag of the page’s code: <html lang="en"> for English or <html lang="tr"> for Turkish, for example.',
   'page.lang.ok': 'The page declares its language: {value}',
   'page.viewport.missing': 'The page isn’t set up for phones',
   'page.viewport.why':
-    'Without a viewport meta tag, phones show the page zoomed out, like a desktop page. Google mainly uses the mobile version of pages for indexing.',
+    'Without the phone setting (the viewport tag), phones show the page zoomed out, like a tiny desktop page. Google mostly looks at the phone version of pages.',
   'page.check.viewport':
-    'Add <meta name="viewport" content="width=device-width, initial-scale=1"> to the head.',
-  'page.viewport.zoom-blocked': 'The page stops visitors from zooming',
+    'Add this line to the <head> section at the top of the page’s code: <meta name="viewport" content="width=device-width, initial-scale=1">',
+  'page.viewport.zoom-blocked': 'The page stops visitors from zooming in',
   'page.viewport.zoom-blocked.summary':
-    'Blocking zoom makes text hard to read for people with low vision. Remove user-scalable=no and any maximum-scale below 2.',
+    'People with low vision zoom in to read, and this page stops them.',
+  'page.check.zoom':
+    'In the phone setting (the viewport tag), remove user-scalable=no and any maximum-scale below 2.',
   'page.viewport.ok': 'The page is set up for phones',
-  'page.canonical.missing': 'The page has no canonical link',
+  'page.canonical.missing': 'The page has no main-address tag (canonical)',
   'page.canonical.missing.summary':
-    'That’s fine for most pages. If the same content is available at several addresses, a canonical link tells search engines which one you prefer.',
-  'page.canonical.multiple': 'The page has {count} canonical links that disagree',
+    'That’s fine for most pages. If the same page opens at several addresses, this tag tells search engines which one is the real one.',
+  'page.canonical.multiple': 'The page has {count} main-address tags (canonical) that disagree',
   'page.canonical.multiple.summary':
-    'When canonical links point to different pages, search engines may ignore all of them.',
-  'page.canonical.invalid': 'The canonical link {href} isn’t a valid address',
-  'page.canonical.relative': 'The canonical link uses a relative address',
+    'When these tags point to different addresses, search engines may ignore all of them.',
+  'page.canonical.invalid':
+    'The main-address tag (canonical) holds {href}, which isn’t a valid address',
+  'page.canonical.relative': 'The main-address tag (canonical) holds a partial address',
   'page.canonical.relative.summary':
-    'It works, but a full address starting with https:// avoids mistakes, and Google recommends one.',
-  'page.canonical.other-site': 'The canonical link points to another website: {host}',
+    'A partial address works, but a full one starting with https:// avoids mistakes, and Google recommends it.',
+  'page.canonical.other-site': 'The main-address tag (canonical) points to another website: {host}',
   'page.canonical.other-site.summary':
-    'Search engines may show that site’s page instead of this one. That’s only intended if this page is a copy.',
-  'page.canonical.other-page': 'The canonical link points to a different page',
+    'Search engines may show that site’s page instead of yours. That’s only right if this page is a copy of it.',
+  'page.canonical.other-page': 'The main-address tag (canonical) points to a different page',
   'page.canonical.other-page.summary':
-    'Search engines may treat this page as a duplicate and show the other page instead.',
-  'page.canonical.self': 'The canonical link points to this page',
-  'page.canonical.present': 'The page has one canonical link',
+    'Search engines may treat this page as a copy and show the other page instead.',
+  'page.canonical.self': 'The main-address tag (canonical) points to this page',
+  'page.canonical.present': 'The page has one main-address tag (canonical)',
   'page.h1.missing': 'The page has no main heading (h1)',
   'page.h1.why':
-    'A main heading tells visitors, including people using screen readers, what the page is about.',
+    'The main heading tells every visitor, including people using screen readers, what the page is about.',
   'page.h1.multiple': 'The page has {count} main headings (h1)',
   'page.h1.multiple.summary':
-    'That’s allowed. Still, one main heading usually makes the structure clearer.',
-  'page.headings.skipped': 'Heading levels skip from h{from} to h{to}',
+    'That’s allowed, but one main heading usually makes the page clearer.',
+  'page.headings.skipped': 'The headings skip a level: from h{from} to h{to}',
   'page.headings.skipped.summary':
-    'Many screen reader users move through a page by its headings. A skipped level can suggest that content is missing.',
+    'Many people who use screen readers move through a page by its headings, as in a table of contents. A skipped level makes it look as if something is missing.',
   'page.headings.empty': '{count, plural, one {# heading is} other {# headings are}} empty',
-  'page.headings.empty.summary': 'Screen readers announce empty headings, but they say nothing.',
+  'page.headings.empty.summary': 'Screen readers announce these headings, but they say nothing.',
   'page.headings.ok':
     '{count, plural, one {The heading forms} other {The # headings form}} a clear outline',
   'page.images.missing-alt':
-    '{count, plural, one {# image has} other {# images have}} no text alternative',
+    '{count, plural, one {# image has} other {# images have}} no description (alt text)',
   'page.images.missing-alt.summary':
-    'Screen readers can’t describe these images, and search engines understand them less well. Describe each image in its alt attribute, or use an empty alt for purely decorative images.',
+    'People who can’t see the images, and search engines, don’t know what they show.',
+  'page.check.alt':
+    'Describe each image in a few words in its alt text. Leave it empty for images that are only decoration.',
   'page.images.ok':
-    '{count, plural, one {The image has} other {All # images have}} a text alternative',
+    '{count, plural, one {The image has} other {All # images have}} a description (alt text)',
   'page.links.unnamed': '{count, plural, one {# link has} other {# links have}} no text',
-  'page.links.unnamed.summary':
-    'Screen readers announce these links without saying where they go. Add visible text, or an aria-label for icon links.',
+  'page.links.unnamed.summary': 'Screen readers announce these links without saying where they go.',
+  'page.check.link-names':
+    'Give each link a few visible words. If a link is only an icon, give it a hidden name (aria-label).',
   'page.links.javascript':
-    '{count, plural, one {# link runs} other {# links run}} JavaScript instead of pointing to an address',
+    '{count, plural, one {# link runs} other {# links run}} a program instead of pointing to an address',
   'page.links.javascript.summary':
-    'Search engines can’t follow these links. Put a real address in each link’s href.',
+    'Search engines can’t follow these links, so they may not find the pages behind them.',
+  'page.check.links-javascript':
+    'Put a real address in each of these links, for example href="/contact".',
   'page.links.summary':
-    'The page links to {total, plural, one {# address} other {# addresses}}: {internal} on this site and {external} elsewhere',
-  'page.links.nofollow': '{count, plural, one {# link is} other {# links are}} marked nofollow.',
+    '{total, plural, =0 {The page has no links} one {The page links to # address: {internal} on this site and {external} elsewhere} other {The page links to # addresses: {internal} on this site and {external} elsewhere}}',
+  'page.links.nofollow':
+    '{count, plural, one {# link is} other {# links are}} marked nofollow: search engines are asked not to follow {count, plural, one {it} other {them}}.',
   'page.structured-data.invalid':
-    '{count, plural, one {# structured data block can’t be read} other {# structured data blocks can’t be read}}',
+    '{count, plural, one {# block of structured data can’t be read} other {# blocks of structured data can’t be read}}',
   'page.structured-data.invalid.summary':
-    'Search engines ignore structured data that isn’t valid JSON.',
+    'Structured data is code that describes your page to search engines, and they ignore it when it has mistakes. Google’s Rich Results Test shows the mistakes.',
   'page.structured-data.found': 'The page has structured data: {types}',
   'page.structured-data.untyped': 'The page has structured data without a type',
   'page.structured-data.found.summary':
-    'We checked that it can be read. Google’s Rich Results Test shows whether it qualifies for rich results.',
-  'page.hreflang.invalid': 'Some language annotations use invalid codes: {values}',
+    'We checked that it can be read. Google’s Rich Results Test shows whether it can add extras, such as stars or prices, to your search result.',
+  'page.hreflang.invalid': 'Some language tags (hreflang) use invalid codes: {values}',
   'page.hreflang.invalid.summary':
-    'Use language codes such as en, en-GB or zh-Hans, or x-default. The code for the United Kingdom is GB, not UK.',
-  'page.hreflang.no-self': 'The language annotations don’t include this page',
+    'Search engines ignore language tags with codes they don’t know. The code for the United Kingdom is GB, not UK.',
+  'page.hreflang.no-self': 'The language tags (hreflang) don’t include this page',
   'page.hreflang.no-self.summary':
     'Each language version should list itself as well as the others.',
   'page.hreflang.ok':
     'The page lists {count, plural, one {# language version} other {# language versions}}',
   'page.hreflang.limit':
-    'We can only check this page. Every page it lists must link back to it, or search engines ignore the annotations.',
-  'page.charset.missing': 'The page doesn’t declare its character encoding',
+    'We can only check this page. Each page it lists must list this page in return, or search engines ignore the tags.',
+  'page.charset.missing': 'The page doesn’t say how its letters are encoded',
   'page.charset.missing.summary':
-    'Unless the server declares it, browsers may guess wrong and garble characters. Add <meta charset="utf-8"> at the start of the head.',
-  'page.charset.legacy': 'The page uses the {value} character encoding',
-  'page.charset.legacy.summary': 'UTF-8 is recommended for the web; it covers every language.',
-  'page.charset.ok': 'The page declares UTF-8 encoding',
-  'page.social.missing': 'Link previews may be incomplete: {tags} missing',
+    'Unless your server says it, browsers may guess wrong and show letters such as é or ü as odd symbols.',
+  'page.check.charset':
+    'Add <meta charset="utf-8"> as the first line of the <head> section at the top of the page’s code.',
+  'page.charset.legacy': 'The page uses the older {value} encoding for its letters',
+  'page.charset.legacy.summary':
+    'UTF-8 is the standard on the web: it covers the letters of every language.',
+  'page.charset.ok': 'The page uses UTF-8, so its letters show correctly',
+  'page.social.missing': 'Shared links may look incomplete: {tags} missing',
   'page.social.missing.summary':
-    'Social networks and chat apps use Open Graph tags to build link previews. They don’t affect search rankings.',
-  'page.social.ok': 'The page has link preview tags',
+    'WhatsApp, social networks and chat apps build link previews from these tags (Open Graph): a title, a short text and an image. They don’t affect your position in search results.',
+  'page.social.ok': 'The page has tags for link previews',
   'page.limit.fetched':
-    'We reviewed the HTML the server sent for this address. Content that JavaScript adds after the page loads isn’t included.',
+    'We reviewed the page code your server sent for this address. Text that a program (JavaScript) adds after the page opens isn’t included.',
   'page.limit.scope.fetched':
     'Loading speed and links from other sites also matter for search. They aren’t part of this review.',
 
   // Server response (pages fetched by address)
-  'http.status': 'The server answered with status {status} instead of the page',
+  'http.status': 'The server answered with code {status} instead of the page',
   'http.status.summary':
-    'Search engines index pages that answer with a success status (200). Error and redirect statuses keep this address out of results.',
+    'Search engines only show pages that open normally (code 200). Error codes, such as 404 “not found”, and redirects keep this address out of search results.',
   'http.check.status':
-    'Open the address in a browser and check the server or hosting setting that returns this status.',
-  'http.https': 'The page is served without HTTPS',
+    'Open the address in your browser. If the page doesn’t appear, check your website’s settings for this address, or ask your hosting company.',
+  'http.https': 'The page isn’t on a secure connection (HTTPS)',
   'http.https.summary':
-    'Browsers mark pages without HTTPS as not secure, and search engines prefer the secure version of a page.',
+    'Browsers show “Not secure” next to pages without HTTPS, and search engines prefer the secure version of a page.',
   'http.check.https':
-    'Install a certificate and redirect every http:// address to its https:// version.',
+    'Turn on an SSL certificate in your hosting panel (often free), and make every http:// address open its https:// version automatically.',
   'http.x-robots-tag': 'The server tells search engines not to show the page in results',
   'http.x-robots-tag.summary':
-    'The X-Robots-Tag header works like a robots meta tag, but the server sets it, so it’s easy to miss in the HTML.',
+    'Your server sends this instruction along with the page in a hidden header (X-Robots-Tag), so it doesn’t show in the page’s code and is easy to miss.',
   'http.check.x-robots-tag':
-    'If this page should appear in search, remove noindex from the X-Robots-Tag header in your server or hosting settings.',
-  'http.robots-txt': 'robots.txt blocks search engines from this page',
+    'If this page should appear in search, remove noindex from the X-Robots-Tag setting in your server, hosting or CDN settings, or ask the person who manages them.',
+  'http.robots-txt': 'Your robots.txt file stops search engines from reading this page',
   'http.robots-txt.summary':
-    'Googlebot doesn’t crawl addresses that robots.txt disallows, so it can’t read this page’s content.',
+    'robots.txt is the file that tells search engines which pages they may visit. Google doesn’t read the pages it blocks, so it can’t see this page’s content.',
   'http.check.robots-txt':
-    'If this page should appear in search, remove the rule from robots.txt or narrow it.',
-  'http.robots-txt.unreadable': 'We couldn’t read the site’s robots.txt',
+    'If this page should appear in search, delete the rule from robots.txt, or change it so it blocks only what you want to hide.',
+  'http.robots-txt.unreadable': 'We couldn’t open your site’s robots.txt file',
   'http.robots-txt.unreadable.summary':
-    'When robots.txt answers with a server error, Google stops crawling the whole site until it can read the file again. Check that it opens.',
+    'When robots.txt shows a server error, Google stops reading your whole site until it can open the file again. Check that it opens.',
   'http.redirects':
-    '{count, plural, one {The address redirects once} other {The address redirects # times}} before reaching the page',
+    '{count, plural, one {The address sends visitors on once} other {The address sends visitors on # times}} before the page opens',
   'http.redirects.summary':
-    'Each redirect adds a round trip for visitors and crawlers. Link to the final address directly.',
-  'http.ok': 'The server delivers the page without obstacles',
+    'Each redirect is an extra step that slows the page down for visitors and search engines. Link straight to the final address.',
+  'http.ok': 'The server delivers the page without problems',
   'http.ok.summary':
-    'It answers with success over HTTPS, and neither robots.txt nor the server’s headers keep search engines away.',
+    'It opens normally on a secure connection (HTTPS), and neither your robots.txt file nor your server’s settings keep search engines away.',
 
   // SearchUnveil Analyst
-  'analyst.do.status': 'Make this address return the page',
+  'analyst.do.status': 'Make this address open the page',
   'analyst.do.status.how':
-    'The server answers with status {status}. If the page moved, redirect the old address to the new one with a 301; if it was removed by mistake, restore it; if the server fails, ask your host to check its error logs.',
-  'analyst.do.https': 'Move the site to HTTPS',
+    'When we opened this address, the server answered with code {status} instead of the page.\n1. If the page has moved, send visitors from the old address to the new one with a permanent redirect (301).\n2. If the page was deleted by mistake, put it back.\n3. If the server shows an error, ask your hosting company to look into it.',
+  'analyst.do.https': 'Put the site on a secure connection (HTTPS)',
   'analyst.do.https.how':
-    'Turn on a certificate in your hosting panel (many hosts include free Let’s Encrypt certificates), redirect every http:// address to its https:// version with a 301, then use {url} in your canonical link and sitemap.',
-  'analyst.do.header-noindex': 'Remove noindex from the server’s headers',
+    '1. Turn on an SSL certificate in your hosting panel. Many hosting companies give one for free (Let’s Encrypt).\n2. Make every http:// address open its https:// version automatically (a 301 redirect).\n3. Use the secure address in your sitemap and in the page’s main-address tag (canonical): {url}',
+  'analyst.do.header-noindex': 'Stop the server from hiding the page from search',
   'analyst.do.header-noindex.how':
-    'The server sends {header}. Remove noindex from that header in your server, hosting or CDN settings, then review the page again to confirm.',
-  'analyst.do.robots-txt': 'Let search engines crawl this page',
+    'The instruction your server sends is: {header}.\n1. Find it in your server, hosting or CDN settings (a CDN is a service such as Cloudflare), or ask the person who manages them.\n2. Remove the word noindex from it.\n3. Review the page here again to check.',
+  'analyst.do.robots-txt': 'Let search engines read this page',
   'analyst.do.robots-txt.how':
-    'robots.txt contains {rule}, which covers {path}. Delete that line, or narrow it to the addresses you really want to keep out.',
-  'analyst.do.robots-txt-error': 'Make robots.txt load reliably',
+    'The rule {rule} in your robots.txt file blocks {path}.\n1. Open the file robots.txt at the root of your site, or the matching setting in your site’s SEO options.\n2. Delete that line, or change it so it blocks only the pages you really want to hide.',
+  'analyst.do.robots-txt-error': 'Make your robots.txt file open without errors',
   'analyst.do.robots-txt-error.how':
-    'Open {url}. It should load quickly with status 200, or answer 404 if you need no rules, but never with a server error.',
+    'Open {url} in your browser.\n1. It should open quickly and show a short list of rules.\n2. If you need no rules, a “not found” page (404) is fine too.\n3. It must never show a server error. If it does, ask your hosting company to fix it.',
   'analyst.do.redirects': 'Link straight to the final address',
   'analyst.do.redirects.how':
-    'Point your links, sitemap and canonical link to {url}, and make each old address redirect there in one step.',
-  'analyst.do.noindex': 'Let search engines index the page',
-  'analyst.do.noindex.how': 'Remove the robots meta tag, or change it to {snippet}.',
-  'analyst.do.nofollow': 'Check whether the page’s links should be followed',
+    '1. In your menus, links, sitemap and the page’s main-address tag (canonical), use the final address: {url}\n2. Make each old address go straight to it, in one step.',
+  'analyst.do.noindex': 'Let search engines show the page',
+  'analyst.do.noindex.how':
+    '1. Find the robots tag in the `<head>` section at the top of the page’s code, or the option “hide from search engines” in your site’s settings.\n2. Change the tag to {snippet}, or turn the option off.',
+  'analyst.do.nofollow': 'Decide whether search engines should follow this page’s links',
   'analyst.do.nofollow.how':
-    'If search engines should follow this page’s links, remove nofollow from its robots meta tag.',
-  'analyst.do.head': 'Put the important tags back in the head',
+    'If you want search engines to follow this page’s links, remove nofollow from the robots tag in the `<head>` section at the top of the page’s code.',
+  'analyst.do.head': 'Move the key tags back to the top of the page’s code',
   'analyst.do.head.how':
-    'An element that belongs in the body appears early in the head and ends it. Move it into the body, after the title, meta and link tags.',
+    '1. Find the element named in the evidence below.\n2. Move it out of the `<head>` and into the visible page (the `<body>`), below the title, meta and link tags.',
   'analyst.do.title-missing': 'Give the page a title',
   'analyst.do.title-missing.how':
-    'Add this inside the head, then adjust it to your voice: {snippet}',
-  'analyst.do.title': 'Rewrite the title',
+    '1. Add this line to the `<head>` section at the top of the page’s code, or type it into the “title” field of your site’s settings: {snippet}\n2. {suggested, select, yes {Change the words so they sound like you.} other {In place of …, write what the page offers, in under about 60 characters.}}',
+  'analyst.do.title': 'Rewrite the page title',
   'analyst.do.title.how':
-    'Name what the page offers first and your brand last, within about 60 characters. For example: {snippet}',
-  'analyst.do.description': 'Write a meta description',
-  'analyst.do.description.how': 'Add this inside the head, then adjust it to your voice: {snippet}',
-  'analyst.do.lang': 'Declare the page’s language',
+    '1. Start with what the page offers, and put your brand at the end.\n2. Keep it under about 60 characters, or it gets cut off in search results.{suggested, select, yes {\nFor example: {snippet}} other {}}',
+  'analyst.do.description': 'Write a short description for search results',
+  'analyst.do.description.how':
+    '1. Add this line to the `<head>` section at the top of the page’s code, or type it into the “description” field of your site’s settings: {snippet}\n2. {suggested, select, yes {Change the words so they sound like you.} other {In place of …, write one or two sentences that tell people why the page is worth a click.}}',
+  'analyst.do.lang': 'Tell browsers what language the page is in',
   'analyst.do.lang.how':
-    'Start the page with {snippet}, so screen readers pronounce the text correctly and browsers offer the right translation.',
-  'analyst.do.language-mismatch': 'Declare the language the text is written in',
+    'Make the first tag of the page’s code {snippet}. Many website builders call this the “site language” setting.',
+  'analyst.do.language-mismatch': 'Tell browsers the language the text is really in',
   'analyst.do.language-mismatch.how':
-    'The page says it is in {declaredLanguage}, but its text reads as {detectedLanguage}. Change the html tag to {snippet}.',
+    'The page says it is in {declaredLanguage}, but its text is in {detectedLanguage}. Change the first tag of the page’s code to {snippet}.',
   'analyst.do.viewport': 'Make the page fit phone screens',
-  'analyst.do.viewport.how': 'Add {snippet} to the head, and don’t block zooming.',
-  'analyst.do.canonical': 'Fix the canonical link',
+  'analyst.do.viewport.how':
+    '1. In the `<head>` section at the top of the page’s code, find the line that begins with `<meta name="viewport"`. If there is none, add this one: {snippet}\n2. If that line says user-scalable=no, or gives a maximum-scale below 2, remove that part so visitors can zoom in.',
+  'analyst.do.zoom': 'Let visitors zoom in',
+  'analyst.do.canonical': 'Fix the main-address tag (canonical)',
   'analyst.do.canonical.how':
-    'Keep one canonical link in the head, with the full address of the page you want in results: {snippet}',
+    'When a page opens at more than one address, this tag tells search engines which address is the real one.\n1. Keep exactly one such tag in the `<head>` section at the top of the page’s code.\n2. Put in it the full address you want people to see in search results: {snippet}',
   'analyst.do.h1': 'Give the page one main heading',
   'analyst.do.h1.how':
-    'Add a single h1 near the top that says what the page offers, for example {snippet}.',
+    'The main heading is the big title at the top of the page; in the code it is called h1.\nAdd one near the top that says what the page offers, for example {snippet}.',
   'analyst.do.generic-heading': 'Make the main heading say what the page offers',
   'analyst.do.generic-heading.how':
-    '“{heading}” could stand on any site. Name the subject instead, for example {snippet}.',
-  'analyst.do.heading-order': 'Fix the heading levels',
+    '“{heading}” could be the heading of any website. Write what this page is about instead, for example {snippet}.',
+  'analyst.do.heading-order': 'Put the headings in order',
   'analyst.do.heading-order.how':
-    'Use h2 for the main sections and h3 inside them, without skipping a level.',
-  'analyst.do.heading-empty': 'Fill or remove empty headings',
+    'Headings work like a table of contents: first the main heading (h1), then section headings (h2), then sub-headings inside a section (h3).\nGive each section an h2 and each part of a section an h3, without skipping a level.',
+  'analyst.do.heading-empty': 'Fill in or remove empty headings',
   'analyst.do.heading-empty.how':
-    'Give each heading visible text, or remove it if it only adds space.',
-  'analyst.do.alt': 'Describe the images that carry meaning',
+    'Write a few words in each empty heading, or delete it if it is only there to add space.',
+  'analyst.do.alt': 'Describe the images that matter',
   'analyst.do.alt.how':
-    '{count, plural, one {Add alt text to this image} other {Add alt text to these # images}}: a few words saying what each shows. Use an empty alt for decoration. Start with {examples}.',
-  'analyst.do.link-names': 'Name every link',
+    '{count, plural, one {# image needs} other {# images need}} a description (alt text).\n1. For each image, write a few words saying what it shows, for example “red running shoes, side view”.\n2. If an image is only decoration, leave its description empty.\nStart with {examples}.',
+  'analyst.do.link-names': 'Give every link a name',
   'analyst.do.link-names.how':
-    '{count, plural, one {Give this link} other {Give these # links}} visible text, or an aria-label for icon links. Start with {examples}.',
+    '{count, plural, one {# link needs} other {# links need}} a name.\n1. Give each link a few visible words, for example “See our prices”.\n2. If a link is only an icon, give it a hidden name for screen readers, for example `aria-label="Instagram"`.\nStart with {examples}.',
   'analyst.do.crawlable': 'Use real addresses in links',
   'analyst.do.crawlable.how':
-    'Replace javascript: links with a normal href to the page they open, so search engines can follow them.',
+    'These links run a small program (javascript:) instead of pointing to an address.\nChange each one into a normal link that holds the address of the page it opens, for example `href="/contact"`.',
   'analyst.do.structured-data': 'Fix the structured data',
   'analyst.do.structured-data.how':
-    'Paste each JSON-LD block into Google’s Rich Results Test, fix the errors it shows, and test again.',
-  'analyst.do.hreflang': 'Fix the language annotations',
+    '1. Open Google’s Rich Results Test: search.google.com/test/rich-results\n2. Enter the page’s address, and fix the errors it lists.\n3. Test again until no errors are left.',
+  'analyst.do.hreflang': 'Connect the language versions of your page',
   'analyst.do.hreflang.how':
-    'Use codes such as en, en-GB or tr, list this page among its own alternates, and make every listed page link back.',
-  'analyst.do.charset': 'Declare UTF-8',
-  'analyst.do.charset.how': 'Put {snippet} first in the head.',
-  'analyst.do.social': 'Add link preview tags',
+    'Language tags (hreflang) tell search engines which version of your page to show to people who speak each language.\n1. Use standard codes: en for English, en-GB for British English, tr for Turkish.\n2. In the `<head>` section of each version, list every version, including the page itself.\n3. Put the same list on every page in it, so the versions point to each other.',
+  'analyst.do.charset': 'Make sure letters show correctly (UTF-8)',
+  'analyst.do.charset.how':
+    'Make this the first line of the `<head>` section at the top of the page’s code: {snippet}',
+  'analyst.do.social': 'Add tags for link previews',
   'analyst.do.social.how':
-    'Add these to the head so shared links show a title, text and image: {snippet}',
+    'Add these lines to the `<head>` section at the top of the page’s code, then put your own title, text and image address in them: {snippet}',
   'analyst.do.thin': 'Say more about what you offer',
   'analyst.do.thin.how':
-    'The page has {words} words. In your own words, explain what you offer, for whom, where, and what to do next.',
+    'In your own words, add:\n1. What you offer.\n2. Who it is for.\n3. Where you are, if that matters.\n4. What the visitor should do next: call, book or buy, for example.',
   'analyst.why.language-mismatch':
-    'Screen readers pronounce text by the declared language, and browsers use it to offer translation.',
+    'Screen readers read the text aloud in the language the page names, and browsers use it to offer a translation.',
   'analyst.why.generic-heading':
-    'The main heading tells visitors and search engines what the page is about; a greeting tells them nothing.',
+    'The main heading tells visitors and search engines what the page is about. A greeting such as “Welcome” tells them nothing.',
   'analyst.why.generic-title':
-    '“{title}” could be the title of any page, and the title is the first thing searchers read.',
+    '“{title}” could be the title of any page, and the title is the first thing people read in search results.',
   'analyst.why.thin':
-    'Search engines and visitors understand a page from its words. Very little text gives them little to go on.',
+    'Search engines and visitors understand a page from its words. With very little text, they can’t tell what you offer.',
   'analyst.evidence.declared': 'Declared language',
   'analyst.evidence.detected': 'Text reads as',
   'analyst.evidence.words': 'Words',
   'analyst.note.topic-title':
-    'The page talks most about “{topic}”, but the title doesn’t mention it.',
+    'The page talks most about “{topic}”, but its title doesn’t mention it. Consider adding it.',
   'analyst.note.topic-h1': 'The main heading doesn’t mention “{topic}”, the page’s main subject.',
-  'analyst.note.topic-description': 'The description doesn’t mention “{topic}”.',
+  'analyst.note.topic-description': 'The description for search results doesn’t mention “{topic}”.',
   'analyst.note.brand':
-    'The title doesn’t include your brand, “{brand}”. Putting it at the end helps people recognize you in results.',
+    'The title doesn’t include your brand, “{brand}”. Adding it at the end helps people recognize you in search results.',
   'analyst.note.thin':
-    'The text is fairly short ({words} words). Make sure it answers what people search for.',
+    'The text is fairly short ({words} words). Make sure it answers the questions your customers ask.',
   'analyst.note.long-sentences':
     'Sentences average {average} words. Shorter sentences are easier to read, especially on phones.',
   'analyst.note.same-title-description':
-    'The title and the description say the same thing; the description can add detail instead.',
+    'The title and the description say the same thing. Use the description to add detail, such as prices, places or what makes you different.',
   'analyst.note.description-short':
-    'The description is short ({count} characters); there’s room for a sentence that makes people want to click.',
+    'The description is short ({count} characters). There’s room for one more sentence that makes people want to click.',
   'analyst.note.headings-few':
-    'The page has no section headings. Headings help visitors scan it and help search engines understand its structure.',
+    'The page has no section headings. Headings let visitors scan the page, and show search engines how it is organized.',
   'analyst.note.internal-links':
     'The page links to no other page on your site. Links to related pages help visitors and search engines find them.',
   'analyst.note.contact':
-    'The page shows contact details. LocalBusiness or Organization structured data can describe your business to search engines.',
+    'The page shows contact details. Structured data of the type LocalBusiness or Organization can describe your business to search engines: its name, address, phone number and opening hours.',
   'analyst.note.prices':
-    'The page mentions prices. Product or Offer structured data can describe them to search engines.',
+    'The page mentions prices. Structured data of the type Product or Offer can describe them to search engines, and they can then appear in search results.',
   'analyst.note.slow':
-    'The server took {seconds} seconds to send the HTML. Aim for well under a second; caching or faster hosting helps.',
+    'The server took {seconds} seconds to send the page. Aim for well under a second: ask your hosting company about caching or faster hosting.',
   'analyst.note.compression':
-    'The HTML ({kilobytes} KB) is sent uncompressed. Turning on gzip or Brotli on the server makes it smaller and faster.',
+    'The page’s code ({kilobytes} KB) is sent uncompressed. Turning on compression (gzip or Brotli) on the server makes it smaller and faster; your hosting company can do this.',
   'analyst.note.heavy':
-    'The HTML alone is {kilobytes} KB. Large pages load slowly on phones; look for inline data or scripts you can move out.',
+    'The page’s code alone is {kilobytes} KB, and large pages open slowly on phones. Look for data or scripts written into the page that could live in separate files.',
   'analyst.note.hsts':
-    'HTTPS works, but the server doesn’t send HSTS, which tells browsers to always use the secure version.',
+    'The secure connection (HTTPS) works, but the server doesn’t tell browsers to always use it. Your hosting company can turn on this setting (HSTS).',
   'analyst.note.sitemap':
-    'robots.txt lists no sitemap. A “Sitemap:” line with your sitemap’s address helps search engines find every page.',
+    'Your robots.txt file doesn’t say where your sitemap is (the list of all your pages). Add a line such as “Sitemap: https://example.com/sitemap.xml” with your own address, so search engines find every page.',
   'analyst.caveat.scope':
-    'This analysis reads only this page. It can’t see rankings, competitors, links from other sites, or how fast the page feels on a phone.',
+    'This analysis reads only this page. It can’t see your rankings, your competitors, links from other sites, or how fast the page feels on a phone.',
   'analyst.caveat.pasted':
-    'The server’s answer and robots.txt weren’t checked, because the HTML was provided directly.',
+    'Because you pasted the page’s code, we couldn’t check how your server answers, or your robots.txt file.',
   'analyst.caveat.little-text':
-    'The HTML holds very little text. If the content appears through JavaScript, search engines may see less than visitors do.',
+    'The page’s code holds very little text. If the text is added later by a program (JavaScript), search engines may see less than your visitors do.',
   'analyst.caveat.no-language':
-    'The page’s language couldn’t be told from its text, so checks that read words were skipped.',
+    'We couldn’t tell the page’s language from its text, so we skipped the checks that read its words.',
   'analyst.caveat.ideas':
-    'Title and description ideas are built from the page’s own words; adjust them so they sound like you.',
+    'The title and description ideas are made from the page’s own words. Adjust them so they sound like you.',
   'analyst.summary.strong':
-    'The page is in good shape: nothing found keeps it out of search, and its basics are in place.',
+    'The page is in good shape: nothing we found keeps it out of search, and the basics are in place.',
   'analyst.summary.fair':
     'The page can be found, but {count, plural, one {# issue holds} other {# issues hold}} it back.',
   'analyst.summary.weak':
-    '{count, plural, one {# serious issue} other {# serious issues}} may keep this page from being found or used.',
+    '{count, plural, one {# serious issue} other {# serious issues}} may stop people from finding or using this page.',
   'analyst.summary.blocked':
-    'As it stands, search engines are told not to show this page, or can’t reach it.',
+    'Right now, search engines are told not to show this page, or can’t reach it.',
   'analyst.summary.topic': 'Its text is mainly about “{topic}”.',
   'analyst.summary.start': 'Start with this: {action}.',
   'analyst.summary.done':
-    'Nothing urgent remains: keep the text current and review the page again after changes.',
+    'Nothing urgent is left. Keep the text up to date, and review the page again after you change it.',
 
   // AI mention log
   'mentions.kind.citation': 'Cited with a link',

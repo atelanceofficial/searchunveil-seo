@@ -30,17 +30,17 @@ export const fr: CoreCatalog = {
   'evidence.last-day': 'Dernier jour',
   'evidence.impressions-on': 'Impressions le {day}',
   'evidence.typical-impressions': 'Jour habituel',
-  'evidence.head-breaker': 'A refermé le head',
-  'evidence.title': 'Titre',
-  'evidence.description': 'Description',
-  'evidence.viewport': 'Viewport',
-  'evidence.canonical': 'Lien canonique',
+  'evidence.head-breaker': 'Élément mal placé',
+  'evidence.title': 'Titre de la page',
+  'evidence.description': 'Description pour les résultats de recherche',
+  'evidence.viewport': 'Réglage pour téléphones (viewport)',
+  'evidence.canonical': 'Balise d’adresse principale (canonical)',
   'evidence.heading': 'Titre de section',
   'evidence.heading-level': 'h{level}',
-  'evidence.status': 'Code d’état',
+  'evidence.status': 'Code de réponse du serveur',
   'evidence.final-address': 'Adresse finale',
   'evidence.redirect': 'Redirections',
-  'evidence.header': 'En-tête',
+  'evidence.header': 'Consigne du serveur',
   'evidence.robots-rule': 'Règle robots.txt',
   'evidence.response-time': 'Temps de réponse (secondes)',
   'table.query': 'Requête',
@@ -206,349 +206,370 @@ export const fr: CoreCatalog = {
   'gsc.note.filters': 'Paramètres de l’exportation',
 
   'page.limit.source':
-    'Nous avons examiné le HTML que vous avez fourni. Le contenu ajouté par JavaScript après le chargement de la page n’est pas inclus.',
+    'Nous avons analysé le code de page que vous nous avez donné. Le texte qu’un programme (JavaScript) ajoute après l’ouverture de la page n’en fait pas partie.',
   'page.limit.scope':
-    'Les en-têtes HTTP, le fichier robots.txt, la vitesse et les liens depuis d’autres sites comptent aussi pour la recherche. Ils ne font pas partie de cet examen.',
+    'Les réglages de votre serveur, votre fichier robots.txt, la vitesse et les liens venant d’autres sites comptent aussi pour les moteurs de recherche. Ils ne font pas partie de cette analyse.',
   'page.limit.width':
-    'Les résultats de recherche mesurent la largeur en pixels, pas en caractères\u202F; il s’agit donc d’une estimation.',
-  'page.head.ok': 'Toutes les balises importantes sont dans le head',
+    'Les résultats de recherche mesurent la longueur en pixels, pas en caractères\u00A0: c’est donc une estimation.',
+  'page.head.ok': 'Les balises importantes sont toutes à leur place, au début du code de la page',
   'page.head.broken':
-    '{count, plural, one {# balise importante s’est retrouvée} other {# balises importantes se sont retrouvées}} hors du head',
+    '{count, plural, one {# balise importante est} other {# balises importantes sont}} dans la mauvaise partie du code de la page',
   'page.head.broken.summary':
-    'Un élément qui n’a pas sa place dans le head est apparu avant {count, plural, one {cette balise} other {ces balises}}, si bien que le navigateur a refermé le head trop tôt. Les moteurs de recherche ignorent ces balises hors du head.',
+    'Le début du code de la page, la section <head>, contient les balises destinées aux moteurs de recherche. Un élément de la page visible y apparaît avant {count, plural, one {cette balise} other {ces balises}}\u00A0: les navigateurs ferment donc le <head> trop tôt, et les moteurs de recherche {count, plural, one {l’ignorent} other {les ignorent}}.',
   'page.head.noscript':
-    '{count, plural, one {# balise après un bloc noscript risque d’être ignorée} other {# balises après un bloc noscript risquent d’être ignorées}}',
+    '{count, plural, one {# balise risque d’être ignorée} other {# balises risquent d’être ignorées}} à cause d’un bloc noscript',
   'page.head.noscript.summary':
-    'Une image ou un élément similaire dans un bloc noscript du head referme le head pour les outils qui n’exécutent pas JavaScript. Les navigateurs qui exécutent JavaScript ne sont pas concernés.',
+    'Un bloc noscript (du contenu pour les navigateurs qui n’exécutent pas de programmes) contient une image ou un élément semblable dans la section <head>. Les outils qui n’exécutent pas JavaScript arrêtent d’y lire le <head>. Les navigateurs ordinaires ne sont pas concernés.',
   'page.check.head':
-    'Déplacez l’élément inattendu sous le head, ou placez ces balises au-dessus de lui.',
+    'Descendez l’élément mal placé dans la page visible (le <body>), ou remontez ces balises au-dessus de lui.',
   'page.check.noscript':
-    'Déplacez le bloc noscript à la fin du head, après les balises importantes.',
+    'Déplacez le bloc noscript à la fin de la section <head>, après les balises importantes.',
   'page.robots.noindex':
     'La page demande aux moteurs de recherche de ne pas l’afficher dans les résultats',
   'page.robots.noindex.summary':
-    'Les pages marquées noindex n’apparaissent pas dans les résultats de recherche. C’est voulu pour des pages privées ou en double, et une erreur coûteuse partout ailleurs.',
+    'Les pages portant une balise noindex n’apparaissent jamais dans les résultats de recherche. C’est voulu pour les pages privées ou en double, et une erreur coûteuse partout ailleurs.',
   'page.check.robots':
-    'Si cette page doit apparaître dans la recherche, retirez noindex de sa balise meta robots.',
+    'Si cette page doit apparaître dans les recherches, retirez noindex de la balise robots dans sa section <head>, ou désactivez «\u202Fmasquer aux moteurs de recherche\u202F» dans les réglages de votre site.',
   'page.robots.nofollow': 'La page demande aux moteurs de recherche de ne pas suivre ses liens',
   'page.robots.nofollow.summary':
-    'Les moteurs de recherche n’utiliseront pas les liens de cette page pour découvrir d’autres pages.',
+    'Les moteurs de recherche n’utiliseront pas les liens de cette page pour trouver vos autres pages.',
   'page.robots.limited': 'La page limite la façon dont les moteurs de recherche peuvent l’afficher',
   'page.robots.limited.summary':
-    'Des règles comme nosnippet ou max-snippet modifient l’apparence de la page dans les résultats.',
-  'page.robots.indexable': 'Rien dans le HTML n’empêche l’indexation',
+    'Des règles comme nosnippet ou max-snippet changent la part de la page qui apparaît dans les résultats de recherche.',
+  'page.robots.indexable': 'Rien dans le code de la page ne la cache aux moteurs de recherche',
   'page.robots.indexable.summary':
-    'Nous n’avons trouvé aucune règle noindex dans la page. Des règles peuvent aussi venir des en-têtes HTTP ou du fichier robots.txt, que le HTML ne montre pas.',
+    'Nous n’avons trouvé aucune balise noindex. Une telle consigne peut aussi venir des réglages de votre serveur ou de votre fichier robots.txt, que le code de la page ne montre pas.',
   'page.title.why':
-    'Les moteurs de recherche affichent généralement le titre comme lien vers votre page, et les navigateurs l’affichent dans les onglets et les favoris.',
+    'Le titre est le lien bleu sur lequel on clique dans les résultats de recherche, et le nom de la page dans l’onglet du navigateur.',
   'page.check.title':
-    'Rédigez un titre court et unique qui dit ce que propose la page, en commençant par les mots les plus importants.',
+    'Écrivez un titre court qui dit ce que propose la page, avec les mots les plus importants en premier. Donnez à chaque page son propre titre.',
   'page.title.missing': 'La page n’a pas de titre',
   'page.title.empty': 'Le titre de la page est vide',
   'page.title.multiple': 'La page a {count} titres',
   'page.title.multiple.summary':
-    'Les navigateurs utilisent le premier, et les moteurs de recherche peuvent utiliser n’importe lequel. Gardez-en un seul.',
+    'Les navigateurs prennent le premier, et les moteurs de recherche peuvent choisir l’un ou l’autre. Gardez-en un seul.',
   'page.title.short': 'Le titre est très court',
   'page.title.short.summary':
-    'Un titre comme «\u202FAccueil\u202F» dit rarement aux internautes ce que propose la page.',
-  'page.title.long': 'Le titre risque d’être raccourci dans les résultats de recherche',
+    'Un titre comme «\u202FAccueil\u202F» ne dit pas aux gens ce que propose la page.',
+  'page.title.long': 'Le titre risque d’être coupé dans les résultats de recherche',
   'page.title.long.summary':
-    'Il compte environ {length} caractères. En général, environ {fit} tiennent avant que les résultats ne le coupent.',
+    'Il fait environ {length} caractères. Les résultats de recherche en affichent généralement environ {fit} avant de le couper.',
   'page.title.ok': 'Le titre est présent et d’une longueur raisonnable',
   'page.description.why':
-    'La balise meta description est facultative, et Google rédige souvent son propre extrait. Une bonne description peut tout de même aider les gens à choisir votre résultat.',
+    'C’est le court texte sous le lien bleu dans les résultats de recherche. Il est facultatif et Google écrit souvent le sien, mais un bon texte aide les gens à choisir votre page.',
   'page.check.description':
-    'Rédigez une ou deux phrases qui résument la page pour quelqu’un qui hésite à cliquer.',
-  'page.description.missing': 'La page n’a pas de meta description',
-  'page.description.empty': 'La meta description est vide',
-  'page.description.multiple': 'La page a {count} meta descriptions',
+    'Écrivez une ou deux phrases qui disent à quelqu’un, dans les résultats de recherche, pourquoi votre page vaut un clic.',
+  'page.description.missing':
+    'La page n’a pas de description pour les résultats de recherche (méta-description)',
+  'page.description.empty': 'La description pour les résultats de recherche est vide',
+  'page.description.multiple': 'La page a {count} descriptions pour les résultats de recherche',
   'page.description.multiple.summary':
     'Gardez-en une seule, pour qu’il soit clair laquelle utiliser.',
-  'page.description.long':
-    'La description risque d’être raccourcie dans les résultats de recherche',
+  'page.description.long': 'La description risque d’être coupée dans les résultats de recherche',
   'page.description.long.summary':
-    'Elle compte environ {length} caractères. En général, environ {fit} tiennent dans un extrait.',
-  'page.description.ok': 'La page a une meta description',
-  'page.lang.missing': 'La page n’indique pas sa langue',
+    'Elle fait environ {length} caractères. Sous le lien, il en tient généralement environ {fit}.',
+  'page.description.ok': 'La page a une description pour les résultats de recherche',
+  'page.lang.missing': 'La page n’indique pas dans quelle langue elle est',
   'page.lang.invalid': 'Le code de langue {value} n’est pas valide',
   'page.lang.why':
-    'Les lecteurs d’écran utilisent la langue pour prononcer correctement le texte, et les navigateurs pour proposer une traduction.',
+    'Les lecteurs d’écran s’en servent pour lire le texte à voix haute avec la bonne prononciation, et les navigateurs pour proposer une traduction.',
   'page.check.lang':
-    'Ajoutez un attribut lang à l’élément html, par exemple lang="fr" ou lang="en".',
+    'Ajoutez la langue à la première balise du code de la page, par exemple <html lang="fr"> pour le français ou <html lang="en"> pour l’anglais.',
   'page.lang.ok': 'La page indique sa langue\u00A0: {value}',
   'page.viewport.missing': 'La page n’est pas adaptée aux téléphones',
   'page.viewport.why':
-    'Sans balise meta viewport, les téléphones affichent la page en réduction, comme une page pour ordinateur. Google utilise principalement la version mobile des pages pour l’indexation.',
+    'Sans le réglage pour téléphones (la balise viewport), les téléphones affichent la page dézoomée, comme une minuscule page d’ordinateur. Google regarde surtout la version téléphone des pages.',
   'page.check.viewport':
-    'Ajoutez <meta name="viewport" content="width=device-width, initial-scale=1"> dans le head.',
+    'Ajoutez cette ligne dans la section <head>, au début du code de la page\u00A0: <meta name="viewport" content="width=device-width, initial-scale=1">',
   'page.viewport.zoom-blocked': 'La page empêche les visiteurs de zoomer',
   'page.viewport.zoom-blocked.summary':
-    'Bloquer le zoom rend le texte difficile à lire pour les personnes malvoyantes. Retirez user-scalable=no et toute valeur maximum-scale inférieure à 2.',
+    'Les personnes malvoyantes zooment pour lire, et cette page les en empêche.',
+  'page.check.zoom':
+    'Dans le réglage pour téléphones (la balise viewport), retirez user-scalable=no et toute valeur maximum-scale inférieure à 2.',
   'page.viewport.ok': 'La page est adaptée aux téléphones',
-  'page.canonical.missing': 'La page n’a pas de lien canonique',
+  'page.canonical.missing': 'La page n’a pas de balise d’adresse principale (canonical)',
   'page.canonical.missing.summary':
-    'C’est normal pour la plupart des pages. Si le même contenu est accessible à plusieurs adresses, un lien canonique indique aux moteurs de recherche celle que vous préférez.',
-  'page.canonical.multiple': 'La page a {count} liens canoniques contradictoires',
+    'C’est normal pour la plupart des pages. Si la même page s’ouvre à plusieurs adresses, cette balise indique aux moteurs de recherche laquelle est la bonne.',
+  'page.canonical.multiple':
+    'La page a {count} balises d’adresse principale (canonical) qui se contredisent',
   'page.canonical.multiple.summary':
-    'Quand des liens canoniques pointent vers des pages différentes, les moteurs de recherche peuvent tous les ignorer.',
-  'page.canonical.invalid': 'Le lien canonique {href} n’est pas une adresse valide',
-  'page.canonical.relative': 'Le lien canonique utilise une adresse relative',
+    'Quand ces balises pointent vers des adresses différentes, les moteurs de recherche peuvent toutes les ignorer.',
+  'page.canonical.invalid':
+    'La balise d’adresse principale (canonical) contient {href}, qui n’est pas une adresse valide',
+  'page.canonical.relative':
+    'La balise d’adresse principale (canonical) contient une adresse incomplète',
   'page.canonical.relative.summary':
-    'Cela fonctionne, mais une adresse complète commençant par https:// évite les erreurs, et Google la recommande.',
-  'page.canonical.other-site': 'Le lien canonique pointe vers un autre site\u00A0: {host}',
+    'Une adresse incomplète fonctionne, mais une adresse complète commençant par https:// évite les erreurs, et Google la recommande.',
+  'page.canonical.other-site':
+    'La balise d’adresse principale (canonical) pointe vers un autre site\u00A0: {host}',
   'page.canonical.other-site.summary':
-    'Les moteurs de recherche peuvent afficher la page de ce site à la place de celle-ci. Ce n’est voulu que si cette page est une copie.',
-  'page.canonical.other-page': 'Le lien canonique pointe vers une autre page',
+    'Les moteurs de recherche peuvent afficher la page de ce site à la place de la vôtre. Ce n’est voulu que si cette page en est une copie.',
+  'page.canonical.other-page':
+    'La balise d’adresse principale (canonical) pointe vers une autre page',
   'page.canonical.other-page.summary':
-    'Les moteurs de recherche peuvent considérer cette page comme un doublon et afficher l’autre à sa place.',
-  'page.canonical.self': 'Le lien canonique pointe vers cette page',
-  'page.canonical.present': 'La page a un lien canonique',
+    'Les moteurs de recherche peuvent traiter cette page comme une copie et afficher l’autre à sa place.',
+  'page.canonical.self': 'La balise d’adresse principale (canonical) pointe vers cette page',
+  'page.canonical.present': 'La page a une balise d’adresse principale (canonical)',
   'page.h1.missing': 'La page n’a pas de titre principal (h1)',
   'page.h1.why':
-    'Un titre principal indique aux visiteurs, y compris aux utilisateurs de lecteurs d’écran, de quoi parle la page.',
+    'Le titre principal dit à chaque visiteur, y compris aux personnes qui utilisent un lecteur d’écran, de quoi parle la page.',
   'page.h1.multiple': 'La page a {count} titres principaux (h1)',
   'page.h1.multiple.summary':
-    'C’est autorisé. Un seul titre principal rend toutefois la structure généralement plus claire.',
-  'page.headings.skipped': 'Les niveaux de titre passent de h{from} à h{to}',
+    'C’est permis, mais un seul titre principal rend généralement la page plus claire.',
+  'page.headings.skipped': 'Les titres sautent un niveau\u00A0: de h{from} à h{to}',
   'page.headings.skipped.summary':
-    'De nombreux utilisateurs de lecteurs d’écran parcourent une page par ses titres. Un niveau sauté peut laisser croire qu’il manque du contenu.',
+    'Beaucoup de personnes utilisant un lecteur d’écran parcourent une page par ses titres, comme une table des matières. Un niveau sauté donne l’impression qu’il manque quelque chose.',
   'page.headings.empty':
     '{count, plural, one {# titre de section est vide} other {# titres de section sont vides}}',
   'page.headings.empty.summary':
-    'Les lecteurs d’écran annoncent les titres vides, mais ceux-ci ne disent rien.',
+    'Les lecteurs d’écran annoncent ces titres, mais ils ne disent rien.',
   'page.headings.ok':
     '{count, plural, one {Le titre de section forme} other {Les # titres de section forment}} un plan clair',
   'page.images.missing-alt':
-    '{count, plural, one {# image n’a pas} other {# images n’ont pas}} de texte de remplacement',
+    '{count, plural, one {# image n’a pas} other {# images n’ont pas}} de description (texte alternatif)',
   'page.images.missing-alt.summary':
-    'Les lecteurs d’écran ne peuvent pas décrire ces images, et les moteurs de recherche les comprennent moins bien. Décrivez chaque image dans son attribut alt, ou utilisez un alt vide pour les images purement décoratives.',
+    'Les personnes qui ne voient pas les images, et les moteurs de recherche, ne savent pas ce qu’elles montrent.',
+  'page.check.alt':
+    'Décrivez chaque image en quelques mots dans son texte alternatif. Laissez-le vide pour les images purement décoratives.',
   'page.images.ok':
-    '{count, plural, one {L’image a} other {Les # images ont}} un texte de remplacement',
+    '{count, plural, one {L’image a} other {Les # images ont}} une description (texte alternatif)',
   'page.links.unnamed': '{count, plural, one {# lien n’a pas} other {# liens n’ont pas}} de texte',
-  'page.links.unnamed.summary':
-    'Les lecteurs d’écran annoncent ces liens sans dire où ils mènent. Ajoutez un texte visible, ou un aria-label pour les liens en forme d’icône.',
+  'page.links.unnamed.summary': 'Les lecteurs d’écran annoncent ces liens sans dire où ils mènent.',
+  'page.check.link-names':
+    'Donnez à chaque lien quelques mots visibles. Si un lien n’est qu’une icône, donnez-lui un nom caché (aria-label).',
   'page.links.javascript':
-    '{count, plural, one {# lien exécute} other {# liens exécutent}} du JavaScript au lieu de pointer vers une adresse',
+    '{count, plural, one {# lien lance} other {# liens lancent}} un programme au lieu de pointer vers une adresse',
   'page.links.javascript.summary':
-    'Les moteurs de recherche ne peuvent pas suivre ces liens. Indiquez une véritable adresse dans le href de chaque lien.',
+    'Les moteurs de recherche ne peuvent pas suivre ces liens\u00A0: ils risquent de ne pas trouver les pages vers lesquelles ils mènent.',
+  'page.check.links-javascript':
+    'Mettez une vraie adresse dans chacun de ces liens, par exemple href="/contact".',
   'page.links.summary':
-    'La page renvoie vers {total, plural, one {# adresse} other {# adresses}}\u00A0: {internal} sur ce site et {external} ailleurs',
+    '{total, plural, =0 {La page ne contient aucun lien} one {La page renvoie vers # adresse\u00A0: {internal} sur ce site et {external} ailleurs} other {La page renvoie vers # adresses\u00A0: {internal} sur ce site et {external} ailleurs}}',
   'page.links.nofollow':
-    '{count, plural, one {# lien est marqué} other {# liens sont marqués}} nofollow.',
+    '{count, plural, one {# lien est marqué} other {# liens sont marqués}} nofollow\u00A0: on demande aux moteurs de recherche de ne pas {count, plural, one {le} other {les}} suivre.',
   'page.structured-data.invalid':
     '{count, plural, one {# bloc de données structurées est illisible} other {# blocs de données structurées sont illisibles}}',
   'page.structured-data.invalid.summary':
-    'Les moteurs de recherche ignorent les données structurées qui ne sont pas du JSON valide.',
+    'Les données structurées sont un code qui décrit votre page aux moteurs de recherche, et ils l’ignorent s’il contient des erreurs. Le test des résultats enrichis de Google montre les erreurs.',
   'page.structured-data.found': 'La page contient des données structurées\u00A0: {types}',
   'page.structured-data.untyped': 'La page contient des données structurées sans type',
   'page.structured-data.found.summary':
-    'Nous avons vérifié qu’elles sont lisibles. Le Test des résultats enrichis de Google indique si elles sont éligibles aux résultats enrichis.',
+    'Nous avons vérifié qu’elles sont lisibles. Le test des résultats enrichis de Google montre si elles peuvent ajouter des extras à votre résultat, comme des étoiles ou des prix.',
   'page.hreflang.invalid':
-    'Certaines annotations de langue utilisent des codes non valides\u00A0: {values}',
+    'Certaines balises de langue (hreflang) utilisent des codes non valides\u00A0: {values}',
   'page.hreflang.invalid.summary':
-    'Utilisez des codes de langue comme en, en-GB ou zh-Hans, ou x-default. Le code du Royaume-Uni est GB, pas UK.',
-  'page.hreflang.no-self': 'Les annotations de langue n’incluent pas cette page',
+    'Les moteurs de recherche ignorent les balises de langue dont ils ne connaissent pas le code. Le code du Royaume-Uni est GB, pas UK.',
+  'page.hreflang.no-self': 'Les balises de langue (hreflang) ne contiennent pas cette page',
   'page.hreflang.no-self.summary':
-    'Chaque version linguistique doit se lister elle-même, en plus des autres.',
+    'Chaque version linguistique doit se lister elle-même en plus des autres.',
   'page.hreflang.ok':
     'La page liste {count, plural, one {# version linguistique} other {# versions linguistiques}}',
   'page.hreflang.limit':
-    'Nous ne pouvons vérifier que cette page. Chaque page listée doit renvoyer vers elle, sinon les moteurs de recherche ignorent les annotations.',
-  'page.charset.missing': 'La page n’indique pas son encodage de caractères',
+    'Nous ne pouvons vérifier que cette page. Chaque page qu’elle liste doit lister cette page en retour, sinon les moteurs de recherche ignorent les balises.',
+  'page.charset.missing': 'La page n’indique pas comment ses lettres sont codées',
   'page.charset.missing.summary':
-    'Si le serveur ne l’indique pas, les navigateurs risquent de se tromper et d’afficher des caractères incorrects. Ajoutez <meta charset="utf-8"> au début du head.',
-  'page.charset.legacy': 'La page utilise l’encodage de caractères {value}',
+    'Si votre serveur ne l’indique pas, les navigateurs peuvent se tromper et afficher des lettres comme é ou ç sous forme de symboles bizarres.',
+  'page.check.charset':
+    'Ajoutez <meta charset="utf-8"> en première ligne de la section <head>, au début du code de la page.',
+  'page.charset.legacy': 'La page utilise pour ses lettres l’ancien codage {value}',
   'page.charset.legacy.summary':
-    'L’UTF-8 est recommandé pour le Web\u202F; il couvre toutes les langues.',
-  'page.charset.ok': 'La page indique l’encodage UTF-8',
-  'page.social.missing': 'Les aperçus de liens risquent d’être incomplets\u00A0: {tags} manquant',
+    'UTF-8 est la norme du web\u00A0: il couvre les lettres de toutes les langues.',
+  'page.charset.ok': 'La page utilise UTF-8\u00A0: ses lettres s’affichent correctement',
+  'page.social.missing':
+    'Les liens partagés risquent de sembler incomplets\u00A0: il manque {tags}',
   'page.social.missing.summary':
-    'Les réseaux sociaux et les messageries utilisent les balises Open Graph pour créer les aperçus de liens. Elles n’influencent pas le classement dans la recherche.',
-  'page.social.ok': 'La page a des balises pour les aperçus de liens',
+    'WhatsApp, les réseaux sociaux et les messageries construisent les aperçus de liens à partir de ces balises (Open Graph)\u00A0: un titre, un court texte et une image. Elles n’influencent pas votre position dans les résultats de recherche.',
+  'page.social.ok': 'La page a des balises d’aperçu de lien',
   'page.limit.fetched':
-    'Nous avons examiné le HTML envoyé par le serveur pour cette adresse. Le contenu ajouté par JavaScript après le chargement de la page n’est pas inclus.',
+    'Nous avons analysé le code de page que votre serveur a envoyé pour cette adresse. Le texte qu’un programme (JavaScript) ajoute après l’ouverture de la page n’en fait pas partie.',
   'page.limit.scope.fetched':
     'La vitesse de chargement et les liens depuis d’autres sites comptent aussi pour la recherche. Ils ne font pas partie de cet examen.',
 
   'http.status': 'Le serveur a répondu avec le code {status} au lieu de la page',
   'http.status.summary':
-    'Les moteurs de recherche indexent les pages qui répondent avec un code de succès (200). Les codes d’erreur et de redirection excluent cette adresse des résultats.',
+    'Les moteurs de recherche n’affichent que les pages qui s’ouvrent normalement (code 200). Les codes d’erreur, comme 404 «\u202Fintrouvable\u202F», et les redirections écartent cette adresse des résultats.',
   'http.check.status':
-    'Ouvrez l’adresse dans un navigateur et vérifiez le réglage du serveur ou de l’hébergement qui renvoie ce code.',
-  'http.https': 'La page est servie sans HTTPS',
+    'Ouvrez l’adresse dans votre navigateur. Si la page n’apparaît pas, vérifiez les réglages de votre site pour cette adresse, ou demandez à votre hébergeur.',
+  'http.https': 'La page n’est pas en connexion sécurisée (HTTPS)',
   'http.https.summary':
-    'Les navigateurs signalent les pages sans HTTPS comme non sécurisées, et les moteurs de recherche préfèrent la version sécurisée d’une page.',
+    'Les navigateurs affichent «\u202FNon sécurisé\u202F» à côté des pages sans HTTPS, et les moteurs de recherche préfèrent la version sécurisée d’une page.',
   'http.check.https':
-    'Installez un certificat et redirigez chaque adresse http:// vers sa version https://.',
+    'Activez un certificat SSL dans l’espace client de votre hébergeur (souvent gratuit), et faites en sorte que chaque adresse http:// ouvre automatiquement sa version https://.',
   'http.x-robots-tag':
     'Le serveur demande aux moteurs de recherche de ne pas afficher la page dans les résultats',
   'http.x-robots-tag.summary':
-    'L’en-tête X-Robots-Tag agit comme une balise meta robots, mais c’est le serveur qui l’ajoute\u202F; il passe donc facilement inaperçu dans le HTML.',
+    'Votre serveur envoie cette consigne avec la page dans un en-tête caché (X-Robots-Tag)\u00A0: elle n’apparaît donc pas dans le code de la page et passe facilement inaperçue.',
   'http.check.x-robots-tag':
-    'Si cette page doit apparaître dans la recherche, retirez noindex de l’en-tête X-Robots-Tag dans les réglages du serveur ou de l’hébergement.',
-  'http.robots-txt': 'Le fichier robots.txt interdit cette page aux moteurs de recherche',
+    'Si cette page doit apparaître dans les recherches, retirez noindex du réglage X-Robots-Tag dans les paramètres de votre serveur, de votre hébergement ou de votre CDN, ou demandez-le à la personne qui les gère.',
+  'http.robots-txt': 'Votre fichier robots.txt empêche les moteurs de recherche de lire cette page',
   'http.robots-txt.summary':
-    'Googlebot n’explore pas les adresses que robots.txt interdit\u202F; il ne peut donc pas lire le contenu de cette page.',
+    'robots.txt est le fichier qui indique aux moteurs de recherche les pages qu’ils peuvent visiter. Google ne lit pas les pages qu’il bloque\u00A0: il ne peut donc pas voir le contenu de celle-ci.',
   'http.check.robots-txt':
-    'Si cette page doit apparaître dans la recherche, supprimez la règle de robots.txt ou restreignez-la.',
-  'http.robots-txt.unreadable': 'Nous n’avons pas pu lire le fichier robots.txt du site',
+    'Si cette page doit apparaître dans les recherches, supprimez la règle de robots.txt, ou modifiez-la pour qu’elle ne bloque que ce que vous voulez cacher.',
+  'http.robots-txt.unreadable': 'Nous n’avons pas pu ouvrir le fichier robots.txt de votre site',
   'http.robots-txt.unreadable.summary':
-    'Si robots.txt répond par une erreur serveur, Google cesse d’explorer tout le site jusqu’à ce qu’il puisse relire le fichier. Vérifiez qu’il s’ouvre.',
+    'Quand robots.txt affiche une erreur serveur, Google arrête de lire tout votre site jusqu’à pouvoir rouvrir le fichier. Vérifiez qu’il s’ouvre.',
   'http.redirects':
-    'L’adresse redirige {count, plural, one {une fois} other {# fois}} avant d’atteindre la page',
+    'L’adresse renvoie les visiteurs ailleurs {count, plural, one {une fois} other {# fois}} avant d’ouvrir la page',
   'http.redirects.summary':
-    'Chaque redirection ajoute un aller-retour pour les visiteurs et les robots d’exploration. Faites pointer vos liens directement vers l’adresse finale.',
-  'http.ok': 'Le serveur livre la page sans obstacle',
+    'Chaque redirection est une étape de plus qui ralentit la page pour les visiteurs et les moteurs de recherche. Faites vos liens directement vers l’adresse finale.',
+  'http.ok': 'Le serveur livre la page sans problème',
   'http.ok.summary':
-    'Il répond avec succès en HTTPS, et ni robots.txt ni les en-têtes du serveur n’écartent les moteurs de recherche.',
+    'Elle s’ouvre normalement en connexion sécurisée (HTTPS), et ni votre fichier robots.txt ni les réglages de votre serveur n’éloignent les moteurs de recherche.',
 
-  'analyst.do.status': 'Faites en sorte que cette adresse renvoie la page',
+  'analyst.do.status': 'Faites en sorte que cette adresse ouvre la page',
   'analyst.do.status.how':
-    'Le serveur répond avec le code {status}. Si la page a déménagé, redirigez l’ancienne adresse vers la nouvelle avec une 301\u202F; si elle a été supprimée par erreur, restaurez-la\u202F; si le serveur échoue, demandez à votre hébergeur de consulter ses journaux d’erreurs.',
-  'analyst.do.https': 'Passez le site en HTTPS',
+    'Quand nous avons ouvert cette adresse, le serveur a répondu avec le code {status} au lieu de la page.\n1. Si la page a déménagé, renvoyez l’ancienne adresse vers la nouvelle avec une redirection permanente (301).\n2. Si la page a été supprimée par erreur, remettez-la en ligne.\n3. Si le serveur affiche une erreur, demandez à votre hébergeur de la vérifier.',
+  'analyst.do.https': 'Passez le site en connexion sécurisée (HTTPS)',
   'analyst.do.https.how':
-    'Activez un certificat dans votre panneau d’hébergement (beaucoup d’hébergeurs incluent des certificats Let’s Encrypt gratuits), redirigez chaque adresse http:// vers sa version https:// avec une 301, puis utilisez {url} dans le lien canonique et le sitemap.',
-  'analyst.do.header-noindex': 'Retirez noindex des en-têtes du serveur',
+    '1. Activez un certificat SSL dans l’espace client de votre hébergeur. Beaucoup en offrent un gratuitement (Let’s Encrypt).\n2. Faites en sorte que chaque adresse http:// ouvre automatiquement sa version https:// (redirection 301).\n3. Utilisez l’adresse sécurisée dans votre plan du site et dans la balise d’adresse principale de la page (canonical)\u00A0: {url}',
+  'analyst.do.header-noindex': 'Empêchez le serveur de cacher la page aux moteurs de recherche',
   'analyst.do.header-noindex.how':
-    'Le serveur envoie {header}. Retirez noindex de cet en-tête dans les réglages du serveur, de l’hébergement ou du CDN, puis examinez la page de nouveau pour vérifier.',
-  'analyst.do.robots-txt': 'Laissez les moteurs de recherche explorer cette page',
+    'La consigne envoyée par votre serveur est\u00A0: {header}.\n1. Trouvez-la dans les paramètres de votre serveur, de votre hébergement ou de votre CDN (un service comme Cloudflare), ou demandez-la à la personne qui les gère.\n2. Retirez-en le mot noindex.\n3. Analysez de nouveau la page ici pour vérifier.',
+  'analyst.do.robots-txt': 'Laissez les moteurs de recherche lire cette page',
   'analyst.do.robots-txt.how':
-    'Le fichier robots.txt contient {rule}, qui couvre {path}. Supprimez cette ligne, ou restreignez-la aux adresses que vous voulez vraiment exclure.',
-  'analyst.do.robots-txt-error': 'Faites en sorte que robots.txt se charge sans faute',
+    'La règle {rule} de votre fichier robots.txt bloque {path}.\n1. Ouvrez le fichier robots.txt à la racine de votre site, ou le réglage correspondant dans les options SEO de votre site.\n2. Supprimez cette ligne, ou modifiez-la pour qu’elle ne bloque que les pages que vous voulez vraiment cacher.',
+  'analyst.do.robots-txt-error': 'Faites en sorte que votre fichier robots.txt s’ouvre sans erreur',
   'analyst.do.robots-txt-error.how':
-    'Ouvrez {url}. Il doit se charger vite avec le code 200, ou répondre 404 si vous n’avez besoin d’aucune règle, mais jamais par une erreur serveur.',
-  'analyst.do.redirects': 'Faites pointer vos liens vers l’adresse finale',
+    'Ouvrez {url} dans votre navigateur.\n1. Il doit s’ouvrir vite et afficher une courte liste de règles.\n2. Si vous n’avez besoin d’aucune règle, une page «\u202Fintrouvable\u202F» (404) convient aussi.\n3. Il ne doit jamais afficher d’erreur serveur. Si c’est le cas, demandez à votre hébergeur de la corriger.',
+  'analyst.do.redirects': 'Faites vos liens directement vers l’adresse finale',
   'analyst.do.redirects.how':
-    'Faites pointer vos liens, votre sitemap et votre lien canonique vers {url}, et redirigez chaque ancienne adresse vers elle en une seule étape.',
-  'analyst.do.noindex': 'Laissez les moteurs de recherche indexer la page',
-  'analyst.do.noindex.how': 'Supprimez la balise meta robots, ou remplacez-la par {snippet}.',
-  'analyst.do.nofollow': 'Vérifiez si les liens de la page doivent être suivis',
+    '1. Dans vos menus, vos liens, votre plan du site et la balise d’adresse principale de la page (canonical), utilisez l’adresse finale\u00A0: {url}\n2. Faites aller chaque ancienne adresse directement vers elle, en une seule étape.',
+  'analyst.do.noindex': 'Laissez les moteurs de recherche afficher la page',
+  'analyst.do.noindex.how':
+    '1. Trouvez la balise robots dans la section `<head>`, au début du code de la page, ou l’option «\u202Fmasquer aux moteurs de recherche\u202F» dans les réglages de votre site.\n2. Remplacez la balise par {snippet}, ou désactivez l’option.',
+  'analyst.do.nofollow':
+    'Décidez si les moteurs de recherche doivent suivre les liens de cette page',
   'analyst.do.nofollow.how':
-    'Si les moteurs de recherche doivent suivre les liens de cette page, retirez nofollow de sa balise meta robots.',
-  'analyst.do.head': 'Remettez les balises importantes dans le head',
+    'Si vous voulez que les moteurs de recherche suivent les liens de cette page, retirez nofollow de la balise robots dans la section `<head>`, au début du code de la page.',
+  'analyst.do.head': 'Remettez les balises importantes au début du code de la page',
   'analyst.do.head.how':
-    'Un élément qui appartient au body apparaît tôt dans le head et le termine. Déplacez-le dans le body, après les balises title, meta et link.',
+    '1. Trouvez l’élément cité plus bas comme preuve.\n2. Sortez-le du `<head>` et placez-le dans la page visible (le `<body>`), sous les balises title, meta et link.',
   'analyst.do.title-missing': 'Donnez un titre à la page',
   'analyst.do.title-missing.how':
-    'Ajoutez ceci dans le head, puis adaptez-le à votre ton\u00A0: {snippet}',
-  'analyst.do.title': 'Réécrivez le titre',
+    '1. Ajoutez cette ligne dans la section `<head>`, au début du code de la page, ou saisissez-la dans le champ «\u202Ftitre\u202F» des réglages de votre site\u00A0: {snippet}\n2. {suggested, select, yes {Changez les mots pour qu’ils vous ressemblent.} other {À la place de …, écrivez ce que propose la page, en 60 caractères environ au maximum.}}',
+  'analyst.do.title': 'Réécrivez le titre de la page',
   'analyst.do.title.how':
-    'Nommez d’abord ce que la page propose et votre marque en dernier, en 60 caractères environ. Par exemple\u00A0: {snippet}',
-  'analyst.do.description': 'Rédigez une meta description',
+    '1. Commencez par ce que propose la page, et mettez votre marque à la fin.\n2. Restez sous environ 60 caractères, sinon il est coupé dans les résultats de recherche.{suggested, select, yes {\nPar exemple\u00A0: {snippet}} other {}}',
+  'analyst.do.description': 'Écrivez une courte description pour les résultats de recherche',
   'analyst.do.description.how':
-    'Ajoutez ceci dans le head, puis adaptez-le à votre ton\u00A0: {snippet}',
-  'analyst.do.lang': 'Déclarez la langue de la page',
+    '1. Ajoutez cette ligne dans la section `<head>`, au début du code de la page, ou saisissez-la dans le champ «\u202Fdescription\u202F» des réglages de votre site\u00A0: {snippet}\n2. {suggested, select, yes {Changez les mots pour qu’ils vous ressemblent.} other {À la place de …, écrivez une ou deux phrases qui disent pourquoi la page vaut le clic.}}',
+  'analyst.do.lang': 'Indiquez aux navigateurs la langue de la page',
   'analyst.do.lang.how':
-    'Commencez la page par {snippet}, pour que les lecteurs d’écran prononcent bien le texte et que les navigateurs proposent la bonne traduction.',
-  'analyst.do.language-mismatch': 'Déclarez la langue dans laquelle le texte est écrit',
+    'Faites de {snippet} la première balise du code de la page. Dans beaucoup d’outils de création de site, c’est le réglage «\u202Flangue du site\u202F».',
+  'analyst.do.language-mismatch': 'Indiquez la langue dans laquelle le texte est vraiment écrit',
   'analyst.do.language-mismatch.how':
-    'La page indique qu’elle est en {declaredLanguage}, mais son texte est rédigé en {detectedLanguage}. Remplacez la balise html par {snippet}.',
+    'La page dit être en {declaredLanguage}, mais son texte est en {detectedLanguage}. Remplacez la première balise du code de la page par {snippet}.',
   'analyst.do.viewport': 'Adaptez la page aux écrans de téléphone',
-  'analyst.do.viewport.how': 'Ajoutez {snippet} dans le head, et ne bloquez pas le zoom.',
-  'analyst.do.canonical': 'Corrigez le lien canonique',
+  'analyst.do.viewport.how':
+    '1. Dans la section `<head>`, au début du code de la page, trouvez la ligne qui commence par `<meta name="viewport"`. S’il n’y en a pas, ajoutez celle-ci\u00A0: {snippet}\n2. Si cette ligne contient user-scalable=no ou une valeur maximum-scale inférieure à 2, retirez cette partie pour que les visiteurs puissent zoomer.',
+  'analyst.do.zoom': 'Laissez les visiteurs zoomer',
+  'analyst.do.canonical': 'Corrigez la balise d’adresse principale (canonical)',
   'analyst.do.canonical.how':
-    'Gardez un seul lien canonique dans le head, avec l’adresse complète de la page que vous voulez voir dans les résultats\u00A0: {snippet}',
-  'analyst.do.h1': 'Donnez à la page un titre principal',
+    'Quand une page s’ouvre à plusieurs adresses, cette balise indique aux moteurs de recherche laquelle est la bonne.\n1. Gardez une seule balise de ce type dans la section `<head>`, au début du code de la page.\n2. Mettez-y l’adresse complète que vous voulez montrer dans les résultats de recherche\u00A0: {snippet}',
+  'analyst.do.h1': 'Donnez à la page un seul titre principal',
   'analyst.do.h1.how':
-    'Ajoutez un seul h1 en haut de la page qui dit ce qu’elle propose, par exemple {snippet}.',
-  'analyst.do.generic-heading': 'Faites dire au titre principal ce que la page propose',
+    'Le titre principal est le grand titre en haut de la page\u202F; dans le code, il s’appelle h1.\nAjoutez-en un en haut qui dit ce que propose la page, par exemple {snippet}.',
+  'analyst.do.generic-heading': 'Faites dire au titre principal ce que propose la page',
   'analyst.do.generic-heading.how':
-    '«\u202F{heading}\u202F» pourrait figurer sur n’importe quel site. Nommez plutôt le sujet, par exemple {snippet}.',
-  'analyst.do.heading-order': 'Corrigez les niveaux de titres',
+    '«\u202F{heading}\u202F» pourrait être le titre de n’importe quel site. Écrivez plutôt le sujet de cette page, par exemple {snippet}.',
+  'analyst.do.heading-order': 'Mettez les titres dans l’ordre',
   'analyst.do.heading-order.how':
-    'Utilisez h2 pour les sections principales et h3 à l’intérieur, sans sauter de niveau.',
+    'Les titres fonctionnent comme une table des matières\u00A0: d’abord le titre principal (h1), puis les titres de section (h2), puis les sous-titres dans une section (h3).\nDonnez à chaque section un h2 et à chaque partie de section un h3, sans sauter de niveau.',
   'analyst.do.heading-empty': 'Remplissez ou supprimez les titres vides',
   'analyst.do.heading-empty.how':
-    'Donnez à chaque titre un texte visible, ou supprimez-le s’il ne sert qu’à créer de l’espace.',
-  'analyst.do.alt': 'Décrivez les images porteuses de sens',
+    'Écrivez quelques mots dans chaque titre vide, ou supprimez-le s’il ne sert qu’à faire de l’espace.',
+  'analyst.do.alt': 'Décrivez les images importantes',
   'analyst.do.alt.how':
-    '{count, plural, one {Ajoutez un texte alternatif à cette image} other {Ajoutez un texte alternatif à ces # images}}\u00A0: quelques mots sur ce que montre chacune. Laissez alt vide pour la décoration. Commencez par {examples}.',
-  'analyst.do.link-names': 'Nommez chaque lien',
+    '{count, plural, one {# image a besoin} other {# images ont besoin}} d’une description (texte alternatif).\n1. Pour chaque image, écrivez quelques mots sur ce qu’elle montre, par exemple «\u202Fchaussures de course rouges, vue de profil\u202F».\n2. Si une image n’est qu’une décoration, laissez sa description vide.\nCommencez par {examples}.',
+  'analyst.do.link-names': 'Donnez un nom à chaque lien',
   'analyst.do.link-names.how':
-    '{count, plural, one {Donnez à ce lien} other {Donnez à ces # liens}} un texte visible, ou un aria-label pour les liens en icône. Commencez par {examples}.',
+    '{count, plural, one {# lien a besoin} other {# liens ont besoin}} d’un nom.\n1. Donnez à chaque lien quelques mots visibles, par exemple «\u202FVoir nos tarifs\u202F».\n2. Si un lien n’est qu’une icône, donnez-lui un nom caché pour les lecteurs d’écran, par exemple `aria-label="Instagram"`.\nCommencez par {examples}.',
   'analyst.do.crawlable': 'Utilisez de vraies adresses dans les liens',
   'analyst.do.crawlable.how':
-    'Remplacez les liens javascript: par un href normal vers la page qu’ils ouvrent, pour que les moteurs de recherche puissent les suivre.',
+    'Ces liens lancent un petit programme (javascript:) au lieu de pointer vers une adresse.\nTransformez chacun en lien normal portant l’adresse de la page qu’il ouvre, par exemple `href="/contact"`.',
   'analyst.do.structured-data': 'Corrigez les données structurées',
   'analyst.do.structured-data.how':
-    'Collez chaque bloc JSON-LD dans le test des résultats enrichis de Google, corrigez les erreurs signalées et testez de nouveau.',
-  'analyst.do.hreflang': 'Corrigez les annotations de langue',
+    '1. Ouvrez le test des résultats enrichis de Google\u00A0: search.google.com/test/rich-results\n2. Saisissez l’adresse de la page et corrigez les erreurs qu’il liste.\n3. Testez de nouveau jusqu’à ce qu’il ne reste aucune erreur.',
+  'analyst.do.hreflang': 'Reliez les versions de votre page dans chaque langue',
   'analyst.do.hreflang.how':
-    'Utilisez des codes comme en, en-GB ou tr, incluez cette page parmi ses propres variantes et faites en sorte que chaque page indiquée renvoie un lien.',
-  'analyst.do.charset': 'Déclarez l’UTF-8',
-  'analyst.do.charset.how': 'Placez {snippet} au tout début du head.',
-  'analyst.do.social': 'Ajoutez des balises d’aperçu de lien',
+    'Les balises de langue (hreflang) indiquent aux moteurs de recherche quelle version de votre page montrer aux personnes qui parlent chaque langue.\n1. Utilisez les codes standard\u00A0: fr pour le français, fr-CA pour le français du Canada, en pour l’anglais.\n2. Dans la section `<head>` de chaque version, listez toutes les versions, y compris la page elle-même.\n3. Mettez la même liste sur chaque page qui y figure, pour que les versions se renvoient l’une à l’autre.',
+  'analyst.do.charset': 'Faites en sorte que les lettres s’affichent correctement (UTF-8)',
+  'analyst.do.charset.how':
+    'Faites-en la première ligne de la section `<head>`, au début du code de la page\u00A0: {snippet}',
+  'analyst.do.social': 'Ajoutez les balises d’aperçu de lien',
   'analyst.do.social.how':
-    'Ajoutez ces balises dans le head pour que les liens partagés affichent un titre, un texte et une image\u00A0: {snippet}',
-  'analyst.do.thin': 'Dites-en plus sur ce que vous proposez',
+    'Ajoutez ces lignes dans la section `<head>`, au début du code de la page, puis mettez-y votre propre titre, votre texte et l’adresse de votre image\u00A0: {snippet}',
+  'analyst.do.thin': 'Parlez davantage de ce que vous proposez',
   'analyst.do.thin.how':
-    'La page compte {words} mots. Expliquez avec vos mots ce que vous proposez, pour qui, où, et quelle est l’étape suivante.',
+    'Avec vos propres mots, ajoutez\u00A0:\n1. Ce que vous proposez.\n2. À qui cela s’adresse.\n3. Où vous êtes, si cela compte.\n4. Ce que le visiteur doit faire ensuite\u00A0: appeler, réserver ou acheter, par exemple.',
   'analyst.why.language-mismatch':
-    'Les lecteurs d’écran prononcent le texte selon la langue déclarée, et les navigateurs s’en servent pour proposer une traduction.',
+    'Les lecteurs d’écran lisent le texte à voix haute dans la langue indiquée par la page, et les navigateurs s’en servent pour proposer une traduction.',
   'analyst.why.generic-heading':
-    'Le titre principal dit aux visiteurs et aux moteurs de recherche de quoi parle la page\u202F; une formule d’accueil ne leur dit rien.',
+    'Le titre principal dit aux visiteurs et aux moteurs de recherche de quoi parle la page. Une formule comme «\u202FBienvenue\u202F» ne leur dit rien.',
   'analyst.why.generic-title':
-    '«\u202F{title}\u202F» pourrait être le titre de n’importe quelle page, et le titre est la première chose que lisent les internautes.',
+    '«\u202F{title}\u202F» pourrait être le titre de n’importe quelle page, et le titre est la première chose qu’on lit dans les résultats de recherche.',
   'analyst.why.thin':
-    'Les moteurs de recherche et les visiteurs comprennent une page par ses mots. Très peu de texte leur donne peu de prise.',
+    'Les moteurs de recherche et les visiteurs comprennent une page grâce à ses mots. Avec très peu de texte, ils ne savent pas ce que vous proposez.',
   'analyst.evidence.declared': 'Langue déclarée',
   'analyst.evidence.detected': 'Langue du texte',
   'analyst.evidence.words': 'Mots',
   'analyst.note.topic-title':
-    'La page parle surtout de «\u202F{topic}\u202F», mais le titre ne le mentionne pas.',
+    'La page parle surtout de «\u202F{topic}\u202F», mais son titre ne le mentionne pas. Pensez à l’ajouter.',
   'analyst.note.topic-h1':
     'Le titre principal ne mentionne pas «\u202F{topic}\u202F», le sujet principal de la page.',
-  'analyst.note.topic-description': 'La description ne mentionne pas «\u202F{topic}\u202F».',
+  'analyst.note.topic-description':
+    'La description pour les résultats de recherche ne mentionne pas «\u202F{topic}\u202F».',
   'analyst.note.brand':
-    'Le titre ne contient pas votre marque, «\u202F{brand}\u202F». La placer à la fin aide les internautes à vous reconnaître dans les résultats.',
+    'Le titre ne contient pas votre marque, «\u202F{brand}\u202F». Placée à la fin, elle aide les gens à vous reconnaître dans les résultats de recherche.',
   'analyst.note.thin':
-    'Le texte est assez court ({words} mots). Vérifiez qu’il répond à ce que les gens recherchent.',
+    'Le texte est assez court ({words} mots). Vérifiez qu’il répond aux questions de vos clients.',
   'analyst.note.long-sentences':
     'Les phrases comptent en moyenne {average} mots. Des phrases plus courtes se lisent mieux, surtout sur téléphone.',
   'analyst.note.same-title-description':
-    'Le titre et la description disent la même chose\u202F; la description peut plutôt apporter des détails.',
+    'Le titre et la description disent la même chose. Servez-vous de la description pour donner des détails\u00A0: prix, lieux ou ce qui vous distingue.',
   'analyst.note.description-short':
-    'La description est courte ({count} caractères)\u202F; il reste de la place pour une phrase qui donne envie de cliquer.',
+    'La description est courte ({count} caractères). Il reste la place pour une phrase de plus qui donne envie de cliquer.',
   'analyst.note.headings-few':
-    'La page n’a aucun titre de section. Les titres aident les visiteurs à la parcourir et les moteurs de recherche à comprendre sa structure.',
+    'La page n’a pas de titres de section. Les titres aident les visiteurs à parcourir la page et montrent aux moteurs de recherche comment elle est organisée.',
   'analyst.note.internal-links':
     'La page ne renvoie vers aucune autre page de votre site. Des liens vers des pages proches aident les visiteurs et les moteurs de recherche à les trouver.',
   'analyst.note.contact':
-    'La page affiche des coordonnées. Des données structurées de type LocalBusiness ou Organization peuvent décrire votre activité aux moteurs de recherche.',
+    'La page affiche des coordonnées. Des données structurées de type LocalBusiness ou Organization peuvent décrire votre entreprise aux moteurs de recherche\u00A0: nom, adresse, téléphone et horaires.',
   'analyst.note.prices':
-    'La page mentionne des prix. Des données structurées de type Product ou Offer peuvent les décrire aux moteurs de recherche.',
+    'La page mentionne des prix. Des données structurées de type Product ou Offer peuvent les décrire aux moteurs de recherche\u202F; ils peuvent alors aussi apparaître dans les résultats de recherche.',
   'analyst.note.slow':
-    'Le serveur a mis {seconds} secondes à envoyer le HTML. Visez bien moins d’une seconde\u202F; un cache ou un hébergement plus rapide aident.',
+    'Le serveur a mis {seconds} secondes à envoyer la page. Visez bien moins d’une seconde\u00A0: demandez à votre hébergeur une mise en cache ou un hébergement plus rapide.',
   'analyst.note.compression':
-    'Le HTML ({kilobytes}\u00A0Ko) est envoyé sans compression. Activer gzip ou Brotli sur le serveur le rend plus léger et plus rapide.',
+    'Le code de la page ({kilobytes} Ko) est envoyé sans compression. Activer la compression (gzip ou Brotli) sur le serveur le rend plus léger et plus rapide\u202F; votre hébergeur peut s’en charger.',
   'analyst.note.heavy':
-    'Le HTML seul pèse {kilobytes}\u00A0Ko. Les pages lourdes se chargent lentement sur téléphone\u202F; cherchez des données ou des scripts intégrés à déplacer.',
+    'Le code de la page pèse à lui seul {kilobytes} Ko, et les grosses pages s’ouvrent lentement sur téléphone. Cherchez des données ou des scripts écrits dans la page qui pourraient aller dans des fichiers séparés.',
   'analyst.note.hsts':
-    'HTTPS fonctionne, mais le serveur n’envoie pas HSTS, qui demande aux navigateurs d’utiliser toujours la version sécurisée.',
+    'La connexion sécurisée (HTTPS) fonctionne, mais le serveur ne demande pas aux navigateurs de l’utiliser toujours. Votre hébergeur peut activer ce réglage (HSTS).',
   'analyst.note.sitemap':
-    'Le fichier robots.txt n’indique aucun sitemap. Une ligne «\u202FSitemap:\u202F» avec l’adresse de votre sitemap aide les moteurs de recherche à trouver chaque page.',
+    'Votre fichier robots.txt n’indique pas où se trouve votre plan du site (la liste de toutes vos pages). Ajoutez une ligne comme «\u202FSitemap: https://example.com/sitemap.xml\u202F» avec votre propre adresse, pour que les moteurs de recherche trouvent chaque page.',
   'analyst.caveat.scope':
-    'Cette analyse ne lit que cette page. Elle ne voit ni les classements, ni les concurrents, ni les liens depuis d’autres sites, ni la rapidité ressentie sur téléphone.',
+    'Cette analyse ne lit que cette page. Elle ne voit ni vos positions, ni vos concurrents, ni les liens venant d’autres sites, ni la vitesse ressentie sur un téléphone.',
   'analyst.caveat.pasted':
-    'La réponse du serveur et le fichier robots.txt n’ont pas été vérifiés, car le HTML a été fourni directement.',
+    'Comme vous avez collé le code de la page, nous n’avons pas pu vérifier la réponse de votre serveur ni votre fichier robots.txt.',
   'analyst.caveat.little-text':
-    'Le HTML contient très peu de texte. Si le contenu s’affiche par JavaScript, les moteurs de recherche peuvent en voir moins que les visiteurs.',
+    'Le code de la page contient très peu de texte. Si un programme (JavaScript) ajoute le texte ensuite, les moteurs de recherche peuvent en voir moins que vos visiteurs.',
   'analyst.caveat.no-language':
-    'La langue de la page n’a pas pu être déduite de son texte\u202F; les vérifications qui lisent les mots ont donc été ignorées.',
+    'Nous n’avons pas pu reconnaître la langue de la page à partir de son texte\u00A0: les vérifications qui lisent ses mots ont été sautées.',
   'analyst.caveat.ideas':
-    'Les idées de titre et de description sont construites avec les mots de la page\u202F; adaptez-les pour qu’elles vous ressemblent.',
+    'Les idées de titre et de description viennent des mots de la page elle-même. Ajustez-les pour qu’elles vous ressemblent.',
   'analyst.summary.strong':
-    'La page est en bon état\u00A0: rien ne l’écarte de la recherche, et l’essentiel est en place.',
+    'La page est en bon état\u00A0: rien de ce que nous avons trouvé ne l’écarte des recherches, et l’essentiel est en place.',
   'analyst.summary.fair':
     'La page peut être trouvée, mais {count, plural, one {# problème la freine} other {# problèmes la freinent}}.',
   'analyst.summary.weak':
-    '{count, plural, one {# problème grave peut} other {# problèmes graves peuvent}} empêcher cette page d’être trouvée ou utilisée.',
+    '{count, plural, one {# problème grave peut} other {# problèmes graves peuvent}} empêcher les gens de trouver ou d’utiliser cette page.',
   'analyst.summary.blocked':
-    'En l’état, on demande aux moteurs de recherche de ne pas afficher cette page, ou ils ne peuvent pas l’atteindre.',
+    'Pour l’instant, on demande aux moteurs de recherche de ne pas afficher cette page, ou ils ne peuvent pas l’atteindre.',
   'analyst.summary.topic': 'Son texte porte surtout sur «\u202F{topic}\u202F».',
   'analyst.summary.start': 'Commencez par ceci\u00A0: {action}.',
   'analyst.summary.done':
-    'Plus rien d’urgent\u00A0: gardez le texte à jour et examinez de nouveau la page après chaque modification.',
+    'Il ne reste rien d’urgent. Tenez le texte à jour et analysez de nouveau la page après l’avoir modifiée.',
 
   'mentions.kind.citation': 'Cité avec un lien',
   'mentions.kind.mention': 'Nommé sans lien',

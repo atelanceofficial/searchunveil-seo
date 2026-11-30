@@ -26,17 +26,17 @@ export const de: CoreCatalog = {
   'evidence.last-day': 'Letzter Tag',
   'evidence.impressions-on': 'Impressionen am {day}',
   'evidence.typical-impressions': 'Typischer Tag',
-  'evidence.head-breaker': 'Hat den Head beendet',
-  'evidence.title': 'Titel',
-  'evidence.description': 'Beschreibung',
-  'evidence.viewport': 'Viewport',
-  'evidence.canonical': 'Canonical-Link',
+  'evidence.head-breaker': 'Element an falscher Stelle',
+  'evidence.title': 'Seitentitel',
+  'evidence.description': 'Beschreibung für Suchergebnisse',
+  'evidence.viewport': 'Handy-Einstellung (viewport)',
+  'evidence.canonical': 'Hauptadressen-Tag (canonical)',
   'evidence.heading': 'Überschrift',
   'evidence.heading-level': 'h{level}',
-  'evidence.status': 'Statuscode',
+  'evidence.status': 'Antwortcode des Servers',
   'evidence.final-address': 'Endgültige Adresse',
   'evidence.redirect': 'Weiterleitungen',
-  'evidence.header': 'Header',
+  'evidence.header': 'Anweisung des Servers',
   'evidence.robots-rule': 'robots.txt-Regel',
   'evidence.response-time': 'Antwortzeit (Sekunden)',
   'table.query': 'Suchanfrage',
@@ -201,346 +201,364 @@ export const de: CoreCatalog = {
   'gsc.note.filters': 'Export-Einstellungen',
 
   'page.limit.source':
-    'Wir haben das von Ihnen bereitgestellte HTML geprüft. Inhalte, die JavaScript nach dem Laden der Seite hinzufügt, sind nicht enthalten.',
+    'Wir haben den Seitencode geprüft, den Sie uns gegeben haben. Text, den ein Programm (JavaScript) nach dem Öffnen der Seite hinzufügt, ist nicht enthalten.',
   'page.limit.scope':
-    'HTTP-Header, robots.txt, Geschwindigkeit und Links von anderen Websites sind für die Suche ebenfalls wichtig. Sie sind nicht Teil dieser Prüfung.',
+    'Die Einstellungen Ihres Servers, Ihre robots.txt, die Geschwindigkeit und Links von anderen Websites zählen ebenfalls für die Suche. Sie sind nicht Teil dieser Prüfung.',
   'page.limit.width':
-    'Suchergebnisse messen die Breite in Pixeln, nicht in Zeichen. Dies ist daher eine Schätzung.',
-  'page.head.ok': 'Alle wichtigen Tags stehen im Head',
+    'Suchergebnisse messen die Länge in Pixeln, nicht in Zeichen; das ist also eine Schätzung.',
+  'page.head.ok': 'Die wichtigen Tags stehen alle an ihrem Platz, am Anfang des Seitencodes',
   'page.head.broken':
-    '{count, plural, one {# wichtiges Tag ist} other {# wichtige Tags sind}} außerhalb des Heads gelandet',
+    '{count, plural, one {# wichtiges Tag steht} other {# wichtige Tags stehen}} im falschen Teil des Seitencodes',
   'page.head.broken.summary':
-    'Vor {count, plural, one {diesem Tag} other {diesen Tags}} stand etwas, das nicht in den Head gehört, daher hat der Browser den Head vorzeitig beendet. Suchmaschinen ignorieren diese Tags außerhalb des Heads.',
+    'Der Anfang des Seitencodes, der <head>-Bereich, enthält die Tags für Suchmaschinen. Vor {count, plural, one {diesem Tag} other {diesen Tags}} steht dort etwas, das zur sichtbaren Seite gehört. Browser beenden den <head> deshalb zu früh, und Suchmaschinen ignorieren {count, plural, one {es} other {sie}}.',
   'page.head.noscript':
-    '{count, plural, one {# Tag nach einem noscript-Block wird eventuell ignoriert} other {# Tags nach einem noscript-Block werden eventuell ignoriert}}',
+    '{count, plural, one {# Tag wird} other {# Tags werden}} wegen eines noscript-Blocks womöglich ignoriert',
   'page.head.noscript.summary':
-    'Ein Bild oder ein ähnliches Element in einem noscript-Block im Head beendet den Head für Tools, die kein JavaScript ausführen. Browser, die JavaScript ausführen, sind nicht betroffen.',
+    'Ein noscript-Block (Inhalt für Browser, die keine Programme ausführen) enthält im <head>-Bereich ein Bild oder Ähnliches. Werkzeuge, die kein JavaScript ausführen, hören dort auf, den <head> zu lesen. Normale Browser sind nicht betroffen.',
   'page.check.head':
-    'Verschieben Sie das unerwartete Element unter den Head oder diese Tags darüber.',
+    'Verschieben Sie das fehl platzierte Element nach unten in die sichtbare Seite (den <body>), oder setzen Sie diese Tags darüber.',
   'page.check.noscript':
-    'Verschieben Sie den noscript-Block ans Ende des Heads, hinter die wichtigen Tags.',
+    'Verschieben Sie den noscript-Block ans Ende des <head>-Bereichs, hinter die wichtigen Tags.',
   'page.robots.noindex': 'Die Seite bittet Suchmaschinen, sie nicht in den Ergebnissen zu zeigen',
   'page.robots.noindex.summary':
-    'Mit noindex markierte Seiten erscheinen nicht in Suchergebnissen. Für private oder doppelte Seiten ist das richtig, überall sonst ein teurer Fehler.',
+    'Seiten mit einem noindex-Tag erscheinen nie in Suchergebnissen. Für private oder doppelte Seiten ist das richtig, überall sonst ein teurer Fehler.',
   'page.check.robots':
-    'Wenn diese Seite in der Suche erscheinen soll, entfernen Sie noindex aus ihrem Robots-Meta-Tag.',
+    'Soll diese Seite in der Suche erscheinen, entfernen Sie noindex aus dem robots-Tag im <head>-Bereich, oder schalten Sie „Vor Suchmaschinen verbergen“ in den Einstellungen Ihrer Website aus.',
   'page.robots.nofollow': 'Die Seite bittet Suchmaschinen, ihren Links nicht zu folgen',
   'page.robots.nofollow.summary':
-    'Suchmaschinen nutzen die Links auf dieser Seite nicht, um andere Seiten zu entdecken.',
+    'Suchmaschinen nutzen die Links dieser Seite nicht, um Ihre anderen Seiten zu finden.',
   'page.robots.limited': 'Die Seite schränkt ein, wie Suchmaschinen sie zeigen dürfen',
   'page.robots.limited.summary':
-    'Regeln wie nosnippet oder max-snippet ändern, wie die Seite in den Ergebnissen erscheint.',
-  'page.robots.indexable': 'Nichts im HTML verhindert die Indexierung',
+    'Regeln wie nosnippet oder max-snippet bestimmen, wie viel von der Seite in Suchergebnissen erscheint.',
+  'page.robots.indexable': 'Nichts im Code der Seite versteckt sie vor der Suche',
   'page.robots.indexable.summary':
-    'Wir haben keine noindex-Regel in der Seite gefunden. Regeln können auch aus HTTP-Headern oder der robots.txt stammen, die das HTML nicht zeigt.',
+    'Wir haben kein noindex-Tag gefunden. Eine solche Anweisung kann auch aus den Einstellungen Ihres Servers oder aus Ihrer robots.txt kommen; die zeigt der Seitencode nicht.',
   'page.title.why':
-    'Suchmaschinen zeigen den Titel meist als Link zu Ihrer Seite, und Browser zeigen ihn in Tabs und Lesezeichen.',
+    'Der Titel ist der blaue Link, den Menschen in Suchergebnissen anklicken, und der Name der Seite im Browser-Tab.',
   'page.check.title':
-    'Schreiben Sie einen kurzen, eindeutigen Titel, der sagt, was die Seite bietet, mit den wichtigsten Wörtern zuerst.',
+    'Schreiben Sie einen kurzen Titel, der sagt, was die Seite bietet, mit den wichtigsten Wörtern zuerst. Geben Sie jeder Seite einen eigenen Titel.',
   'page.title.missing': 'Die Seite hat keinen Titel',
   'page.title.empty': 'Der Titel der Seite ist leer',
   'page.title.multiple': 'Die Seite hat {count} Titel',
   'page.title.multiple.summary':
-    'Browser verwenden den ersten, Suchmaschinen können jeden verwenden. Behalten Sie genau einen.',
+    'Browser nehmen den ersten, Suchmaschinen können jeden davon wählen. Behalten Sie genau einen.',
   'page.title.short': 'Der Titel ist sehr kurz',
   'page.title.short.summary':
-    'Ein Titel wie „Startseite“ sagt Suchenden selten, was die Seite bietet.',
-  'page.title.long': 'Der Titel wird in Suchergebnissen eventuell gekürzt',
+    'Ein Titel wie „Startseite“ sagt Menschen nicht, was die Seite bietet.',
+  'page.title.long': 'Der Titel wird in Suchergebnissen womöglich abgeschnitten',
   'page.title.long.summary':
-    'Er ist etwa {length} Zeichen lang. Meist passen etwa {fit}, bevor Suchergebnisse ihn abschneiden.',
+    'Er ist etwa {length} Zeichen lang. Suchergebnisse zeigen meist etwa {fit}, bevor sie ihn abschneiden.',
   'page.title.ok': 'Der Titel ist vorhanden und sinnvoll lang',
   'page.description.why':
-    'Eine Meta-Beschreibung ist optional, und Google schreibt oft ein eigenes Snippet. Eine gute Beschreibung kann trotzdem helfen, dass Menschen Ihr Ergebnis wählen.',
+    'Das ist der kurze Text unter dem blauen Link in den Suchergebnissen. Er ist freiwillig, und Google schreibt oft einen eigenen, aber ein guter hilft Menschen, Ihre Seite zu wählen.',
   'page.check.description':
-    'Schreiben Sie ein oder zwei Sätze, die die Seite für jemanden zusammenfassen, der überlegt, ob er klickt.',
-  'page.description.missing': 'Die Seite hat keine Meta-Beschreibung',
-  'page.description.empty': 'Die Meta-Beschreibung ist leer',
-  'page.description.multiple': 'Die Seite hat {count} Meta-Beschreibungen',
-  'page.description.multiple.summary':
-    'Behalten Sie genau eine, damit klar ist, welche verwendet wird.',
-  'page.description.long': 'Die Beschreibung wird in Suchergebnissen eventuell gekürzt',
+    'Schreiben Sie ein oder zwei Sätze, die jemandem in den Suchergebnissen sagen, warum sich ein Klick auf Ihre Seite lohnt.',
+  'page.description.missing':
+    'Die Seite hat keine Beschreibung für Suchergebnisse (Meta-Beschreibung)',
+  'page.description.empty': 'Die Beschreibung für Suchergebnisse ist leer',
+  'page.description.multiple': 'Die Seite hat {count} Beschreibungen für Suchergebnisse',
+  'page.description.multiple.summary': 'Behalten Sie genau eine, damit klar ist, welche gilt.',
+  'page.description.long': 'Die Beschreibung wird in Suchergebnissen womöglich abgeschnitten',
   'page.description.long.summary':
-    'Sie ist etwa {length} Zeichen lang. In ein Snippet passen meist etwa {fit}.',
-  'page.description.ok': 'Die Seite hat eine Meta-Beschreibung',
-  'page.lang.missing': 'Die Seite gibt ihre Sprache nicht an',
+    'Sie ist etwa {length} Zeichen lang. Unter den Link passen meist etwa {fit}.',
+  'page.description.ok': 'Die Seite hat eine Beschreibung für Suchergebnisse',
+  'page.lang.missing': 'Die Seite sagt nicht, in welcher Sprache sie ist',
   'page.lang.invalid': 'Der Sprachcode {value} ist ungültig',
   'page.lang.why':
-    'Screenreader nutzen die Sprache, um Text richtig auszusprechen, und Browser, um eine Übersetzung anzubieten.',
+    'Screenreader brauchen sie, um den Text mit der richtigen Aussprache vorzulesen, und Browser, um eine Übersetzung anzubieten.',
   'page.check.lang':
-    'Fügen Sie dem html-Element ein lang-Attribut hinzu, etwa lang="de" oder lang="en".',
+    'Ergänzen Sie die Sprache im ersten Tag des Seitencodes, zum Beispiel <html lang="de"> für Deutsch oder <html lang="en"> für Englisch.',
   'page.lang.ok': 'Die Seite gibt ihre Sprache an: {value}',
   'page.viewport.missing': 'Die Seite ist nicht für Smartphones eingerichtet',
   'page.viewport.why':
-    'Ohne Viewport-Meta-Tag zeigen Smartphones die Seite verkleinert wie eine Desktop-Seite. Google verwendet für die Indexierung überwiegend die mobile Version von Seiten.',
+    'Ohne die Handy-Einstellung (das viewport-Tag) zeigen Handys die Seite verkleinert, wie eine winzige Desktop-Seite. Google schaut vor allem auf die Handy-Version von Seiten.',
   'page.check.viewport':
-    'Fügen Sie <meta name="viewport" content="width=device-width, initial-scale=1"> in den Head ein.',
-  'page.viewport.zoom-blocked': 'Die Seite verhindert, dass Besucher zoomen',
+    'Fügen Sie diese Zeile in den <head>-Bereich ganz oben im Code der Seite ein: <meta name="viewport" content="width=device-width, initial-scale=1">',
+  'page.viewport.zoom-blocked': 'Die Seite verhindert, dass Besucher vergrößern',
   'page.viewport.zoom-blocked.summary':
-    'Wer das Zoomen blockiert, erschwert Menschen mit Sehschwäche das Lesen. Entfernen Sie user-scalable=no und jedes maximum-scale unter 2.',
+    'Menschen mit Sehschwäche vergrößern, um zu lesen, und diese Seite verhindert das.',
+  'page.check.zoom':
+    'Entfernen Sie in der Handy-Einstellung (dem viewport-Tag) user-scalable=no und jedes maximum-scale unter 2.',
   'page.viewport.ok': 'Die Seite ist für Smartphones eingerichtet',
-  'page.canonical.missing': 'Die Seite hat keinen Canonical-Link',
+  'page.canonical.missing': 'Die Seite hat kein Hauptadressen-Tag (canonical)',
   'page.canonical.missing.summary':
-    'Für die meisten Seiten ist das in Ordnung. Ist derselbe Inhalt unter mehreren Adressen erreichbar, sagt ein Canonical-Link Suchmaschinen, welche Sie bevorzugen.',
-  'page.canonical.multiple': 'Die Seite hat {count} widersprüchliche Canonical-Links',
+    'Für die meisten Seiten ist das in Ordnung. Öffnet dieselbe Seite unter mehreren Adressen, sagt dieses Tag Suchmaschinen, welche die richtige ist.',
+  'page.canonical.multiple':
+    'Die Seite hat {count} Hauptadressen-Tags (canonical), die sich widersprechen',
   'page.canonical.multiple.summary':
-    'Wenn Canonical-Links auf verschiedene Seiten zeigen, ignorieren Suchmaschinen womöglich alle.',
-  'page.canonical.invalid': 'Der Canonical-Link {href} ist keine gültige Adresse',
-  'page.canonical.relative': 'Der Canonical-Link verwendet eine relative Adresse',
+    'Zeigen diese Tags auf verschiedene Adressen, ignorieren Suchmaschinen womöglich alle.',
+  'page.canonical.invalid':
+    'Das Hauptadressen-Tag (canonical) enthält {href}, und das ist keine gültige Adresse',
+  'page.canonical.relative':
+    'Das Hauptadressen-Tag (canonical) enthält eine unvollständige Adresse',
   'page.canonical.relative.summary':
-    'Das funktioniert, aber eine vollständige Adresse mit https:// vermeidet Fehler, und Google empfiehlt sie.',
-  'page.canonical.other-site': 'Der Canonical-Link zeigt auf eine andere Website: {host}',
+    'Eine unvollständige Adresse funktioniert, aber eine vollständige mit https:// vermeidet Fehler, und Google empfiehlt sie.',
+  'page.canonical.other-site':
+    'Das Hauptadressen-Tag (canonical) zeigt auf eine andere Website: {host}',
   'page.canonical.other-site.summary':
-    'Suchmaschinen zeigen dann womöglich die Seite dieser Website statt dieser hier. Das ist nur beabsichtigt, wenn diese Seite eine Kopie ist.',
-  'page.canonical.other-page': 'Der Canonical-Link zeigt auf eine andere Seite',
+    'Suchmaschinen zeigen womöglich die Seite jener Website statt Ihrer. Richtig ist das nur, wenn diese Seite eine Kopie davon ist.',
+  'page.canonical.other-page': 'Das Hauptadressen-Tag (canonical) zeigt auf eine andere Seite',
   'page.canonical.other-page.summary':
-    'Suchmaschinen behandeln diese Seite womöglich als Duplikat und zeigen stattdessen die andere.',
-  'page.canonical.self': 'Der Canonical-Link zeigt auf diese Seite',
-  'page.canonical.present': 'Die Seite hat einen Canonical-Link',
+    'Suchmaschinen behandeln diese Seite womöglich als Kopie und zeigen stattdessen die andere.',
+  'page.canonical.self': 'Das Hauptadressen-Tag (canonical) zeigt auf diese Seite',
+  'page.canonical.present': 'Die Seite hat ein Hauptadressen-Tag (canonical)',
   'page.h1.missing': 'Die Seite hat keine Hauptüberschrift (h1)',
   'page.h1.why':
-    'Eine Hauptüberschrift sagt Besuchern, auch Menschen mit Screenreader, worum es auf der Seite geht.',
+    'Die Hauptüberschrift sagt jedem Besucher, auch Menschen mit Screenreader, worum es auf der Seite geht.',
   'page.h1.multiple': 'Die Seite hat {count} Hauptüberschriften (h1)',
   'page.h1.multiple.summary':
-    'Das ist erlaubt. Eine einzige Hauptüberschrift macht die Struktur aber meist klarer.',
-  'page.headings.skipped': 'Die Überschriftenebenen springen von h{from} zu h{to}',
+    'Das ist erlaubt, aber eine einzige Hauptüberschrift macht die Seite meist klarer.',
+  'page.headings.skipped': 'Die Überschriften lassen eine Ebene aus: von h{from} zu h{to}',
   'page.headings.skipped.summary':
-    'Viele Screenreader-Nutzende bewegen sich über die Überschriften durch eine Seite. Eine übersprungene Ebene kann den Eindruck erwecken, dass Inhalt fehlt.',
+    'Viele Menschen mit Screenreader bewegen sich wie in einem Inhaltsverzeichnis von Überschrift zu Überschrift. Eine ausgelassene Ebene wirkt, als fehle etwas.',
   'page.headings.empty':
     '{count, plural, one {# Überschrift ist} other {# Überschriften sind}} leer',
   'page.headings.empty.summary':
-    'Screenreader kündigen leere Überschriften an, doch sie sagen nichts.',
+    'Screenreader kündigen diese Überschriften an, aber sie sagen nichts.',
   'page.headings.ok':
     '{count, plural, one {Die Überschrift bildet} other {Die # Überschriften bilden}} eine klare Gliederung',
   'page.images.missing-alt':
-    '{count, plural, one {# Bild hat} other {# Bilder haben}} keine Textalternative',
+    '{count, plural, one {# Bild hat} other {# Bilder haben}} keine Beschreibung (Alternativtext)',
   'page.images.missing-alt.summary':
-    'Screenreader können diese Bilder nicht beschreiben, und Suchmaschinen verstehen sie schlechter. Beschreiben Sie jedes Bild im alt-Attribut, oder verwenden Sie ein leeres alt für rein dekorative Bilder.',
+    'Menschen, die die Bilder nicht sehen, und Suchmaschinen wissen nicht, was darauf ist.',
+  'page.check.alt':
+    'Beschreiben Sie jedes Bild mit ein paar Wörtern im Alternativtext. Lassen Sie ihn bei reiner Dekoration leer.',
   'page.images.ok':
-    '{count, plural, one {Das Bild hat} other {Alle # Bilder haben}} eine Textalternative',
+    '{count, plural, one {Das Bild hat} other {Alle # Bilder haben}} eine Beschreibung (Alternativtext)',
   'page.links.unnamed': '{count, plural, one {# Link hat} other {# Links haben}} keinen Text',
   'page.links.unnamed.summary':
-    'Screenreader kündigen diese Links an, ohne zu sagen, wohin sie führen. Fügen Sie sichtbaren Text hinzu oder ein aria-label für Icon-Links.',
+    'Screenreader lesen diese Links vor, ohne zu sagen, wohin sie führen.',
+  'page.check.link-names':
+    'Geben Sie jedem Link ein paar sichtbare Wörter. Ist ein Link nur ein Symbol, geben Sie ihm einen versteckten Namen (aria-label).',
   'page.links.javascript':
-    '{count, plural, one {# Link führt} other {# Links führen}} JavaScript aus, statt auf eine Adresse zu verweisen',
+    '{count, plural, one {# Link startet} other {# Links starten}} ein Programm, statt auf eine Adresse zu zeigen',
   'page.links.javascript.summary':
-    'Suchmaschinen können diesen Links nicht folgen. Tragen Sie in das href jedes Links eine echte Adresse ein.',
+    'Suchmaschinen können diesen Links nicht folgen und finden die Seiten dahinter womöglich nicht.',
+  'page.check.links-javascript':
+    'Tragen Sie in jeden dieser Links eine echte Adresse ein, zum Beispiel href="/kontakt".',
   'page.links.summary':
-    'Die Seite verlinkt auf {total, plural, one {# Adresse} other {# Adressen}}: {internal} auf dieser Website und {external} anderswo',
+    '{total, plural, =0 {Die Seite enthält keine Links} one {Die Seite verlinkt auf # Adresse: {internal} auf dieser Website und {external} anderswo} other {Die Seite verlinkt auf # Adressen: {internal} auf dieser Website und {external} anderswo}}',
   'page.links.nofollow':
-    '{count, plural, one {# Link ist} other {# Links sind}} als nofollow markiert.',
+    '{count, plural, one {# Link ist} other {# Links sind}} mit nofollow markiert: Suchmaschinen werden gebeten, {count, plural, one {ihm} other {ihnen}} nicht zu folgen.',
   'page.structured-data.invalid':
     '{count, plural, one {# Block strukturierter Daten ist} other {# Blöcke strukturierter Daten sind}} nicht lesbar',
   'page.structured-data.invalid.summary':
-    'Suchmaschinen ignorieren strukturierte Daten, die kein gültiges JSON sind.',
+    'Strukturierte Daten sind Code, der Ihre Seite für Suchmaschinen beschreibt; enthält er Fehler, wird er ignoriert. Der Test für Rich-Suchergebnisse von Google zeigt die Fehler.',
   'page.structured-data.found': 'Die Seite enthält strukturierte Daten: {types}',
   'page.structured-data.untyped': 'Die Seite enthält strukturierte Daten ohne Typ',
   'page.structured-data.found.summary':
-    'Wir haben geprüft, dass sie lesbar sind. Ob sie für Rich-Suchergebnisse infrage kommen, zeigt Googles Test für Rich-Suchergebnisse.',
-  'page.hreflang.invalid': 'Einige Sprachangaben verwenden ungültige Codes: {values}',
+    'Wir haben geprüft, dass sie lesbar sind. Ob sie Ihrem Suchergebnis Extras wie Sterne oder Preise geben können, zeigt der Test für Rich-Suchergebnisse von Google.',
+  'page.hreflang.invalid': 'Einige Sprach-Tags (hreflang) verwenden ungültige Codes: {values}',
   'page.hreflang.invalid.summary':
-    'Verwenden Sie Sprachcodes wie en, en-GB oder zh-Hans oder den Wert x-default. Der Code für das Vereinigte Königreich ist GB, nicht UK.',
-  'page.hreflang.no-self': 'Die Sprachangaben enthalten diese Seite nicht',
+    'Suchmaschinen ignorieren Sprach-Tags mit Codes, die sie nicht kennen. Der Code für das Vereinigte Königreich ist GB, nicht UK.',
+  'page.hreflang.no-self': 'Die Sprach-Tags (hreflang) enthalten diese Seite nicht',
   'page.hreflang.no-self.summary':
-    'Jede Sprachversion sollte sich selbst ebenso auflisten wie die anderen.',
+    'Jede Sprachversion sollte sich selbst ebenso aufführen wie die anderen.',
   'page.hreflang.ok':
     'Die Seite listet {count, plural, one {# Sprachversion} other {# Sprachversionen}} auf',
   'page.hreflang.limit':
-    'Wir können nur diese Seite prüfen. Jede aufgelistete Seite muss zurückverlinken, sonst ignorieren Suchmaschinen die Angaben.',
-  'page.charset.missing': 'Die Seite gibt ihre Zeichenkodierung nicht an',
+    'Wir können nur diese Seite prüfen. Jede Seite, die sie aufführt, muss diese Seite ebenfalls aufführen, sonst ignorieren Suchmaschinen die Tags.',
+  'page.charset.missing': 'Die Seite sagt nicht, wie ihre Buchstaben kodiert sind',
   'page.charset.missing.summary':
-    'Sofern der Server sie nicht angibt, raten Browser womöglich falsch und zeigen Zeichen fehlerhaft an. Fügen Sie <meta charset="utf-8"> am Anfang des Heads ein.',
-  'page.charset.legacy': 'Die Seite verwendet die Zeichenkodierung {value}',
-  'page.charset.legacy.summary': 'Für das Web wird UTF-8 empfohlen; es deckt jede Sprache ab.',
-  'page.charset.ok': 'Die Seite gibt UTF-8 als Kodierung an',
-  'page.social.missing': 'Linkvorschauen sind womöglich unvollständig: {tags} fehlen',
+    'Sagt Ihr Server es nicht, raten Browser womöglich falsch und zeigen Buchstaben wie ä oder ß als seltsame Zeichen.',
+  'page.check.charset':
+    'Fügen Sie <meta charset="utf-8"> als erste Zeile in den <head>-Bereich ganz oben im Code der Seite ein.',
+  'page.charset.legacy': 'Die Seite verwendet für ihre Buchstaben die ältere Kodierung {value}',
+  'page.charset.legacy.summary':
+    'UTF-8 ist der Standard im Web: Es umfasst die Buchstaben aller Sprachen.',
+  'page.charset.ok': 'Die Seite verwendet UTF-8, ihre Buchstaben erscheinen also richtig',
+  'page.social.missing': 'Geteilte Links sehen womöglich unvollständig aus: {tags} fehlen',
   'page.social.missing.summary':
-    'Soziale Netzwerke und Chat-Apps erstellen Linkvorschauen mit Open-Graph-Tags. Auf das Ranking in der Suche haben sie keinen Einfluss.',
-  'page.social.ok': 'Die Seite hat Tags für Linkvorschauen',
+    'WhatsApp, soziale Netzwerke und Chat-Apps bauen Link-Vorschauen aus diesen Tags (Open Graph): einen Titel, einen kurzen Text und ein Bild. Auf Ihre Platzierung in Suchergebnissen wirken sie sich nicht aus.',
+  'page.social.ok': 'Die Seite hat Tags für Link-Vorschauen',
   'page.limit.fetched':
-    'Wir haben das HTML geprüft, das der Server für diese Adresse gesendet hat. Inhalte, die JavaScript nach dem Laden der Seite hinzufügt, sind nicht enthalten.',
+    'Wir haben den Seitencode geprüft, den Ihr Server für diese Adresse gesendet hat. Text, den ein Programm (JavaScript) nach dem Öffnen der Seite hinzufügt, ist nicht enthalten.',
   'page.limit.scope.fetched':
     'Ladegeschwindigkeit und Links von anderen Websites sind für die Suche ebenfalls wichtig. Sie sind nicht Teil dieser Prüfung.',
 
-  'http.status': 'Der Server hat mit Status {status} statt mit der Seite geantwortet',
+  'http.status': 'Der Server hat statt der Seite mit dem Code {status} geantwortet',
   'http.status.summary':
-    'Suchmaschinen indexieren Seiten, die mit einem Erfolgsstatus (200) antworten. Fehler- und Weiterleitungsstatus halten diese Adresse aus den Ergebnissen heraus.',
+    'Suchmaschinen zeigen nur Seiten, die normal öffnen (Code 200). Fehlercodes wie 404 „nicht gefunden“ und Weiterleitungen halten diese Adresse aus den Suchergebnissen fern.',
   'http.check.status':
-    'Öffnen Sie die Adresse im Browser und prüfen Sie die Server- oder Hosting-Einstellung, die diesen Status liefert.',
-  'http.https': 'Die Seite wird ohne HTTPS ausgeliefert',
+    'Öffnen Sie die Adresse in Ihrem Browser. Erscheint die Seite nicht, prüfen Sie die Einstellungen Ihrer Website für diese Adresse, oder fragen Sie Ihren Hosting-Anbieter.',
+  'http.https': 'Die Seite läuft nicht über eine sichere Verbindung (HTTPS)',
   'http.https.summary':
-    'Browser kennzeichnen Seiten ohne HTTPS als nicht sicher, und Suchmaschinen bevorzugen die sichere Version einer Seite.',
+    'Browser zeigen neben Seiten ohne HTTPS „Nicht sicher“ an, und Suchmaschinen bevorzugen die sichere Version einer Seite.',
   'http.check.https':
-    'Installieren Sie ein Zertifikat und leiten Sie jede http://-Adresse auf ihre https://-Version weiter.',
+    'Aktivieren Sie in Ihrem Hosting-Konto ein SSL-Zertifikat (oft kostenlos), und sorgen Sie dafür, dass jede http://-Adresse automatisch ihre https://-Version öffnet.',
   'http.x-robots-tag':
     'Der Server weist Suchmaschinen an, die Seite nicht in den Ergebnissen zu zeigen',
   'http.x-robots-tag.summary':
-    'Der X-Robots-Tag-Header wirkt wie ein Robots-Meta-Tag, wird aber vom Server gesetzt und ist deshalb im HTML leicht zu übersehen.',
+    'Ihr Server schickt diese Anweisung mit der Seite in einem versteckten Header (X-Robots-Tag). Sie steht deshalb nicht im Seitencode und wird leicht übersehen.',
   'http.check.x-robots-tag':
-    'Wenn diese Seite in der Suche erscheinen soll, entfernen Sie noindex aus dem X-Robots-Tag-Header in den Server- oder Hosting-Einstellungen.',
-  'http.robots-txt': 'robots.txt sperrt Suchmaschinen für diese Seite',
+    'Soll diese Seite in der Suche erscheinen, entfernen Sie noindex aus der Einstellung X-Robots-Tag in Ihren Server-, Hosting- oder CDN-Einstellungen, oder bitten Sie die Person, die sie verwaltet.',
+  'http.robots-txt': 'Ihre robots.txt hindert Suchmaschinen daran, diese Seite zu lesen',
   'http.robots-txt.summary':
-    'Der Googlebot crawlt keine Adressen, die robots.txt verbietet, und kann den Inhalt dieser Seite daher nicht lesen.',
+    'robots.txt ist die Datei, die Suchmaschinen sagt, welche Seiten sie besuchen dürfen. Google liest die gesperrten Seiten nicht und sieht deshalb den Inhalt dieser Seite nicht.',
   'http.check.robots-txt':
-    'Wenn diese Seite in der Suche erscheinen soll, entfernen Sie die Regel aus robots.txt oder fassen Sie sie enger.',
-  'http.robots-txt.unreadable': 'Wir konnten die robots.txt der Website nicht lesen',
+    'Soll diese Seite in der Suche erscheinen, löschen Sie die Regel aus der robots.txt, oder ändern Sie sie so, dass sie nur sperrt, was Sie verbergen wollen.',
+  'http.robots-txt.unreadable': 'Wir konnten die robots.txt Ihrer Website nicht öffnen',
   'http.robots-txt.unreadable.summary':
-    'Antwortet robots.txt mit einem Serverfehler, crawlt Google die ganze Website nicht mehr, bis die Datei wieder lesbar ist. Prüfen Sie, ob sie sich öffnen lässt.',
+    'Zeigt die robots.txt einen Serverfehler, hört Google auf, Ihre ganze Website zu lesen, bis die Datei wieder öffnet. Prüfen Sie, dass sie öffnet.',
   'http.redirects':
-    'Die Adresse leitet {count, plural, one {einmal} other {#-mal}} weiter, bevor die Seite erreicht ist',
+    'Die Adresse leitet Besucher {count, plural, one {einmal} other {#-mal}} weiter, bevor die Seite öffnet',
   'http.redirects.summary':
-    'Jede Weiterleitung kostet Besucher und Crawler eine zusätzliche Anfrage. Verlinken Sie direkt die endgültige Adresse.',
-  'http.ok': 'Der Server liefert die Seite ohne Hindernisse aus',
+    'Jede Weiterleitung ist ein zusätzlicher Schritt, der die Seite für Besucher und Suchmaschinen verlangsamt. Verlinken Sie direkt auf die endgültige Adresse.',
+  'http.ok': 'Der Server liefert die Seite ohne Probleme',
   'http.ok.summary':
-    'Er antwortet über HTTPS mit Erfolg, und weder robots.txt noch die Header des Servers halten Suchmaschinen fern.',
+    'Sie öffnet normal über eine sichere Verbindung (HTTPS), und weder Ihre robots.txt noch die Einstellungen Ihres Servers halten Suchmaschinen fern.',
 
-  'analyst.do.status': 'Sorgen Sie dafür, dass diese Adresse die Seite liefert',
+  'analyst.do.status': 'Sorgen Sie dafür, dass diese Adresse die Seite öffnet',
   'analyst.do.status.how':
-    'Der Server antwortet mit Status {status}. Ist die Seite umgezogen, leiten Sie die alte Adresse mit 301 auf die neue weiter; wurde sie versehentlich entfernt, stellen Sie sie wieder her; schlägt der Server fehl, bitten Sie Ihren Hoster, die Fehlerprotokolle zu prüfen.',
-  'analyst.do.https': 'Stellen Sie die Website auf HTTPS um',
+    'Als wir diese Adresse geöffnet haben, hat der Server statt der Seite mit dem Code {status} geantwortet.\n1. Ist die Seite umgezogen, leiten Sie die alte Adresse dauerhaft auf die neue weiter (301).\n2. Wurde die Seite versehentlich gelöscht, stellen Sie sie wieder her.\n3. Meldet der Server einen Fehler, bitten Sie Ihren Hosting-Anbieter, ihn zu prüfen.',
+  'analyst.do.https': 'Stellen Sie die Website auf eine sichere Verbindung um (HTTPS)',
   'analyst.do.https.how':
-    'Aktivieren Sie im Hosting-Panel ein Zertifikat (viele Hoster bieten kostenlose Let’s-Encrypt-Zertifikate), leiten Sie jede http://-Adresse mit 301 auf ihre https://-Version weiter und verwenden Sie dann {url} im Canonical-Link und in der Sitemap.',
-  'analyst.do.header-noindex': 'Entfernen Sie noindex aus den Server-Headern',
+    '1. Aktivieren Sie in Ihrem Hosting-Konto ein SSL-Zertifikat. Viele Anbieter stellen es kostenlos bereit (Let’s Encrypt).\n2. Sorgen Sie dafür, dass jede http://-Adresse automatisch ihre https://-Version öffnet (301-Weiterleitung).\n3. Verwenden Sie die sichere Adresse in Ihrer Sitemap und im Hauptadressen-Tag der Seite (canonical): {url}',
+  'analyst.do.header-noindex': 'Verhindern Sie, dass der Server die Seite vor der Suche versteckt',
   'analyst.do.header-noindex.how':
-    'Der Server sendet {header}. Entfernen Sie noindex aus diesem Header in den Server-, Hosting- oder CDN-Einstellungen und prüfen Sie die Seite danach erneut.',
-  'analyst.do.robots-txt': 'Lassen Sie Suchmaschinen diese Seite crawlen',
+    'Die Anweisung Ihres Servers lautet: {header}.\n1. Suchen Sie sie in Ihren Server-, Hosting- oder CDN-Einstellungen (ein CDN ist ein Dienst wie Cloudflare), oder fragen Sie die Person, die sie verwaltet.\n2. Entfernen Sie daraus das Wort noindex.\n3. Prüfen Sie die Seite hier danach noch einmal.',
+  'analyst.do.robots-txt': 'Lassen Sie Suchmaschinen diese Seite lesen',
   'analyst.do.robots-txt.how':
-    'Die robots.txt enthält {rule}, und diese Regel erfasst {path}. Löschen Sie die Zeile oder beschränken Sie sie auf die Adressen, die wirklich draußen bleiben sollen.',
-  'analyst.do.robots-txt-error': 'Sorgen Sie dafür, dass robots.txt zuverlässig lädt',
+    'Die Regel {rule} in Ihrer robots.txt sperrt {path}.\n1. Öffnen Sie die Datei robots.txt im Hauptverzeichnis Ihrer Website oder die passende Einstellung in den SEO-Optionen Ihrer Website.\n2. Löschen Sie diese Zeile, oder ändern Sie sie so, dass sie nur die Seiten sperrt, die Sie wirklich verbergen wollen.',
+  'analyst.do.robots-txt-error': 'Sorgen Sie dafür, dass Ihre robots.txt ohne Fehler öffnet',
   'analyst.do.robots-txt-error.how':
-    'Öffnen Sie {url}. Die Datei sollte schnell mit Status 200 laden oder, wenn Sie keine Regeln brauchen, mit 404 antworten, aber nie mit einem Serverfehler.',
-  'analyst.do.redirects': 'Verlinken Sie direkt die endgültige Adresse',
+    'Öffnen Sie {url} in Ihrem Browser.\n1. Die Datei sollte schnell öffnen und eine kurze Liste von Regeln zeigen.\n2. Brauchen Sie keine Regeln, ist auch eine Seite „nicht gefunden“ (404) in Ordnung.\n3. Sie darf nie einen Serverfehler zeigen. Tut sie es, bitten Sie Ihren Hosting-Anbieter um Hilfe.',
+  'analyst.do.redirects': 'Verlinken Sie direkt auf die endgültige Adresse',
   'analyst.do.redirects.how':
-    'Richten Sie Links, Sitemap und Canonical-Link auf {url} aus und lassen Sie jede alte Adresse in einem Schritt dorthin weiterleiten.',
-  'analyst.do.noindex': 'Lassen Sie Suchmaschinen die Seite indexieren',
-  'analyst.do.noindex.how': 'Entfernen Sie das Robots-Meta-Tag oder ändern Sie es in {snippet}.',
-  'analyst.do.nofollow': 'Prüfen Sie, ob den Links der Seite gefolgt werden soll',
+    '1. Verwenden Sie in Menüs, Links, Sitemap und im Hauptadressen-Tag der Seite (canonical) die endgültige Adresse: {url}\n2. Lassen Sie jede alte Adresse in einem Schritt direkt dorthin führen.',
+  'analyst.do.noindex': 'Lassen Sie Suchmaschinen die Seite anzeigen',
+  'analyst.do.noindex.how':
+    '1. Suchen Sie das robots-Tag im `<head>`-Bereich ganz oben im Code der Seite oder die Option „Vor Suchmaschinen verbergen“ in den Einstellungen Ihrer Website.\n2. Ändern Sie das Tag in {snippet}, oder schalten Sie die Option aus.',
+  'analyst.do.nofollow': 'Entscheiden Sie, ob Suchmaschinen den Links dieser Seite folgen sollen',
   'analyst.do.nofollow.how':
-    'Sollen Suchmaschinen den Links dieser Seite folgen, entfernen Sie nofollow aus ihrem Robots-Meta-Tag.',
-  'analyst.do.head': 'Bringen Sie die wichtigen Tags zurück in den Head',
+    'Sollen Suchmaschinen den Links dieser Seite folgen, entfernen Sie nofollow aus dem robots-Tag im `<head>`-Bereich ganz oben im Code der Seite.',
+  'analyst.do.head': 'Holen Sie die wichtigen Tags zurück an den Anfang des Codes',
   'analyst.do.head.how':
-    'Ein Element, das in den Body gehört, steht früh im Head und beendet ihn. Verschieben Sie es in den Body, hinter die title-, meta- und link-Tags.',
+    '1. Suchen Sie das Element, das unten als Beleg genannt ist.\n2. Verschieben Sie es aus dem `<head>` in die sichtbare Seite (den `<body>`), unter die title-, meta- und link-Tags.',
   'analyst.do.title-missing': 'Geben Sie der Seite einen Titel',
   'analyst.do.title-missing.how':
-    'Fügen Sie dies in den Head ein und passen Sie es an Ihren Ton an: {snippet}',
-  'analyst.do.title': 'Formulieren Sie den Titel neu',
+    '1. Fügen Sie diese Zeile in den `<head>`-Bereich ganz oben im Code der Seite ein, oder tragen Sie sie in das Feld „Titel“ in den Einstellungen Ihrer Website ein: {snippet}\n2. {suggested, select, yes {Passen Sie die Wörter an Ihren eigenen Ton an.} other {Schreiben Sie anstelle von … in höchstens etwa 60 Zeichen, was die Seite bietet.}}',
+  'analyst.do.title': 'Schreiben Sie den Seitentitel neu',
   'analyst.do.title.how':
-    'Nennen Sie zuerst, was die Seite bietet, und zuletzt Ihre Marke, in etwa 60 Zeichen. Zum Beispiel: {snippet}',
-  'analyst.do.description': 'Schreiben Sie eine Meta-Beschreibung',
+    '1. Nennen Sie zuerst, was die Seite bietet, und Ihre Marke am Ende.\n2. Bleiben Sie unter etwa 60 Zeichen, sonst wird er in Suchergebnissen abgeschnitten.{suggested, select, yes {\nZum Beispiel: {snippet}} other {}}',
+  'analyst.do.description': 'Schreiben Sie eine kurze Beschreibung für Suchergebnisse',
   'analyst.do.description.how':
-    'Fügen Sie dies in den Head ein und passen Sie es an Ihren Ton an: {snippet}',
-  'analyst.do.lang': 'Geben Sie die Sprache der Seite an',
+    '1. Fügen Sie diese Zeile in den `<head>`-Bereich ganz oben im Code der Seite ein, oder tragen Sie sie in das Feld „Beschreibung“ in den Einstellungen Ihrer Website ein: {snippet}\n2. {suggested, select, yes {Passen Sie die Wörter an Ihren eigenen Ton an.} other {Schreiben Sie anstelle von … ein, zwei Sätze, die zeigen, warum sich ein Klick auf die Seite lohnt.}}',
+  'analyst.do.lang': 'Sagen Sie Browsern, in welcher Sprache die Seite ist',
   'analyst.do.lang.how':
-    'Beginnen Sie die Seite mit {snippet}, damit Screenreader den Text richtig aussprechen und Browser die passende Übersetzung anbieten.',
-  'analyst.do.language-mismatch': 'Geben Sie die Sprache an, in der der Text geschrieben ist',
+    'Machen Sie das erste Tag im Code der Seite zu {snippet}. In vielen Baukästen heißt das die Einstellung „Sprache der Website“.',
+  'analyst.do.language-mismatch': 'Geben Sie die Sprache an, in der der Text wirklich steht',
   'analyst.do.language-mismatch.how':
-    'Laut Seite ist sie auf {declaredLanguage}, ihr Text ist aber auf {detectedLanguage} geschrieben. Ändern Sie das html-Tag in {snippet}.',
-  'analyst.do.viewport': 'Passen Sie die Seite an Smartphone-Bildschirme an',
+    'Die Seite gibt an, sie sei auf {declaredLanguage}, ihr Text ist aber auf {detectedLanguage}. Ändern Sie das erste Tag im Code der Seite in {snippet}.',
+  'analyst.do.viewport': 'Passen Sie die Seite an Handy-Bildschirme an',
   'analyst.do.viewport.how':
-    'Fügen Sie {snippet} in den Head ein und sperren Sie das Zoomen nicht.',
-  'analyst.do.canonical': 'Korrigieren Sie den Canonical-Link',
+    '1. Suchen Sie im `<head>`-Bereich ganz oben im Code der Seite die Zeile, die mit `<meta name="viewport"` beginnt. Fehlt sie, fügen Sie diese ein: {snippet}\n2. Steht in dieser Zeile user-scalable=no oder ein maximum-scale unter 2, entfernen Sie diesen Teil, damit Besucher vergrößern können.',
+  'analyst.do.zoom': 'Lassen Sie Besucher vergrößern',
+  'analyst.do.canonical': 'Korrigieren Sie das Hauptadressen-Tag (canonical)',
   'analyst.do.canonical.how':
-    'Behalten Sie einen einzigen Canonical-Link im Head, mit der vollständigen Adresse der Seite, die in den Ergebnissen erscheinen soll: {snippet}',
+    'Öffnet eine Seite unter mehreren Adressen, sagt dieses Tag Suchmaschinen, welche die richtige ist.\n1. Behalten Sie genau ein solches Tag im `<head>`-Bereich ganz oben im Code der Seite.\n2. Tragen Sie darin die vollständige Adresse ein, die Menschen in Suchergebnissen sehen sollen: {snippet}',
   'analyst.do.h1': 'Geben Sie der Seite eine Hauptüberschrift',
   'analyst.do.h1.how':
-    'Fügen Sie oben eine einzige h1 ein, die sagt, was die Seite bietet, zum Beispiel {snippet}.',
+    'Die Hauptüberschrift ist der große Titel oben auf der Seite; im Code heißt sie h1.\nFügen Sie oben eine hinzu, die sagt, was die Seite bietet, zum Beispiel {snippet}.',
   'analyst.do.generic-heading': 'Lassen Sie die Hauptüberschrift sagen, was die Seite bietet',
   'analyst.do.generic-heading.how':
-    '„{heading}“ könnte auf jeder Website stehen. Nennen Sie stattdessen das Thema, zum Beispiel {snippet}.',
-  'analyst.do.heading-order': 'Korrigieren Sie die Überschriftenebenen',
+    '„{heading}“ könnte die Überschrift jeder Website sein. Schreiben Sie stattdessen, worum es auf dieser Seite geht, zum Beispiel {snippet}.',
+  'analyst.do.heading-order': 'Bringen Sie die Überschriften in die richtige Reihenfolge',
   'analyst.do.heading-order.how':
-    'Verwenden Sie h2 für die Hauptabschnitte und h3 darin, ohne eine Ebene zu überspringen.',
+    'Überschriften funktionieren wie ein Inhaltsverzeichnis: zuerst die Hauptüberschrift (h1), dann Abschnittsüberschriften (h2), dann Unterüberschriften innerhalb eines Abschnitts (h3).\nGeben Sie jedem Abschnitt eine h2 und jedem Teil eines Abschnitts eine h3, ohne eine Ebene auszulassen.',
   'analyst.do.heading-empty': 'Füllen oder entfernen Sie leere Überschriften',
   'analyst.do.heading-empty.how':
-    'Geben Sie jeder Überschrift sichtbaren Text oder entfernen Sie sie, wenn sie nur Abstand schafft.',
-  'analyst.do.alt': 'Beschreiben Sie die Bilder, die etwas aussagen',
+    'Schreiben Sie in jede leere Überschrift ein paar Wörter, oder löschen Sie sie, wenn sie nur Abstand schafft.',
+  'analyst.do.alt': 'Beschreiben Sie die wichtigen Bilder',
   'analyst.do.alt.how':
-    '{count, plural, one {Fügen Sie diesem Bild einen Alternativtext hinzu} other {Fügen Sie diesen # Bildern Alternativtexte hinzu}}: ein paar Wörter dazu, was jedes zeigt. Lassen Sie alt bei Dekoration leer. Beginnen Sie mit {examples}.',
+    '{count, plural, one {# Bild braucht} other {# Bilder brauchen}} eine Beschreibung (Alternativtext).\n1. Schreiben Sie zu jedem Bild ein paar Wörter dazu, was es zeigt, zum Beispiel „rote Laufschuhe, Seitenansicht“.\n2. Ist ein Bild nur Dekoration, lassen Sie seine Beschreibung leer.\nBeginnen Sie mit {examples}.',
   'analyst.do.link-names': 'Geben Sie jedem Link einen Namen',
   'analyst.do.link-names.how':
-    '{count, plural, one {Geben Sie diesem Link} other {Geben Sie diesen # Links}} sichtbaren Text, oder ein aria-label bei Icon-Links. Beginnen Sie mit {examples}.',
+    '{count, plural, one {# Link braucht} other {# Links brauchen}} einen Namen.\n1. Geben Sie jedem Link ein paar sichtbare Wörter, zum Beispiel „Unsere Preise ansehen“.\n2. Ist ein Link nur ein Symbol, geben Sie ihm einen versteckten Namen für Screenreader, zum Beispiel `aria-label="Instagram"`.\nBeginnen Sie mit {examples}.',
   'analyst.do.crawlable': 'Verwenden Sie echte Adressen in Links',
   'analyst.do.crawlable.how':
-    'Ersetzen Sie javascript:-Links durch einen normalen href auf die Seite, die sie öffnen, damit Suchmaschinen ihnen folgen können.',
+    'Diese Links starten ein kleines Programm (javascript:), statt auf eine Adresse zu zeigen.\nMachen Sie aus jedem einen normalen Link mit der Adresse der Seite, die er öffnet, zum Beispiel `href="/kontakt"`.',
   'analyst.do.structured-data': 'Korrigieren Sie die strukturierten Daten',
   'analyst.do.structured-data.how':
-    'Fügen Sie jeden JSON-LD-Block in Googles Test für Rich-Suchergebnisse ein, beheben Sie die angezeigten Fehler und testen Sie erneut.',
-  'analyst.do.hreflang': 'Korrigieren Sie die Sprachangaben',
+    '1. Öffnen Sie den Test für Rich-Suchergebnisse von Google: search.google.com/test/rich-results\n2. Geben Sie die Adresse der Seite ein, und beheben Sie die Fehler, die er auflistet.\n3. Testen Sie erneut, bis keine Fehler mehr übrig sind.',
+  'analyst.do.hreflang': 'Verbinden Sie die Sprachversionen Ihrer Seite',
   'analyst.do.hreflang.how':
-    'Verwenden Sie Codes wie en, en-GB oder tr, führen Sie diese Seite unter ihren eigenen Alternativen auf und sorgen Sie dafür, dass jede aufgeführte Seite zurückverlinkt.',
-  'analyst.do.charset': 'Geben Sie UTF-8 an',
-  'analyst.do.charset.how': 'Setzen Sie {snippet} an den Anfang des Heads.',
-  'analyst.do.social': 'Fügen Sie Tags für Linkvorschauen hinzu',
+    'Sprach-Tags (hreflang) sagen Suchmaschinen, welche Version Ihrer Seite sie Menschen mit welcher Sprache zeigen sollen.\n1. Verwenden Sie Standardcodes: de für Deutsch, de-AT für österreichisches Deutsch, en für Englisch.\n2. Führen Sie im `<head>`-Bereich jeder Version alle Versionen auf, die Seite selbst eingeschlossen.\n3. Setzen Sie dieselbe Liste auf jede Seite, die darin steht, damit die Versionen aufeinander verweisen.',
+  'analyst.do.charset': 'Sorgen Sie dafür, dass Buchstaben richtig erscheinen (UTF-8)',
+  'analyst.do.charset.how':
+    'Machen Sie diese Zeile zur ersten im `<head>`-Bereich ganz oben im Code der Seite: {snippet}',
+  'analyst.do.social': 'Fügen Sie Tags für Link-Vorschauen hinzu',
   'analyst.do.social.how':
-    'Fügen Sie diese in den Head ein, damit geteilte Links Titel, Text und Bild zeigen: {snippet}',
+    'Fügen Sie diese Zeilen in den `<head>`-Bereich ganz oben im Code der Seite ein, und tragen Sie dann Ihren eigenen Titel, Text und die Adresse Ihres Bildes ein: {snippet}',
   'analyst.do.thin': 'Erzählen Sie mehr über Ihr Angebot',
   'analyst.do.thin.how':
-    'Die Seite hat {words} Wörter. Erklären Sie in Ihren eigenen Worten, was Sie anbieten, für wen, wo und was der nächste Schritt ist.',
+    'Ergänzen Sie mit eigenen Worten:\n1. Was Sie anbieten.\n2. Für wen es ist.\n3. Wo Sie sind, falls das wichtig ist.\n4. Was Besucher als Nächstes tun sollen, zum Beispiel anrufen, buchen oder kaufen.',
   'analyst.why.language-mismatch':
-    'Screenreader sprechen Text nach der angegebenen Sprache aus, und Browser nutzen sie, um eine Übersetzung anzubieten.',
+    'Screenreader lesen den Text in der Sprache vor, die die Seite nennt, und Browser bieten damit eine Übersetzung an.',
   'analyst.why.generic-heading':
-    'Die Hauptüberschrift sagt Besuchern und Suchmaschinen, worum es auf der Seite geht; eine Begrüßung sagt ihnen nichts.',
+    'Die Hauptüberschrift sagt Besuchern und Suchmaschinen, worum es auf der Seite geht. Eine Begrüßung wie „Willkommen“ sagt ihnen nichts.',
   'analyst.why.generic-title':
-    '„{title}“ könnte der Titel jeder Seite sein, und der Titel ist das Erste, was Suchende lesen.',
+    '„{title}“ könnte der Titel jeder Seite sein, und der Titel ist das Erste, was Menschen in Suchergebnissen lesen.',
   'analyst.why.thin':
-    'Suchmaschinen und Besucher verstehen eine Seite über ihre Wörter. Sehr wenig Text gibt ihnen wenig an die Hand.',
+    'Suchmaschinen und Besucher verstehen eine Seite über ihre Wörter. Bei sehr wenig Text erkennen sie nicht, was Sie anbieten.',
   'analyst.evidence.declared': 'Angegebene Sprache',
   'analyst.evidence.detected': 'Sprache des Texts',
   'analyst.evidence.words': 'Wörter',
   'analyst.note.topic-title':
-    'Die Seite handelt vor allem von „{topic}“, aber der Titel erwähnt es nicht.',
+    'Die Seite spricht am meisten über „{topic}“, ihr Titel erwähnt es aber nicht. Überlegen Sie, es aufzunehmen.',
   'analyst.note.topic-h1':
     'Die Hauptüberschrift erwähnt „{topic}“ nicht, das Hauptthema der Seite.',
-  'analyst.note.topic-description': 'Die Beschreibung erwähnt „{topic}“ nicht.',
+  'analyst.note.topic-description': 'Die Beschreibung für Suchergebnisse erwähnt „{topic}“ nicht.',
   'analyst.note.brand':
-    'Der Titel enthält Ihre Marke „{brand}“ nicht. Am Ende eingefügt, hilft sie Menschen, Sie in den Ergebnissen zu erkennen.',
+    'Der Titel enthält Ihre Marke „{brand}“ nicht. Steht sie am Ende, erkennen Menschen Sie in Suchergebnissen.',
   'analyst.note.thin':
-    'Der Text ist recht kurz ({words} Wörter). Achten Sie darauf, dass er beantwortet, wonach Menschen suchen.',
+    'Der Text ist recht kurz ({words} Wörter). Achten Sie darauf, dass er die Fragen Ihrer Kunden beantwortet.',
   'analyst.note.long-sentences':
     'Sätze haben im Schnitt {average} Wörter. Kürzere Sätze lesen sich leichter, besonders auf dem Smartphone.',
   'analyst.note.same-title-description':
-    'Titel und Beschreibung sagen dasselbe; die Beschreibung kann stattdessen Details ergänzen.',
+    'Titel und Beschreibung sagen dasselbe. Nutzen Sie die Beschreibung für Details, etwa Preise, Orte oder was Sie besonders macht.',
   'analyst.note.description-short':
-    'Die Beschreibung ist kurz ({count} Zeichen); es ist Platz für einen Satz, der zum Klicken einlädt.',
+    'Die Beschreibung ist kurz ({count} Zeichen). Es ist Platz für einen weiteren Satz, der Lust aufs Klicken macht.',
   'analyst.note.headings-few':
-    'Die Seite hat keine Abschnittsüberschriften. Überschriften helfen Besuchern beim Überfliegen und Suchmaschinen, den Aufbau zu verstehen.',
+    'Die Seite hat keine Abschnittsüberschriften. Überschriften helfen Besuchern beim Überfliegen und zeigen Suchmaschinen, wie die Seite aufgebaut ist.',
   'analyst.note.internal-links':
     'Die Seite verlinkt keine andere Seite Ihrer Website. Links zu verwandten Seiten helfen Besuchern und Suchmaschinen, sie zu finden.',
   'analyst.note.contact':
-    'Die Seite zeigt Kontaktdaten. Strukturierte Daten vom Typ LocalBusiness oder Organization können Ihr Unternehmen für Suchmaschinen beschreiben.',
+    'Die Seite zeigt Kontaktdaten. Strukturierte Daten vom Typ LocalBusiness oder Organization können Ihr Unternehmen für Suchmaschinen beschreiben: Name, Adresse, Telefonnummer und Öffnungszeiten.',
   'analyst.note.prices':
-    'Die Seite nennt Preise. Strukturierte Daten vom Typ Product oder Offer können sie für Suchmaschinen beschreiben.',
+    'Die Seite nennt Preise. Strukturierte Daten vom Typ Product oder Offer können sie für Suchmaschinen beschreiben; dann können sie auch in Suchergebnissen erscheinen.',
   'analyst.note.slow':
-    'Der Server brauchte {seconds} Sekunden für das HTML. Ziel ist deutlich unter einer Sekunde; Caching oder schnelleres Hosting helfen.',
+    'Der Server brauchte {seconds} Sekunden, um die Seite zu senden. Ziel ist deutlich unter einer Sekunde: Fragen Sie Ihren Hosting-Anbieter nach Caching oder schnellerem Hosting.',
   'analyst.note.compression':
-    'Das HTML ({kilobytes} KB) wird unkomprimiert gesendet. Mit gzip oder Brotli auf dem Server wird es kleiner und schneller.',
+    'Der Code der Seite ({kilobytes} KB) wird unkomprimiert gesendet. Komprimierung (gzip oder Brotli) auf dem Server macht ihn kleiner und schneller; Ihr Hosting-Anbieter kann sie einschalten.',
   'analyst.note.heavy':
-    'Allein das HTML hat {kilobytes} KB. Große Seiten laden auf Smartphones langsam; suchen Sie nach eingebetteten Daten oder Skripten, die Sie auslagern können.',
+    'Allein der Code der Seite ist {kilobytes} KB groß, und große Seiten öffnen auf Handys langsam. Suchen Sie nach Daten oder Skripten, die in die Seite geschrieben sind und in eigene Dateien passen würden.',
   'analyst.note.hsts':
-    'HTTPS funktioniert, aber der Server sendet kein HSTS, das Browsern sagt, immer die sichere Version zu verwenden.',
+    'Die sichere Verbindung (HTTPS) funktioniert, aber der Server sagt Browsern nicht, sie immer zu nutzen. Ihr Hosting-Anbieter kann diese Einstellung (HSTS) einschalten.',
   'analyst.note.sitemap':
-    'Die robots.txt nennt keine Sitemap. Eine „Sitemap:“-Zeile mit der Adresse Ihrer Sitemap hilft Suchmaschinen, jede Seite zu finden.',
+    'Ihre robots.txt sagt nicht, wo Ihre Sitemap ist (die Liste all Ihrer Seiten). Fügen Sie eine Zeile wie „Sitemap: https://example.com/sitemap.xml“ mit Ihrer eigenen Adresse hinzu, damit Suchmaschinen jede Seite finden.',
   'analyst.caveat.scope':
-    'Diese Analyse liest nur diese Seite. Sie sieht weder Rankings noch Mitbewerber, Links von anderen Websites oder wie schnell sich die Seite auf dem Smartphone anfühlt.',
+    'Diese Analyse liest nur diese Seite. Sie sieht nicht Ihre Platzierungen, Ihre Mitbewerber, Links von anderen Websites oder wie schnell sich die Seite auf einem Handy anfühlt.',
   'analyst.caveat.pasted':
-    'Die Antwort des Servers und die robots.txt wurden nicht geprüft, weil das HTML direkt eingegeben wurde.',
+    'Weil Sie den Code der Seite eingefügt haben, konnten wir nicht prüfen, wie Ihr Server antwortet, und auch nicht Ihre robots.txt.',
   'analyst.caveat.little-text':
-    'Das HTML enthält sehr wenig Text. Erscheint der Inhalt per JavaScript, sehen Suchmaschinen womöglich weniger als Besucher.',
+    'Der Code der Seite enthält sehr wenig Text. Fügt ein Programm (JavaScript) den Text erst später ein, sehen Suchmaschinen womöglich weniger als Ihre Besucher.',
   'analyst.caveat.no-language':
-    'Die Sprache der Seite ließ sich am Text nicht erkennen, daher wurden Prüfungen übersprungen, die Wörter auswerten.',
+    'Wir konnten die Sprache der Seite nicht an ihrem Text erkennen und haben die Prüfungen übersprungen, die ihre Wörter lesen.',
   'analyst.caveat.ideas':
-    'Ideen für Titel und Beschreibung entstehen aus den Wörtern der Seite selbst; passen Sie sie an, damit sie nach Ihnen klingen.',
+    'Die Vorschläge für Titel und Beschreibung entstehen aus den Wörtern der Seite selbst. Passen Sie sie an, damit sie nach Ihnen klingen.',
   'analyst.summary.strong':
-    'Die Seite ist in gutem Zustand: Nichts hält sie aus der Suche heraus, und die Grundlagen stimmen.',
+    'Die Seite ist in gutem Zustand: Nichts, was wir gefunden haben, hält sie aus der Suche fern, und die Grundlagen stimmen.',
   'analyst.summary.fair':
     'Die Seite ist auffindbar, aber {count, plural, one {# Problem bremst} other {# Probleme bremsen}} sie.',
   'analyst.summary.weak':
-    '{count, plural, one {# ernstes Problem kann} other {# ernste Probleme können}} verhindern, dass diese Seite gefunden oder genutzt wird.',
+    '{count, plural, one {# ernstes Problem kann} other {# ernste Probleme können}} verhindern, dass Menschen diese Seite finden oder nutzen.',
   'analyst.summary.blocked':
-    'Derzeit werden Suchmaschinen angewiesen, diese Seite nicht zu zeigen, oder sie erreichen sie nicht.',
+    'Im Moment wird Suchmaschinen gesagt, diese Seite nicht zu zeigen, oder sie erreichen sie nicht.',
   'analyst.summary.topic': 'Ihr Text handelt vor allem von „{topic}“.',
   'analyst.summary.start': 'Beginnen Sie damit: {action}.',
   'analyst.summary.done':
-    'Nichts Dringendes mehr: Halten Sie den Text aktuell und prüfen Sie die Seite nach Änderungen erneut.',
+    'Nichts Dringendes ist mehr offen. Halten Sie den Text aktuell, und prüfen Sie die Seite nach Änderungen noch einmal.',
 
   'mentions.kind.citation': 'Mit Link zitiert',
   'mentions.kind.mention': 'Ohne Link genannt',
