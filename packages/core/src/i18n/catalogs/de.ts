@@ -104,7 +104,7 @@ export const de: CoreCatalog = {
   'gsc.check.titles':
     'Prüfen Sie Titel und Beschreibungen der betroffenen Seiten. Diese lesen Menschen, bevor sie entscheiden, ob sie klicken.',
   'gsc.check.position-shift':
-    'Prüfen Sie die durchschnittliche Position: Neue Einblendungen beginnen oft weiter unten auf der Seite, wo weniger Menschen klicken.',
+    'Sehen Sie sich die durchschnittliche Position an. Wenn Ihre Seiten bei neuen Suchanfragen erscheinen, stehen sie meist weit unten in den Ergebnissen, wo nur wenige klicken. Ist die Zahl gestiegen, etwa von 8 auf 12, erklärt das wahrscheinlich, warum Ihre Seiten öfter erschienen, aber nicht öfter angeklickt wurden.',
   'gsc.check.lost-visibility':
     'Finden Sie die Seiten und Suchbegriffe (Suchanfragen), die Impressionen verloren haben. Prüfen Sie, ob diese Seiten noch öffnen und nichts Suchmaschinen anweist, sie wegzulassen.',
   'gsc.check.site-changes':

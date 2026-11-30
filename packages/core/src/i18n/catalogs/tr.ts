@@ -101,7 +101,7 @@ export const tr: CoreCatalog = {
   'gsc.check.titles':
     'İlgili sayfaların başlıklarını ve açıklamalarını gözden geçirin. İnsanlar tıklamaya karar vermeden önce bunları okur.',
   'gsc.check.position-shift':
-    'Ortalama konuma bakın: yeni görünümler çoğu zaman sayfanın daha aşağısında, daha az tıklanan yerlerde başlar.',
+    'Ortalama konuma bakın. Sayfalarınız yeni aramalarda görünmeye başladığında genellikle sonuçların alt sıralarında çıkar ve oralarda tıklayan az olur. Bu sayı arttıysa, örneğin 8’den 12’ye çıktıysa, sayfalarınızın daha sık görünüp daha fazla tıklanmamasının nedeni büyük olasılıkla budur.',
   'gsc.check.lost-visibility':
     'Gösterim kaybeden sayfaları ve aramaları (sorguları) bulun. Bu sayfaların hâlâ açıldığını ve hiçbir şeyin arama motorlarına onları dışarıda bırakmasını söylemediğini kontrol edin.',
   'gsc.check.site-changes':

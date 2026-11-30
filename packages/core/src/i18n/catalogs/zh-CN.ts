@@ -91,7 +91,8 @@ export const zhCN: CoreCatalog = {
   'gsc.check.queries-gained':
     '比较两个时段的搜索词（查询）：哪些让您的网页出现得更多？它们与您网页提供的内容相符吗？',
   'gsc.check.titles': '检查相关网页的标题和描述。用户在决定是否点击之前，读到的正是这些内容。',
-  'gsc.check.position-shift': '查看平均排名：新出现的结果通常位置较低，而那里的点击较少。',
+  'gsc.check.position-shift':
+    '看看平均排名。您的网页开始出现在新的搜索中时，通常排在结果的靠后位置，那里很少有人点击。如果这个数字变大了（例如从 8 变成 12），这很可能就是网页出现得更多、点击却没有增加的原因。',
   'gsc.check.lost-visibility':
     '找出展示次数减少的网页和搜索词（查询）。确认这些网页仍能打开，并且没有任何设置让搜索引擎把它们排除在外。',
   'gsc.check.site-changes':

@@ -116,7 +116,7 @@ const messages = {
   'gsc.check.titles':
     'Review the titles and descriptions of the pages involved. They are what people read before deciding to click.',
   'gsc.check.position-shift':
-    'Check average position: new appearances often start lower on the page, where fewer people click.',
+    'Look at the average position. When your pages start to appear in new searches, they usually show up far down the results, where few people click. If the number went up, from 8 to 12 for example, that is probably why your pages appeared more often without getting more clicks.',
   'gsc.check.lost-visibility':
     'Find the pages and searches (queries) that lost impressions. Check that those pages still open, and that nothing tells search engines to leave them out.',
   'gsc.check.site-changes':

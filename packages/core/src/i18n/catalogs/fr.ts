@@ -110,7 +110,7 @@ export const fr: CoreCatalog = {
   'gsc.check.titles':
     'Relisez les titres et les descriptions des pages concernées. C’est ce que les gens lisent avant de décider de cliquer.',
   'gsc.check.position-shift':
-    'Regardez la position moyenne\u00A0: les nouvelles apparitions commencent souvent plus bas dans la page, là où l’on clique moins.',
+    'Regardez la position moyenne. Quand vos pages commencent à apparaître dans de nouvelles recherches, elles se placent souvent bas dans les résultats, là où peu de gens cliquent. Si ce nombre a augmenté, de 8 à 12 par exemple, c’est sans doute pour cela que vos pages sont apparues plus souvent sans recevoir plus de clics.',
   'gsc.check.lost-visibility':
     'Repérez les pages et les recherches (requêtes) qui ont perdu des impressions. Vérifiez que ces pages s’ouvrent toujours, et que rien ne demande aux moteurs de recherche de les écarter.',
   'gsc.check.site-changes':

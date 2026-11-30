@@ -107,7 +107,7 @@ export const es: CoreCatalog = {
   'gsc.check.titles':
     'Revisa los títulos y las descripciones de las páginas implicadas. Es lo que la gente lee antes de decidir si hace clic.',
   'gsc.check.position-shift':
-    'Revisa la posición media: las nuevas apariciones suelen empezar más abajo en la página, donde menos gente hace clic.',
+    'Mira la posición media. Cuando tus páginas empiezan a aparecer en búsquedas nuevas, suelen salir muy abajo en los resultados, donde poca gente hace clic. Si el número subió, por ejemplo de 8 a 12, probablemente por eso tus páginas aparecieron más pero no recibieron más clics.',
   'gsc.check.lost-visibility':
     'Busca las páginas y las búsquedas (consultas) que perdieron impresiones. Comprueba que esas páginas siguen abriéndose y que nada indica a los buscadores que las dejen fuera.',
   'gsc.check.site-changes':
