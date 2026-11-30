@@ -163,6 +163,8 @@ export const uiTr: UiCatalog = {
   'ui.home.showcase.title': 'Örnek dışa aktarımın gösterdikleri',
   'ui.home.showcase.text':
     'Kurgusal bir site olan example.com, tarayıcınızda analiz edildi. Tarihler takvimle birlikte ilerler: gerçek bir dışa aktarımda olduğu gibi son dönem, bugünden birkaç gün önce biter.',
+  'ui.home.motion.pause': 'İpliklerin hareketini durdur',
+  'ui.home.motion.play': 'İpliklerin hareketini başlat',
 
   'ui.file.choose': 'Dosya seç',
   'ui.file.choose-one': 'Bir dosya seç',

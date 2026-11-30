@@ -9,7 +9,7 @@
  * matters, mist for data. One family, Instrument Sans, sets every Latin word: condensed and large
  * for titles, upright and open for sentences, in small spaced capitals for labels engraved like
  * an instrument's scale. IBM Plex Mono is kept for code and addresses. The home page opens
- * on ribbons of fine threads, drawn as sharp vector lines; rulers and graph paper appear where
+ * on ribbons of fine threads, sharp and slowly moving; rulers and graph paper appear where
  * something is measured, hatching where periods are compared. Decoration never carries
  * meaning, and it disappears in forced colours, when more contrast is requested, and in print.
  *
@@ -151,7 +151,6 @@
       0 1px 0 rgb(10 18 24 / 3%), 0 2px 6px rgb(10 18 24 / 5%),
       0 32px 64px -34px rgb(10 18 24 / 34%);
 
-    --art-threads: url('../assets/hero/threads.svg');
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5l4 4 4-4' fill='none' stroke='%233f4a55' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
@@ -1008,48 +1007,72 @@
   }
 
   /*
-   * The cover's art: two ribbons of fine threads, drawn as vector lines so they stay sharp at any
-   * size (scripts/brand/hero-threads.py). The brass one curls beside the words; both stream
-   * towards the page's edge and fade before it. Fitted to the plate's height and kept to its start,
-   * so the curl stays beside the title however wide the screen.
+   * The cover's art: ribbons of fine threads painted at the screen's own resolution
+   * (src/art/threads.ts), fitted to the plate's height and kept to its start, so the curl stays
+   * beside the title however wide the screen. They are drawn in as the page opens, then move
+   * slowly; a button pauses them, and they stay still for anyone who asks for less motion.
    */
-  .hero__art::before {
-    content: '';
+  .hero__threads {
     position: absolute;
     z-index: -1;
     inset-block: -10% -6%;
     inset-inline: 0 calc(-1 * var(--gutter));
-    background: var(--art-threads) left center / auto 100% no-repeat;
     mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
     pointer-events: none;
   }
 
   @media (min-width: 60rem) {
-    .hero__art::before {
+    .hero__threads {
       inset-block: -16% -4%;
       inset-inline: -4% calc(-1 * (max(0px, (100vw - var(--page)) / 2) + var(--gutter)));
     }
   }
 
-  /* Right to left, the loops still sit beside the words and the strands run to the far edge. */
-  [dir='rtl'] .hero__art::before {
+  /* Right to left, the curl still sits beside the words and the strands run to the far edge. */
+  [dir='rtl'] .hero__threads {
     transform: scaleX(-1);
   }
 
-  /* The threads settle into place once, as the page opens, like light coming into focus: under
-     three seconds, and never again; still when motion is unwanted. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hero__art::before {
-      animation: threads-settle 2.6s cubic-bezier(0.16, 0.7, 0.2, 1) both;
-    }
+  .threads {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
   }
 
-  @keyframes threads-settle {
-    from {
-      opacity: 0;
-      translate: 2.5% -1.5%;
-      rotate: 2deg;
-    }
+  /* Pauses or plays the threads: a small brass ring in the art's corner, quiet until it's wanted. */
+  .motion-toggle {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-band) 72%, transparent);
+    color: var(--color-accent);
+    cursor: pointer;
+    opacity: 0.78;
+    transition:
+      opacity 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .motion-toggle:hover,
+  .motion-toggle:focus-visible {
+    border-color: var(--color-accent);
+    opacity: 1;
+  }
+
+  .motion-toggle:focus-visible {
+    border-radius: 999px;
+  }
+
+  .motion-toggle .icon {
+    inline-size: 1rem;
+    block-size: 1rem;
   }
 
   /* Home: the three tools */
@@ -1231,18 +1254,21 @@
     border-block: 1px solid var(--color-border);
   }
 
-  /* The cover's curl comes back, quieter, in the plate's far corner, where no words sit; mirrored,
-     so its strands lead in towards the page and fade before they reach the title. */
+  /* The cover's curl comes back, still and quieter, in the plate's far corner, where no words
+     sit; mirrored, so its strands lead in towards the page and fade before they reach the title. */
+  .showcase__threads {
+    display: none;
+  }
+
   @media (min-width: 64rem) {
-    .showcase::before {
-      content: '';
+    .showcase__threads {
       position: absolute;
       z-index: -1;
       inset-block-start: 0;
       inset-inline-end: 0;
+      display: block;
       block-size: 24rem;
       inline-size: 22rem;
-      background: var(--art-threads) left center / auto 100% no-repeat;
       transform: scaleX(-1);
       opacity: 0.6;
       mask-image:
@@ -1252,7 +1278,7 @@
       pointer-events: none;
     }
 
-    [dir='rtl'] .showcase::before {
+    [dir='rtl'] .showcase__threads {
       transform: none;
     }
   }
@@ -3358,8 +3384,9 @@ body:lang(ar) {
     background: none;
   }
 
-  .hero__art::before,
-  .showcase::before {
+  .hero__threads,
+  .motion-toggle,
+  .showcase__threads {
     display: none;
   }
 
@@ -3383,7 +3410,7 @@ body:lang(ar) {
   }
 
   .hero__art,
-  .showcase::before {
+  .showcase__threads {
     display: none;
   }
 

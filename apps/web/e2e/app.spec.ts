@@ -110,6 +110,61 @@ test.describe('sample export on the overview', () => {
   });
 });
 
+test.describe('the cover’s threads', () => {
+  /** How much of the cover's canvas is lit, and a fingerprint of what it shows. */
+  const picture = (page: Page) =>
+    page.locator('.hero canvas').evaluate((canvas: HTMLCanvasElement) => {
+      const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+      let lit = 0;
+      let print = 0;
+      for (let i = 3; i < (data?.length ?? 0); i += 4) {
+        const alpha = data?.[i] ?? 0;
+        if (alpha > 0) lit++;
+        print = (print * 31 + alpha + (data?.[i - 1] ?? 0)) % 1_000_000_007;
+      }
+      return { lit, print };
+    });
+
+  test('are drawn in, move slowly, and stop at a press', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    await expect(page.locator('.hero canvas')).toBeVisible();
+    await page.clock.runFor(4000);
+    await expect.poll(async () => (await picture(page)).lit).toBeGreaterThan(10_000);
+    const drawn = await picture(page);
+    await page.clock.runFor(1500);
+    expect((await picture(page)).print).not.toBe(drawn.print);
+
+    await page.getByRole('button', { name: 'Pause the threads’ motion' }).click();
+    const play = page.getByRole('button', { name: 'Play the threads’ motion' });
+    await expect(play).toBeVisible();
+    await page.clock.runFor(100);
+    const paused = await picture(page);
+    await page.clock.runFor(3000);
+    expect((await picture(page)).print).toBe(paused.print);
+    await expectAccessible(page);
+
+    await play.click();
+    await expect(page.getByRole('button', { name: 'Pause the threads’ motion' })).toBeVisible();
+    await page.clock.runFor(1000);
+    expect((await picture(page)).print).not.toBe(paused.print);
+  });
+
+  test('stay still, with nothing to pause, for anyone who asks for less motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install();
+    await page.goto('/');
+    await expect(page.locator('.hero canvas')).toBeVisible();
+    await expect.poll(async () => (await picture(page)).lit).toBeGreaterThan(10_000);
+    const still = await picture(page);
+    await page.clock.runFor(3000);
+    expect((await picture(page)).print).toBe(still.print);
+    await expect(page.getByRole('button', { name: /threads’ motion/ })).toHaveCount(0);
+  });
+});
+
 test.describe('Search Console export', () => {
   test('tells the sample export’s story and stays accessible', async ({ page }) => {
     await page.goto('/#/search-console');

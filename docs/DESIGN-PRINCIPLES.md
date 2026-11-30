@@ -19,7 +19,7 @@ A user should be able to understand what SearchUnveil is for, what a chart shows
 | **Visual order** | Make the most important action and finding easy to spot. |
 | **Honest feedback** | Explain loading, errors, missing data, and uncertainty. |
 | **Accessibility** | Never rely on color alone; support keyboard and screen reader users. |
-| **Respect for attention** | Avoid unnecessary motion, popups, and crowded dashboards. |
+| **Respect for attention** | Avoid unnecessary motion, popups, and crowded dashboards. What moves, moves slowly, can be paused, and stays still when less motion is asked for. |
 
 ## Visual direction
 
@@ -60,7 +60,7 @@ Typography rules:
 | Element | Where it appears | What it is for |
 | :--- | :--- | :--- |
 | **Mark** | Header, footer, favicon | Three fine gold threads running together as one S, unbroken from end to end; the gaps between them let the ground show through. In the header, the name's S is Instrument Sans's own S split into the same three threads, in the text's colour, and drawn heavier so that with its gaps it is as dark as the rest of the name; its top end sweeps out like its bottom end (`scripts/brand/initial-s.py` draws it). Where a screen has fewer than about one and a half device pixels to the CSS pixel, threads that fine would blur, so the plain S stands in. "Built by Atelance" sits beneath the name, in English in every language, as part of the logo. |
-| **Threads** | The home page's cover, the sample section's far corner | Two ribbons of fine threads, drawn as sharp vector lines (`scripts/brand/hero-threads.py`): a brass one that curls once beside the title, a narrower mist one that crosses it, both twisting so their strands gather into a bright point and open out again, then fading towards the page's edge. They never pass behind words. On the cover they settle into place once as the page opens, in under three seconds, and stay still when motion is unwanted. |
+| **Threads** | The home page's cover, the sample section's far corner | Three ribbons of fine threads, painted at the screen's own resolution so every line stays sharp (`apps/web/src/art/threads.ts`): a brass one that curls once beside the title, a narrower mist one that crosses it, and a faint violet one far behind. Each ribbon turns about itself, so its strands gather into a bright point and open out again; strands on the near side of a turn are brighter and a little heavier. They never pass behind words, and fade before the page's edge. On the cover they are drawn in as the page opens, a spark at each strand's tip, then move slowly: the turns roll along the ribbons, the bands breathe and sway, and now and then a soft light runs along them. A small brass ring in the art's corner pauses and plays them; they stop while off screen, and stay still, with no button, for anyone who asks their device for less motion. The sample section's corner shows the curl still. |
 | **Wordmark** | The foot of every page | The whole name, as wide as the page's column, its S drawn in threads at a size every screen can show. Its box is trimmed to the capitals and the baseline, and it rests on a margin that grows with the letters, so it is never cut by the page's edge. Decorative: the line above it names the product. |
 | **Ruler** | Under the cover and every page title, along the footer | Marks where content begins, like the scale on an instrument. |
 | **Graph paper** | The drop zone | A sheet for data to land on, with a heavier line every fifth square. |

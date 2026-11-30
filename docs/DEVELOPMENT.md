@@ -217,7 +217,7 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 
 ### Change the cover art
 
-The threads on the cover are `apps/web/src/assets/hero/threads.svg`, drawn by `python3 scripts/brand/hero-threads.py` (no dependencies; the same drawing every run). Change the ribbons' paths, widths, twists and colours there and run it again; don't edit the SVG by hand. It must stay transparent, with nothing but the drawing in it, because the stylesheet places it on the dark plates of both themes and lets it run off the page's edge. Its lines keep their width at every size (`vector-effect: non-scaling-stroke`), so they stay sharp on any screen.
+The threads on the cover are painted on a canvas by `apps/web/src/art/threads.ts`: each ribbon's spine, width, twist, colours and motion are set at the top of that file, and `components/Threads.tsx` sizes the canvas to the screen's pixels and runs the motion. Lines keep their width in CSS pixels at every size, so they stay sharp on any screen. Keep a frame cheap: `threads.test.ts` checks that one takes a few hundred strokes at most, that no strand kinks or jumps between frames, and that the threads are drawn in from nothing. Motion must stay slow, stop while off screen, pause from the button beside it (WCAG 2.2.2), and stay still under `prefers-reduced-motion`.
 
 Keep decoration behind content: it must never carry meaning or pass behind words, and it disappears in forced colors, when more contrast is requested, and in print. Run `npm run test:e2e` afterwards: the accessibility checks cover the home page in both themes.
 

@@ -18,9 +18,11 @@ import { Icon, type IconName } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
 import { Sparkline } from '../components/Sparkline.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
+import { Threads } from '../components/Threads.tsx';
 import { TrendChart } from '../components/TrendChart.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { parseInertHtml } from '../lib/inert-html.ts';
+import { useReducedMotion, useThreadsPaused } from '../lib/motion.ts';
 import { href, type ROUTES } from '../lib/router.ts';
 import { useLocalToday } from '../lib/today.ts';
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from '../samples/page.ts';
@@ -112,6 +114,8 @@ export function Home() {
   const { t } = useI18n();
   const report = useSampleReport(useLocalToday());
   const counts = useSampleCounts();
+  const reducedMotion = useReducedMotion();
+  const [paused, setPaused] = useThreadsPaused();
   const impressions = report?.comparison?.impressions ?? null;
   const recentStart =
     report?.comparison === null || report?.comparison === undefined
@@ -147,8 +151,26 @@ export function Home() {
               {t.t('ui.app.local')}
             </p>
           </div>
-          {/* Threads of light from a photograph, without its ground; drawn by the stylesheet. */}
-          <div class="hero__art" aria-hidden="true" />
+          {/* Ribbons of fine threads beside the title: drawn in as the page opens, then moving
+              slowly, with a button to pause them; still for anyone who asks for less motion. */}
+          <div class="hero__art">
+            <div class="hero__threads" aria-hidden="true">
+              <Threads mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'} />
+            </div>
+            {reducedMotion ? null : (
+              <button
+                type="button"
+                class="motion-toggle"
+                aria-label={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
+                title={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
+                onClick={() => {
+                  setPaused(!paused);
+                }}
+              >
+                <Icon name={paused ? 'play' : 'pause'} />
+              </button>
+            )}
+          </div>
           {/* Facts about how it works, read like the dials of an instrument. */}
           <dl class="facts">
             <div class="fact">
@@ -257,6 +279,10 @@ export function Home() {
 
       {report?.headline === null || report?.headline === undefined ? null : (
         <section class="showcase tone-dark" aria-labelledby="showcase-title">
+          {/* The cover's curl again, still and quiet, in the plate's far corner. */}
+          <div class="showcase__threads" aria-hidden="true">
+            <Threads mode="still" />
+          </div>
           <div class="showcase__inner">
             <div class="showcase__head">
               <p class="hero__label">{t.t('ui.gsc.sample.badge')}</p>

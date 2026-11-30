@@ -164,6 +164,8 @@ export const uiAr: UiCatalog = {
   'ui.home.showcase.title': 'ما يُظهره الملف المُصدَّر النموذجي',
   'ui.home.showcase.text':
     'موقع خيالي هو example.com، حُلِّل في متصفحك. تتقدم تواريخه مع التقويم: كما في ملف تصدير حقيقي، تنتهي الفترة الأخيرة قبل اليوم ببضعة أيام.',
+  'ui.home.motion.pause': 'إيقاف حركة الخيوط مؤقتًا',
+  'ui.home.motion.play': 'تشغيل حركة الخيوط',
 
   'ui.file.choose': 'اختيار ملفات',
   'ui.file.choose-one': 'اختيار ملف',

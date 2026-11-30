@@ -1,0 +1,482 @@
+/**
+ * The cover's threads: ribbons of fine strands that twist, curl and stream away, painted at the
+ * screen's own resolution so every line stays sharp, and moved slowly over time.
+ *
+ * Each ribbon is a band of strands along a spine. The band turns about its spine as it goes, so
+ * where it turns edge-on its strands draw together into one bright point and open out again;
+ * strands on the near side of the turn are brighter and a little heavier than those behind. Over
+ * time the turns roll along the ribbons, the spines sway, the bands breathe, and a soft light
+ * runs along the strands. When the threads first appear, each strand is drawn in from its start,
+ * with a spark at its tip.
+ *
+ * Pure geometry and painting: nothing here reads the page, so the same frame can be tested, drawn
+ * still or drawn in motion.
+ */
+
+export const ART_WIDTH = 2000;
+export const ART_HEIGHT = 1000;
+
+type Point = readonly [number, number];
+type Stop = readonly [offset: number, color: string];
+
+interface RibbonSpec {
+  /** The spine's control points after `motion` seconds of movement. */
+  readonly spine: (motion: number) => readonly Point[];
+  readonly strands: number;
+  /** Half the band's width, in drawing units. */
+  readonly width: number;
+  /** Half-turns of twist from one end to the other. */
+  readonly turns: number;
+  readonly phase: number;
+  /** Seconds for the twist to roll one half-turn along the ribbon. */
+  readonly roll: number;
+  readonly samples: number;
+  readonly opacity: number;
+  /** Colour from left to right, with each stop's opacity. */
+  readonly colours: readonly Stop[];
+  /**
+   * A light that runs along the strands now and then: how many seconds it takes to pass, how
+   * often it comes, and when it first comes.
+   */
+  readonly pulse: { readonly travel: number; readonly every: number; readonly after: number };
+  /** Seconds before this ribbon starts being drawn in. */
+  readonly delay: number;
+}
+
+const TAU = Math.PI * 2;
+
+/** A slow sine: `amount` at most, once every `period` seconds. */
+const wave = (motion: number, period: number, phase: number, amount: number) =>
+  amount * Math.sin((TAU * motion) / period + phase);
+
+/** Points around an ellipse, clockwise on screen from angle `from` to `to` (degrees). */
+function curl(centre: Point, radii: Point, from: number, to: number, steps: number): Point[] {
+  const points: Point[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const angle = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
+    points.push([centre[0] + radii[0] * Math.cos(angle), centre[1] + radii[1] * Math.sin(angle)]);
+  }
+  return points;
+}
+
+/** The unit direction of travel around the same ellipse at `angle` degrees. */
+function heading(radii: Point, angle: number): Point {
+  const a = (angle * Math.PI) / 180;
+  const dx = -radii[0] * Math.sin(a);
+  const dy = radii[1] * Math.cos(a);
+  const size = Math.hypot(dx, dy) || 1;
+  return [dx / size, dy / size];
+}
+
+/**
+ * The broad brass ribbon comes down from above the words, curls once round beside them, crosses
+ * itself and streams away to the right. It joins the curl along its tangent, so the turn stays
+ * smooth however the curl sways.
+ */
+function brassSpine(m: number): Point[] {
+  const centre: Point = [440 + wave(m, 17, 0.3, 12), 520 + wave(m, 13, 1.1, 9)];
+  const radii: Point = [250 * (1 + wave(m, 19, 2, 0.03)), 260 * (1 + wave(m, 23, 0.6, 0.03))];
+  const loop = curl(centre, radii, -40, 262, 10);
+  const join = loop[0] ?? centre;
+  const way = heading(radii, -40);
+  return [
+    [170 + wave(m, 21, 0.2, 16), -160],
+    [310 + wave(m, 16, 1.7, 12), 10 + wave(m, 18, 0.4, 8)],
+    [join[0] - way[0] * 230, join[1] - way[1] * 230],
+    ...loop,
+    [720 + wave(m, 15, 2.4, 14), 290 + wave(m, 12, 0.9, 12)],
+    [1000 + wave(m, 20, 1.3, 16), 420 + wave(m, 14, 2.2, 18)],
+    [1300 + wave(m, 17, 0.7, 16), 560 + wave(m, 11, 1.9, 20)],
+    [1600 + wave(m, 19, 2.8, 14), 520 + wave(m, 13, 0.1, 20)],
+    [1880, 430 + wave(m, 16, 1.4, 16)],
+    [2200, 400 + wave(m, 18, 2.6, 12)],
+  ];
+}
+
+/** The narrow mist ribbon rises from below, passes under the curl and runs on beside the brass. */
+function mistSpine(m: number): Point[] {
+  return [
+    [120, 1150],
+    [330 + wave(m, 18, 0.5, 10), 930 + wave(m, 15, 1.2, 8)],
+    [560 + wave(m, 16, 2.1, 12), 760 + wave(m, 13, 0.3, 12)],
+    [800 + wave(m, 20, 1.4, 14), 580 + wave(m, 17, 2.5, 14)],
+    [1040 + wave(m, 14, 0.8, 14), 440 + wave(m, 19, 1.6, 16)],
+    [1320 + wave(m, 22, 2.9, 14), 360 + wave(m, 12, 0.2, 14)],
+    [1620 + wave(m, 17, 1.1, 12), 360 + wave(m, 15, 2.3, 14)],
+    [1900, 420 + wave(m, 21, 0.7, 12)],
+    [2200, 480 + wave(m, 16, 1.8, 10)],
+  ];
+}
+
+/** A faint violet ribbon far behind the others, for depth. */
+function echoSpine(m: number): Point[] {
+  return [
+    [-160, 760],
+    [260 + wave(m, 23, 0.9, 12), 640 + wave(m, 19, 2.2, 12)],
+    [700 + wave(m, 21, 1.8, 14), 690 + wave(m, 17, 0.4, 14)],
+    [1120 + wave(m, 19, 2.7, 16), 800 + wave(m, 23, 1.3, 16)],
+    [1520 + wave(m, 25, 0.1, 14), 720 + wave(m, 18, 2.8, 14)],
+    [1900, 580 + wave(m, 20, 1.5, 12)],
+    [2240, 520],
+  ];
+}
+
+const RIBBONS: readonly RibbonSpec[] = [
+  {
+    spine: echoSpine,
+    strands: 9,
+    width: 44,
+    turns: 2,
+    phase: 2.6,
+    roll: 18,
+    samples: 130,
+    opacity: 0.55,
+    colours: [
+      [0, 'rgb(126 120 214 / 0)'],
+      [0.25, 'rgb(126 120 214 / 0.45)'],
+      [0.7, 'rgb(150 132 210 / 0.4)'],
+      [1, 'rgb(150 132 210 / 0)'],
+    ],
+    pulse: { travel: 14, every: 23, after: 7 },
+    delay: 0.6,
+  },
+  {
+    spine: mistSpine,
+    strands: 13,
+    width: 64,
+    turns: 2,
+    phase: 1.9,
+    roll: 15,
+    samples: 160,
+    opacity: 0.95,
+    colours: [
+      [0, 'rgb(158 224 214 / 0.5)'],
+      [0.3, 'rgb(165 213 207 / 0.95)'],
+      [0.62, 'rgb(154 166 221 / 0.75)'],
+      [1, 'rgb(154 166 221 / 0)'],
+    ],
+    pulse: { travel: 12, every: 19, after: 4.5 },
+    delay: 0.35,
+  },
+  {
+    spine: brassSpine,
+    strands: 21,
+    width: 120,
+    turns: 3,
+    phase: 0.5,
+    roll: 12,
+    samples: 220,
+    opacity: 1,
+    colours: [
+      [0, 'rgb(255 241 204 / 0.95)'],
+      [0.22, 'rgb(240 212 154 / 1)'],
+      [0.45, 'rgb(226 168 130 / 0.95)'],
+      [0.7, 'rgb(185 163 217 / 0.7)'],
+      [0.88, 'rgb(143 180 224 / 0.35)'],
+      [1, 'rgb(143 180 224 / 0)'],
+    ],
+    pulse: { travel: 10, every: 16, after: 2.8 },
+    delay: 0,
+  },
+];
+
+/** Samples a centripetal Catmull-Rom spline through `points`: smooth, never cusped. */
+function spline(points: readonly Point[], steps: number): Point[] {
+  const first = points[0];
+  const last = points.at(-1);
+  if (first === undefined || last === undefined) return [];
+  const all = [first, ...points, last];
+  const out: Point[] = [];
+  const knot = (t: number, a: Point, b: Point) =>
+    t + Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), 1e-6) ** 0.5;
+  for (let i = 1; i < all.length - 2; i++) {
+    const p0 = all[i - 1] ?? first;
+    const p1 = all[i] ?? first;
+    const p2 = all[i + 1] ?? last;
+    const p3 = all[i + 2] ?? last;
+    const t1 = knot(0, p0, p1);
+    const t2 = knot(t1, p1, p2);
+    const t3 = knot(t2, p2, p3);
+    const mix = (a: Point, b: Point, ta: number, tb: number, t: number): Point =>
+      tb === ta
+        ? a
+        : [
+            a[0] + ((b[0] - a[0]) * (t - ta)) / (tb - ta),
+            a[1] + ((b[1] - a[1]) * (t - ta)) / (tb - ta),
+          ];
+    for (let step = 0; step < steps; step++) {
+      const t = t1 + ((t2 - t1) * step) / steps;
+      const a1 = mix(p0, p1, 0, t1, t);
+      const a2 = mix(p1, p2, t1, t2, t);
+      const a3 = mix(p2, p3, t2, t3, t);
+      out.push(mix(mix(a1, a2, 0, t2, t), mix(a2, a3, t1, t3, t), t1, t2, t));
+    }
+  }
+  out.push(last);
+  return out;
+}
+
+interface Spine {
+  readonly x: Float64Array;
+  readonly y: Float64Array;
+  /** Unit normals. */
+  readonly nx: Float64Array;
+  readonly ny: Float64Array;
+  /** Signed curvature, positive towards the normal, smoothed over a few neighbours. */
+  readonly bend: Float64Array;
+}
+
+/** How many neighbours on each side the curvature is averaged over. */
+const SMOOTHING = 8;
+
+/** `count` points evenly spaced along the line, with normals and curvature. */
+function spineOf(line: readonly Point[], count: number): Spine {
+  const lengths = [0];
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1] ?? [0, 0];
+    const b = line[i] ?? a;
+    lengths.push((lengths[i - 1] ?? 0) + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const total = lengths.at(-1) ?? 0;
+  const x = new Float64Array(count);
+  const y = new Float64Array(count);
+  let j = 0;
+  for (let i = 0; i < count; i++) {
+    const target = (total * i) / (count - 1);
+    while (j < line.length - 2 && (lengths[j + 1] ?? total) < target) j++;
+    const from = lengths[j] ?? 0;
+    const span = (lengths[j + 1] ?? from) - from || 1;
+    const f = (target - from) / span;
+    const a = line[j] ?? [0, 0];
+    const b = line[j + 1] ?? a;
+    x[i] = a[0] + (b[0] - a[0]) * f;
+    y[i] = a[1] + (b[1] - a[1]) * f;
+  }
+  const nx = new Float64Array(count);
+  const ny = new Float64Array(count);
+  const raw = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    const p = Math.max(i - 1, 0);
+    const n = Math.min(i + 1, count - 1);
+    const dx = (x[n] ?? 0) - (x[p] ?? 0);
+    const dy = (y[n] ?? 0) - (y[p] ?? 0);
+    const size = Math.hypot(dx, dy) || 1;
+    nx[i] = -dy / size;
+    ny[i] = dx / size;
+    // Curvature from the circle through three neighbouring points.
+    const ax = (x[i] ?? 0) - (x[p] ?? 0);
+    const ay = (y[i] ?? 0) - (y[p] ?? 0);
+    const bx = (x[n] ?? 0) - (x[i] ?? 0);
+    const by = (y[n] ?? 0) - (y[i] ?? 0);
+    const product = Math.hypot(ax, ay) * Math.hypot(bx, by) * size;
+    raw[i] = product === 0 ? 0 : (2 * (ax * by - ay * bx)) / product;
+  }
+  const bend = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    let sum = 0;
+    let n = 0;
+    for (let k = Math.max(i - SMOOTHING, 0); k <= Math.min(i + SMOOTHING, count - 1); k++) {
+      sum += raw[k] ?? 0;
+      n++;
+    }
+    bend[i] = sum / n;
+  }
+  return { x, y, nx, ny, bend };
+}
+
+const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+/** One strand at one moment: its points, and how near and how lit each point is. */
+export interface Strand {
+  readonly x: Float64Array;
+  readonly y: Float64Array;
+  /** 0 at the far side of the ribbon's turn, 1 at the near side. */
+  readonly near: Float64Array;
+  /** Opacity, before the ribbon's colour. */
+  readonly light: Float64Array;
+}
+
+export interface Moment {
+  /** Seconds since the threads appeared: drives the drawing-in. Large for a finished drawing. */
+  readonly time: number;
+  /** Seconds of movement. 0 is the threads at rest. */
+  readonly motion: number;
+}
+
+/** Seconds the drawing-in takes, including the last strand's delay. */
+export const DRAWN_IN = 3.4;
+
+/** Every strand of one ribbon at a moment. */
+export function strandsOf(ribbon: RibbonSpec, moment: Moment): Strand[] {
+  const { time, motion } = moment;
+  const count = ribbon.samples;
+  const spine = spineOf(spline(ribbon.spine(motion), 24), count);
+  const breathe = 1 + wave(motion, 11, ribbon.phase, 0.05);
+  const roll = (Math.PI * motion) / ribbon.roll;
+  // A light runs along the strands now and then: where it is, as a share of the ribbon, entering
+  // before the start and leaving past the end so it never appears or vanishes at once.
+  const since = motion - ribbon.pulse.after;
+  const cycle = since < 0 ? Number.NaN : since % ribbon.pulse.every;
+  const pulse =
+    cycle <= ribbon.pulse.travel ? (cycle / ribbon.pulse.travel) * 1.6 - 0.3 : Number.NaN;
+  const strands: Strand[] = [];
+  for (let n = 0; n < ribbon.strands; n++) {
+    const k = -1 + (2 * n) / (ribbon.strands - 1);
+    // The middle strands are drawn first and the edges follow, like a thread being spun.
+    const progress = easeOut(clamp((time - ribbon.delay - 0.22 * Math.abs(k)) / 2.4));
+    const reach = progress * 1.08;
+    const base = ribbon.opacity * (0.42 + 0.58 * (1 - Math.abs(k) ** 1.6));
+    const x = new Float64Array(count);
+    const y = new Float64Array(count);
+    const near = new Float64Array(count);
+    const light = new Float64Array(count);
+    for (let i = 0; i < count; i++) {
+      const s = i / (count - 1);
+      const span = ribbon.width * breathe * (0.32 + 0.68 * Math.sin(Math.PI * s) ** 0.7);
+      const angle = ribbon.phase + ribbon.turns * Math.PI * s - roll;
+      let offset = k * span * Math.cos(angle);
+      // On the inside of a tight bend, strands stop short of its centre instead of folding.
+      const bend = spine.bend[i] ?? 0;
+      if (offset * bend > 0) {
+        const limit = 0.7 / Math.abs(bend);
+        offset = Math.sign(offset) * limit * Math.tanh(Math.abs(offset) / limit);
+      }
+      x[i] = (spine.x[i] ?? 0) + (spine.nx[i] ?? 0) * offset;
+      y[i] = (spine.y[i] ?? 0) + (spine.ny[i] ?? 0) * offset;
+      const depth = (1 + k * Math.sin(angle)) / 2;
+      near[i] = depth;
+      // Drawn in from the start, with a soft leading edge and a spark at the tip.
+      const ahead = reach - s;
+      const drawn = clamp(ahead / 0.05);
+      const spark = progress < 1 ? 0.9 * Math.exp(-((ahead / 0.012) ** 2)) : 0;
+      const glow = Number.isNaN(pulse) ? 0 : 0.55 * Math.exp(-(((s - pulse) / 0.05) ** 2));
+      light[i] = drawn * base * (0.3 + 0.7 * depth) + (spark + glow * depth) * base;
+    }
+    strands.push({ x, y, near, light });
+  }
+  return strands;
+}
+
+export interface Canvas {
+  /** The canvas's size in device pixels. */
+  readonly width: number;
+  readonly height: number;
+  /** Device pixels to the CSS pixel. */
+  readonly density: number;
+}
+
+/** Line widths in CSS pixels, from the far side of a turn to the near side. */
+const LINE = { far: 0.55, near: 1.35 };
+const LIGHT_LEVELS = 24;
+const WIDTH_LEVELS = 5;
+
+/**
+ * Paints every ribbon at a moment, fitted to the canvas's height and kept to its start. Lines keep
+ * their width in CSS pixels whatever the canvas's size, so they stay fine on every screen.
+ */
+export function paintThreads(
+  context: CanvasRenderingContext2D,
+  canvas: Canvas,
+  moment: Moment,
+): void {
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.globalCompositeOperation = 'source-over';
+  context.globalAlpha = 1;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  if (canvas.width === 0 || canvas.height === 0) return;
+  const scale = canvas.height / ART_HEIGHT;
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  // Light adds up where strands cross or gather, as threads of light would.
+  context.globalCompositeOperation = 'lighter';
+  // Flat ends, so where one run of a strand meets the next nothing is drawn twice.
+  context.lineCap = 'butt';
+  context.lineJoin = 'round';
+  const unit = canvas.density / scale;
+
+  for (const ribbon of RIBBONS) {
+    const gradient = context.createLinearGradient(0, 0, ART_WIDTH, 0);
+    for (const [offset, colour] of ribbon.colours) gradient.addColorStop(offset, colour);
+    context.strokeStyle = gradient;
+
+    // Runs of each strand that share a light and a width are drawn together, so a frame takes a
+    // few dozen strokes rather than thousands.
+    const runs = new Map<number, number[]>();
+    for (const strand of strandsOf(ribbon, moment)) {
+      let key = -1;
+      let run: number[] | undefined;
+      for (let i = 1; i < strand.x.length; i++) {
+        const light = ((strand.light[i - 1] ?? 0) + (strand.light[i] ?? 0)) / 2;
+        const level = Math.round(clamp(light) * (LIGHT_LEVELS - 1));
+        if (level === 0) {
+          key = -1;
+          continue;
+        }
+        const near = ((strand.near[i - 1] ?? 0) + (strand.near[i] ?? 0)) / 2;
+        const width = Math.round(near * (WIDTH_LEVELS - 1));
+        const next = width * LIGHT_LEVELS + level;
+        if (next !== key || run === undefined) {
+          key = next;
+          run = runs.get(key);
+          if (run === undefined) {
+            run = [];
+            runs.set(key, run);
+          }
+          if (run.length > 0) run.push(Number.NaN);
+          run.push(strand.x[i - 1] ?? 0, strand.y[i - 1] ?? 0);
+        }
+        run.push(strand.x[i] ?? 0, strand.y[i] ?? 0);
+      }
+    }
+
+    for (const [key, run] of runs) {
+      const level = key % LIGHT_LEVELS;
+      const width = Math.floor(key / LIGHT_LEVELS);
+      context.globalAlpha = level / (LIGHT_LEVELS - 1);
+      context.lineWidth = (LINE.far + ((LINE.near - LINE.far) * width) / (WIDTH_LEVELS - 1)) * unit;
+      context.beginPath();
+      trace(context, run);
+      context.stroke();
+    }
+  }
+  context.globalAlpha = 1;
+  context.globalCompositeOperation = 'source-over';
+}
+
+/**
+ * Adds runs of points to the path as smooth curves: each point is a control point, and the curve
+ * passes through the midpoints between them. A NaN starts a new run.
+ */
+function trace(context: CanvasRenderingContext2D, run: readonly number[]): void {
+  let i = 0;
+  while (i < run.length) {
+    let end = i;
+    while (end < run.length && !Number.isNaN(run[end] ?? Number.NaN)) end += 2;
+    const points = (end - i) / 2;
+    if (points >= 2) {
+      context.moveTo(run[i] ?? 0, run[i + 1] ?? 0);
+      for (let p = 1; p < points - 1; p++) {
+        const x = run[i + 2 * p] ?? 0;
+        const y = run[i + 2 * p + 1] ?? 0;
+        const nx = run[i + 2 * p + 2] ?? x;
+        const ny = run[i + 2 * p + 3] ?? y;
+        context.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+      }
+      context.lineTo(run[end - 2] ?? 0, run[end - 1] ?? 0);
+    }
+    i = end + 1;
+  }
+}
+
+/** Every ribbon's strands at a moment, for tests and tools. */
+export function threadsAt(moment: Moment): Strand[][] {
+  return RIBBONS.map((ribbon) => strandsOf(ribbon, moment));
+}
+
+/**
+ * Seconds of movement after `time` seconds on screen: still at first, then easing into its
+ * steady pace, so the threads never jolt into motion.
+ */
+export function motionAfter(time: number, ease = 2.5): number {
+  return time - ease * (1 - Math.exp(-time / ease));
+}

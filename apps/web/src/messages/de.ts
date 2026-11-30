@@ -164,6 +164,8 @@ export const uiDe: UiCatalog = {
   'ui.home.showcase.title': 'Was der Beispielexport zeigt',
   'ui.home.showcase.text':
     'Eine fiktive Website, example.com, in Ihrem Browser analysiert. Die Daten gehen mit dem Kalender mit: Wie bei einem echten Export endet der letzte Zeitraum ein paar Tage vor heute.',
+  'ui.home.motion.pause': 'Bewegung der Fäden anhalten',
+  'ui.home.motion.play': 'Bewegung der Fäden starten',
 
   'ui.file.choose': 'Dateien auswählen',
   'ui.file.choose-one': 'Datei auswählen',

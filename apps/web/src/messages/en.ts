@@ -166,6 +166,8 @@ const messages = {
   'ui.home.showcase.title': 'What the sample export shows',
   'ui.home.showcase.text':
     'A fictional site, example.com, analyzed in your browser. Its dates move with the calendar: as in a real export, the latest period ends a few days before today.',
+  'ui.home.motion.pause': 'Pause the threads’ motion',
+  'ui.home.motion.play': 'Play the threads’ motion',
 
   'ui.file.choose': 'Choose files',
   'ui.file.choose-one': 'Choose a file',

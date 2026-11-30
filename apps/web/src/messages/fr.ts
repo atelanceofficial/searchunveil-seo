@@ -168,6 +168,8 @@ export const uiFr: UiCatalog = {
   'ui.home.showcase.title': 'Ce que montre l’export d’exemple',
   'ui.home.showcase.text':
     'Un site fictif, example.com, analysé dans votre navigateur. Ses dates suivent le calendrier\u00A0: comme dans une vraie exportation, la dernière période se termine quelques jours avant aujourd’hui.',
+  'ui.home.motion.pause': 'Mettre en pause le mouvement des fils',
+  'ui.home.motion.play': 'Relancer le mouvement des fils',
 
   'ui.file.choose': 'Choisir des fichiers',
   'ui.file.choose-one': 'Choisir un fichier',
