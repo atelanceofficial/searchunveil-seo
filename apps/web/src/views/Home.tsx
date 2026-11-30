@@ -22,6 +22,7 @@ import { TrendChart } from '../components/TrendChart.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { parseInertHtml } from '../lib/inert-html.ts';
 import { href, type ROUTES } from '../lib/router.ts';
+import { useLocalToday } from '../lib/today.ts';
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from '../samples/page.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
 
@@ -37,18 +38,23 @@ const PRINCIPLES: readonly { readonly icon: IconName; readonly text: MessageKey 
   { icon: 'info', text: 'ui.home.principle.limits' },
 ];
 
-/** The fictional sample export, analyzed in the browser like any file a person chooses. */
-function useSampleReport(): SearchConsoleReport | null {
+/**
+ * The fictional sample export, analyzed in the browser like any file a person chooses. Its dates
+ * end a few days before `today`, as a real export's do, so it is analyzed again whenever the
+ * date changes: both periods always lead up to the present.
+ */
+function useSampleReport(today: string): SearchConsoleReport | null {
   const [report, setReport] = useState<SearchConsoleReport | null>(null);
   useEffect(() => {
     let current = true;
-    void importSearchConsole(sampleSearchConsoleFiles()).then((imported) => {
+    // The previous day's report stays on screen until the new one is ready.
+    void importSearchConsole(sampleSearchConsoleFiles(today)).then((imported) => {
       if (current && imported.ok) setReport(analyzeSearchConsole(imported.value));
     });
     return () => {
       current = false;
     };
-  }, []);
+  }, [today]);
   return report;
 }
 
@@ -104,7 +110,7 @@ function emphasized(text: string) {
 
 export function Home() {
   const { t } = useI18n();
-  const report = useSampleReport();
+  const report = useSampleReport(useLocalToday());
   const counts = useSampleCounts();
   const impressions = report?.comparison?.impressions ?? null;
   const recentStart =

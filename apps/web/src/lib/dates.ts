@@ -4,6 +4,13 @@ export function localToday(now = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/** Milliseconds from `now` until the person's next calendar day begins, at local midnight. */
+export function msUntilNextLocalDay(now = new Date()): number {
+  // Built from local fields, so a day that daylight saving time shortens or lengthens is right.
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return next.getTime() - now.getTime();
+}
+
 export function nowIso(): string {
   return new Date().toISOString();
 }

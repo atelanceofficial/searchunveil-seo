@@ -162,7 +162,8 @@ export const uiAr: UiCatalog = {
   'ui.home.fact.trackers': 'ملفات تعريف ارتباط أو أدوات تتبّع',
   'ui.home.fact.device': 'من الفحوص تجري على جهازك',
   'ui.home.showcase.title': 'ما يُظهره الملف المُصدَّر النموذجي',
-  'ui.home.showcase.text': 'موقع خيالي هو example.com، حُلِّل في متصفحك لحظة فتح هذه الصفحة.',
+  'ui.home.showcase.text':
+    'موقع خيالي هو example.com، حُلِّل في متصفحك. تتقدم تواريخه مع التقويم: كما في ملف تصدير حقيقي، تنتهي الفترة الأخيرة قبل اليوم ببضعة أيام.',
 
   'ui.file.choose': 'اختيار ملفات',
   'ui.file.choose-one': 'اختيار ملف',

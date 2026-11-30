@@ -151,7 +151,8 @@ export const uiZhCN: UiCatalog = {
   'ui.home.fact.trackers': '个 Cookie 或跟踪器',
   'ui.home.fact.device': '的检查在您的设备上完成',
   'ui.home.showcase.title': '示例导出文件显示了什么',
-  'ui.home.showcase.text': '虚构网站 example.com 在此页面打开时，已在您的浏览器中完成分析。',
+  'ui.home.showcase.text':
+    '虚构网站 example.com，在您的浏览器中完成分析。它的日期随日历前进：和真实的导出文件一样，最近一个时段在今天的几天前结束。',
 
   'ui.file.choose': '选择文件',
   'ui.file.choose-one': '选择一个文件',

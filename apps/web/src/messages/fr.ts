@@ -167,7 +167,7 @@ export const uiFr: UiCatalog = {
   'ui.home.fact.device': 'des vérifications se font sur votre appareil',
   'ui.home.showcase.title': 'Ce que montre l’export d’exemple',
   'ui.home.showcase.text':
-    'Un site fictif, example.com, analysé dans votre navigateur dès l’ouverture de cette page.',
+    'Un site fictif, example.com, analysé dans votre navigateur. Ses dates suivent le calendrier\u00A0: comme dans une vraie exportation, la dernière période se termine quelques jours avant aujourd’hui.',
 
   'ui.file.choose': 'Choisir des fichiers',
   'ui.file.choose-one': 'Choisir un fichier',

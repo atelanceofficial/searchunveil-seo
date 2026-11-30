@@ -162,7 +162,7 @@ export const uiTr: UiCatalog = {
   'ui.home.fact.device': 'denetimler cihazınızda yapılır',
   'ui.home.showcase.title': 'Örnek dışa aktarımın gösterdikleri',
   'ui.home.showcase.text':
-    'Kurgusal bir site olan example.com, bu sayfa açıldığı anda tarayıcınızda analiz edildi.',
+    'Kurgusal bir site olan example.com, tarayıcınızda analiz edildi. Tarihler takvimle birlikte ilerler: gerçek bir dışa aktarımda olduğu gibi son dönem, bugünden birkaç gün önce biter.',
 
   'ui.file.choose': 'Dosya seç',
   'ui.file.choose-one': 'Bir dosya seç',

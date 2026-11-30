@@ -165,7 +165,7 @@ const messages = {
   'ui.home.fact.device': 'of the checks run on your device',
   'ui.home.showcase.title': 'What the sample export shows',
   'ui.home.showcase.text':
-    'A fictional site, example.com, analyzed in your browser the moment this page opened.',
+    'A fictional site, example.com, analyzed in your browser. Its dates move with the calendar: as in a real export, the latest period ends a few days before today.',
 
   'ui.file.choose': 'Choose files',
   'ui.file.choose-one': 'Choose a file',

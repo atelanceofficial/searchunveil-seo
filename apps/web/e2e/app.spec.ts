@@ -85,6 +85,31 @@ test.describe('overview', () => {
   });
 });
 
+test.describe('sample export on the overview', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  test('keeps both periods current while the page stays open', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-11-30T23:59:00Z') });
+    await page.goto('/');
+    const period = (label: string) =>
+      page.locator('.showcase .evidence__item', { hasText: label }).locator('dd');
+    // Like Search Console's own data, the sample ends three days before today.
+    await expect(period('Recent period')).toHaveText('Oct 31 – Nov 27, 2026');
+    await expect(period('Previous period')).toHaveText('Oct 3 – 30, 2026');
+
+    // Midnight passes with the page open.
+    await page.clock.fastForward('02:00');
+    await expect(period('Recent period')).toHaveText('Nov 1 – 28, 2026');
+    await expect(period('Previous period')).toHaveText('Oct 4 – 31, 2026');
+
+    // A device that slept for days, when timers don't run: the date is read again on waking.
+    await page.clock.setSystemTime(new Date('2026-12-05T09:00:00Z'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(period('Recent period')).toHaveText('Nov 5 – Dec 2, 2026');
+    await expect(period('Previous period')).toHaveText('Oct 8 – Nov 4, 2026');
+  });
+});
+
 test.describe('Search Console export', () => {
   test('tells the sample export’s story and stays accessible', async ({ page }) => {
     await page.goto('/#/search-console');

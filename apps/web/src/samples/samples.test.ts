@@ -6,6 +6,7 @@ import {
 } from '@searchunveil/core';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
+import { addDays } from '../lib/dates.ts';
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from './page.ts';
 import { sampleSearchConsoleFiles } from './search-console.ts';
 
@@ -38,6 +39,17 @@ describe('sample Search Console export', () => {
   it('keeps the same story whatever the date', async () => {
     for (const today of ['2026-01-01', '2027-06-15', '2028-02-29']) {
       expect((await sampleReport(today)).headline?.title.key).toBe('gsc.headline.flat-up');
+    }
+  });
+
+  it('keeps both periods in step with today, across months, years and leap days', async () => {
+    for (const today of ['2026-11-30', '2026-12-01', '2027-01-02', '2028-03-01']) {
+      const comparison = (await sampleReport(today)).comparison;
+      // Like Search Console's own data, the sample ends a few days back: three days.
+      expect(comparison?.current.end, today).toBe(addDays(today, -3));
+      expect(comparison?.current.start, today).toBe(addDays(today, -30));
+      expect(comparison?.previous.end, today).toBe(addDays(today, -31));
+      expect(comparison?.previous.start, today).toBe(addDays(today, -58));
     }
   });
 });
