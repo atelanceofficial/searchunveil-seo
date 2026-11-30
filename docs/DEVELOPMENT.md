@@ -205,7 +205,7 @@ Try the command line without building: `node apps/skill/src/main.ts --help`. [AD
 3. Add the translation to each catalog, keeping placeholders such as `{count}` exactly as in English. Use ICU plural forms where nouns follow numbers.
 4. Run `npm test`: catalog tests check placeholders and render every message in every language.
 
-Write apostrophes in prose as ’ so that they never act as ICU quoting characters. Translations are drafts until a native speaker reviews them.
+Word new text as the [writing guide](WRITING.md) describes, and use its glossary for technical terms. Write apostrophes in prose as ’ so that they never act as ICU quoting characters. Translations are drafts until a native speaker reviews them.
 
 ### Add or change a finding rule
 

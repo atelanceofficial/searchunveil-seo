@@ -90,6 +90,8 @@ Figures use tabular numbers so that columns line up, and a metric's number shrin
 
 **Avoid:** “A significant increase in cumulative search engine impression volume has been detected.”
 
+The [writing guide](WRITING.md) shows how findings and steps are worded, with the words we use for technical terms in every language.
+
 ## Charts and data
 
 Each chart should include:
