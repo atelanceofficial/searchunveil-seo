@@ -217,7 +217,7 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 
 ### Change the cover art
 
-The threads on the cover are `apps/web/src/assets/hero/threads.webp`: light threads on a transparent ground, lifted from a photograph by separating them from its black background. A replacement must also be transparent, with nothing but the drawing in it, because the stylesheet places it on the dark plates of both themes and lets it run off the page's edge.
+The threads on the cover are `apps/web/src/assets/hero/threads.svg`, drawn by `python3 scripts/brand/hero-threads.py` (no dependencies; the same drawing every run). Change the ribbons' paths, widths, twists and colours there and run it again; don't edit the SVG by hand. It must stay transparent, with nothing but the drawing in it, because the stylesheet places it on the dark plates of both themes and lets it run off the page's edge. Its lines keep their width at every size (`vector-effect: non-scaling-stroke`), so they stay sharp on any screen.
 
 Keep decoration behind content: it must never carry meaning or pass behind words, and it disappears in forced colors, when more contrast is requested, and in print. Run `npm run test:e2e` afterwards: the accessibility checks cover the home page in both themes.
 
