@@ -495,14 +495,16 @@
   }
 
   /*
-   * The name across the foot of the page, as wide as the column, cut by the page's edge: quiet
-   * ivory with Unveil in champagne, its S drawn in threads (a size at which every screen can show
-   * them).
+   * The name across the foot of the page, whole and as wide as the column: quiet ivory with Unveil
+   * in champagne, its S drawn in threads (a size at which every screen can show them). Its box is
+   * trimmed to the capitals and the baseline, so the space around it is the space the eye sees,
+   * and the margin it rests on grows with the letters.
    */
   .site-footer__wordmark {
     max-inline-size: var(--page);
     margin: var(--space-4) auto 0;
     padding-inline: var(--gutter);
+    padding-block-end: max(var(--space-6), 0.22em);
     color: var(--color-text-muted);
     font-family: var(--font-display);
     font-size: min(
@@ -512,9 +514,9 @@
     font-weight: 650;
     font-stretch: 94%;
     letter-spacing: -0.02em;
-    line-height: 0.78;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
     white-space: nowrap;
-    translate: 0 0.16em;
     user-select: none;
     --wordmark-ems: 5.66;
   }
