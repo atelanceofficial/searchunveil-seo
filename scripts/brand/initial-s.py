@@ -12,6 +12,11 @@ at every point (a point's place across the stroke is its distance from one side 
 distances from both), so the threads swell and thin with the letter. They run the stroke's whole
 length and end open at the S's two cuts, as the mark's threads end.
 
+The S also ends alike at both ends. Instrument Sans tucks its top terminal in, while the bottom
+one sweeps out past the bowl above it, like a small wave; here the top end is the bottom end
+turned half a turn, so it sweeps out the same way. The two horizontal strokes are the same
+thickness to a tenth of a unit, so the turned end joins the top of the letter without a seam.
+
 The outline keeps the font's own curves. Each line between a thread and a gap is a smooth
 quadratic spline, the kind TrueType draws with, fitted to within FIT_TOLERANCE font units.
 
@@ -65,9 +70,12 @@ def main():
     options = parser.parse_args()
 
     ops, advance, plain_advance, em = drawn_s()
-    bounds = BoundsPen(None)
-    replayRecording(ops, bounds)
-    x0, y0, x1, y1 = bounds.bounds
+    before = ink_box(ops)
+    ops = top_like_bottom(ops)
+    x0, y0, x1, y1 = ink_box(ops)
+    # Where the turned top end reaches further than the letter did, the S takes that much more
+    # room, so the next letter keeps its distance.
+    advance += max(0.0, x1 - before[2])
     view = f'{x0:.2f} {-y1:.2f} {x1 - x0:.2f} {y1 - y0:.2f}'
     path = ''.join(threads(contour_segments(ops)))
     svg = (
@@ -86,6 +94,12 @@ def main():
     if options.svg is not None:
         options.svg.write_text(svg + '\n', encoding='utf-8')
         print(f'wrote {options.svg}')
+
+
+def ink_box(ops):
+    bounds = BoundsPen(None)
+    replayRecording(ops, bounds)
+    return bounds.bounds
 
 
 def drawn_s():
@@ -110,6 +124,41 @@ def drawn_s():
     plain_advance = plain['hmtx'][name][0]
     advance = plain_advance + share * (bold['hmtx'][name][0] - plain_advance)
     return ops, advance, plain_advance, plain['head'].unitsPerEm
+
+
+def top_like_bottom(ops):
+    """The S with its top end made from its bottom end, turned half a turn about the point
+    halfway between the outline's lowest and highest points.
+
+    The outline runs: from its lowest point round the bottom end (1), across the bottom cut (2),
+    back along the bottom's inside (3), ..., over the top to its highest point (8), round the top
+    end (9), across the top cut (10) and along the top's inside (11). Turned, 1 to 3 take the
+    places of 9 to 11, in the same direction."""
+    if [op for op, _ in ops][:12] != [
+        'moveTo', 'qCurveTo', 'lineTo', 'qCurveTo', 'qCurveTo', 'qCurveTo',
+        'lineTo', 'qCurveTo', 'qCurveTo', 'qCurveTo', 'lineTo', 'qCurveTo',
+    ]:
+        raise ValueError('the S is not drawn as expected')
+    lowest = np.array(ops[0][1][0])
+    highest = np.array(ops[8][1][-1])
+    centre = (lowest + highest) / 2
+
+    def turned(points):
+        return [tuple(2 * centre - np.array(point)) for point in points]
+
+    ends_at = np.array(ops[11][1][-1])  # where the top's inside meets the rest of the letter
+    inside = turned(ops[3][1])
+    gap = np.linalg.norm(np.array(inside[-1]) - ends_at)
+    if gap > 2:
+        raise ValueError(f'the turned end would leave a seam of {gap:.1f} units')
+    # Close the seam exactly, keeping the join's tangent level.
+    inside[-1] = tuple(ends_at)
+    inside[-2] = (inside[-2][0], ends_at[1])
+    out = list(ops)
+    out[9] = ('qCurveTo', tuple(turned(ops[1][1])))
+    out[10] = ('lineTo', tuple(turned(ops[2][1])))
+    out[11] = ('qCurveTo', tuple(inside))
+    return out
 
 
 def stylesheet(svg, sizes):
