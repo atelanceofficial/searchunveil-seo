@@ -5,6 +5,8 @@ export const uiDe: UiCatalog = {
   'ui.app.preview': 'Frühe Vorschau',
   'ui.app.local': 'Ihre Dateien bleiben auf diesem Gerät.',
   'ui.app.loading': 'SearchUnveil wird geladen …',
+  'ui.noscript':
+    'SearchUnveil läuft in Ihrem Browser und braucht JavaScript. Ihre Dateien verlassen Ihr Gerät nie.',
   'ui.skip': 'Zum Hauptinhalt springen',
   'ui.menu': 'Menü',
   'ui.nav.label': 'Hauptmenü',
@@ -157,6 +159,34 @@ export const uiDe: UiCatalog = {
     'Jede Prüfung läuft in Ihrem Browser, und die Dateien, die Sie auswählen, werden nie hochgeladen.',
   'ui.home.principle.evidence': 'Jedes Ergebnis zeigt die Belege, auf denen es beruht.',
   'ui.home.principle.limits': 'Jedes Ergebnis sagt auch, was die Daten nicht verraten können.',
+  'ui.faq.title': 'Häufige Fragen',
+  'ui.faq.q1': 'Was ist SearchUnveil?',
+  'ui.faq.a1':
+    'SearchUnveil zeigt, wie Ihre Website gefunden wird. Es erklärt Ihre Daten aus der Google Search Console in klarer Sprache, prüft jede Webseite auf Probleme bei Suche und Barrierefreiheit und zeigt, ob KI-Assistenten wie ChatGPT, Gemini, Claude und Perplexity Ihre Website als Quelle nennen oder Ihre Marke erwähnen.',
+  'ui.faq.q2': 'Werden meine Dateien irgendwohin hochgeladen?',
+  'ui.faq.a2':
+    'Nein. Search-Console-Exporte, eingefügter Code und HTML-Dateien werden in Ihrem Browser gelesen, auf Ihrem Gerät. Wenn Sie eine Seite über ihre Adresse prüfen, lädt der Server von SearchUnveil diese öffentliche Seite für Sie herunter und speichert nichts.',
+  'ui.faq.q3': 'Was prüft eine Seitenprüfung?',
+  'ui.faq.a3':
+    'Den Titel und die Beschreibung, die Menschen in den Suchergebnissen sehen, das Hauptadressen-Tag (canonical), die Sprache der Seite, die Handy-Einstellung, Überschriften, Bildbeschreibungen, Linknamen, strukturierte Daten und Link-Vorschauen. Bei einer Adresse prüft sie außerdem die Antwort des Servers, HTTPS und die robots.txt. Jeder Befund zeigt seine Belege und die Schritte zur Behebung.',
+  'ui.faq.q4': 'Wie bekomme ich meine Daten aus der Search Console?',
+  'ui.faq.a4':
+    'Öffnen Sie in der Google Search Console den Leistungsbericht, wählen Sie einen Zeitraum, am besten die letzten 3 Monate, und dann „Exportieren“ und „CSV herunterladen“. Öffnen Sie die ZIP-Datei in SearchUnveil: Sie wird auf Ihrem Gerät gelesen.',
+  'ui.faq.q5': 'Was sagt mir SearchUnveil über meine Search-Console-Daten?',
+  'ui.faq.a5':
+    'Wie sich Klicks, Impressionen, Klickrate und durchschnittliche Position in den letzten vier Wochen gegenüber den vier davor verändert haben, Wochentag für Wochentag verglichen; was das erklären könnte; und welche Suchanfragen und Seiten mehr Klicks bekommen könnten. Jeder Punkt zeigt die Zahlen, auf denen er beruht, und was Sie als Nächstes prüfen sollten.',
+  'ui.faq.q6': 'Was ist KI-Sichtbarkeit, und wie wird sie gemessen?',
+  'ui.faq.a6':
+    'Ob KI-Assistenten Ihre Website als Quelle angeben oder Ihre Marke nennen, wenn Menschen ihnen Fragen stellen, die Ihnen wichtig sind. SearchUnveil stellt Ihre Fragen über die offiziellen Programmierschnittstellen an OpenAI, Google Gemini, Anthropic Claude und Perplexity und zeigt, wie oft Ihre Website in den Antworten erscheint, neben Ihren Mitbewerbern. Die Ergebnisse sind Näherungen: Antworten ändern sich von Tag zu Tag und von Person zu Person.',
+  'ui.faq.q7': 'Was unterscheidet SearchUnveil von der Google Search Console?',
+  'ui.faq.a7':
+    'Die Search Console liefert Ihnen die Zahlen. SearchUnveil liest sie für Sie: Es sagt in klarer Sprache, was sich verändert hat, was das erklären könnte und was Sie als Nächstes prüfen sollten, jeweils mit Belegen. Dazu kommt, was die Search Console nicht abdeckt: Seitenprüfungen und KI-Antworten.',
+  'ui.faq.q8': 'In welchen Sprachen gibt es SearchUnveil?',
+  'ui.faq.a8':
+    'Auf Englisch, Türkisch, Deutsch, Spanisch, Französisch, Arabisch und vereinfachtem Chinesisch, in der Oberfläche und in jeder Erklärung.',
+  'ui.faq.q9': 'Wer entwickelt SearchUnveil?',
+  'ui.faq.a9':
+    'Atelance. SearchUnveil ist in Entwicklung; die Analysen laufen auf Ihrem Gerät, ohne Cookies, Analyse-Tools oder Tracker.',
   'ui.home.fact.languages': 'Sprachen',
   'ui.home.fact.uploads': 'hochgeladene Dateien',
   'ui.home.fact.trackers': 'Cookies oder Tracker',
@@ -164,6 +194,11 @@ export const uiDe: UiCatalog = {
   'ui.home.showcase.title': 'Was der Beispielexport zeigt',
   'ui.home.showcase.text':
     'Eine fiktive Website, example.com, in Ihrem Browser analysiert. Die Daten gehen mit dem Kalender mit: Wie bei einem echten Export endet der letzte Zeitraum ein paar Tage vor heute.',
+  'ui.meta.title': 'SearchUnveil: So wird Ihre Website in Suche und KI gefunden',
+  'ui.meta.description':
+    'Verstehen Sie Ihre Search-Console-Daten in klarer Sprache, prüfen Sie Seiten auf Suche und Barrierefreiheit, und sehen Sie, ob KI Ihre Website nennt.',
+  'ui.meta.image-alt':
+    'SearchUnveil: Sehen Sie, wie Ihre Website gefunden wird; daneben Bänder aus feinen Goldfäden auf Nachtblau.',
   'ui.home.motion.pause': 'Bewegung der Fäden anhalten',
   'ui.home.motion.play': 'Bewegung der Fäden starten',
 

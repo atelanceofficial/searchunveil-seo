@@ -33,7 +33,7 @@ flowchart TD
 | Path | What it holds |
 | :--- | :--- |
 | `packages/core` | `@searchunveil/core`, the engine. TypeScript with no runtime dependencies; runs in browsers and in Node.js. |
-| `apps/web` | The static Preact app: views, components, interface translations and browser tests. |
+| `apps/web` | The static Preact app: views, components, interface translations and browser tests. Hosted builds also write the overview into one page per language, with what search engines and AI assistants read (see [SEO](SEO.md)). |
 | `apps/server` | The optional server: serves the app, downloads pages by address and, when a provider key is set, runs AI visibility checks for subscribers. No dependencies beyond the engine. |
 | `apps/skill` | The skill for AI assistants: `SKILL.md`, its reference, and a command line bundled into one readable file with the engine. |
 | `scripts` | Repository checks: invisible-character scan and reference link check. |
@@ -100,6 +100,7 @@ Seven languages ship together: English, Spanish, German, French, Turkish, Simpli
 - Tests check that every translation uses exactly the source's placeholders and select options, that every plural branch renders, and that real findings render without gaps in every language.
 - Numbers, percentages and dates are formatted with `Intl` for each locale. Dates are formatted in UTC so a calendar day never shifts with the viewer's time zone.
 - Text quoted from a person's data is isolated (`<bdi>`, or Unicode isolates in plain strings) so an English query stays readable inside an Arabic sentence.
+- Hosted builds publish one page per language (`/`, `/tr/` …) with the overview already in its HTML; the root opens a first visit in the visitor's language, and choosing a language moves to its address ([SEO](SEO.md)).
 - Translations are drafts. Native review is a release gate.
 
 ## Security and privacy model

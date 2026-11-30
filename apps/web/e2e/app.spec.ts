@@ -861,11 +861,116 @@ test.describe('languages', () => {
     await expectAccessible(page);
   });
 
-  test('honours a language link', async ({ page }) => {
+  test('honours a language link, and moves to that language’s address', async ({ page }) => {
     await page.goto('/?lang=tr#/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Web sitenizin nasıl bulunduğunu görün',
     );
+    await expect(page).toHaveURL(/\/tr\/#\/$/);
+  });
+
+  test('gives each language its own address, and opens the root in the one chosen', async ({
+    page,
+  }) => {
+    await page.goto('/#mentions');
+    await chooseLanguage(page, 'de');
+    await expect(page).toHaveURL(/\/de\/#mentions$/);
+    await expect(page.locator('html')).toHaveAttribute('data-page-locale', 'de');
+
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/de\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Sehen Sie, wie Ihre Website gefunden wird',
+    );
+  });
+
+  test.describe('on a first visit', () => {
+    test.use({ locale: 'tr-TR' });
+
+    test('opens the browser’s language, keeping the page asked for', async ({ page }) => {
+      await page.goto('/#search-console');
+      await expect(page).toHaveURL(/\/tr\/#search-console$/);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+    });
+  });
+});
+
+test.describe('search engines and AI assistants', () => {
+  test('read each language’s overview, and what describes it, before any script runs', async ({
+    request,
+  }) => {
+    const response = await request.get('/tr/');
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<html lang="tr" dir="ltr" data-page-locale="tr">');
+    expect(html).toContain(
+      '<title>SearchUnveil: Siteniz aramada ve yapay zekâda nasıl bulunuyor</title>',
+    );
+    expect(html).toContain(
+      '<link rel="canonical" href="https://searchunveil-seo.onrender.com/tr/" />',
+    );
+    expect(html).toContain(
+      '<link rel="alternate" hreflang="x-default" href="https://searchunveil-seo.onrender.com/" />',
+    );
+    expect(html).toMatch(/<h1 [^>]*>Web sitenizin nasıl <em>bulunduğunu<\/em> görün<\/h1>/);
+    expect(html).toContain('<summary>SearchUnveil nedir?</summary>');
+    expect(html).not.toContain('language.js');
+
+    const json = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)?.[1];
+    const data = JSON.parse(json ?? '{}') as { '@graph'?: { '@type': string }[] };
+    expect(data['@graph']?.map((node) => node['@type'])).toEqual([
+      'Organization',
+      'WebSite',
+      'WebApplication',
+      'WebPage',
+      'FAQPage',
+    ]);
+  });
+
+  test('find robots.txt, the sitemap, llms.txt and each language’s picture', async ({
+    request,
+  }) => {
+    const robots = await (await request.get('/robots.txt')).text();
+    expect(robots).toContain('User-agent: *\nAllow: /\nDisallow: /api/');
+    expect(robots).toContain('Sitemap: https://searchunveil-seo.onrender.com/sitemap.xml');
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    expect(sitemap.match(/<loc>/g)).toHaveLength(7);
+    const llms = await (await request.get('/llms.txt')).text();
+    expect(llms).toMatch(/^# SearchUnveil\n\n> /);
+    for (const locale of ['en', 'es', 'de', 'fr', 'tr', 'zh-CN', 'ar']) {
+      const picture = await request.get(`/social/searchunveil-${locale}.jpg`);
+      expect(picture.status(), locale).toBe(200);
+      expect((await picture.body()).subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
+    }
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('people still read the overview and its answers, in their language', async ({ page }) => {
+      await page.goto('/ar/');
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'اكتشف كيف يعثر الناس على موقعك',
+      );
+      await page.locator('.faq summary').first().click();
+      await expect(page.locator('.faq__item').first().locator('p')).toBeVisible();
+      await expect(page.locator('.noscript')).toBeVisible();
+    });
+  });
+
+  test('find the overview accessible as it arrives, before the app takes over', async ({
+    page,
+  }) => {
+    // The app's script never loads, so the page stays as it was written at build time.
+    allowConsole(page, /Failed to load resource/);
+    await page.route('**/assets/index-*.js', (route) => route.abort());
+    await page.goto('/ar/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'اكتشف كيف يعثر الناس على موقعك',
+    );
+    await page.locator('.faq summary').first().click();
+    await expectAccessible(page);
   });
 });
 

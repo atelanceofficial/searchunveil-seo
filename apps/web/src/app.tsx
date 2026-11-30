@@ -59,10 +59,9 @@ export function App() {
   const pageName = t.t(route === 'not-found' ? 'ui.not-found.title' : NAV_LABELS[route]);
 
   useEffect(() => {
+    // The overview's title is the one search results show for it (see src/seo/head.ts).
     document.title =
-      route === 'home'
-        ? `SearchUnveil · ${t.t('ui.app.tagline')}`
-        : t.t('ui.page-title', { page: text(pageName) });
+      route === 'home' ? t.t('ui.meta.title') : t.t('ui.page-title', { page: text(pageName) });
   }, [route, pageName, t]);
 
   // After navigating, start keyboard and screen reader users at the new page's heading.

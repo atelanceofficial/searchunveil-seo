@@ -1,0 +1,101 @@
+/*
+ * The overview's cover, set as a link preview card (1200 × 630): the name in the corner, the
+ * tools, the title and the note that files stay on the device, beside the cover's threads. Only
+ * what a card needs is kept; the rest of the page is hidden. Unlayered, so it wins over the app's
+ * layered styles without `!important`. Used by social-images.ts.
+ */
+html,
+body {
+  overflow: hidden;
+}
+
+.skip-link,
+.menu-button,
+.site-menu,
+.brand__badge,
+.hero__lead,
+.facts,
+.motion-toggle,
+.tools,
+.showcase,
+.principles,
+.faq,
+.site-footer,
+[role='status'] {
+  display: none;
+}
+
+/* The name sits over the cover, a little larger than in the header. */
+.site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  background: transparent;
+  border: 0;
+}
+
+.site-header__bar {
+  max-inline-size: none;
+  min-block-size: 0;
+  padding-block: 44px 0;
+  padding-inline: 64px;
+}
+
+.brand {
+  transform: scale(1.18);
+  transform-origin: 0 0;
+}
+
+[dir='rtl'] .brand {
+  transform-origin: 100% 0;
+}
+
+.site-main {
+  padding: 0;
+}
+
+.hero {
+  block-size: 630px;
+  border: 0;
+}
+
+.hero__inner {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 630px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  padding-block: 120px 56px;
+  padding-inline: 64px;
+}
+
+/* Words a preview shows small are set larger than on the page. */
+.hero__label {
+  font-size: 1.125rem;
+}
+
+.hero__copy .local-note {
+  gap: 0.6em;
+  font-size: 1.25rem;
+}
+
+.hero__copy .local-note svg {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+}
+
+:lang(ar) .hero__title {
+  font-size: 5.25rem;
+}
+
+/* The threads fill the card's other side, from edge to edge. */
+.hero__art {
+  align-self: stretch;
+  aspect-ratio: auto;
+}
+
+.hero__threads {
+  inset-block: -150px -90px;
+  inset-inline: -80px -64px;
+}

@@ -13,6 +13,7 @@ import { createContext, type ComponentChildren } from 'preact';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { UiCatalog, UiMessageKey } from '../messages/en.ts';
 import { loadUiCatalog } from '../messages/load.ts';
+import { pageLocale, showLanguagePage } from './language-pages.ts';
 import { readStored, writeStored } from './storage.ts';
 
 export type MessageKey = CoreMessageKey | UiMessageKey;
@@ -29,12 +30,14 @@ export async function loadCatalogs(locale: Locale): Promise<Catalogs> {
 }
 
 /**
- * The language to start in: an explicit `?lang=` link wins, then the person's saved choice,
- * then their browser's preferences.
+ * The language to start in: an explicit `?lang=` link wins, then the language of the page that was
+ * opened (`/tr/` …), then the person's saved choice, then their browser's preferences.
  */
 export function initialLocale(): Locale {
   const requested = new URLSearchParams(window.location.search).get('lang');
   if (isLocale(requested)) return requested;
+  const page = pageLocale();
+  if (page !== null) return page;
   const saved = readStored('locale');
   if (isLocale(saved)) return saved;
   return matchLocale(navigator.languages);
@@ -75,6 +78,7 @@ export function I18nProvider(props: {
       if (request !== latestRequest.current) return;
       setState({ locale, catalogs });
       writeStored('locale', locale);
+      showLanguagePage(locale);
     });
   }, []);
 

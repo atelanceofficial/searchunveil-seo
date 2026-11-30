@@ -27,6 +27,7 @@ export default tseslint.config(
             'apps/web/vite.config.ts',
             'apps/web/playwright.config.ts',
             'apps/web/e2e/*.ts',
+            'apps/web/scripts/*.ts',
           ],
           defaultProject: 'apps/web/tsconfig.node.json',
         },
@@ -58,5 +59,10 @@ export default tseslint.config(
       ...tseslint.configs.disableTypeChecked.languageOptions,
       globals: globals.node,
     },
+  },
+  {
+    // Scripts the web app's pages load as they are, in the browser.
+    files: ['apps/web/public/**/*.js'],
+    languageOptions: { globals: globals.browser, sourceType: 'script' },
   },
 );

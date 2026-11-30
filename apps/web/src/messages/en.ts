@@ -8,6 +8,8 @@ const messages = {
   'ui.app.preview': 'Early preview',
   'ui.app.local': 'Your files stay on this device.',
   'ui.app.loading': 'Loading SearchUnveil…',
+  'ui.noscript':
+    'SearchUnveil runs in your browser and needs JavaScript. Your files never leave your device.',
   'ui.skip': 'Skip to main content',
   'ui.menu': 'Menu',
   'ui.nav.label': 'Main',
@@ -159,6 +161,34 @@ const messages = {
     'Every review runs in your browser, and the files you choose are never uploaded.',
   'ui.home.principle.evidence': 'Every finding shows the evidence it is based on.',
   'ui.home.principle.limits': 'Every result says what the data can’t tell you.',
+  'ui.faq.title': 'Questions people ask',
+  'ui.faq.q1': 'What is SearchUnveil?',
+  'ui.faq.a1':
+    'SearchUnveil shows how your website gets found. It explains your Google Search Console data in plain words, reviews any web page for search and accessibility problems, and checks whether AI assistants such as ChatGPT, Gemini, Claude and Perplexity cite your site or name your brand.',
+  'ui.faq.q2': 'Are my files uploaded anywhere?',
+  'ui.faq.a2':
+    'No. Search Console exports, pasted code and HTML files are read in your browser, on your device. When you review a page by its address, SearchUnveil’s server downloads that public page for you and keeps nothing.',
+  'ui.faq.q3': 'What does a page review check?',
+  'ui.faq.a3':
+    'The title and description people see in search results, the main-address tag (canonical), the page’s language, the phone setting, headings, image descriptions, link names, structured data and link previews. For an address, it also checks the server’s answer, HTTPS and robots.txt. Each finding shows its evidence and the steps to fix it.',
+  'ui.faq.q4': 'How do I get my data out of Search Console?',
+  'ui.faq.a4':
+    'In Google Search Console, open the Performance report, choose a date range, ideally the last 3 months, then choose Export and Download CSV. Open the ZIP file you get in SearchUnveil: it is read on your device.',
+  'ui.faq.q5': 'What does SearchUnveil tell me about my Search Console data?',
+  'ui.faq.a5':
+    'How clicks, impressions, click rate and average position changed in the last four weeks against the four before, matched weekday to weekday; what may explain it; and which searches and pages could earn more clicks. Each point shows the numbers it rests on and what to check next.',
+  'ui.faq.q6': 'What is AI visibility, and how is it measured?',
+  'ui.faq.a6':
+    'It is whether AI assistants cite your site as a source, or name your brand, when people ask them the questions you care about. SearchUnveil puts your questions to OpenAI, Google Gemini, Anthropic Claude and Perplexity through their official programming interfaces, and shows how often your site appears in their answers, next to your competitors. The results are approximate: answers vary from one day and one person to the next.',
+  'ui.faq.q7': 'How is SearchUnveil different from Google Search Console?',
+  'ui.faq.a7':
+    'Search Console gives you the numbers. SearchUnveil reads them for you: it says in plain words what changed, what may explain it and what to check next, with the evidence for each point. It also adds what Search Console doesn’t cover: page reviews and AI answers.',
+  'ui.faq.q8': 'Which languages does SearchUnveil speak?',
+  'ui.faq.a8':
+    'English, Turkish, German, Spanish, French, Arabic and Simplified Chinese, in the interface and in every explanation.',
+  'ui.faq.q9': 'Who makes SearchUnveil?',
+  'ui.faq.a9':
+    'Atelance. SearchUnveil is in development, and its analysis runs on your device, without cookies, analytics or trackers.',
   'ui.home.fact.languages': 'languages',
   'ui.home.fact.uploads': 'files uploaded',
   'ui.home.fact.trackers': 'cookies or trackers',
@@ -166,6 +196,11 @@ const messages = {
   'ui.home.showcase.title': 'What the sample export shows',
   'ui.home.showcase.text':
     'A fictional site, example.com, analyzed in your browser. Its dates move with the calendar: as in a real export, the latest period ends a few days before today.',
+  'ui.meta.title': 'SearchUnveil: see how your site is found in search and AI',
+  'ui.meta.description':
+    'Understand your Search Console data in plain words, review any page for search and accessibility problems, and see whether AI assistants cite your site.',
+  'ui.meta.image-alt':
+    'SearchUnveil: see how your website gets found, beside ribbons of fine gold threads on night blue.',
   'ui.home.motion.pause': 'Pause the threads’ motion',
   'ui.home.motion.play': 'Play the threads’ motion',
 

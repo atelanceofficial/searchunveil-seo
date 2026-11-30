@@ -66,6 +66,14 @@ beforeAll(async () => {
   await writeFile(path.join(staticDir, 'assets', 'app-1a2b.js'), 'console.log(1)');
   await writeFile(path.join(staticDir, 'assets', 'big-3c4d.js'), BIG_SCRIPT);
   await writeFile(path.join(staticDir, 'assets', 'font-5e6f.woff2'), BIG_SCRIPT);
+  await mkdir(path.join(staticDir, 'tr'));
+  await writeFile(
+    path.join(staticDir, 'tr', 'index.html'),
+    '<!doctype html><title>Uygulama</title>',
+  );
+  await mkdir(path.join(staticDir, 'social'));
+  await writeFile(path.join(staticDir, 'social', 'searchunveil-tr.jpg'), 'jpeg');
+  await writeFile(path.join(staticDir, 'sitemap.xml'), '<?xml version="1.0"?><urlset/>');
   await writeFile(path.join(tmpdir(), 'searchunveil-secret.txt'), 'secret');
   const app = await start();
   servers.push(app.server);
@@ -166,6 +174,33 @@ describe('the server', () => {
       expect([400, 404], attempt).toContain(response.status);
     }
     expect((await fetch(`${base}/`, { method: 'DELETE' })).status).toBe(405);
+  });
+
+  it('serves each language at its own folder, and sends a folder without its slash there', async () => {
+    const page = await fetch(`${base}/tr/`);
+    expect(page.status).toBe(200);
+    expect(page.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    expect(await page.text()).toContain('Uygulama');
+
+    const redirect = await fetch(`${base}/tr?address=example.com`, { redirect: 'manual' });
+    expect(redirect.status).toBe(301);
+    expect(redirect.headers.get('location')).toBe('/tr/?address=example.com');
+    expect(redirect.headers.get('x-content-type-options')).toBe('nosniff');
+
+    for (const missing of ['/assets/', '/missing/', '/tr/missing.html']) {
+      expect((await fetch(`${base}${missing}`)).status, missing).toBe(404);
+    }
+
+    const sitemap = await fetch(`${base}/sitemap.xml`);
+    expect(sitemap.headers.get('content-type')).toBe('application/xml; charset=utf-8');
+
+    // Link previews on other sites show the picture from here.
+    const picture = await fetch(`${base}/social/searchunveil-tr.jpg`);
+    expect(picture.headers.get('content-type')).toBe('image/jpeg');
+    expect(picture.headers.get('cross-origin-resource-policy')).toBe('cross-origin');
+    expect((await fetch(`${base}/`)).headers.get('cross-origin-resource-policy')).toBe(
+      'same-origin',
+    );
   });
 
   it('fetches a page by its address', async () => {

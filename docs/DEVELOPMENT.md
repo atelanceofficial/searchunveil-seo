@@ -77,6 +77,8 @@ docker run -p 8080:8080 searchunveil   # then open http://localhost:8080
 
 Without Docker, run `npm ci`, `npm run build:server` and `node apps/server/src/main.ts` on a host with Node.js 22.22 or later, behind HTTPS.
 
+The pages name `https://searchunveil-seo.onrender.com` as their address, for search engines and link previews. A copy published at another address sets `SITE_URL` when it is built, as [SEO](SEO.md) describes.
+
 Without a provider key, the server needs no API key, keeps no data and calls no paid service. CI builds the image, starts it and checks that it answers on every change.
 
 ## AI visibility check on the server
@@ -169,6 +171,8 @@ Try the command line without building: `node apps/skill/src/main.ts --help`. [AD
 | `npm run format` | Format code with Prettier (Markdown is formatted by hand). |
 | `npm run build:standalone` | One self-contained file, `apps/web/dist-standalone/searchunveil.html`, that opens in a browser without a server. |
 | `npm run build:server` / `npm run serve` | The server build (`apps/web/dist-server`, allowed to connect to its own server only) / build it and start the server. |
+| `npm run build` | The static build (`apps/web/dist`). Like the server build, it writes one page per language with `robots.txt`, `sitemap.xml` and `llms.txt` ([SEO](SEO.md)). |
+| `npm run social --workspace @searchunveil/web` | Draw each language's link preview picture again, into `apps/web/public/social/`. |
 | `npm run build:skill` | The skill package for AI assistants: `apps/skill/dist/searchunveil-skill.zip`. |
 | `npm run check:links` | Check that every cited source still resolves (needs network access). |
 
@@ -187,6 +191,7 @@ Try the command line without building: `node apps/skill/src/main.ts --help`. [AD
 | `apps/web/src/messages` | Interface text in seven languages. |
 | `apps/web/src/styles/app.css` | Design tokens and styles; contrast is tested in `contrast.test.ts`. |
 | `apps/web/e2e` | Browser tests with Playwright and axe-core. |
+| `apps/web/src/seo`, `apps/web/scripts` | What the hosted pages tell search engines, AI assistants and link previews, and the build step that writes each language's page ([SEO](SEO.md)). |
 | `packages/core/src/analyst` | SearchUnveil Analyst: language detection, key phrases, ideas and the ranked plan. |
 | `apps/server/src` | The optional server: page fetching (`fetch-page.ts`, `network.ts`) and the HTTP endpoints (`server.ts`, `http.ts`). |
 | `apps/server/src/visibility` | The AI visibility check on the server: the OpenRouter and Perplexity providers, license keys, the store, the answer cache, the service and its endpoints. |
@@ -220,6 +225,10 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 The threads on the cover are painted on a canvas by `apps/web/src/art/threads.ts`: each ribbon's spine, width, twist, colours and motion are set at the top of that file, and `components/Threads.tsx` sizes the canvas to the screen's pixels and runs the motion. Lines keep their width in CSS pixels at every size, so they stay sharp on any screen. Keep a frame cheap: `threads.test.ts` checks that one takes a few hundred strokes at most, that no strand kinks or jumps between frames, and that the threads are drawn in from nothing. Motion must stay slow, stop while off screen, pause from the button beside it (WCAG 2.2.2), and stay still under `prefers-reduced-motion`.
 
 Keep decoration behind content: it must never carry meaning or pass behind words, and it disappears in forced colors, when more contrast is requested, and in print. Run `npm run test:e2e` afterwards: the accessibility checks cover the home page in both themes.
+
+### Change what search results and link previews show
+
+The title, description and questions the hosted pages publish are interface text (`ui.meta.*`, `ui.faq.*`): change them as above. After changing the cover or its words, draw the link preview pictures again with `npm run social --workspace @searchunveil/web` and commit them. [SEO](SEO.md) explains what each page carries and how to check it after a deploy.
 
 ### Update dependencies
 

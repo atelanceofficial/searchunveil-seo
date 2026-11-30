@@ -5,6 +5,7 @@ export const uiZhCN: UiCatalog = {
   'ui.app.preview': '早期预览版',
   'ui.app.local': '您的文件只保留在这台设备上。',
   'ui.app.loading': '正在加载 SearchUnveil…',
+  'ui.noscript': 'SearchUnveil 在您的浏览器中运行，需要启用 JavaScript。您的文件从不离开您的设备。',
   'ui.skip': '跳到主要内容',
   'ui.menu': '菜单',
   'ui.nav.label': '主导航',
@@ -146,6 +147,33 @@ export const uiZhCN: UiCatalog = {
   'ui.home.principle.local': '每次检查都在您的浏览器中运行，您选择的文件绝不会被上传。',
   'ui.home.principle.evidence': '每项发现都会展示其依据。',
   'ui.home.principle.limits': '每个结果都会说明数据无法告诉您的内容。',
+  'ui.faq.title': '常见问题',
+  'ui.faq.q1': '什么是 SearchUnveil？',
+  'ui.faq.a1':
+    'SearchUnveil 告诉您网站是如何被找到的。它用通俗的语言解释您的 Google Search Console 数据，检查任意网页在搜索和无障碍方面的问题，并查看 ChatGPT、Gemini、Claude 和 Perplexity 等 AI 助手是否引用您的网站或提到您的品牌。',
+  'ui.faq.q2': '我的文件会被上传吗？',
+  'ui.faq.a2':
+    '不会。Search Console 导出文件、您粘贴的代码和 HTML 文件都在您的浏览器中、在您的设备上读取。当您按网址检查网页时，SearchUnveil 的服务器会替您下载该公开网页，并且不保留任何内容。',
+  'ui.faq.q3': '网页检查会检查哪些内容？',
+  'ui.faq.a3':
+    '人们在搜索结果中看到的标题和说明、主地址标记（canonical）、网页语言、手机设置、标题结构、图片说明、链接名称、结构化数据和链接预览。如果提供网址，还会检查服务器的响应、HTTPS 和 robots.txt。每项发现都会显示依据和修复步骤。',
+  'ui.faq.q4': '如何从 Search Console 导出数据？',
+  'ui.faq.a4':
+    '在 Google Search Console 中打开“效果”报告，选择一个时间范围（最好是最近 3 个月），然后导出并下载 CSV。在 SearchUnveil 中打开下载的 ZIP 文件，文件会在您的设备上读取。',
+  'ui.faq.q5': 'SearchUnveil 会告诉我 Search Console 数据中的哪些信息？',
+  'ui.faq.a5':
+    '最近四周与之前四周相比（按星期几逐日对应），点击次数、展示次数、点击率和平均排名如何变化；可能的原因是什么；以及哪些搜索词和网页有机会获得更多点击。每一点都会显示所依据的数字，以及下一步该检查什么。',
+  'ui.faq.q6': '什么是 AI 可见度？如何衡量？',
+  'ui.faq.a6':
+    '指人们向 AI 助手提出您关心的问题时，它们是否把您的网站列为来源，或提到您的品牌。SearchUnveil 通过官方编程接口，把您的问题提交给 OpenAI、Google Gemini、Anthropic Claude 和 Perplexity，并显示您的网站在回答中出现的频率，以及与竞争对手的对比。结果为近似值：回答会因日期和提问者而变化。',
+  'ui.faq.q7': 'SearchUnveil 和 Google Search Console 有什么不同？',
+  'ui.faq.a7':
+    'Search Console 提供数字，SearchUnveil 替您解读：它用通俗的语言说明发生了什么变化、可能的原因，以及下一步该检查什么，并附上每一点的依据。它还提供 Search Console 不涵盖的内容：网页检查和 AI 回答。',
+  'ui.faq.q8': 'SearchUnveil 支持哪些语言？',
+  'ui.faq.a8': '英语、土耳其语、德语、西班牙语、法语、阿拉伯语和简体中文，界面和每条解释都支持。',
+  'ui.faq.q9': 'SearchUnveil 由谁开发？',
+  'ui.faq.a9':
+    'Atelance。SearchUnveil 仍在开发中，所有分析都在您的设备上进行，不使用 Cookie、统计分析或跟踪器。',
   'ui.home.fact.languages': '种语言',
   'ui.home.fact.uploads': '个上传的文件',
   'ui.home.fact.trackers': '个 Cookie 或跟踪器',
@@ -153,6 +181,10 @@ export const uiZhCN: UiCatalog = {
   'ui.home.showcase.title': '示例导出文件显示了什么',
   'ui.home.showcase.text':
     '虚构网站 example.com，在您的浏览器中完成分析。它的日期随日历前进：和真实的导出文件一样，最近一个时段在今天的几天前结束。',
+  'ui.meta.title': 'SearchUnveil：您的网站如何在搜索和 AI 中被找到',
+  'ui.meta.description':
+    '用通俗的语言读懂您的 Search Console 数据，检查网页在搜索和无障碍方面的问题，并了解 AI 是否引用您的网站。',
+  'ui.meta.image-alt': 'SearchUnveil：看看您的网站如何被找到；旁边是夜蓝底色上的细金色丝带。',
   'ui.home.motion.pause': '暂停丝线的动画',
   'ui.home.motion.play': '播放丝线的动画',
 

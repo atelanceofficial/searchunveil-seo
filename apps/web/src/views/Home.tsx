@@ -25,6 +25,7 @@ import { parseInertHtml } from '../lib/inert-html.ts';
 import { useReducedMotion, useThreadsPaused } from '../lib/motion.ts';
 import { href, type ROUTES } from '../lib/router.ts';
 import { useLocalToday } from '../lib/today.ts';
+import { FAQ } from '../seo/faq.ts';
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from '../samples/page.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
 
@@ -314,6 +315,20 @@ export function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Plain answers to what people ask about SearchUnveil, the same words as the page's
+          structured data. */}
+      <section class="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">{t.t('ui.faq.title')}</h2>
+        <div class="faq__list">
+          {FAQ.map(([question, answer]) => (
+            <details key={question} class="faq__item">
+              <summary>{t.t(question)}</summary>
+              <p>{t.t(answer)}</p>
+            </details>
+          ))}
+        </div>
       </section>
     </>
   );

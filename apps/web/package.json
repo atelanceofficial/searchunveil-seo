@@ -7,10 +7,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.ts dist",
     "build:standalone": "vite build --mode standalone",
-    "build:server": "vite build --mode server",
+    "build:server": "vite build --mode server && node scripts/prerender.ts dist-server --server",
     "preview": "vite preview",
+    "social": "node scripts/social-images.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

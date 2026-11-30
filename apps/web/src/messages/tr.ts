@@ -5,6 +5,8 @@ export const uiTr: UiCatalog = {
   'ui.app.preview': 'Erken önizleme',
   'ui.app.local': 'Dosyalarınız bu cihazda kalır.',
   'ui.app.loading': 'SearchUnveil yükleniyor…',
+  'ui.noscript':
+    'SearchUnveil tarayıcınızda çalışır ve JavaScript gerektirir. Dosyalarınız cihazınızdan hiç çıkmaz.',
   'ui.skip': 'Ana içeriğe geç',
   'ui.menu': 'Menü',
   'ui.nav.label': 'Ana menü',
@@ -156,6 +158,34 @@ export const uiTr: UiCatalog = {
     'Her inceleme tarayıcınızda çalışır; seçtiğiniz dosyalar asla yüklenmez.',
   'ui.home.principle.evidence': 'Her bulgu, dayandığı kanıtı gösterir.',
   'ui.home.principle.limits': 'Her sonuç, verinin size neyi söyleyemeyeceğini de belirtir.',
+  'ui.faq.title': 'Sık sorulan sorular',
+  'ui.faq.q1': 'SearchUnveil nedir?',
+  'ui.faq.a1':
+    'SearchUnveil, web sitenizin nasıl bulunduğunu gösterir. Google Search Console verilerinizi sade bir dille açıklar, herhangi bir web sayfasını arama ve erişilebilirlik sorunlarına karşı inceler ve ChatGPT, Gemini, Claude ve Perplexity gibi yapay zekâ asistanlarının sitenizi kaynak gösterip göstermediğini ya da markanızın adını anıp anmadığını kontrol eder.',
+  'ui.faq.q2': 'Dosyalarım bir yere yükleniyor mu?',
+  'ui.faq.a2':
+    'Hayır. Search Console dışa aktarımları, yapıştırdığınız kod ve HTML dosyaları tarayıcınızda, kendi cihazınızda okunur. Bir sayfayı adresiyle incelediğinizde SearchUnveil’in sunucusu o herkese açık sayfayı sizin için indirir ve hiçbir şey saklamaz.',
+  'ui.faq.q3': 'Sayfa incelemesi neleri kontrol eder?',
+  'ui.faq.a3':
+    'İnsanların arama sonuçlarında gördüğü başlığı ve tanıtım yazısını, asıl adres etiketini (canonical), sayfanın dilini, telefon ayarını, başlıkları, görsel açıklamalarını, bağlantı adlarını, yapılandırılmış veriyi ve bağlantı önizlemelerini. Bir adres verdiğinizde sunucunun yanıtını, HTTPS’i ve robots.txt dosyasını da kontrol eder. Her bulgu dayanağını ve düzeltme adımlarını gösterir.',
+  'ui.faq.q4': 'Verilerimi Search Console’dan nasıl alırım?',
+  'ui.faq.a4':
+    'Google Search Console’da Performans raporunu açın, bir tarih aralığı seçin (tercihen son 3 ay), sonra Dışa aktar’ı ve CSV indir’i seçin. İnen ZIP dosyasını SearchUnveil’de açın; dosya cihazınızda okunur.',
+  'ui.faq.q5': 'SearchUnveil, Search Console verilerim hakkında bana ne söyler?',
+  'ui.faq.a5':
+    'Tıklamaların, gösterimlerin, tıklama oranının ve ortalama konumun son dört haftada, önceki dört haftaya göre nasıl değiştiğini (haftanın aynı günleri eşleştirilerek); bunu neyin açıklayabileceğini ve hangi aramaların ve sayfaların daha fazla tıklama alabileceğini. Her madde dayandığı sayıları ve sırada neye bakmanız gerektiğini gösterir.',
+  'ui.faq.q6': 'Yapay zekâ görünürlüğü nedir, nasıl ölçülür?',
+  'ui.faq.a6':
+    'İnsanlar sizin için önemli soruları sorduğunda yapay zekâ asistanlarının sitenizi kaynak olarak gösterip göstermediği ya da markanızın adını anıp anmadığıdır. SearchUnveil sorularınızı OpenAI, Google Gemini, Anthropic Claude ve Perplexity’ye resmî programlama arayüzleri üzerinden sorar ve sitenizin cevaplarda ne sıklıkla göründüğünü rakiplerinizle yan yana gösterir. Sonuçlar yaklaşıktır: cevaplar günden güne ve kişiden kişiye değişir.',
+  'ui.faq.q7': 'SearchUnveil’in Google Search Console’dan farkı ne?',
+  'ui.faq.a7':
+    'Search Console size sayıları verir. SearchUnveil onları sizin için okur: neyin değiştiğini, bunu neyin açıklayabileceğini ve sırada neyi kontrol etmeniz gerektiğini her maddenin dayanağıyla birlikte sade bir dille söyler. Ayrıca Search Console’un kapsamadığı sayfa incelemesini ve yapay zekâ cevaplarını da ekler.',
+  'ui.faq.q8': 'SearchUnveil hangi dilleri konuşuyor?',
+  'ui.faq.a8':
+    'İngilizce, Türkçe, Almanca, İspanyolca, Fransızca, Arapça ve Basitleştirilmiş Çince; hem arayüzde hem de her açıklamada.',
+  'ui.faq.q9': 'SearchUnveil’i kim geliştiriyor?',
+  'ui.faq.a9':
+    'Atelance. SearchUnveil geliştirme aşamasındadır; analizleri cihazınızda, çerez, analiz aracı ya da izleyici olmadan çalışır.',
   'ui.home.fact.languages': 'dil',
   'ui.home.fact.uploads': 'yüklenen dosya',
   'ui.home.fact.trackers': 'çerez ya da izleyici',
@@ -163,6 +193,11 @@ export const uiTr: UiCatalog = {
   'ui.home.showcase.title': 'Örnek dışa aktarımın gösterdikleri',
   'ui.home.showcase.text':
     'Kurgusal bir site olan example.com, tarayıcınızda analiz edildi. Tarihler takvimle birlikte ilerler: gerçek bir dışa aktarımda olduğu gibi son dönem, bugünden birkaç gün önce biter.',
+  'ui.meta.title': 'SearchUnveil: Siteniz aramada ve yapay zekâda nasıl bulunuyor',
+  'ui.meta.description':
+    'Search Console verilerinizi sade bir dille anlayın, sayfalarınızı arama ve erişilebilirlik için inceleyin, yapay zekânın sitenizi anıp anmadığını görün.',
+  'ui.meta.image-alt':
+    'SearchUnveil: Web sitenizin nasıl bulunduğunu görün; gece mavisi üzerinde ince altın iplik şeritleri.',
   'ui.home.motion.pause': 'İpliklerin hareketini durdur',
   'ui.home.motion.play': 'İpliklerin hareketini başlat',
 

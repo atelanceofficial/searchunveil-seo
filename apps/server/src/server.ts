@@ -51,16 +51,28 @@ const CONTENT_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 /** Text the server sends compressed; fonts and images come compressed already. */
-const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.json', '.webmanifest', '.txt']);
+const COMPRESSIBLE = new Set([
+  '.html',
+  '.js',
+  '.css',
+  '.svg',
+  '.json',
+  '.webmanifest',
+  '.txt',
+  '.xml',
+]);
 
 export type ContentEncoding = 'br' | 'gzip';
 
@@ -143,7 +155,7 @@ export function createApp(options: AppOptions): http.Server {
       send(response, 405, { error: 'method-not-allowed' }, { allow: 'GET, HEAD' });
       return;
     }
-    await serveFile(url.pathname, request, response);
+    await serveFile(url, request, response);
   };
 
   const api = async (
@@ -196,7 +208,7 @@ export function createApp(options: AppOptions): http.Server {
   };
 
   const serveFile = async (
-    pathname: string,
+    url: URL,
     request: http.IncomingMessage,
     response: http.ServerResponse,
   ) => {
@@ -207,15 +219,30 @@ export function createApp(options: AppOptions): http.Server {
     const root = path.resolve(options.staticDir);
     let relative: string;
     try {
-      relative = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);
+      relative = decodeURIComponent(url.pathname);
     } catch {
       throw new HttpError(400, 'bad-request');
     }
+    // A folder's page is its index.html: the root's, and each language's (`/tr/` …).
+    if (relative.endsWith('/')) relative += 'index.html';
     const file = path.resolve(root, `.${relative}`);
     if (!file.startsWith(`${root}${path.sep}`) || relative.includes('\0')) {
       throw new HttpError(404, 'not-found');
     }
     const info = await stat(file).catch(() => null);
+    if (info?.isDirectory() === true) {
+      // A language's folder asked for without its slash (`/tr`): send the visitor to the
+      // address with it, so each page has one address and its relative links work.
+      const page = await stat(path.join(file, 'index.html')).catch(() => null);
+      if (page?.isFile() !== true) throw new HttpError(404, 'not-found');
+      response.writeHead(301, {
+        ...SECURITY_HEADERS,
+        location: `${url.pathname}/${url.search}`,
+        'cache-control': 'public, max-age=86400',
+      });
+      response.end();
+      return;
+    }
     if (!info?.isFile()) throw new HttpError(404, 'not-found');
     const extension = path.extname(file).toLowerCase();
     // Built assets carry a content hash in their names, so they never change.
@@ -223,6 +250,10 @@ export function createApp(options: AppOptions): http.Server {
     const compressible = COMPRESSIBLE.has(extension);
     const headers = {
       ...SECURITY_HEADERS,
+      // Link previews in other sites and apps show these pictures from here.
+      ...(relative.startsWith('/social/')
+        ? { 'cross-origin-resource-policy': 'cross-origin' }
+        : {}),
       'content-type': CONTENT_TYPES[extension] ?? 'application/octet-stream',
       'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
       ...(compressible ? { vary: 'accept-encoding' } : {}),

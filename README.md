@@ -73,7 +73,7 @@ Our priorities are:
 - **Privacy and security.** Validate inputs, limit data collection, and protect private information.
 - **Seven languages.** Work toward natural English, Spanish, German, French, Turkish, Simplified Chinese, and Arabic.
 
-Read the [proposed technical approach](docs/TECHNICAL-DIRECTION.md) or the [design principles](docs/DESIGN-PRINCIPLES.md). Both describe goals, not finished features. To see how the early prototype works, read the [architecture](docs/ARCHITECTURE.md) and the [finding rules](docs/FINDINGS.md).
+Read the [proposed technical approach](docs/TECHNICAL-DIRECTION.md) or the [design principles](docs/DESIGN-PRINCIPLES.md). Both describe goals, not finished features. To see how the early prototype works, read the [architecture](docs/ARCHITECTURE.md) and the [finding rules](docs/FINDINGS.md). [SEO](docs/SEO.md) describes what SearchUnveil's own site publishes for search engines, AI assistants and link previews.
 
 ## Where the project stands
 

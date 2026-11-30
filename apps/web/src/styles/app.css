@@ -1418,6 +1418,49 @@
     padding-block-start: 0.45rem;
   }
 
+  /* Home: questions people ask, each a ruled line that opens on its answer. */
+  .faq {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .faq h2 {
+    font-size: var(--text-2xl);
+    font-stretch: 80%;
+    letter-spacing: -0.03em;
+  }
+
+  .faq__list {
+    max-inline-size: 52rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .faq__item {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  /* A question on two lines keeps its chevron beside the first. */
+  .faq__item > summary {
+    align-items: flex-start;
+    padding-block: var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: 560;
+    line-height: 1.4;
+  }
+
+  .faq__item > summary::before {
+    margin-block-start: calc((1.4em - 0.45em) / 2);
+  }
+
+  .faq__item > p {
+    max-inline-size: var(--measure);
+    padding-block-end: var(--space-4);
+    padding-inline-start: calc(0.45em + 0.35em + var(--space-3));
+    color: var(--color-text-soft);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
   /* Page heading: the privacy promise, the title, its lead, and a ruler beneath them. */
   .page-heading {
     position: relative;
