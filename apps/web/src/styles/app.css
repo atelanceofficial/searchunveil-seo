@@ -2591,6 +2591,11 @@
     margin-block-start: var(--space-3);
   }
 
+  .analysis__handoff {
+    max-inline-size: var(--measure);
+    color: var(--color-text-muted);
+  }
+
   .priorities {
     display: grid;
     gap: var(--space-3);

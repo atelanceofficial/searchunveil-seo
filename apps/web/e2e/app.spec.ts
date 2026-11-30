@@ -112,8 +112,8 @@ test.describe('Search Console export', () => {
       mimeType: 'text/csv',
       buffer: Buffer.from(csv),
     });
-    await expect(page.getByRole('heading', { name: 'Top queries' })).toBeVisible();
-    await expect(page.getByRole('table', { name: 'Top queries' })).toContainText(
+    await expect(page.getByRole('heading', { name: 'Top searches (queries)' })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Top searches (queries)' })).toContainText(
       'trail running shoes',
     );
     await expect(
@@ -141,15 +141,15 @@ test.describe('page review', () => {
     // the browser reports that refusal, which is exactly what should happen.
     allowConsole(page, /inline event handler violates the following Content Security Policy/);
     await page.goto('/#/page-review');
-    await page.getByRole('radio', { name: 'Pasted HTML' }).check();
+    await page.getByRole('radio', { name: 'Pasted code (HTML)' }).check();
     await page
-      .getByLabel('Page HTML')
+      .getByLabel('The page’s code (HTML)')
       .fill(
         '<html><head><title>Hi</title><script>window.ran = true</script></head><body><img src="x.png" onerror="window.ran = true"></body></html>',
       );
     await page.getByRole('button', { name: 'Review page' }).click();
-    await expect(page.getByRole('heading', { name: 'Results' })).toBeFocused();
-    await expect(page.getByText('The page doesn’t declare its language')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Results', exact: true })).toBeFocused();
+    await expect(page.getByText('The page doesn’t say what language it is in')).toBeVisible();
     // The pasted page's scripts and event handlers never ran.
     expect(await page.evaluate(() => (window as Window & { ran?: boolean }).ran)).toBeUndefined();
     await expectAccessible(page);
@@ -166,7 +166,7 @@ test.describe('page review', () => {
     await page.getByRole('button', { name: 'Review page' }).click();
     await expect(page.getByText('This copy can’t download pages')).toBeVisible();
     await page.getByRole('button', { name: 'Paste the HTML instead' }).click();
-    await expect(page.getByLabel('Page HTML')).toBeFocused();
+    await expect(page.getByLabel('The page’s code (HTML)')).toBeFocused();
     await expect(page.getByLabel(/^Page address/)).toHaveValue('https://example.com/shop');
     await expectAccessible(page);
   });
@@ -235,7 +235,7 @@ test.describe('server version', () => {
     // The analyst's plan puts the header that hides the page first.
     const plan = page.locator('.analysis').first();
     await expect(plan.locator('.priority__title').first()).toHaveText(
-      'Remove noindex from the server’s headers',
+      'Stop the server from hiding the page from search',
     );
     await expect(page.getByText(/Fable|Claude|API key/)).toHaveCount(0);
     expect(requests).toHaveLength(1);
@@ -497,7 +497,7 @@ async function askTwoQuestions(page: Page): Promise<void> {
   await page
     .getByLabel('Questions', { exact: true })
     .fill('best running shoes\nrunning shoes for beginners');
-  await page.getByRole('button', { name: 'See what it uses' }).click();
+  await page.getByRole('button', { name: 'See how many questions it uses' }).click();
 }
 
 test.describe('AI visibility', () => {
@@ -604,7 +604,9 @@ test.describe('AI visibility on the server', () => {
       'Nov 28, 2026',
     ]);
     await expect(trend.getByRole('row').nth(1)).toContainText('50%');
-    await expect(page.getByText(/Compared on 2 questions and/)).toBeVisible();
+    await expect(
+      page.getByText(/We compare only what every check has in common: 2 questions and/),
+    ).toBeVisible();
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -702,7 +704,7 @@ test.describe('AI visibility on the server', () => {
       .all()) {
       await box.uncheck();
     }
-    await page.getByRole('button', { name: 'See what it uses' }).click();
+    await page.getByRole('button', { name: 'See how many questions it uses' }).click();
     const alert = page.getByRole('alert');
     await expect(alert).toContainText('Your site: write its address, such as example.com.');
     await expect(alert).toContainText('AIs to ask: choose at least one.');

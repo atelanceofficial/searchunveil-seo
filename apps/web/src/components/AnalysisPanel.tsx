@@ -80,11 +80,14 @@ function AnalysisResult(props: {
 
       {analysis.priorities.length === 0 ? null : (
         <Section title={t.t('ui.analysis.priorities')} level={level}>
-          <ol class="priorities" role="list">
-            {analysis.priorities.map((priority, index) => (
-              <Priority key={index} priority={priority} number={index + 1} level={level + 1} />
-            ))}
-          </ol>
+          <>
+            <p class="analysis__handoff">{t.t('ui.analysis.handoff')}</p>
+            <ol class="priorities" role="list">
+              {analysis.priorities.map((priority, index) => (
+                <Priority key={index} priority={priority} number={index + 1} level={level + 1} />
+              ))}
+            </ol>
+          </>
         </Section>
       )}
 

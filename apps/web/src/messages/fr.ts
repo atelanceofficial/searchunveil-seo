@@ -47,8 +47,8 @@ export const uiFr: UiCatalog = {
   'ui.visibility.language.hint': 'Un code comme fr, en ou de.',
   'ui.visibility.repeats': 'Nombre de fois où chaque question est posée',
   'ui.visibility.repeats.hint':
-    'Les réponses varient\u00A0; reposer la question transforme les résultats en taux. Chaque fois compte comme une question de plus.',
-  'ui.visibility.estimate': 'Voir ce qu’elle utilise',
+    'Les réponses varient d’un essai à l’autre. Poser la question plusieurs fois montre à quelle fréquence vous apparaissez. Chaque fois compte comme une question de plus.',
+  'ui.visibility.estimate': 'Voir combien de questions elle utilise',
   'ui.visibility.run': 'Lancer la vérification',
   'ui.visibility.change': 'Modifier la vérification',
   'ui.visibility.running': 'Interrogation des IA en cours. Cela peut prendre une ou deux minutes.',
@@ -79,7 +79,7 @@ export const uiFr: UiCatalog = {
   'ui.visibility.results': 'Résultats',
   'ui.visibility.presence': '{brand} apparaît dans {rate} des réponses.',
   'ui.visibility.approximate':
-    'Les résultats sont approximatifs\u00A0: les réponses à un programme peuvent différer de ce que l’on voit dans les applications, et elles changent d’un jour à l’autre.',
+    'Les résultats sont approximatifs\u00A0: nous posons les questions par un programme, pas dans les applications que les gens utilisent\u202F; les réponses peuvent donc différer de ce qu’ils voient, et elles changent d’un jour à l’autre.',
   'ui.visibility.basic-note':
     'Une vérification de base\u00A0: les IA n’ont pas cherché sur le web, leurs sources n’ont donc pas été vérifiées.',
   'ui.visibility.brands': 'Votre marque et vos concurrents',
@@ -135,21 +135,21 @@ export const uiFr: UiCatalog = {
   'ui.footer.built-by': 'SearchUnveil · Conçu par Atelance',
   'ui.footer.status': 'En développement. Ce n’est pas une version publique.',
   'ui.footer.privacy':
-    'Aucun cookie, aucune mesure d’audience et aucune requête réseau une fois la page chargée.',
+    'Aucun cookie, aucune mesure d’audience, et rien n’est envoyé nulle part une fois la page chargée.',
   'ui.footer.privacy.server':
     'Aucun cookie, aucune mesure d’audience. Les pages ne sont téléchargées qu’à votre demande, et examinées sur votre appareil.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.title': 'Voyez comment votre site est *trouvé*',
   'ui.home.lead':
-    'Commencez par une seule source d’information. Ajoutez-la, comprenez-la et décidez de ce qu’il faut vérifier ensuite.',
+    'Commencez par vos données de la recherche Google, l’une de vos pages ou les réponses d’IA qui vous mentionnent. Chaque résultat dit ce qu’il signifie et ce qu’il faut faire ensuite.',
   'ui.home.gsc.title': 'Comment mon site se comporte-t-il dans la recherche Google\u202F?',
   'ui.home.gsc.text':
-    'Importez une exportation de la Search Console pour voir l’évolution des clics et des apparitions, expliquée simplement.',
+    'Ouvrez une exportation de la Search Console pour voir, expliqué simplement, comment vos clics et vos apparitions dans Google ont évolué.',
   'ui.home.gsc.action': 'Analyser une exportation',
   'ui.home.page.title': 'Ma page est-elle facile à trouver\u202F?',
   'ui.home.page.text':
-    'Saisissez une adresse ou collez du HTML pour examiner une page et repérer les problèmes courants de recherche et d’accessibilité.',
+    'Saisissez une adresse pour voir ce qui rend une page difficile à trouver dans les moteurs de recherche, ou difficile à utiliser.',
   'ui.home.page.action': 'Examiner une page',
   'ui.home.mentions.title': 'Où l’IA a-t-elle mentionné mon site\u202F?',
   'ui.home.mentions.text':
@@ -202,7 +202,7 @@ export const uiFr: UiCatalog = {
   'ui.gsc.findings': 'Constats',
   'ui.gsc.findings.none': 'Aucune évolution ni opportunité ne ressort de cette exportation.',
   'ui.gsc.notes': 'À propos de ces données',
-  'ui.gsc.top-queries': 'Principales requêtes',
+  'ui.gsc.top-queries': 'Principales recherches (requêtes)',
   'ui.gsc.top-pages': 'Principales pages',
   'ui.gsc.files': 'Fichiers lus',
   'ui.gsc.diagnostics': 'Remarques sur vos fichiers',
@@ -213,14 +213,14 @@ export const uiFr: UiCatalog = {
   'ui.chart.metric': 'Afficher',
   'ui.chart.average': 'Moyenne sur 7 jours',
   'ui.chart.daily': 'Chaque jour',
-  'ui.chart.lower-better': 'Plus c’est bas, mieux c’est',
+  'ui.chart.lower-better': 'Plus le nombre est petit, mieux c’est',
   'ui.chart.incomplete': 'Peut-être incomplet',
   'ui.chart.table': 'Afficher les chiffres dans un tableau',
   'ui.table.date': 'Date',
 
   'ui.finding.evidence': 'Éléments',
   'ui.finding.limits': 'À garder en tête',
-  'ui.finding.next': 'Que vérifier ensuite',
+  'ui.finding.next': 'Que faire ensuite',
   'ui.finding.sources': 'Sources',
   'ui.finding.more': 'Limites et sources',
   'ui.finding.new-tab': '(s’ouvre dans un nouvel onglet)',
@@ -229,29 +229,29 @@ export const uiFr: UiCatalog = {
 
   'ui.page.title': 'Examen de page',
   'ui.page.lead':
-    'Saisissez l’adresse d’un site ou collez le HTML d’une page. Chaque constat s’accompagne de ses preuves et de ses sources.',
+    'Saisissez l’adresse d’un site ou collez le code d’une page (HTML). Chaque constat s’accompagne de ses preuves et de ses sources.',
   'ui.page.mode': 'Que faut-il examiner\u202F?',
   'ui.page.mode.address': 'Une adresse',
-  'ui.page.mode.html': 'Du HTML collé',
+  'ui.page.mode.html': 'Du code collé (HTML)',
   'ui.page.address': 'Adresse du site',
   'ui.page.address.hint':
-    'Par exemple atelance.com ou atelance.com/a-propos. La page et son fichier robots.txt sont téléchargés comme le ferait un navigateur.',
+    'Par exemple atelance.com ou atelance.com/a-propos. Nous téléchargeons la page comme le fait un navigateur, avec son fichier robots.txt (les règles du site pour les moteurs de recherche).',
   'ui.page.address.no-server':
     'L’examen par adresse nécessite le serveur de SearchUnveil, et cette copie fonctionne sans lui. Vous pouvez toujours coller le HTML de la page.',
   'ui.page.address.invalid': 'Saisissez l’adresse d’un site, par exemple example.com.',
-  'ui.page.html': 'HTML de la page',
+  'ui.page.html': 'Code de la page (HTML)',
   'ui.page.html.hint':
     'Dans la plupart des navigateurs, ouvrez la page, appuyez sur Ctrl+U (⌥⌘U sur Mac), puis sélectionnez tout et copiez.',
   'ui.page.url': 'Adresse de la page',
   'ui.page.url.hint':
-    'Sert à comparer les balises canoniques et les liens avec la page. Rien n’est téléchargé.',
+    'Nous permet de savoir quels liens restent sur votre site et de vérifier la balise d’adresse principale (canonical). Rien n’est téléchargé.',
   'ui.page.file': 'Ou choisissez un fichier HTML',
   'ui.page.submit': 'Examiner la page',
   'ui.page.sample': 'Essayer une page d’exemple',
   'ui.page.fetching': 'Téléchargement de {address}…',
   'ui.page.no-server.title': 'Cette copie ne peut pas télécharger de pages',
   'ui.page.no-server.steps':
-    'Sur un ordinateur, ouvrez {address} dans votre navigateur et appuyez sur Ctrl+U (⌥⌘U sur Mac) pour afficher le code source. Copiez-le en entier, puis collez-le sous «\u202FDu HTML collé\u202F».',
+    'Sur un ordinateur, ouvrez {address} dans votre navigateur et appuyez sur Ctrl+U (⌥⌘U sur Mac) pour afficher son code. Copiez-le en entier, puis collez-le sous «\u202FDu code collé (HTML)\u202F».',
   'ui.page.no-server.switch': 'Coller le HTML à la place',
   'ui.page.address.online':
     'Cette copie fonctionne sans le serveur de SearchUnveil\u00A0: elle transmet l’adresse à SearchUnveil en ligne, qui l’examine dans un nouvel onglet. Vous pouvez aussi coller le HTML de la page.',
@@ -261,7 +261,7 @@ export const uiFr: UiCatalog = {
   'ui.page.fetch.invalid-address':
     'Cela ne ressemble pas à l’adresse d’un site. Essayez par exemple example.com.',
   'ui.page.fetch.blocked-address':
-    'Par sécurité, seuls les sites publics sur les ports web habituels peuvent être téléchargés.',
+    'Par sécurité, nous ne pouvons télécharger que des sites publics à des adresses Web ordinaires.',
   'ui.page.fetch.unknown-host': 'Aucun site ne répond à cette adresse. Vérifiez l’orthographe.',
   'ui.page.fetch.unreachable':
     'Le site n’a pas répondu. Il est peut-être hors service, ou il refuse les visites automatisées.',
@@ -272,7 +272,7 @@ export const uiFr: UiCatalog = {
     'L’adresse redirige trop de fois. Ouvrez-la dans un navigateur pour vérifier.',
   'ui.page.fetch.too-large': 'La page est trop volumineuse pour être examinée.',
   'ui.page.fetch.not-html': 'L’adresse mène à un fichier, pas à une page web.',
-  'ui.page.fetch.http-status': 'Le site a répondu avec le code {detail} au lieu d’une page.',
+  'ui.page.fetch.http-status': 'Le site a répondu avec le code {detail} au lieu de la page.',
   'ui.page.fetch.rate-limited':
     'Trop d’examens en peu de temps. Patientez une minute, puis réessayez.',
   'ui.page.fetch.offline':
@@ -280,7 +280,7 @@ export const uiFr: UiCatalog = {
   'ui.page.fetch.failed': 'La page n’a pas pu être téléchargée. Réessayez, ou collez son HTML.',
   'ui.page.results': 'Résultats',
   'ui.page.reviewed': 'Page examinée\u00A0: {url}',
-  'ui.page.reviewed-pasted': 'Le HTML que vous avez fourni a été examiné',
+  'ui.page.reviewed-pasted': 'Le code que vous avez fourni a été examiné',
   'ui.page.done': 'Examen prêt.',
   'ui.overview.title': 'Ce que voient les moteurs de recherche',
   'ui.overview.serp': 'Son apparence possible dans Google',
@@ -290,14 +290,14 @@ export const uiFr: UiCatalog = {
   'ui.overview.page': 'La page',
   'ui.overview.server': 'Le serveur',
   'ui.overview.language': 'Langue',
-  'ui.overview.canonical': 'Adresse canonique',
-  'ui.overview.robots': 'Règles pour les robots',
-  'ui.overview.words': 'Mots de texte',
+  'ui.overview.canonical': 'Adresse principale (canonical)',
+  'ui.overview.robots': 'Consignes aux moteurs de recherche (robots)',
+  'ui.overview.words': 'Nombre de mots',
   'ui.overview.headings': 'Titres de section',
   'ui.overview.images': 'Images',
-  'ui.overview.images.value': '{total} · {missing} sans texte de remplacement',
+  'ui.overview.images.value': '{total} · {missing} sans description (texte alternatif)',
   'ui.overview.links': 'Liens',
-  'ui.overview.links.value': '{internal} internes · {external} externes',
+  'ui.overview.links.value': '{internal} sur ce site · {external} ailleurs',
   'ui.overview.structured-data': 'Données structurées',
   'ui.overview.social': 'Aperçu du lien',
   'ui.overview.social.complete': 'Titre, description et image',
@@ -305,7 +305,7 @@ export const uiFr: UiCatalog = {
   'ui.overview.languages': 'Versions linguistiques',
   'ui.overview.none': 'Aucun',
   'ui.overview.not-set': 'Non indiqué',
-  'ui.overview.status': 'Code d’état',
+  'ui.overview.status': 'Code de réponse',
   'ui.overview.final-address': 'Adresse finale',
   'ui.overview.redirects': 'Redirections',
   'ui.overview.time': 'Durée de téléchargement',
@@ -314,12 +314,12 @@ export const uiFr: UiCatalog = {
   'ui.overview.size.value': '{kilobytes}\u00A0Ko',
   'ui.overview.compression': 'Compression',
   'ui.overview.https': 'Connexion sécurisée',
-  'ui.overview.https.hsts': 'HTTPS, avec HSTS',
+  'ui.overview.https.hsts': 'HTTPS, toujours imposé (HSTS)',
   'ui.overview.https.on': 'HTTPS',
   'ui.overview.https.off': 'Aucune',
   'ui.overview.robots-txt': 'Fichier robots.txt',
-  'ui.overview.robots-txt.allows': 'Autorise Googlebot',
-  'ui.overview.robots-txt.blocks': 'Bloque Googlebot',
+  'ui.overview.robots-txt.allows': 'Permet à Google de lire la page',
+  'ui.overview.robots-txt.blocks': 'Empêche Google de lire la page',
   'ui.overview.robots-txt.missing': 'Aucun, donc tout est autorisé',
   'ui.overview.robots-txt.unknown': 'Illisible',
   'ui.overview.sitemaps': 'Sitemaps indiqués',
@@ -328,11 +328,13 @@ export const uiFr: UiCatalog = {
   'ui.overview.outline.more': '{count, plural, one {et # autre titre} other {et # autres titres}}',
   'ui.analyst.title': 'Analyse experte',
   'ui.analyst.lead':
-    'SearchUnveil Analyst, notre propre moteur d’analyse, transforme cet examen et le texte de la page en un plan classé par priorité. Il fonctionne sur votre appareil, instantanément et gratuitement, et chaque point repose sur des éléments de cette page.',
+    'SearchUnveil Analyst, notre propre moteur d’analyse, transforme cet examen en une liste de choses à faire, la plus importante d’abord. Il fonctionne sur votre appareil, instantanément et gratuitement, et chaque point repose sur un élément trouvé sur cette page.',
   'ui.analyst.by': 'Rédigé par SearchUnveil Analyst {version}, sur votre appareil.',
   'ui.analysis.verdict':
     'Bilan\u00A0: {verdict, select, strong {solide} weak {faible} other {correct}}',
   'ui.analysis.priorities': 'Que faire, dans l’ordre',
+  'ui.analysis.handoff':
+    'Vous pouvez suivre ces étapes vous-même, ou les transmettre à la personne qui crée ou gère votre site.',
   'ui.analysis.why': 'Pourquoi c’est important',
   'ui.analysis.how': 'Comment faire',
   'ui.analysis.evidence': 'S’appuie sur',
@@ -347,10 +349,10 @@ export const uiFr: UiCatalog = {
   'ui.analysis.caveats': 'Ce que cette analyse ne peut pas savoir',
   'ui.site.title': 'Examiner un site entier',
   'ui.site.lead':
-    'Choisissez un ZIP des fichiers du site, comme une sauvegarde ou un export statique, ou plusieurs fichiers HTML. Chaque page est examinée sur cet appareil\u00A0; les images, les styles et les autres fichiers sont comptés, mais pas lus.',
+    'Choisissez un fichier ZIP avec les fichiers de votre site, comme une sauvegarde, ou plusieurs fichiers HTML. Chaque page est examinée sur cet appareil. Les images, les styles et les autres fichiers sont comptés, mais pas lus.',
   'ui.site.url': 'Adresse du site',
   'ui.site.url.hint':
-    'Donne à chaque page son adresse, pour que les vérifications qui comparent les liens et les balises canoniques à la page puissent aussi s’exécuter.',
+    'Donne à chaque page son adresse, pour que nous sachions quels liens restent sur votre site et vérifiions les balises d’adresse principale (canonical).',
   'ui.site.choose': 'Choisir les fichiers du site',
   'ui.site.files.hint': 'Un fichier ZIP de toute taille, ou des fichiers HTML.',
   'ui.site.preparing': 'Ouverture des fichiers…',
@@ -433,7 +435,7 @@ export const uiFr: UiCatalog = {
   'ui.privacy.address':
     'Quand vous examinez une adresse, le serveur télécharge cette page publique et son fichier robots.txt, puis les transmet à votre navigateur. Il ne garde rien.',
   'ui.privacy.visibility':
-    'La vérification de visibilité dans l’IA fonctionne sur ce serveur\u00A0: seules vos questions sont envoyées aux services d’IA, via OpenRouter qui les transmet, jamais votre site ni votre marque. Le serveur garde les réponses 24 heures pour les réutiliser, ne journalise pas les questions et ne conserve les clés de licence que sous forme de hachage. Vos vérifications précédentes restent uniquement sur cet appareil.',
+    'La vérification de visibilité dans l’IA fonctionne sur ce serveur\u00A0: seules vos questions sont envoyées aux services d’IA, via OpenRouter qui les transmet, jamais votre site ni votre marque. Le serveur garde les réponses 24 heures pour les réutiliser, ne journalise pas les questions et ne conserve les clés de licence que sous une forme brouillée (hachage) qui ne permet pas de retrouver la clé. Vos vérifications précédentes restent uniquement sur cet appareil.',
   'ui.privacy.network.server':
     'La politique de sécurité de la page ne l’autorise à se connecter qu’à son propre serveur.',
   'ui.privacy.files':
