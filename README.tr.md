@@ -70,7 +70,7 @@ flowchart TD
 - **Cihazınızda.** Search Console dosyaları, yapıştırdığınız kodlar ve HTML dosyaları tarayıcınızda okunur ve hiçbir yere yüklenmez. Çerez, analiz ya da izleme aracı yoktur.
 - **Adresle inceleme.** Bir sayfayı adresiyle incelediğinizde SearchUnveil’in sunucusu o herkese açık sayfayı ve robots.txt dosyasını sizin için indirir ve hiçbir şey saklamaz. İncelemenin kendisi tarayıcınızda yapılır.
 - **Kanıt ve sınırlar.** Her bulgu dayandığı sayıları ya da kodu, sırada neye bakmanız gerektiğini ve verinin size neyi söyleyemeyeceğini gösterir.
-- **Sade bir dille, yedi dilde.** Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Arapça (sağdan sola) ve Basitleştirilmiş Çince; hem arayüzde hem de her açıklamada.
+- **Sade bir dille, yedi dilde.** Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Arapça (sağdan sola) ve Çince; hem arayüzde hem de her açıklamada.
 - **Erişilebilir.** Her değişiklik tarayıcıda WCAG 2.2 A ve AA kurallarına göre; açık ve koyu temada, masaüstünde ve telefonda kontrol edilir. Elle yapılacak incelemeler henüz bekliyor.
 
 SearchUnveil’in nasıl göründüğünü ve nasıl konuştuğunu [tasarım ilkeleri](docs/DESIGN-PRINCIPLES.md) ile [yazım kılavuzu](docs/WRITING.md); nasıl çalıştığını [mimari](docs/ARCHITECTURE.md), [teknik plan](docs/TECHNICAL-DIRECTION.md) ve [bulgu kuralları](docs/FINDINGS.md) belgeleri; kendi sitesinin arama motorları, yapay zekâ asistanları ve bağlantı önizlemeleri için neler yayımladığını da [SEO](docs/SEO.md) belgesi anlatır. Bu belgeler İngilizcedir.

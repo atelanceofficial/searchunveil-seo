@@ -182,7 +182,7 @@ export const uiTr: UiCatalog = {
     'Search Console size sayıları verir. SearchUnveil onları sizin için okur: neyin değiştiğini, bunu neyin açıklayabileceğini ve sırada neyi kontrol etmeniz gerektiğini her maddenin dayanağıyla birlikte sade bir dille söyler. Ayrıca Search Console’un kapsamadığı sayfa incelemesini ve yapay zekâ cevaplarını da ekler.',
   'ui.faq.q8': 'SearchUnveil hangi dilleri konuşuyor?',
   'ui.faq.a8':
-    'İngilizce, Türkçe, Almanca, İspanyolca, Fransızca, Arapça ve Basitleştirilmiş Çince; hem arayüzde hem de her açıklamada.',
+    'İngilizce, Türkçe, Almanca, İspanyolca, Fransızca, Arapça ve Çince; hem arayüzde hem de her açıklamada.',
   'ui.faq.q9': 'SearchUnveil’i kim geliştiriyor?',
   'ui.faq.a9':
     'Atelance. SearchUnveil geliştirme aşamasındadır; analizleri cihazınızda, çerez, analiz aracı ya da izleyici olmadan çalışır.',
