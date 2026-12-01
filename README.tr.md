@@ -34,7 +34,23 @@ Yanında dayandığı sayılar, olası nedenleri ve sırada neye bakmanız gerek
 
 ## Planlanan fiyatlar
 
-SearchUnveil’i herkes 14 gün ücretsiz deneyebilecek; deneme her kişiye bir kez verilecek. Ardından dört aylık plan planlanıyor: Starter ayda 10, Pro 29, Agency 75 ve Unlimited 1.149 ABD doları. Planlar, yapay zekâ görünürlüğü kontrolünde ayda kaç soru sorabileceğinizi ve kaç siteyi takip edebileceğinizi belirler. Sayfa incelemesi ve Search Console analizi hiçbir kotaya sayılmaz. Yapay zekâ hizmetlerinin anahtarlarını SearchUnveil sağlar, bu yüzden soru başına ek ücret yoktur. Henüz hiçbir şey satılmıyor ve fiyatlar değişebilir.
+Dört aylık plan ve her kişiye bir kez verilen 14 günlük ücretsiz deneme planlanıyor. Planlar yalnızca yapay zekâ görünürlüğü kontrolünü sınırlar; sayfa incelemesi ve Search Console analizi her planda sınırsızdır ve hiçbir kotaya sayılmaz. Henüz hiçbir şey satılmıyor; fiyatlar ve kotalar değişebilir.
+
+| | Starter | Pro | Agency | Unlimited |
+| :--- | :--- | :--- | :--- | :--- |
+| Aylık fiyat | 10 $ | 29 $ | 75 $ | 1.149 $ |
+| Ayda yapay zekâ görünürlüğü sorusu | 25 | 75 | 200 | Aylık sınır yok |
+| Günde en fazla soru | 10 | 25 | 100 | 100 |
+| Her yapay zekânın modelini seçme | Var | Var | Var | Var |
+| Takip edilen site | 1 | 3 | 10 | Sınırsız |
+| Saklanan geçmiş | 1 ay | 3 ay | 12 ay | 24 ay |
+| Haftalık takip | Yok | Yok | Var | Var |
+| PDF ve CSV raporları | Yok | Var | Var | Var |
+
+- **Bir soru**, kaç yapay zekâya sorulursa sorulsun bir kez sayılır: OpenAI, Claude, Gemini ve Perplexity’ye sorulan tek bir soru, bir sorudur.
+- **Ücretsiz deneme** başlattığınız günden itibaren 14 gün sürer ve her kişiye ve ödeme yöntemine bir kez verilir. Deneme boyunca sayfa incelemesi ve Search Console analizi sınırsızdır; yapay zekâ görünürlüğü kontrolünde bir ücretsiz soru vardır ve her yapay zekâ bu soruyu standart modeliyle yanıtlar.
+- **Ek ücret yok:** kontroller kendi sunucumuzda, yapay zekâ hizmetlerinin bizim anahtarlarımızla çalışır. Sizin bir API anahtarına ihtiyacınız olmaz ve soru başına ödeme yapmazsınız.
+- **Her kontrolden önce** kaç soru kullanacağını ve kaç sorunuzun kaldığını görürsünüz; siz onaylamadan hiçbir şey sorulmaz.
 
 ## Proje hakkında
 

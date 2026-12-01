@@ -34,7 +34,23 @@ Beside it are the numbers it rests on, what may explain it, and what to check ne
 
 ## Planned pricing
 
-Everyone will be able to try SearchUnveil free for 14 days, once per person. Four monthly plans are planned: Starter at US$10 a month, Pro at US$29, Agency at US$75 and Unlimited at US$1,149. The plans set how many questions the AI visibility check can ask each month and how many sites you can follow. Page reviews and Search Console analysis count against no quota. SearchUnveil provides the keys for the AI services, so there is no charge per question. Nothing is sold yet, and prices can change.
+Four monthly plans are planned, with a 14-day free trial once per person. The plans limit only the AI visibility check: page reviews and Search Console analysis are unlimited on every plan and count against no quota. Nothing is sold yet, and prices and quotas can still change.
+
+| | Starter | Pro | Agency | Unlimited |
+| :--- | :--- | :--- | :--- | :--- |
+| Price a month | $10 | $29 | $75 | $1,149 |
+| AI visibility questions a month | 25 | 75 | 200 | No monthly limit |
+| Questions a day, at most | 10 | 25 | 100 | 100 |
+| Choose each AI’s model | Yes | Yes | Yes | Yes |
+| Sites followed | 1 | 3 | 10 | No limit |
+| History kept | 1 month | 3 months | 12 months | 24 months |
+| Weekly tracking | No | No | Yes | Yes |
+| PDF and CSV reports | No | Yes | Yes | Yes |
+
+- **A question** counts once, however many AIs it is asked of: one question asked of OpenAI, Claude, Gemini and Perplexity is one question.
+- **The free trial** lasts 14 days from the day you start it, once per person and payment method. During the trial, page reviews and Search Console analysis are unlimited, and the AI visibility check includes one free question, which every AI answers with its standard model.
+- **No other fees:** the checks run on our own server with our own keys for the AI services, so you need no API key and pay nothing per question.
+- **Before every check**, you see how many questions it will use and how many you have left; nothing is asked until you agree.
 
 ## Project details
 
