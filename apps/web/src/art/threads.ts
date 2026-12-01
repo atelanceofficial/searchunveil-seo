@@ -2,9 +2,10 @@
  * The cover's threads: ribbons of fine strands that twist, curl and stream away, painted at the
  * screen's own resolution so every line stays sharp, and moved slowly over time.
  *
- * Five ribbons: a brass one that curls once and crosses itself, a narrower mist one, a faint violet
- * one far behind, a slender ray of pale light that threads through the curl, and a wave of
- * sea-green light that rises through it, a swell travelling along it. Each ribbon is a
+ * Six ribbons: a brass one that curls once and crosses itself, a narrower mist one, a faint violet
+ * one far behind, a slender ray of pale light that threads through the curl, and two waves, one
+ * sea-green and one rose, that cross through it, each with a swell travelling along it. Each
+ * ribbon is a
  * band of strands along a spine. The band turns about its spine as it goes, so
  * where it turns edge-on its strands draw together into one bright point and open out again;
  * strands on the near side of the turn are brighter and a little heavier than those behind. Where
@@ -185,13 +186,17 @@ const RAY: RibbonSpec = {
 };
 
 /** Where the ray is inside the curl, as a share of its length: behind the brass before, in front after. */
-export const RAY_THROUGH = 0.48;
+export const RAY_THROUGH = 0.44;
 
 /**
- * The wave's path at rest, from the lower left, beyond the canvas's edge, to above its top. It was
- * drawn over the cover on a phone, measured in the drawing's own units and smoothed: low along the
- * foot, up through the curl, a crest across its far side, a step up over the stream leaving it,
- * and away out of the top.
+ * The two waves were drawn over the cover on a phone, measured in the drawing's own units and
+ * smoothed. These are their paths at rest, each from beyond the canvas's edge to beyond another.
+ * Inside the curl each is moved a little towards its middle, so that it changes from behind the
+ * brass to in front clear of it, and crosses the ray and the other wave only where the order of
+ * their parts keeps the same one on top (threads.test.ts checks both, however they sway).
+ *
+ * The sea-green wave comes in low along the foot at the left, rises behind the curl and up through
+ * it, crests across its far side, steps up over the stream leaving it and goes out at the top.
  */
 const WAVE_PATH: readonly Point[] = [
   [-240, 840],
@@ -199,7 +204,7 @@ const WAVE_PATH: readonly Point[] = [
   [140, 836],
   [262, 786],
   [355, 670],
-  [440, 545],
+  [452, 560],
   [566, 484],
   [716, 488],
   [776, 410],
@@ -210,35 +215,70 @@ const WAVE_PATH: readonly Point[] = [
   [1014, -200],
 ];
 
-/** Unit normals of the wave's path at rest, at each of its points. */
-const WAVE_NORMALS: readonly Point[] = WAVE_PATH.map((_, j) => {
-  const before = WAVE_PATH[Math.max(j - 1, 0)] ?? [0, 0];
-  const after = WAVE_PATH[Math.min(j + 1, WAVE_PATH.length - 1)] ?? before;
-  const dx = after[0] - before[0];
-  const dy = after[1] - before[1];
-  const size = Math.hypot(dx, dy) || 1;
-  return [-dy / size, dx / size];
-});
+/**
+ * The rose wave comes in at the top, sweeps left and down behind the curl's crown into it, leaves
+ * over its near side, runs on to the right, steps down and goes out at the right along the foot.
+ */
+const TIDE_PATH: readonly Point[] = [
+  [980, -120],
+  [840, -10],
+  [700, 35],
+  [596, 82],
+  [512, 175],
+  [472, 294],
+  [478, 428],
+  [550, 532],
+  [674, 584],
+  [800, 598],
+  [905, 640],
+  [928, 756],
+  [1015, 806],
+  [1140, 810],
+  [1400, 812],
+  [1800, 800],
+];
 
-/** Seconds for the wave's swell to pass one point of its path, and its height in drawing units. */
-const SWELL = { period: 12, step: 0.8, height: 16 };
+/** Unit normals of a path at each of its points. */
+function normalsOf(path: readonly Point[]): Point[] {
+  return path.map((_, j) => {
+    const before = path[Math.max(j - 1, 0)] ?? [0, 0];
+    const after = path[Math.min(j + 1, path.length - 1)] ?? before;
+    const dx = after[0] - before[0];
+    const dy = after[1] - before[1];
+    const size = Math.hypot(dx, dy) || 1;
+    return [-dy / size, dx / size];
+  });
+}
+
+const WAVE_NORMALS = normalsOf(WAVE_PATH);
+const TIDE_NORMALS = normalsOf(TIDE_PATH);
+
+/** How far a wave's swell moves along its path with each point, and its height in drawing units. */
+const SWELL = { step: 0.8, height: 16 };
 
 /**
- * The wave: its path, with a swell that travels along it from where it comes in to where it
- * leaves, strongest in its middle, over a slower sway of its own at each point.
+ * A wave's path in motion: a swell that travels along it from where it comes in to where it
+ * leaves, once every `period` seconds, strongest in its middle, over a slower sway of its own at
+ * each point. Its ends, beyond the canvas, stay put.
  */
-function waveSpine(m: number): Point[] {
-  const last = WAVE_PATH.length - 1;
-  return WAVE_PATH.map(([x, y], j) => {
+function swelling(
+  path: readonly Point[],
+  normals: readonly Point[],
+  m: number,
+  period: number,
+  phase: number,
+): Point[] {
+  const last = path.length - 1;
+  return path.map(([x, y], j) => {
     if (j === 0 || j === last) return [x, y];
-    const [nx, ny] = WAVE_NORMALS[j] ?? [0, 0];
+    const [nx, ny] = normals[j] ?? [0, 0];
     const swell =
       SWELL.height *
       Math.sin((Math.PI * j) / last) ** 0.8 *
-      Math.sin((TAU * m) / SWELL.period - SWELL.step * j);
+      Math.sin((TAU * m) / period - SWELL.step * j + phase);
     return [
-      x + nx * swell + wave(m, 19 + j, 1.7 * j, 6),
-      y + ny * swell + wave(m, 17 + j, 2.3 * j, 6),
+      x + nx * swell + wave(m, 19 + j, 1.7 * j + phase, 6),
+      y + ny * swell + wave(m, 17 + j, 2.3 * j + phase, 6),
     ];
   });
 }
@@ -249,7 +289,7 @@ function waveSpine(m: number): Point[] {
  * It passes behind the curl coming in and over it going out.
  */
 const WAVE: RibbonSpec = {
-  spine: waveSpine,
+  spine: (m) => swelling(WAVE_PATH, WAVE_NORMALS, m, 12, 0),
   strands: 13,
   width: 48,
   turns: 3,
@@ -272,7 +312,39 @@ const WAVE: RibbonSpec = {
 };
 
 /** Where the wave is inside the curl, as a share of its length: behind the brass before, over it after. */
-export const WAVE_THROUGH = 0.43;
+export const WAVE_THROUGH = 0.4;
+
+/**
+ * A wave of rose light, a little narrower again and as fine: coral where it curls into the curl,
+ * rose as it leaves, lilac as it runs away to the right; the sea-green wave's warm answer. Like
+ * the ray, it passes behind the curl coming in and in front of it going out, and inside the curl
+ * it passes under the sea-green wave.
+ */
+const TIDE: RibbonSpec = {
+  spine: (m) => swelling(TIDE_PATH, TIDE_NORMALS, m, 14, 2.1),
+  strands: 13,
+  width: 40,
+  turns: 3,
+  phase: 2.2,
+  roll: 11,
+  samples: 190,
+  opacity: 0.92,
+  colours: [
+    [0, '242 146 136', 0.9],
+    [0.24, '242 148 138', 0.95],
+    [0.34, '240 162 164', 0.95],
+    [0.42, '234 172 192', 0.9],
+    [0.5, '222 178 214', 0.85],
+    [0.6, '208 180 230', 0.6],
+    [0.72, '200 178 232', 0.25],
+    [0.8, '200 178 232', 0],
+  ],
+  pulse: { travel: 9, every: 20, after: 11.3 },
+  delay: 0.4,
+};
+
+/** Where the rose wave is inside the curl, as a share of its length: behind before, in front after. */
+export const TIDE_THROUGH = 0.367;
 
 /** Back to front: each ribbon passes behind the ones listed after it. */
 const RIBBONS: readonly RibbonSpec[] = [
@@ -312,6 +384,7 @@ const RIBBONS: readonly RibbonSpec[] = [
     pulse: { travel: 12, every: 19, after: 4.5 },
     delay: 0.35,
   },
+  { ...TIDE, visible: [0, TIDE_THROUGH] },
   { ...WAVE, visible: [0, WAVE_THROUGH] },
   { ...RAY, visible: [0, RAY_THROUGH] },
   {
@@ -337,6 +410,7 @@ const RIBBONS: readonly RibbonSpec[] = [
     // and 0.63 of its length, as it sways): from just before that crossing to its end.
     front: [0.46, 1],
   },
+  { ...TIDE, visible: [TIDE_THROUGH, 1] },
   { ...WAVE, visible: [WAVE_THROUGH, 1] },
   { ...RAY, visible: [RAY_THROUGH, 1] },
 ];

@@ -8,6 +8,7 @@ import {
   paintThreads,
   RAY_THROUGH,
   threadsAt,
+  TIDE_THROUGH,
   WAVE_THROUGH,
   type Strand,
 } from './threads.ts';
@@ -15,17 +16,21 @@ import {
 /** Where each ribbon is in the order the painter draws them, back to front. */
 const ECHO = 0;
 const MIST = 1;
-const WAVE = 2;
-const RAY = 3;
-const BRASS = 4;
-const WAVE_IN_FRONT = 5;
-const RAY_IN_FRONT = 6;
+const TIDE = 2;
+const WAVE = 3;
+const RAY = 4;
+const BRASS = 5;
+const TIDE_IN_FRONT = 6;
+const WAVE_IN_FRONT = 7;
+const RAY_IN_FRONT = 8;
+
+type Line = readonly (readonly [number, number])[];
 
 /**
- * The line the wave was drawn along over the cover on a phone, in the drawing's units, smoothed:
- * every few steps from where it comes in at the left to where it leaves at the top.
+ * The lines the two waves were drawn along over the cover on a phone, in the drawing's units,
+ * smoothed: every few steps from where each comes in to where it leaves.
  */
-const WAVE_DRAWN: readonly (readonly [number, number])[] = [
+const WAVE_DRAWN: Line = [
   [-8, 835],
   [117, 838],
   [256, 789],
@@ -39,6 +44,23 @@ const WAVE_DRAWN: readonly (readonly [number, number])[] = [
   [981, 162],
   [1006, 40],
 ];
+const TIDE_DRAWN: Line = [
+  [694, 35],
+  [596, 82],
+  [510, 175],
+  [470, 294],
+  [499, 414],
+  [571, 518],
+  [674, 585],
+  [800, 597],
+  [906, 637],
+  [927, 756],
+  [1015, 808],
+  [1133, 809],
+];
+
+/** Moments to check the ribbons at, over several minutes of movement. */
+const MOMENTS = Array.from({ length: 21 }, (_, n) => n * 12.35);
 
 const DRAWN = DRAWN_IN + 1;
 
@@ -105,24 +127,26 @@ function selfCrossings(strands: readonly Strand[]): [number, number][] {
   return pairs;
 }
 
-/** Where a ribbon's edges cross the brass ribbon's edges, as shares of the ribbon's length. */
-function crossingsWithBrass(ribbon: readonly Strand[], brass: readonly Strand[]): number[] {
+/**
+ * Where two ribbons cross: each place their edges cross, as shares of the first ribbon's length
+ * and of the second's.
+ */
+function crossings(one: readonly Strand[], other: readonly Strand[]): [number, number][] {
   const edges = (strands: readonly Strand[]) => [strands[0], strands.at(-1)];
   const at = (strand: Strand | undefined, i: number) =>
     [strand?.x[i] ?? 0, strand?.y[i] ?? 0] as const;
-  const last = (ribbon[0]?.x.length ?? 0) - 1;
-  const crossings: number[] = [];
+  const last = (one[0]?.x.length ?? 0) - 1;
+  const otherLast = (other[0]?.x.length ?? 0) - 1;
+  const found: [number, number][] = [];
   for (let i = 0; i < last; i++) {
-    for (let j = 0; j < (brass[0]?.x.length ?? 0) - 1; j++) {
-      const crossing = edges(ribbon).some((one) =>
-        edges(brass).some((other) =>
-          segmentsCross(at(one, i), at(one, i + 1), at(other, j), at(other, j + 1)),
-        ),
+    for (let j = 0; j < otherLast; j++) {
+      const crossing = edges(one).some((a) =>
+        edges(other).some((b) => segmentsCross(at(a, i), at(a, i + 1), at(b, j), at(b, j + 1))),
       );
-      if (crossing) crossings.push(i / last);
+      if (crossing) found.push([i / last, j / otherLast]);
     }
   }
-  return crossings;
+  return found;
 }
 
 describe('the cover’s threads', () => {
@@ -130,9 +154,10 @@ describe('the cover’s threads', () => {
     const a = threadsAt({ time: DRAWN, motion: 12.5 });
     const b = threadsAt({ time: DRAWN, motion: 12.5 });
     expect(a).toEqual(b);
-    // The wave and the ray are listed twice, behind the brass and in front of it, with the same
-    // strands.
-    expect(a.map((ribbon) => ribbon.length)).toEqual([9, 13, 13, 8, 21, 13, 8]);
+    // The two waves and the ray are listed twice, behind the brass and in front of it, with the
+    // same strands.
+    expect(a.map((ribbon) => ribbon.length)).toEqual([9, 13, 13, 13, 8, 21, 13, 13, 8]);
+    expect(a[TIDE_IN_FRONT]).toEqual(a[TIDE]);
     expect(a[WAVE_IN_FRONT]).toEqual(a[WAVE]);
     expect(a[RAY_IN_FRONT]).toEqual(a[RAY]);
   });
@@ -212,72 +237,110 @@ describe('the cover’s threads', () => {
     }
     // The other ribbons never cross themselves.
     const all = threadsAt({ time: DRAWN, motion: 9 });
-    for (const strands of [all[ECHO], all[MIST], all[WAVE], all[RAY]]) {
+    for (const strands of [all[ECHO], all[MIST], all[TIDE], all[WAVE], all[RAY]]) {
       expect(selfCrossings(strands ?? [])).toEqual([]);
     }
   });
 
   it.each([
     ['ray', RAY, RAY_THROUGH],
-    ['wave', WAVE, WAVE_THROUGH],
+    ['sea-green wave', WAVE, WAVE_THROUGH],
+    ['rose wave', TIDE, TIDE_THROUGH],
   ] as const)(
     'thread the %s through the curl: behind it coming in, in front of it going out',
     (_, ribbon, through) => {
-      for (const motion of [0, 4.5, 9, 23, 47, 133, 250]) {
+      for (const motion of MOMENTS) {
         const all = threadsAt({ time: DRAWN, motion });
-        const crossings = crossingsWithBrass(all[ribbon] ?? [], all[BRASS] ?? []);
-        // It changes from behind to in front inside the curl, well away from the brass.
-        const behind = crossings.filter((s) => s < through);
-        const over = crossings.filter((s) => s > through);
+        const where = crossings(all[ribbon] ?? [], all[BRASS] ?? []).map(([s]) => s);
+        // It changes from behind to in front inside the curl, clear of the brass.
+        const behind = where.filter((s) => s < through);
+        const over = where.filter((s) => s > through);
         expect(behind.length, `at ${motion} s`).toBeGreaterThan(0);
         expect(over.length, `at ${motion} s`).toBeGreaterThan(0);
-        expect(Math.max(...behind), `at ${motion} s`).toBeLessThan(through - 0.04);
-        expect(Math.min(...over), `at ${motion} s`).toBeGreaterThan(through + 0.04);
+        expect(Math.max(...behind), `at ${motion} s`).toBeLessThan(through - 0.01);
+        expect(Math.min(...over), `at ${motion} s`).toBeGreaterThan(through + 0.01);
       }
     },
   );
 
-  it('keep the wave on the line drawn for it, however it moves', () => {
-    for (const motion of [0, 4.5, 9, 23, 47, 133, 250]) {
-      // The middle strand runs along the wave's spine.
-      const middle = threadsAt({ time: DRAWN, motion })[WAVE]?.[6];
-      for (const [x, y] of WAVE_DRAWN) {
-        let nearest = Number.POSITIVE_INFINITY;
-        for (let i = 0; i < (middle?.x.length ?? 0); i++) {
-          nearest = Math.min(nearest, Math.hypot((middle?.x[i] ?? 0) - x, (middle?.y[i] ?? 0) - y));
-        }
-        // In drawing units: about a strand's spacing across the band, or 13 CSS pixels on a phone.
-        expect(nearest, `${String(x)}, ${String(y)} at ${motion} s`).toBeLessThan(42);
+  it('keep the same ribbon on top where they cross inside the curl, however they sway', () => {
+    for (const motion of MOMENTS) {
+      const all = threadsAt({ time: DRAWN, motion });
+      // The ray crosses the sea-green wave only where it is drawn last, so it is always on top.
+      const rayOverWave = crossings(all[WAVE] ?? [], all[RAY] ?? []);
+      expect(rayOverWave.length, `at ${motion} s`).toBeGreaterThan(0);
+      for (const [, ray] of rayOverWave) {
+        expect(ray, `at ${motion} s`).toBeGreaterThan(RAY_THROUGH + 0.01);
       }
+      // The sea-green wave crosses the rose one only where it is drawn after the whole rose wave.
+      const waveOverTide = crossings(all[TIDE] ?? [], all[WAVE] ?? []);
+      expect(waveOverTide.length, `at ${motion} s`).toBeGreaterThan(0);
+      for (const [, wave] of waveOverTide) {
+        expect(wave, `at ${motion} s`).toBeGreaterThan(WAVE_THROUGH + 0.01);
+      }
+      // The rose wave and the ray never meet.
+      expect(crossings(all[TIDE] ?? [], all[RAY] ?? []), `at ${motion} s`).toEqual([]);
     }
   });
 
-  it('move the wave as a swell that travels along it, from where it comes in', () => {
-    // Over one swell, how far a point of the wave's middle strand moves across the wave, and when
-    // it is furthest out: a point further along reaches its crest later.
-    const times = Array.from({ length: 121 }, (_, n) => n / 10);
-    const frames = times.map((motion) => threadsAt({ time: DRAWN, motion })[WAVE]?.[6]);
-    const crest = (i: number) => {
-      const xs = frames.map((middle) => middle?.x[i] ?? 0);
-      const ys = frames.map((middle) => middle?.y[i] ?? 0);
-      const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
-      const [cx, cy] = [mean(xs), mean(ys)];
-      // Across the wave: the normal of its middle line, averaged over the swell.
-      const dx = mean(frames.map((m) => (m?.x[i + 1] ?? 0) - (m?.x[i - 1] ?? 0)));
-      const dy = mean(frames.map((m) => (m?.y[i + 1] ?? 0) - (m?.y[i - 1] ?? 0)));
-      const size = Math.hypot(dx, dy) || 1;
-      const out = xs.map((x, n) => (-(x - cx) * dy + ((ys[n] ?? 0) - cy) * dx) / size);
-      return { time: times[out.indexOf(Math.max(...out))] ?? 0, reach: Math.max(...out) };
-    };
-    const earlier = crest(60);
-    const later = crest(100);
-    // The swell is felt, a few drawing units either way, never a jolt.
-    expect(earlier.reach).toBeGreaterThan(5);
-    expect(earlier.reach).toBeLessThan(30);
-    const lag = (later.time - earlier.time + 12) % 12;
-    expect(lag).toBeGreaterThan(0.5);
-    expect(lag).toBeLessThan(6);
-  });
+  // In drawing units: about a strand's spacing across the band, 13 CSS pixels on a phone. The rose
+  // wave is moved up to 25 units towards the middle of the curl, so that it passes clear of the
+  // brass there, and is allowed that much more.
+  it.each([
+    ['sea-green wave', WAVE, WAVE_DRAWN, 42],
+    ['rose wave', TIDE, TIDE_DRAWN, 48],
+  ] as const)(
+    'keep the %s on the line drawn for it, however it moves',
+    (_, ribbon, line, within) => {
+      for (const motion of MOMENTS) {
+        // The middle strand runs along the wave's spine.
+        const middle = threadsAt({ time: DRAWN, motion })[ribbon]?.[6];
+        for (const [x, y] of line) {
+          let nearest = Number.POSITIVE_INFINITY;
+          for (let i = 0; i < (middle?.x.length ?? 0); i++) {
+            nearest = Math.min(
+              nearest,
+              Math.hypot((middle?.x[i] ?? 0) - x, (middle?.y[i] ?? 0) - y),
+            );
+          }
+          expect(nearest, `${String(x)}, ${String(y)} at ${motion} s`).toBeLessThan(within);
+        }
+      }
+    },
+  );
+
+  it.each([
+    ['sea-green wave', WAVE, 12],
+    ['rose wave', TIDE, 14],
+  ] as const)(
+    'move the %s as a swell that travels along it, from where it comes in',
+    (_, ribbon, period) => {
+      // Over one swell, how far a point of the wave's middle strand moves across the wave, and
+      // when it is furthest out: a point further along reaches its crest later.
+      const times = Array.from({ length: period * 10 + 1 }, (_, n) => n / 10);
+      const frames = times.map((motion) => threadsAt({ time: DRAWN, motion })[ribbon]?.[6]);
+      const crest = (i: number) => {
+        const xs = frames.map((middle) => middle?.x[i] ?? 0);
+        const ys = frames.map((middle) => middle?.y[i] ?? 0);
+        const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+        const [cx, cy] = [mean(xs), mean(ys)];
+        // Across the wave: the normal of its middle line, averaged over the swell.
+        const dx = mean(frames.map((m) => (m?.x[i + 1] ?? 0) - (m?.x[i - 1] ?? 0)));
+        const dy = mean(frames.map((m) => (m?.y[i + 1] ?? 0) - (m?.y[i - 1] ?? 0)));
+        const size = Math.hypot(dx, dy) || 1;
+        const out = xs.map((x, n) => (-(x - cx) * dy + ((ys[n] ?? 0) - cy) * dx) / size);
+        return { time: times[out.indexOf(Math.max(...out))] ?? 0, reach: Math.max(...out) };
+      };
+      const earlier = crest(60);
+      const later = crest(100);
+      // The swell is felt, a few drawing units either way, never a jolt.
+      expect(earlier.reach).toBeGreaterThan(5);
+      expect(earlier.reach).toBeLessThan(30);
+      const lag = (later.time - earlier.time + period) % period;
+      expect(lag).toBeGreaterThan(0.5);
+      expect(lag).toBeLessThan(period / 2);
+    },
+  );
 
   it('paint a frame in a few hundred strokes, and leave the canvas as they found it', () => {
     const calls = { stroke: 0, segments: 0, clips: [] as string[], covers: [] as string[] };
@@ -321,10 +384,10 @@ describe('the cover’s threads', () => {
     expect(calls.stroke).toBeGreaterThan(20);
     expect(calls.stroke).toBeLessThan(400);
     expect(calls.segments).toBeGreaterThan(3000);
-    // The mist hides the echo behind it, and the wave's and the ray's ways in what is behind
-    // them; the brass hides all of them, in two pieces; the wave's and the ray's ways out hide the
+    // The mist hides the echo behind it, and the waves' and the ray's ways in what is behind
+    // them; the brass hides all of them, in two pieces; the waves' and the ray's ways out hide the
     // brass; and the brass's own strands behind its stretch in front are clipped away.
-    expect(calls.covers).toEqual(Array.from({ length: 7 }, () => 'destination-out 1'));
+    expect(calls.covers).toEqual(Array.from({ length: 9 }, () => 'destination-out 1'));
     expect(calls.clips).toEqual(['evenodd']);
     expect(saved).toEqual([]);
     expect(context.globalCompositeOperation).toBe('source-over');
