@@ -1,21 +1,32 @@
-![SearchUnveil lettering remains stationary while gold holographic lines animate inside every letter.](assets/searchunveil-approved-wordmark.gif)
+**English** · [Türkçe](README.tr.md)
 
-<p align="center"><strong>Understand how your website gets found.</strong></p>
-<p align="center">Search Console · Page review · AI visibility · AI mentions</p>
-<p align="center"><a href="https://searchunveil-seo.onrender.com"><strong>Open the early preview</strong></a> · <a href="#try-it">Run it yourself</a> · <a href="docs/ARCHITECTURE.md">How it is built</a></p>
+# SearchUnveil
+
+Shows, in plain words, how your website is found in Google Search and in the answers of AI assistants.
+
+<picture>
+  <source media="(max-width: 720px) and (prefers-reduced-motion: reduce)" srcset="assets/searchunveil-cover-mobile-still.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/searchunveil-cover-still.png">
+  <source media="(max-width: 720px)" srcset="assets/searchunveil-cover-mobile.png">
+  <img src="assets/searchunveil-cover.png" width="100%" alt="SearchUnveil in gold on a dark background, with fine curved lines engraved inside each letter.">
+</picture>
+
+[View the still cover](assets/searchunveil-cover-still.png)
+
+**[Open the early preview](https://searchunveil-seo.onrender.com)** · [Run it yourself](#try-it) · [How it is built](docs/ARCHITECTURE.md)
 
 > [!IMPORTANT]
 > **In development.** SearchUnveil is a project we are building, not a finished product. An early preview runs online, in seven languages, for review. It is not a public release: its features, results and plans can still change.
 
 ## What SearchUnveil does
 
-**SearchUnveil** is an Atelance project that explains, in plain words, how a website gets found: in Google Search, and in the answers of AI assistants. Every result says **what happened, what it means, and what to check next**, with the evidence it rests on.
+**SearchUnveil** is a project by Atelance. It has four tools, and every result they give says **what happened, what it means, and what to check next**, with the evidence it rests on.
 
 | Tool | What it tells you |
 | :--- | :--- |
 | **Search Console** | Google Search Console is Google's free report on how a site does in Google Search. Download your data from it, as a ZIP or CSV file of any size, and open it here: you see how often your site appeared in Google and how many clicks it got over the last four weeks, compared with the four before; what may explain the change; and which searches and pages could earn more clicks. |
 | **Page review** | Enter a page's address, paste its code, or open a ZIP of your whole site. You see what makes a page hard to find in search or hard to use, from the title and description people see in Google to its headings, image descriptions and link names, each with the evidence and the steps to fix it. SearchUnveil Analyst, our own engine, then puts the fixes in order and suggests clearer titles and descriptions, on your device, with no account. |
-| **AI visibility** | You write the questions your customers might ask an AI assistant, such as "best running shoes for beginners". SearchUnveil asks them of OpenAI, Google Gemini, Anthropic Claude and Perplexity, through the official connections these companies offer, and shows how often each answer names your brand or links to your site, next to your competitors. The results are approximate: answers vary from one day and one person to the next. |
+| **AI visibility** | You write the questions your customers might ask an AI assistant, such as "best running shoes for beginners". SearchUnveil asks them of OpenAI, Google Gemini, Anthropic Claude and Perplexity, through the official connections these companies offer, and shows how often the answers name your brand or link to your site, next to your competitors. The results are approximate: answers vary from one day and one person to the next. This tool opens with the [plans](#planned-pricing). |
 | **AI mentions** | When you see an AI assistant such as ChatGPT, Gemini or Perplexity name your site or link to it in an answer, write it down here: which assistant, the date, what was asked, which of your pages it linked to, and if you like, a link to the answer and a note. SearchUnveil sums your entries up by assistant, by month and by page. They stay in your browser, and you can download them. |
 
 We do not claim to measure every AI answer, predict rankings, or guarantee search traffic.
@@ -62,7 +73,7 @@ flowchart TD
 - **Plain words, seven languages.** English, Turkish, German, Spanish, French, Arabic (right to left) and Simplified Chinese, in the interface and in every explanation.
 - **Accessible.** Every change is checked in the browser against WCAG 2.2 A and AA rules, in light and dark themes, on desktop and on phones; manual reviews are pending.
 
-Read the [design principles](docs/DESIGN-PRINCIPLES.md) and the [writing guide](docs/WRITING.md) for how SearchUnveil looks and speaks, the [architecture](docs/ARCHITECTURE.md) and the [finding rules](docs/FINDINGS.md) for how it works, and [SEO](docs/SEO.md) for what its own site publishes for search engines, AI assistants and link previews.
+Read the [design principles](docs/DESIGN-PRINCIPLES.md) and the [writing guide](docs/WRITING.md) for how SearchUnveil looks and speaks; the [architecture](docs/ARCHITECTURE.md), the [technical direction](docs/TECHNICAL-DIRECTION.md) and the [finding rules](docs/FINDINGS.md) for how it works; and [SEO](docs/SEO.md) for what its own site publishes for search engines, AI assistants and link previews.
 
 ## Where the project stands
 
@@ -81,7 +92,7 @@ This roadmap can change. We plan the first release between late November and lat
 
 ## Planned pricing
 
-SearchUnveil is planned as four monthly plans, with a 14-day free trial for each person. Nothing is sold yet, and prices and quotas can still change.
+SearchUnveil is planned as four monthly plans, with a 14-day free trial for each person. The plans limit only the AI visibility check: page reviews and Search Console analysis use no AI service, are unlimited on every plan and count against no quota. Nothing is sold yet, and prices and quotas can still change.
 
 | | Starter | Pro | Agency | Unlimited |
 | :--- | :--- | :--- | :--- | :--- |
@@ -103,7 +114,6 @@ SearchUnveil is planned as four monthly plans, with a 14-day free trial for each
 - **No other fees.** The checks run on our server with our own keys for the AI services, so you need no API key and pay nothing per question.
 - **Before every check**, you see how many questions it will use and how many you have left. Nothing is asked until you agree.
 - **A question no AI could answer** is not counted.
-- **Page reviews and Search Console analysis** use no AI service and count against no quota.
 
 ## Try it
 
