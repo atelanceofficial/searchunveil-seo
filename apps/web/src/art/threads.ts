@@ -2,8 +2,9 @@
  * The cover's threads: ribbons of fine strands that twist, curl and stream away, painted at the
  * screen's own resolution so every line stays sharp, and moved slowly over time.
  *
- * Four ribbons: a brass one that curls once and crosses itself, a narrower mist one, a faint violet
- * one far behind, and a slender ray of pale light that threads through the curl. Each ribbon is a
+ * Five ribbons: a brass one that curls once and crosses itself, a narrower mist one, a faint violet
+ * one far behind, a slender ray of pale light that threads through the curl, and a wave of
+ * sea-green light that rises through it, a swell travelling along it. Each ribbon is a
  * band of strands along a spine. The band turns about its spine as it goes, so
  * where it turns edge-on its strands draw together into one bright point and open out again;
  * strands on the near side of the turn are brighter and a little heavier than those behind. Where
@@ -186,6 +187,93 @@ const RAY: RibbonSpec = {
 /** Where the ray is inside the curl, as a share of its length: behind the brass before, in front after. */
 export const RAY_THROUGH = 0.48;
 
+/**
+ * The wave's path at rest, from the lower left, beyond the canvas's edge, to above its top. It was
+ * drawn over the cover on a phone, measured in the drawing's own units and smoothed: low along the
+ * foot, up through the curl, a crest across its far side, a step up over the stream leaving it,
+ * and away out of the top.
+ */
+const WAVE_PATH: readonly Point[] = [
+  [-240, 840],
+  [-20, 836],
+  [140, 836],
+  [262, 786],
+  [355, 670],
+  [440, 545],
+  [566, 484],
+  [716, 488],
+  [776, 410],
+  [768, 276],
+  [860, 204],
+  [982, 160],
+  [1008, 30],
+  [1014, -200],
+];
+
+/** Unit normals of the wave's path at rest, at each of its points. */
+const WAVE_NORMALS: readonly Point[] = WAVE_PATH.map((_, j) => {
+  const before = WAVE_PATH[Math.max(j - 1, 0)] ?? [0, 0];
+  const after = WAVE_PATH[Math.min(j + 1, WAVE_PATH.length - 1)] ?? before;
+  const dx = after[0] - before[0];
+  const dy = after[1] - before[1];
+  const size = Math.hypot(dx, dy) || 1;
+  return [-dy / size, dx / size];
+});
+
+/** Seconds for the wave's swell to pass one point of its path, and its height in drawing units. */
+const SWELL = { period: 12, step: 0.8, height: 16 };
+
+/**
+ * The wave: its path, with a swell that travels along it from where it comes in to where it
+ * leaves, strongest in its middle, over a slower sway of its own at each point.
+ */
+function waveSpine(m: number): Point[] {
+  const last = WAVE_PATH.length - 1;
+  return WAVE_PATH.map(([x, y], j) => {
+    if (j === 0 || j === last) return [x, y];
+    const [nx, ny] = WAVE_NORMALS[j] ?? [0, 0];
+    const swell =
+      SWELL.height *
+      Math.sin((Math.PI * j) / last) ** 0.8 *
+      Math.sin((TAU * m) / SWELL.period - SWELL.step * j);
+    return [
+      x + nx * swell + wave(m, 19 + j, 1.7 * j, 6),
+      y + ny * swell + wave(m, 17 + j, 2.3 * j, 6),
+    ];
+  });
+}
+
+/**
+ * A wave of sea-green light, a little narrower than the mist and as fine (13 strands): turquoise
+ * where it comes in, paling to sea foam as it rises, so it stands apart from the brass it crosses.
+ * It passes behind the curl coming in and over it going out.
+ */
+const WAVE: RibbonSpec = {
+  spine: waveSpine,
+  strands: 13,
+  width: 48,
+  turns: 3,
+  phase: 1.3,
+  roll: 13,
+  samples: 190,
+  opacity: 0.95,
+  colours: [
+    [0, '64 196 204', 0],
+    [0.04, '72 202 208', 0.7],
+    [0.14, '96 212 214', 0.95],
+    [0.26, '128 222 220', 0.95],
+    [0.36, '160 230 222', 0.9],
+    [0.46, '196 238 226', 0.85],
+    [0.52, '210 240 228', 0.6],
+    [0.6, '210 240 228', 0],
+  ],
+  pulse: { travel: 9, every: 18, after: 8.4 },
+  delay: 0.25,
+};
+
+/** Where the wave is inside the curl, as a share of its length: behind the brass before, over it after. */
+export const WAVE_THROUGH = 0.43;
+
 /** Back to front: each ribbon passes behind the ones listed after it. */
 const RIBBONS: readonly RibbonSpec[] = [
   {
@@ -224,6 +312,7 @@ const RIBBONS: readonly RibbonSpec[] = [
     pulse: { travel: 12, every: 19, after: 4.5 },
     delay: 0.35,
   },
+  { ...WAVE, visible: [0, WAVE_THROUGH] },
   { ...RAY, visible: [0, RAY_THROUGH] },
   {
     spine: brassSpine,
@@ -248,6 +337,7 @@ const RIBBONS: readonly RibbonSpec[] = [
     // and 0.63 of its length, as it sways): from just before that crossing to its end.
     front: [0.46, 1],
   },
+  { ...WAVE, visible: [WAVE_THROUGH, 1] },
   { ...RAY, visible: [RAY_THROUGH, 1] },
 ];
 
