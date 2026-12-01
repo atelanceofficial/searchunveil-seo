@@ -1,91 +1,80 @@
 ![SearchUnveil lettering remains stationary while gold holographic lines animate inside every letter.](assets/searchunveil-approved-wordmark.gif)
 
 <p align="center"><strong>Understand how your website gets found.</strong></p>
-<p align="center">Website audits · Search performance · AI search visibility</p>
+<p align="center">Search Console · Page review · AI visibility · AI mentions</p>
+<p align="center"><a href="https://searchunveil-seo.onrender.com"><strong>Open the early preview</strong></a> · <a href="#try-it">Run it yourself</a> · <a href="docs/ARCHITECTURE.md">How it is built</a></p>
 
 > [!IMPORTANT]
-> **In development.** SearchUnveil is a project we are building, not a finished product. No public version is available yet. The features below are planned; an early prototype of each lives in this repository for development and review.
+> **In development.** SearchUnveil is a project we are building, not a finished product. An early preview runs online, in seven languages, for review. It is not a public release: its features, results and plans can still change.
 
-## A clearer view of your website
+## What SearchUnveil does
 
-**SearchUnveil** is an Atelance project that aims to make search data easier to understand.
+**SearchUnveil** is an Atelance project that explains, in plain words, how a website gets found: in Google Search, and in the answers of AI assistants. Every result says **what happened, what it means, and what to check next**, with the evidence it rests on.
 
-Today, website information is often spread across different tools and reports. We want to bring useful findings into one clear view, so you can see **what happened, what it means, and what to check next**.
-
-## What we plan to help with
-
-| What you want to understand | What SearchUnveil aims to show |
+| Tool | What it tells you |
 | :--- | :--- |
-| **Is my website easy to find?** | Common website and SEO issues, explained in plain language: type an address or paste a page, or review every page in a ZIP of your site. SearchUnveil Analyst, our own engine, turns each review into a ranked plan with title and description ideas, on your device, with no API key or account. |
-| **How is my website doing in Google Search?** | Trends in clicks, impressions, pages, and queries from a Search Console CSV file you provide. |
-| **Where has AI mentioned my website?** | A record of AI-generated mentions or citations that you add, with a source and date when known. |
-| **What should I look at next?** | Simple charts, clear explanations, and suggested checks based on the information available. |
+| **Search Console** | Open an export from Google Search Console, as a ZIP or CSV file of any size, to see how your clicks and appearances in Google changed over the last four weeks against the four before, matched weekday to weekday: what may explain it, and which searches and pages could earn more clicks. |
+| **Page review** | Enter an address, paste a page's code, or open a ZIP of your whole site, and see what makes a page hard to find in search or hard to use: the title and description people see in results, the main address (canonical), the language, headings, image descriptions, link names, structured data and link previews, and for an address, the server's answer, HTTPS and robots.txt. SearchUnveil Analyst, our own engine, turns each review into a ranked plan with title and description ideas, on your device, with no API key or account. |
+| **AI visibility** | See whether AI assistants cite your site as a source, or name your brand, when people ask them the questions you care about. SearchUnveil puts your questions to OpenAI, Google Gemini, Anthropic Claude and Perplexity through their official programming interfaces, and shows how often your site appears in their answers, next to your competitors. The results are approximate: answers vary from one day and one person to the next. |
+| **AI mentions** | Keep a dated record of AI answers that mention or cite your site, with their sources, and export it. |
 
-These areas are **development goals**. We do not claim to measure every AI response, predict rankings, or guarantee search traffic.
-
-## How it is intended to work
-
-**Start with one source of information.** You could choose a page to review, provide a Search Console CSV export, or record an AI mention. You would not need to provide all three.
-
-The goal is straightforward: **add information → understand it → decide what to check next**.
-
-```mermaid
-flowchart TD
-    accTitle: SearchUnveil's planned workflow
-    accDescr: Start with a website page, a Google Search Console CSV file, or an AI mention that you record. SearchUnveil aims to review the chosen information, explain what it means, and show a simple summary, charts, and suggested next steps.
-
-    A["Choose a website page"]
-    B["Upload a Search Console CSV file"]
-    C["Record an AI mention"]
-    D["Review the information"]
-    E["Explain what it means"]
-    F["Show clear charts and next steps"]
-
-    A --> D
-    B --> D
-    C --> D
-    D --> E
-    E --> F
-```
-
-**In plain words:** You choose information to review. SearchUnveil aims to organize it, explain the useful findings, and help you decide what to investigate.
-
-*This diagram shows a proposed user experience. It is not an implemented or deployed system.*
+We do not claim to measure every AI answer, predict rankings, or guarantee search traffic.
 
 ### A simple example
 
-Imagine you upload a Search Console CSV file. You might see:
+Open the sample Search Console export, and its first finding reads:
 
 > **Your pages appeared in search more often, but clicks stayed about the same.**
->
-> See the trend, check the pages involved, and decide what to investigate.
 
-*This is an example of the intended experience. The prototype's fictional sample data for example.com reproduces it; it is not an analysis of a real site.*
+Beside it are the numbers it rests on, what may explain it, and what to check next. *The sample is fictional data for example.com, analyzed in your browser like any file you choose. Its dates move with the calendar, as a real export's do.*
 
-## Designed to be useful, not complicated
+## How it works
 
-Our priorities are:
+You start with one source of information: a Search Console export, a page, the questions you want AI assistants to answer, or an AI answer you saw. You don't need all of them.
 
-- **Clear language.** Short explanations that make sense on the first read.
-- **Visible sources.** Make it easy to see where a finding came from.
-- **Honest limits.** Explain what the data can and cannot tell you.
-- **Thoughtful design.** Readable on mobile, accessible by keyboard, and easy to navigate.
-- **Privacy and security.** Validate inputs, limit data collection, and protect private information.
-- **Seven languages.** Work toward natural English, Spanish, German, French, Turkish, Simplified Chinese, and Arabic.
+```mermaid
+flowchart TD
+    accTitle: How SearchUnveil turns what you give it into explained findings
+    accDescr: You give SearchUnveil a Search Console export, a page or a site, questions for AI assistants, or an AI mention. Files and pages are read on your device; a page's address is fetched by SearchUnveil's server, and questions are asked of the AIs from it. Each input is checked with documented rules, and the findings are explained in your language with their evidence, charts and a ranked plan of what to do next.
 
-Read the [proposed technical approach](docs/TECHNICAL-DIRECTION.md) or the [design principles](docs/DESIGN-PRINCIPLES.md). Both describe goals, not finished features. To see how the early prototype works, read the [architecture](docs/ARCHITECTURE.md) and the [finding rules](docs/FINDINGS.md). [SEO](docs/SEO.md) describes what SearchUnveil's own site publishes for search engines, AI assistants and link previews.
+    A["A Search Console export"]
+    B["A page, a site's ZIP or an address"]
+    C["Questions for AI assistants"]
+    D["An AI answer you saw"]
+    E["Read on your device"]
+    F["Fetched or asked by SearchUnveil's server"]
+    G["Checked with documented rules"]
+    H["Explained in your language, with evidence, charts and next steps"]
+
+    A --> E
+    B --> E
+    B --> F
+    C --> F
+    D --> E
+    E --> G
+    F --> G
+    G --> H
+```
+
+- **On your device.** Search Console exports, pasted code and HTML files are read in your browser and never uploaded. There are no cookies, analytics or trackers.
+- **Pages by address.** To review a page by its address, SearchUnveil's server downloads that public page and its robots.txt for you, and keeps nothing. The review itself runs in your browser.
+- **Evidence and limits.** Every finding shows the numbers or the code it rests on, what to check next, and what the data can't tell you.
+- **Plain words, seven languages.** English, Turkish, German, Spanish, French, Arabic (right to left) and Simplified Chinese, in the interface and in every explanation.
+- **Accessible.** Every change is checked in the browser against WCAG 2.2 A and AA rules, in light and dark themes, on desktop and on phones; manual reviews are pending.
+
+Read the [design principles](docs/DESIGN-PRINCIPLES.md) and the [writing guide](docs/WRITING.md) for how SearchUnveil looks and speaks, the [architecture](docs/ARCHITECTURE.md) and the [finding rules](docs/FINDINGS.md) for how it works, and [SEO](docs/SEO.md) for what its own site publishes for search engines, AI assistants and link previews.
 
 ## Where the project stands
 
-| Stage | Current status |
+| Part | Where it stands |
 | :--- | :--- |
-| Product concept and documentation | **In progress** |
-| Website audit prototype | **Early prototype** in this repository |
-| Search Console CSV analysis | **Early prototype** in this repository |
-| AI mention log and clear reports | **Early prototype** in this repository |
-| AI visibility check: are you cited in AI answers? | **Early prototype**: matching, reports and weekly comparison are built and tested. On our own server, Perplexity, OpenAI, Claude and Gemini through one OpenRouter key, four plans with monthly questions and a daily fair-use limit, the free trial, a 24-hour answer cache and license keys are built and tested without real AI calls. The server build's AI visibility page shows what a check uses before it starts, and reports by AI and by question, with changes over time and CSV and PDF reports ([how it works](docs/AI-VISIBILITY.md)) |
+| Search Console analysis | **Early preview**, online and in this repository |
+| Page and site review, with SearchUnveil Analyst | **Early preview**, online and in this repository. Reviews by address run on the server version |
+| AI mention log | **Early preview**, online and in this repository |
+| AI visibility check: are you cited in AI answers? | **Built and tested, not sold yet**: matching, reports and weekly comparison. On our own server, Perplexity, OpenAI, Claude and Gemini through one OpenRouter key, four plans with monthly questions and a daily fair-use limit, the free trial, a 24-hour answer cache and license keys are built and tested without real AI calls. The AI visibility page shows what a check uses before it starts, and reports by AI and by question, with changes over time and CSV and PDF reports ([how it works](docs/AI-VISIBILITY.md)) |
 | SearchUnveil skill for AI assistants | **Draft package** in this repository: page reviews, Search Console analysis and the AI visibility check from an assistant such as Claude Code ([SKILL.md](apps/skill/skill/SKILL.md)). Its AI visibility check is planned to move to our server |
-| Accessibility, language, and security checks | **Automated checks in place**; manual and native-language reviews pending |
+| Found by search engines and AI assistants | **In place**: a page in each language with its words already in the HTML, structured data, a sitemap and `llms.txt` ([SEO](docs/SEO.md)) |
+| Accessibility, language, and security checks | **Automated checks on every change**; manual and native-language reviews pending |
 | Public release | Planned between late November and late December 2026 |
 
 This roadmap can change. We plan the first release between late November and late December 2026, but the date is not fixed. The [architecture](docs/ARCHITECTURE.md#release-gates-where-the-prototype-stands) lists where the prototype stands against each release gate.
@@ -116,9 +105,11 @@ SearchUnveil is planned as four monthly plans, with a 14-day free trial for each
 - **A question no AI could answer** is not counted.
 - **Page reviews and Search Console analysis** use no AI service and count against no quota.
 
-## Try the early prototype
+## Try it
 
-The prototype runs on your own computer. Every review happens in your browser, and your files are never uploaded. Files of any size work: archives are read from their table of contents, and only what an analysis needs is read. You need [Node.js](https://nodejs.org/) 22.22 or later.
+**Online.** Open the early preview at [searchunveil-seo.onrender.com](https://searchunveil-seo.onrender.com), then choose **Try sample data** on the Search Console page, or enter one of your pages' addresses on the Page review page. It opens in your browser's language, and you can switch to any of the seven.
+
+**On your computer.** Every review happens in your browser, and your files are never uploaded. Files of any size work: archives are read from their table of contents, and only what an analysis needs is read. You need [Node.js](https://nodejs.org/) 22.22 or later.
 
 ```sh
 npm ci
@@ -144,7 +135,7 @@ docker run -p 8080:8080 searchunveil   # then open http://localhost:8080
 
 The [development guide](docs/DEVELOPMENT.md#put-it-online) lists the settings.
 
-To use SearchUnveil inside an AI assistant such as Claude Code, build the skill:
+AI assistants can read a plain summary of SearchUnveil at [`/llms.txt`](https://searchunveil-seo.onrender.com/llms.txt). To use SearchUnveil inside an AI assistant such as Claude Code, build the skill:
 
 ```sh
 npm run build:skill   # writes apps/skill/dist/searchunveil-skill.zip
@@ -162,7 +153,7 @@ Please do not include passwords, API keys, or private website information in a p
 
 ## Availability and license
 
-SearchUnveil has **no public release**. The code in this repository is an early prototype for development and review, not a product to rely on.
+SearchUnveil has **no public release** yet. The online preview and the code in this repository are an early prototype for development and review, not a product to rely on.
 
 This repository does not currently include a software license. Public access does **not** mean the code is offered under an open source license. Usage and contribution terms will be clarified before a wider code release.
 
