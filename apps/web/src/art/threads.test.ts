@@ -6,9 +6,17 @@ import {
   FRONTS,
   motionAfter,
   paintThreads,
+  RAY_THROUGH,
   threadsAt,
   type Strand,
 } from './threads.ts';
+
+/** Where each ribbon is in the order the painter draws them, back to front. */
+const ECHO = 0;
+const MIST = 1;
+const RAY = 2;
+const BRASS = 3;
+const RAY_IN_FRONT = 4;
 
 const DRAWN = DRAWN_IN + 1;
 
@@ -80,7 +88,9 @@ describe('the cover’s threads', () => {
     const a = threadsAt({ time: DRAWN, motion: 12.5 });
     const b = threadsAt({ time: DRAWN, motion: 12.5 });
     expect(a).toEqual(b);
-    expect(a.map((ribbon) => ribbon.length)).toEqual([9, 13, 21]);
+    // The ray is listed twice, behind the brass and in front of it, with the same strands.
+    expect(a.map((ribbon) => ribbon.length)).toEqual([9, 13, 8, 21, 8]);
+    expect(a[RAY_IN_FRONT]).toEqual(a[RAY]);
   });
 
   it('stay smooth and near the drawing, however long they move', () => {
@@ -124,7 +134,7 @@ describe('the cover’s threads', () => {
         .flat()
         .every((count) => count === 0),
     ).toBe(true);
-    const early = lit(0.8)[2] ?? [];
+    const early = lit(0.8)[BRASS] ?? [];
     expect(early[10] ?? 0).toBeGreaterThan(early[0] ?? 0);
     const done = threadsAt({ time: DRAWN, motion: 0 });
     for (const strand of done.flat()) {
@@ -139,10 +149,10 @@ describe('the cover’s threads', () => {
   });
 
   it('pass the curl over its own way in, wherever it sways, in the stretch drawn in front', () => {
-    const front = FRONTS[2];
+    const front = FRONTS[BRASS];
     expect(front).not.toBeNull();
     for (const motion of [0, 4.5, 9, 23, 47, 133, 250]) {
-      const brass = threadsAt({ time: DRAWN, motion })[2] ?? [];
+      const brass = threadsAt({ time: DRAWN, motion })[BRASS] ?? [];
       const last = (brass[0]?.x.length ?? 0) - 1;
       const first = Math.round((front?.[0] ?? 1) * last);
       const end = Math.round((front?.[1] ?? 1) * last);
@@ -157,8 +167,39 @@ describe('the cover’s threads', () => {
       }
     }
     // The other ribbons never cross themselves.
-    for (const strands of threadsAt({ time: DRAWN, motion: 9 }).slice(0, 2)) {
-      expect(selfCrossings(strands)).toEqual([]);
+    const all = threadsAt({ time: DRAWN, motion: 9 });
+    for (const strands of [all[ECHO], all[MIST], all[RAY]]) {
+      expect(selfCrossings(strands ?? [])).toEqual([]);
+    }
+  });
+
+  it('thread the ray through the curl: behind it coming in, in front of it going out', () => {
+    for (const motion of [0, 4.5, 9, 23, 47, 133, 250]) {
+      const all = threadsAt({ time: DRAWN, motion });
+      const ray = all[RAY] ?? [];
+      const brass = all[BRASS] ?? [];
+      const edges = (strands: readonly Strand[]) => [strands[0], strands.at(-1)];
+      const at = (strand: Strand | undefined, i: number) =>
+        [strand?.x[i] ?? 0, strand?.y[i] ?? 0] as const;
+      const last = (ray[0]?.x.length ?? 0) - 1;
+      const crossings: number[] = [];
+      for (let i = 0; i < last; i++) {
+        for (let j = 0; j < (brass[0]?.x.length ?? 0) - 1; j++) {
+          const crossing = edges(ray).some((one) =>
+            edges(brass).some((other) =>
+              segmentsCross(at(one, i), at(one, i + 1), at(other, j), at(other, j + 1)),
+            ),
+          );
+          if (crossing) crossings.push(i / last);
+        }
+      }
+      // The ray changes from behind to in front inside the curl, well away from the brass.
+      const behind = crossings.filter((s) => s < RAY_THROUGH);
+      const over = crossings.filter((s) => s > RAY_THROUGH);
+      expect(behind.length, `at ${motion} s`).toBeGreaterThan(0);
+      expect(over.length, `at ${motion} s`).toBeGreaterThan(0);
+      expect(Math.max(...behind), `at ${motion} s`).toBeLessThan(RAY_THROUGH - 0.04);
+      expect(Math.min(...over), `at ${motion} s`).toBeGreaterThan(RAY_THROUGH + 0.04);
     }
   });
 
@@ -204,9 +245,10 @@ describe('the cover’s threads', () => {
     expect(calls.stroke).toBeGreaterThan(20);
     expect(calls.stroke).toBeLessThan(400);
     expect(calls.segments).toBeGreaterThan(3000);
-    // The mist hides the echo behind it; the brass hides both, in two pieces; and the brass's
-    // own strands behind its stretch in front are clipped away.
-    expect(calls.covers).toEqual(['destination-out 1', 'destination-out 1', 'destination-out 1']);
+    // The mist hides the echo behind it, and the ray's way in what is behind it; the brass hides
+    // all of them, in two pieces; the ray's way out hides the brass; and the brass's own strands
+    // behind its stretch in front are clipped away.
+    expect(calls.covers).toEqual(Array.from({ length: 5 }, () => 'destination-out 1'));
     expect(calls.clips).toEqual(['evenodd']);
     expect(saved).toEqual([]);
     expect(context.globalCompositeOperation).toBe('source-over');

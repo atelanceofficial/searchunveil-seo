@@ -2,7 +2,9 @@
  * The cover's threads: ribbons of fine strands that twist, curl and stream away, painted at the
  * screen's own resolution so every line stays sharp, and moved slowly over time.
  *
- * Each ribbon is a band of strands along a spine. The band turns about its spine as it goes, so
+ * Four ribbons: a brass one that curls once and crosses itself, a narrower mist one, a faint violet
+ * one far behind, and a slender ray of pale light that threads through the curl. Each ribbon is a
+ * band of strands along a spine. The band turns about its spine as it goes, so
  * where it turns edge-on its strands draw together into one bright point and open out again;
  * strands on the near side of the turn are brighter and a little heavier than those behind. Where
  * ribbons cross, or one crosses itself, the band in front hides the strands behind it, as a real
@@ -49,6 +51,11 @@ interface RibbonSpec {
    * lines would cross the front ones in a bright mesh.
    */
   readonly front?: readonly [from: number, to: number];
+  /**
+   * The stretch of the ribbon drawn here, as shares of its length, when it is drawn in two parts
+   * at different depths: the same ribbon listed twice, each part with its own place in the order.
+   */
+  readonly visible?: readonly [from: number, to: number];
 }
 
 const TAU = Math.PI * 2;
@@ -129,6 +136,57 @@ function echoSpine(m: number): Point[] {
   ];
 }
 
+/**
+ * A slender ray of pale light that comes down from the left, threads through the curl, passing
+ * behind its far side and in front of its near side, and leaves below. Its path was drawn over
+ * the cover on a phone, measured in the drawing's own units and smoothed.
+ */
+function raySpine(m: number): Point[] {
+  return [
+    [-200, -30],
+    [-44 + wave(m, 19, 0.4, 8), 53 + wave(m, 16, 1.3, 8)],
+    [109 + wave(m, 17, 2.2, 10), 178 + wave(m, 21, 0.7, 10)],
+    [202 + wave(m, 15, 1.1, 10), 362 + wave(m, 18, 2.6, 10)],
+    [351 + wave(m, 20, 0.2, 12), 504 + wave(m, 14, 1.9, 10)],
+    [521 + wave(m, 16, 2.9, 12), 624 + wave(m, 19, 0.5, 12)],
+    [696 + wave(m, 18, 1.6, 12), 736 + wave(m, 15, 2.4, 12)],
+    [837 + wave(m, 21, 0.8, 10), 885 + wave(m, 17, 1.4, 10)],
+    [892, 1082],
+    [915, 1260],
+  ];
+}
+
+/**
+ * The ray, a third as wide as the brass ribbon's curl and as fine (its half-width is the brass's
+ * over the golden ratio squared, and its 8 strands follow the brass's 21 and the mist's 13). Pearl
+ * where it comes in, silver-blue where it leaves.
+ */
+const RAY: RibbonSpec = {
+  spine: raySpine,
+  strands: 8,
+  width: 46,
+  turns: 2,
+  phase: 0.9,
+  roll: 14,
+  samples: 170,
+  opacity: 1,
+  colours: [
+    [0, '250 244 232', 0],
+    [0.06, '250 244 232', 0.82],
+    [0.18, '248 248 250', 1],
+    [0.3, '234 240 250', 0.96],
+    [0.42, '212 224 246', 0.86],
+    [0.5, '198 214 244', 0.56],
+    [0.6, '198 214 244', 0],
+  ],
+  pulse: { travel: 8, every: 21, after: 6.2 },
+  delay: 0.5,
+};
+
+/** Where the ray is inside the curl, as a share of its length: behind the brass before, in front after. */
+export const RAY_THROUGH = 0.48;
+
+/** Back to front: each ribbon passes behind the ones listed after it. */
 const RIBBONS: readonly RibbonSpec[] = [
   {
     spine: echoSpine,
@@ -166,6 +224,7 @@ const RIBBONS: readonly RibbonSpec[] = [
     pulse: { travel: 12, every: 19, after: 4.5 },
     delay: 0.35,
   },
+  { ...RAY, visible: [0, RAY_THROUGH] },
   {
     spine: brassSpine,
     strands: 21,
@@ -189,6 +248,7 @@ const RIBBONS: readonly RibbonSpec[] = [
     // and 0.63 of its length, as it sways): from just before that crossing to its end.
     front: [0.46, 1],
   },
+  { ...RAY, visible: [RAY_THROUGH, 1] },
 ];
 
 /** Samples a centripetal Catmull-Rom spline through `points`: smooth, never cusped. */
@@ -421,6 +481,10 @@ export function paintThreads(
       cover.addColorStop(offset, `rgb(0 0 0 / ${String(clamp(alpha / COVERING))})`);
     }
     const last = ribbon.samples - 1;
+    // The stretch drawn here, as points along the ribbon.
+    const low = Math.round((ribbon.visible?.[0] ?? 0) * last);
+    const high = Math.round((ribbon.visible?.[1] ?? 1) * last);
+    const shown = (i: number) => i > low && i <= high;
     // The stretch in front, as points along the ribbon: none for a ribbon that doesn't cross
     // itself. The band is outlined in pieces that don't, so none of it is left out where it
     // overlaps itself.
@@ -429,10 +493,10 @@ export function paintThreads(
     const pieces: readonly (readonly [from: number, to: number])[] =
       first < end
         ? [
-            [0, first],
+            [low, first],
             [first, end],
           ]
-        : [[0, last]];
+        : [[low, high]];
 
     // The ribbons drawn before this one pass behind it: wherever it shows, its band hides their
     // strands, and lets them through only where it fades away.
@@ -452,11 +516,7 @@ export function paintThreads(
 
     context.strokeStyle = gradient;
     if (first >= end) {
-      strokeRuns(
-        context,
-        runsOf(strands, () => true),
-        unit,
-      );
+      strokeRuns(context, runsOf(strands, shown), unit);
       return;
     }
     // Where the ribbon crosses itself, the stretch in front is drawn last, and none of its own
@@ -469,11 +529,15 @@ export function paintThreads(
     context.clip('evenodd');
     strokeRuns(
       context,
-      runsOf(strands, (i) => !inFront(i)),
+      runsOf(strands, (i) => shown(i) && !inFront(i)),
       unit,
     );
     context.restore();
-    strokeRuns(context, runsOf(strands, inFront), unit);
+    strokeRuns(
+      context,
+      runsOf(strands, (i) => shown(i) && inFront(i)),
+      unit,
+    );
   });
   context.globalAlpha = 1;
   context.globalCompositeOperation = 'source-over';
