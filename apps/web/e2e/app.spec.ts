@@ -87,7 +87,7 @@ test.describe('overview', () => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Analyze an export' }).click();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Search Console export' }),
+      page.getByRole('heading', { level: 1, name: 'Open your Search Console data' }),
     ).toBeFocused();
     await expect(page).toHaveTitle('Search Console · SearchUnveil');
   });
@@ -174,6 +174,25 @@ test.describe('the cover’s threads', () => {
 });
 
 test.describe('Search Console export', () => {
+  test('says what to do, in order, before anything is chosen', async ({ page }) => {
+    await page.goto('/#/search-console');
+    const steps = page.locator('.steps > li');
+    await expect(steps).toHaveCount(3);
+    // The first step opens Search Console's report itself, in a new tab, sending no referrer.
+    const report = steps.first().getByRole('link', {
+      name: 'Open the Performance report in Google Search Console. (opens in a new tab)',
+    });
+    await expect(report).toHaveAttribute(
+      'href',
+      'https://search.google.com/search-console/performance/search-analytics',
+    );
+    await expect(report).toHaveAttribute('target', '_blank');
+    await expect(report).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(steps.nth(2)).toHaveText('Open that ZIP file here.');
+    await expect(page.locator('input[type=file]')).toHaveAccessibleName('Choose the file');
+    await expectAccessible(page);
+  });
+
   test('tells the sample export’s story and stays accessible', async ({ page }) => {
     await page.goto('/#/search-console');
     await page.getByRole('button', { name: 'Try sample data' }).click();
@@ -1228,7 +1247,7 @@ test.describe('standalone file', () => {
     );
     await chooseLanguage(page, 'tr');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Search Console dışa aktarımı',
+      'Search Console verilerinizi açın',
     );
     await expectAccessible(page);
   });

@@ -134,9 +134,9 @@ export const uiDe: UiCatalog = {
   'ui.footer.built-by': 'SearchUnveil · Entwickelt von Atelance',
   'ui.footer.status': 'In Entwicklung. Keine öffentliche Version.',
   'ui.footer.privacy':
-    'Keine Cookies, keine Analyse, und nach dem Laden der Seite wird nichts mehr gesendet.',
+    'Keine Cookies, kein Tracking, und nach dem Laden der Seite wird nichts mehr gesendet.',
   'ui.footer.privacy.server':
-    'Keine Cookies und keine Analyse. Seiten werden nur auf Ihren Wunsch geladen und auf Ihrem Gerät geprüft.',
+    'Keine Cookies und kein Tracking. Eine Webseite wird nur geladen, wenn Sie sie prüfen lassen, und die Prüfung läuft auf Ihrem Gerät.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.title': 'Sehen Sie, wie Ihre Website *gefunden* wird',
@@ -202,23 +202,25 @@ export const uiDe: UiCatalog = {
   'ui.home.motion.pause': 'Bewegung der Fäden anhalten',
   'ui.home.motion.play': 'Bewegung der Fäden starten',
 
-  'ui.file.choose': 'Dateien auswählen',
   'ui.file.choose-one': 'Datei auswählen',
-  'ui.file.drop': 'oder hier ablegen',
+  'ui.file.drop': 'oder Dateien hierher ziehen',
   'ui.file.drop-one': 'oder hier ablegen',
-  'ui.file.hint':
-    'ZIP- oder CSV-Dateien jeder Größe. Gelesen wird nur, was die Analyse braucht, auf diesem Gerät.',
   'ui.file.selected': '{count, plural, one {# Datei ausgewählt} other {# Dateien ausgewählt}}',
 
-  'ui.gsc.title': 'Search Console-Export',
+  'ui.gsc.title': 'Ihre Search Console-Daten öffnen',
+  'ui.gsc.report': 'Ihre Search Console-Daten',
   'ui.gsc.lead':
-    'Wählen Sie die ZIP-Datei, die die Search Console herunterlädt, oder eine oder mehrere CSV-Dateien daraus.',
-  'ui.gsc.how': 'So exportieren Sie aus der Search Console',
-  'ui.gsc.how.1': 'Öffnen Sie in der Google Search Console den Leistungsbericht.',
-  'ui.gsc.how.2': 'Wählen Sie einen Zeitraum, am besten die letzten 3 Monate.',
-  'ui.gsc.how.3': 'Wählen Sie „Exportieren“ und dann „CSV herunterladen“.',
+    'Sehen Sie, wie oft Ihre Website in Google erschienen ist, wie viele Klicks sie bekommen hat und was sich geändert hat.',
+  'ui.gsc.step.report': 'Öffnen Sie in der Google Search Console den Leistungsbericht.',
+  'ui.gsc.step.dates': 'Behalten Sie den Zeitraum „Letzte 3 Monate“ bei.',
+  'ui.gsc.step.export':
+    'Wählen Sie „Exportieren“ und dann „CSV herunterladen“. Eine ZIP-Datei wird heruntergeladen.',
+  'ui.gsc.step.open': 'Öffnen Sie diese ZIP-Datei hier.',
+  'ui.gsc.choose': 'Datei auswählen',
+  'ui.gsc.choose.hint': 'Die ZIP-Datei aus der Search Console oder die CSV-Dateien darin.',
   'ui.gsc.sample': 'Beispieldaten ausprobieren',
-  'ui.gsc.sample.note': 'Das Beispiel besteht aus erfundenen Daten für example.com.',
+  'ui.gsc.sample.note':
+    'Keine Datei zur Hand? Sehen Sie mit den erfundenen Daten einer Beispielwebsite, wie es funktioniert.',
   'ui.gsc.sample.badge': 'Beispieldaten',
   'ui.gsc.reading': 'Ihre Dateien werden gelesen …',
   'ui.gsc.ready': 'Analyse fertig.',

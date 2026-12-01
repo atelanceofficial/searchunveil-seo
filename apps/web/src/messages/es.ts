@@ -138,7 +138,7 @@ export const uiEs: UiCatalog = {
   'ui.footer.privacy':
     'Sin cookies, sin analítica y sin enviar nada a ningún sitio una vez cargada la página.',
   'ui.footer.privacy.server':
-    'Sin cookies y sin analítica. Las páginas solo se descargan cuando lo pides y se revisan en tu dispositivo.',
+    'Sin cookies y sin analítica. Una página web solo se descarga cuando pides revisarla, y la revisión se hace en tu dispositivo.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.title': 'Descubre cómo *encuentran* tu sitio web',
@@ -204,24 +204,26 @@ export const uiEs: UiCatalog = {
   'ui.home.motion.pause': 'Pausar el movimiento de los hilos',
   'ui.home.motion.play': 'Reanudar el movimiento de los hilos',
 
-  'ui.file.choose': 'Elegir archivos',
   'ui.file.choose-one': 'Elegir un archivo',
-  'ui.file.drop': 'o suéltalos aquí',
+  'ui.file.drop': 'o arrastra los archivos aquí',
   'ui.file.drop-one': 'o suéltalo aquí',
-  'ui.file.hint':
-    'Archivos ZIP o CSV de cualquier tamaño. Solo se lee lo que el análisis necesita, en este dispositivo.',
   'ui.file.selected':
     '{count, plural, one {# archivo seleccionado} other {# archivos seleccionados}}',
 
-  'ui.gsc.title': 'Exportación de Search Console',
+  'ui.gsc.title': 'Abre tus datos de Search Console',
+  'ui.gsc.report': 'Tus datos de Search Console',
   'ui.gsc.lead':
-    'Elige el archivo ZIP que descarga Search Console, o uno o varios de los archivos CSV que contiene.',
-  'ui.gsc.how': 'Cómo exportar desde Search Console',
-  'ui.gsc.how.1': 'Abre el informe de rendimiento en Google Search Console.',
-  'ui.gsc.how.2': 'Elige un intervalo de fechas, idealmente los últimos 3 meses.',
-  'ui.gsc.how.3': 'Selecciona Exportar y, después, Descargar CSV.',
+    'Mira cuántas veces apareció tu sitio en Google, cuántos clics recibió y qué cambió.',
+  'ui.gsc.step.report': 'Abre el informe de rendimiento en Google Search Console.',
+  'ui.gsc.step.dates': 'Deja las fechas en los últimos 3 meses.',
+  'ui.gsc.step.export':
+    'Selecciona Exportar y, después, Descargar CSV. Se descarga un archivo ZIP.',
+  'ui.gsc.step.open': 'Abre ese archivo ZIP aquí.',
+  'ui.gsc.choose': 'Elegir el archivo',
+  'ui.gsc.choose.hint': 'El archivo ZIP de Search Console o los archivos CSV que contiene.',
   'ui.gsc.sample': 'Probar con datos de ejemplo',
-  'ui.gsc.sample.note': 'El ejemplo son datos ficticios de example.com.',
+  'ui.gsc.sample.note':
+    '¿No tienes un archivo? Mira cómo funciona con los datos inventados de un sitio de ejemplo.',
   'ui.gsc.sample.badge': 'Datos de ejemplo',
   'ui.gsc.reading': 'Leyendo tus archivos…',
   'ui.gsc.ready': 'Análisis listo.',

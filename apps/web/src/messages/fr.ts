@@ -139,7 +139,7 @@ export const uiFr: UiCatalog = {
   'ui.footer.privacy':
     'Aucun cookie, aucune mesure d’audience, et rien n’est envoyé nulle part une fois la page chargée.',
   'ui.footer.privacy.server':
-    'Aucun cookie, aucune mesure d’audience. Les pages ne sont téléchargées qu’à votre demande, et examinées sur votre appareil.',
+    'Aucun cookie, aucune mesure d’audience. Une page web n’est téléchargée que lorsque vous demandez à l’examiner, et l’examen se fait sur votre appareil.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.title': 'Voyez comment votre site est *trouvé*',
@@ -206,24 +206,26 @@ export const uiFr: UiCatalog = {
   'ui.home.motion.pause': 'Mettre en pause le mouvement des fils',
   'ui.home.motion.play': 'Relancer le mouvement des fils',
 
-  'ui.file.choose': 'Choisir des fichiers',
   'ui.file.choose-one': 'Choisir un fichier',
-  'ui.file.drop': 'ou déposez-les ici',
+  'ui.file.drop': 'ou faites glisser les fichiers ici',
   'ui.file.drop-one': 'ou déposez-le ici',
-  'ui.file.hint':
-    'Fichiers ZIP ou CSV de toute taille. Seul ce dont l’analyse a besoin est lu, sur cet appareil.',
   'ui.file.selected':
     '{count, plural, one {# fichier sélectionné} other {# fichiers sélectionnés}}',
 
-  'ui.gsc.title': 'Exportation de la Search Console',
+  'ui.gsc.title': 'Ouvrez vos données Search Console',
+  'ui.gsc.report': 'Vos données Search Console',
   'ui.gsc.lead':
-    'Choisissez le fichier ZIP que télécharge la Search Console, ou un ou plusieurs des fichiers CSV qu’il contient.',
-  'ui.gsc.how': 'Comment exporter depuis la Search Console',
-  'ui.gsc.how.1': 'Ouvrez le rapport sur les performances dans Google Search Console.',
-  'ui.gsc.how.2': 'Choisissez une période, idéalement les 3 derniers mois.',
-  'ui.gsc.how.3': 'Sélectionnez Exporter, puis Télécharger au format CSV.',
+    'Voyez combien de fois votre site est apparu dans Google, combien de clics il a reçus et ce qui a changé.',
+  'ui.gsc.step.report': 'Ouvrez le rapport sur les performances dans Google Search Console.',
+  'ui.gsc.step.dates': 'Laissez la période sur les 3 derniers mois.',
+  'ui.gsc.step.export':
+    'Sélectionnez Exporter, puis Télécharger au format CSV. Un fichier ZIP est téléchargé.',
+  'ui.gsc.step.open': 'Ouvrez ce fichier ZIP ici.',
+  'ui.gsc.choose': 'Choisir le fichier',
+  'ui.gsc.choose.hint': 'Le fichier ZIP de la Search Console, ou les fichiers CSV qu’il contient.',
   'ui.gsc.sample': 'Essayer avec des données d’exemple',
-  'ui.gsc.sample.note': 'L’exemple contient des données fictives pour example.com.',
+  'ui.gsc.sample.note':
+    'Pas de fichier\u202F? Voyez comment cela fonctionne avec les données fictives d’un site d’exemple.',
   'ui.gsc.sample.badge': 'Données d’exemple',
   'ui.gsc.reading': 'Lecture de vos fichiers…',
   'ui.gsc.ready': 'Analyse prête.',

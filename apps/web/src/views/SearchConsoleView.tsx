@@ -15,6 +15,7 @@ import { DataTable } from '../components/DataTable.tsx';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
 import { FileDrop } from '../components/FileDrop.tsx';
 import { FindingCard, FindingList } from '../components/FindingCard.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
 import { PageHeading } from '../components/PageHeading.tsx';
 import { TrendChart } from '../components/TrendChart.tsx';
@@ -24,6 +25,13 @@ import { handOff } from '../lib/handoff.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { href } from '../lib/router.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
+
+/**
+ * Search Console's Performance report, where its export starts. It opens on the person's own
+ * site, or asks them to choose one.
+ */
+const SEARCH_CONSOLE_PERFORMANCE =
+  'https://search.google.com/search-console/performance/search-analytics';
 
 type State =
   | { readonly kind: 'idle' }
@@ -90,15 +98,35 @@ export function SearchConsoleView() {
 
       {state.kind === 'ready' || state.kind === 'failed' ? null : (
         <section class="panel" aria-busy={state.kind === 'reading'}>
+          {/* What to do, in order: two steps in Search Console, then the file here. */}
+          <ol class="steps" role="list">
+            <li>
+              <span>
+                <a href={SEARCH_CONSOLE_PERFORMANCE} target="_blank" rel="noopener noreferrer">
+                  {t.t('ui.gsc.step.report')}
+                  <Icon name="external" class="icon--inline" />
+                  <span class="visually-hidden"> {t.t('ui.finding.new-tab')}</span>
+                </a>{' '}
+                {t.t('ui.gsc.step.dates')}
+              </span>
+            </li>
+            <li>
+              <span>{t.t('ui.gsc.step.export')}</span>
+            </li>
+            <li>
+              <span>{t.t('ui.gsc.step.open')}</span>
+            </li>
+          </ol>
           <FileDrop
-            label={t.t('ui.file.choose')}
+            label={t.t('ui.gsc.choose')}
             dropText={t.t('ui.file.drop')}
-            hint={t.t('ui.file.hint')}
+            hint={t.t('ui.gsc.choose.hint')}
             accept=".zip,.csv,application/zip,text/csv"
             multiple
             disabled={state.kind === 'reading'}
             onFiles={(files) => void readFiles(files)}
           />
+          {state.kind === 'reading' ? <p class="progress">{t.t('ui.gsc.reading')}</p> : null}
           <div class="panel__aside">
             <button
               type="button"
@@ -110,15 +138,6 @@ export function SearchConsoleView() {
             </button>
             <p class="hint">{t.t('ui.gsc.sample.note')}</p>
           </div>
-          {state.kind === 'reading' ? <p class="progress">{t.t('ui.gsc.reading')}</p> : null}
-          <details class="how-to">
-            <summary>{t.t('ui.gsc.how')}</summary>
-            <ol>
-              <li>{t.t('ui.gsc.how.1')}</li>
-              <li>{t.t('ui.gsc.how.2')}</li>
-              <li>{t.t('ui.gsc.how.3')}</li>
-            </ol>
-          </details>
         </section>
       )}
 

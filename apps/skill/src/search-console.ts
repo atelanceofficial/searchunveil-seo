@@ -44,7 +44,7 @@ export function diagnosticsMarkdown(diagnostics: readonly Diagnostic[], t: Words
 }
 
 export function searchConsoleMarkdown(result: SearchConsoleResult, t: Words): string {
-  const parts = [`## ${t.t('ui.gsc.title')}`];
+  const parts = [`## ${t.t('ui.gsc.report')}`];
   if (result.diagnostics.length > 0) parts.push(diagnosticsMarkdown(result.diagnostics, t));
   const { report } = result;
   if (report === null) return plain(parts.join('\n\n'));

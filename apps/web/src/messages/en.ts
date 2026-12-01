@@ -139,7 +139,7 @@ const messages = {
   'ui.footer.status': 'In development. Not a public release.',
   'ui.footer.privacy': 'No cookies, no analytics, and nothing sent anywhere after the page loads.',
   'ui.footer.privacy.server':
-    'No cookies and no analytics. Pages are downloaded only when you ask, and reviewed on your device.',
+    'No cookies and no analytics. A web page is downloaded only when you ask to review it, and the review runs on your device.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.title': 'See how your website gets *found*',
@@ -205,23 +205,23 @@ const messages = {
   'ui.home.motion.pause': 'Pause the threads’ motion',
   'ui.home.motion.play': 'Play the threads’ motion',
 
-  'ui.file.choose': 'Choose files',
   'ui.file.choose-one': 'Choose a file',
-  'ui.file.drop': 'or drop them here',
+  'ui.file.drop': 'or drag files here',
   'ui.file.drop-one': 'or drop it here',
-  'ui.file.hint':
-    'ZIP or CSV files of any size. Only the parts the analysis needs are read, on this device.',
   'ui.file.selected': '{count, plural, one {# file selected} other {# files selected}}',
 
-  'ui.gsc.title': 'Search Console export',
+  'ui.gsc.title': 'Open your Search Console data',
+  'ui.gsc.report': 'Your Search Console data',
   'ui.gsc.lead':
-    'Choose the ZIP file that Search Console downloads, or one or more CSV files from it.',
-  'ui.gsc.how': 'How to export from Search Console',
-  'ui.gsc.how.1': 'Open the Performance report in Google Search Console.',
-  'ui.gsc.how.2': 'Choose a date range, ideally the last 3 months.',
-  'ui.gsc.how.3': 'Select Export, then Download CSV.',
+    'See how often your site appeared in Google, how many clicks it got, and what changed.',
+  'ui.gsc.step.report': 'Open the Performance report in Google Search Console.',
+  'ui.gsc.step.dates': 'Leave the dates at the last 3 months.',
+  'ui.gsc.step.export': 'Select Export, then Download CSV. A ZIP file is downloaded.',
+  'ui.gsc.step.open': 'Open that ZIP file here.',
+  'ui.gsc.choose': 'Choose the file',
+  'ui.gsc.choose.hint': 'The ZIP file from Search Console, or the CSV files in it.',
   'ui.gsc.sample': 'Try sample data',
-  'ui.gsc.sample.note': 'The sample is fictional data for example.com.',
+  'ui.gsc.sample.note': 'No file? See how it works with a made-up site’s data.',
   'ui.gsc.sample.badge': 'Sample data',
   'ui.gsc.reading': 'Reading your files…',
   'ui.gsc.ready': 'Analysis ready.',

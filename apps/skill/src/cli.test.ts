@@ -115,7 +115,7 @@ describe('the command line', () => {
     await writeFile(path(dates.name), dates.bytes);
     await writeFile(path(queries.name), queries.bytes);
     await run(['search-console', path(dates.name), path(queries.name)], io);
-    expect(output()).toContain('## Search Console export');
+    expect(output()).toContain('## Your Search Console data');
     expect(output()).toContain('### Overview');
     expect(output()).toMatch(/^- Clicks: [\d,]+$/m);
     expect(output()).toContain('### Findings');
@@ -125,7 +125,7 @@ describe('the command line', () => {
   it('says what it could not read in an export', async () => {
     await write('notes.txt', 'not a table');
     await run(['search-console', path('notes.txt')], io);
-    expect(output()).toContain('## Search Console export');
+    expect(output()).toContain('## Your Search Console data');
     expect(output()).toMatch(/^- /m);
   });
 });

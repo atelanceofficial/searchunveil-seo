@@ -133,9 +133,9 @@ export const uiTr: UiCatalog = {
   'ui.footer.built-by': 'SearchUnveil · Atelance tarafından geliştiriliyor',
   'ui.footer.status': 'Geliştirme aşamasında. Herkese açık bir sürüm değil.',
   'ui.footer.privacy':
-    'Çerez yok, analiz yok ve sayfa yüklendikten sonra hiçbir yere hiçbir şey gönderilmez.',
+    'Çerez yok, ziyaretçi takibi yok; sayfa yüklendikten sonra hiçbir yere hiçbir şey gönderilmez.',
   'ui.footer.privacy.server':
-    'Çerez yok, analiz yok. Sayfalar yalnızca siz istediğinizde indirilir ve cihazınızda incelenir.',
+    'Çerez yok, ziyaretçi takibi yok. Bir web sayfası yalnızca siz incelenmesini istediğinizde indirilir; inceleme cihazınızda yapılır.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.title': 'Web sitenizin nasıl *bulunduğunu* görün',
@@ -201,23 +201,24 @@ export const uiTr: UiCatalog = {
   'ui.home.motion.pause': 'İpliklerin hareketini durdur',
   'ui.home.motion.play': 'İpliklerin hareketini başlat',
 
-  'ui.file.choose': 'Dosya seç',
   'ui.file.choose-one': 'Bir dosya seç',
-  'ui.file.drop': 'ya da buraya bırakın',
+  'ui.file.drop': 'ya da buraya sürükleyin',
   'ui.file.drop-one': 'ya da buraya bırakın',
-  'ui.file.hint':
-    'Her boyutta ZIP veya CSV dosyası. Yalnızca gereken kısımlar okunur; dosya bu cihazdan çıkmaz.',
   'ui.file.selected': '{count, plural, one {# dosya seçildi} other {# dosya seçildi}}',
 
-  'ui.gsc.title': 'Search Console dışa aktarımı',
+  'ui.gsc.title': 'Search Console verilerinizi açın',
+  'ui.gsc.report': 'Search Console verileriniz',
   'ui.gsc.lead':
-    'Search Console’un indirdiği ZIP dosyasını ya da içindeki bir veya daha fazla CSV dosyasını seçin.',
-  'ui.gsc.how': 'Search Console’dan nasıl dışa aktarılır?',
-  'ui.gsc.how.1': 'Google Search Console’da Performans raporunu açın.',
-  'ui.gsc.how.2': 'Bir tarih aralığı seçin; tercihen son 3 ay.',
-  'ui.gsc.how.3': 'Dışa aktar’ı, ardından CSV indir’i seçin.',
+    'Sitenizin Google’da kaç kez göründüğünü, kaç tıklama aldığını ve neyin değiştiğini görün.',
+  'ui.gsc.step.report': 'Google Search Console’da Performans raporunu açın.',
+  'ui.gsc.step.dates': 'Tarih aralığını son 3 ay olarak bırakın.',
+  'ui.gsc.step.export':
+    'Dışa aktar’ı seçin, ardından CSV’yi indirin. Cihazınıza bir ZIP dosyası iner.',
+  'ui.gsc.step.open': 'İnen ZIP dosyasını burada açın.',
+  'ui.gsc.choose': 'Dosyayı seç',
+  'ui.gsc.choose.hint': 'Search Console’dan inen ZIP dosyası ya da içindeki CSV dosyaları.',
   'ui.gsc.sample': 'Örnek veriyi dene',
-  'ui.gsc.sample.note': 'Örnek, example.com için kurgusal veriden oluşur.',
+  'ui.gsc.sample.note': 'Dosyanız yoksa nasıl çalıştığını hayalî bir sitenin verileriyle görün.',
   'ui.gsc.sample.badge': 'Örnek veri',
   'ui.gsc.reading': 'Dosyalarınız okunuyor…',
   'ui.gsc.ready': 'Analiz hazır.',
