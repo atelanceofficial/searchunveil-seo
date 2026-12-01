@@ -143,7 +143,7 @@ export const uiTr: UiCatalog = {
     'Google Arama verilerinizle, sayfalarınızdan biriyle ya da sizden bahseden yapay zekâ cevaplarıyla başlayın. Her sonuç ne anlama geldiğini ve sırada ne yapacağınızı söyler.',
   'ui.home.gsc.title': 'Web sitem Google Arama’da nasıl gidiyor?',
   'ui.home.gsc.text':
-    'Google’daki tıklamalarınızın ve görünümlerinizin nasıl değiştiğini sade bir dille görmek için bir Search Console dışa aktarımı açın.',
+    'Google Search Console’dan indirdiğiniz dosyayı açın; Google’daki tıklamalarınızın ve görünümlerinizin nasıl değiştiğini sade bir dille görün.',
   'ui.home.gsc.action': 'Dışa aktarımı analiz et',
   'ui.home.page.title': 'Sayfam kolayca bulunabiliyor mu?',
   'ui.home.page.text':
@@ -151,7 +151,7 @@ export const uiTr: UiCatalog = {
   'ui.home.page.action': 'Sayfa incele',
   'ui.home.mentions.title': 'Yapay zekâ sitemden nerede bahsetti?',
   'ui.home.mentions.text':
-    'Sitenizden bahseden veya sitenizi kaynak gösteren yapay zekâ yanıtlarının tarihli bir kaydını tutun.',
+    'Bir yapay zekâ asistanı sitenizin adını andığında ya da sitenize bağlantı verdiğinde bunu buraya not edin; notlarınız asistana ve aya göre özetlenir.',
   'ui.home.mentions.action': 'Günlüğü aç',
   'ui.home.principles': 'SearchUnveil nasıl çalışır?',
   'ui.home.principle.local':
@@ -189,7 +189,7 @@ export const uiTr: UiCatalog = {
   'ui.home.fact.languages': 'dil',
   'ui.home.fact.uploads': 'yüklenen dosya',
   'ui.home.fact.trackers': 'çerez ya da izleyici',
-  'ui.home.fact.device': 'denetimler cihazınızda yapılır',
+  'ui.home.fact.device': 'dosya ve sayfa incelemeleri cihazınızda yapılır',
   'ui.home.showcase.title': 'Örnek dışa aktarımın gösterdikleri',
   'ui.home.showcase.text':
     'Kurgusal bir site olan example.com, tarayıcınızda analiz edildi. Tarihler takvimle birlikte ilerler: gerçek bir dışa aktarımda olduğu gibi son dönem, bugünden birkaç gün önce biter.',

@@ -144,7 +144,7 @@ export const uiAr: UiCatalog = {
     'ابدأ ببياناتك في بحث Google، أو بإحدى صفحاتك، أو بإجابات الذكاء الاصطناعي التي تذكرك. تقول كل نتيجة ما تعنيه وما الذي تفعله بعد ذلك.',
   'ui.home.gsc.title': 'كيف يبلي موقعي في بحث Google؟',
   'ui.home.gsc.text':
-    'افتح ملفًا مُصدَّرًا من Search Console لترى بلغة بسيطة كيف تغيّرت نقراتك ومرات ظهورك في Google.',
+    'افتح الملف الذي تنزّله من Google Search Console لترى بلغة بسيطة كيف تغيّرت نقراتك ومرات ظهورك في Google.',
   'ui.home.gsc.action': 'تحليل ملف مُصدَّر',
   'ui.home.page.title': 'هل يسهل العثور على صفحتي؟',
   'ui.home.page.text':
@@ -152,7 +152,7 @@ export const uiAr: UiCatalog = {
   'ui.home.page.action': 'مراجعة صفحة',
   'ui.home.mentions.title': 'أين أشار الذكاء الاصطناعي إلى موقعي؟',
   'ui.home.mentions.text':
-    'احتفظ بسجل مؤرَّخ لإجابات الذكاء الاصطناعي التي تذكر موقعك أو تستشهد به.',
+    'عندما يذكر مساعد ذكاء اصطناعي موقعك أو يضع رابطًا إليه، دوِّن ذلك هنا وشاهد ملاحظاتك ملخّصة حسب المساعد وحسب الشهر.',
   'ui.home.mentions.action': 'فتح السجل',
   'ui.home.principles': 'كيف يعمل SearchUnveil',
   'ui.home.principle.local': 'تجري كل مراجعة داخل متصفحك، ولا تُحمَّل الملفات التي تختارها أبدًا.',
@@ -189,7 +189,7 @@ export const uiAr: UiCatalog = {
   'ui.home.fact.languages': 'لغات',
   'ui.home.fact.uploads': 'ملفات مرفوعة',
   'ui.home.fact.trackers': 'ملفات تعريف ارتباط أو أدوات تتبّع',
-  'ui.home.fact.device': 'من الفحوص تجري على جهازك',
+  'ui.home.fact.device': 'من مراجعات الملفات والصفحات تجري على جهازك',
   'ui.home.showcase.title': 'ما يُظهره الملف المُصدَّر النموذجي',
   'ui.home.showcase.text':
     'موقع خيالي هو example.com، حُلِّل في متصفحك. تتقدم تواريخه مع التقويم: كما في ملف تصدير حقيقي، تنتهي الفترة الأخيرة قبل اليوم ببضعة أيام.',

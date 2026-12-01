@@ -135,13 +135,14 @@ export const uiZhCN: UiCatalog = {
     '从您在 Google 搜索中的数据、您的某个网页，或提到您的 AI 回答开始。每项结果都会说明它的含义，以及下一步该做什么。',
   'ui.home.gsc.title': '我的网站在 Google 搜索中的表现如何？',
   'ui.home.gsc.text':
-    '打开 Search Console 导出文件，用通俗的语言查看您在 Google 中的点击和展示有什么变化。',
+    '打开您从 Google Search Console 下载的文件，用通俗的语言查看您在 Google 中的点击和展示有什么变化。',
   'ui.home.gsc.action': '分析导出文件',
   'ui.home.page.title': '我的网页容易被找到吗？',
   'ui.home.page.text': '输入网址，看看是什么让网页在搜索中难以被找到，或者难以使用。',
   'ui.home.page.action': '检查网页',
   'ui.home.mentions.title': 'AI 在哪里提到过我的网站？',
-  'ui.home.mentions.text': '为提及或引用您网站的 AI 回答保留一份带日期的记录。',
+  'ui.home.mentions.text':
+    '当 AI 助手提到您的网站或附上指向它的链接时，在这里记下来，并按助手和月份查看汇总。',
   'ui.home.mentions.action': '打开记录',
   'ui.home.principles': 'SearchUnveil 的工作方式',
   'ui.home.principle.local': '每次检查都在您的浏览器中运行，您选择的文件绝不会被上传。',
@@ -177,7 +178,7 @@ export const uiZhCN: UiCatalog = {
   'ui.home.fact.languages': '种语言',
   'ui.home.fact.uploads': '个上传的文件',
   'ui.home.fact.trackers': '个 Cookie 或跟踪器',
-  'ui.home.fact.device': '的检查在您的设备上完成',
+  'ui.home.fact.device': '的文件和网页检查在您的设备上完成',
   'ui.home.showcase.title': '示例导出文件显示了什么',
   'ui.home.showcase.text':
     '虚构网站 example.com，在您的浏览器中完成分析。它的日期随日历前进：和真实的导出文件一样，最近一个时段在今天的几天前结束。',

@@ -144,7 +144,7 @@ export const uiDe: UiCatalog = {
     'Beginnen Sie mit Ihren Daten aus der Google-Suche, einer Ihrer Seiten oder den KI-Antworten, die Sie erwähnen. Jedes Ergebnis sagt, was es bedeutet und was als Nächstes zu tun ist.',
   'ui.home.gsc.title': 'Wie schneidet meine Website in der Google-Suche ab?',
   'ui.home.gsc.text':
-    'Öffnen Sie einen Search Console-Export, um in klarer Sprache zu sehen, wie sich Ihre Klicks und Einblendungen bei Google verändert haben.',
+    'Öffnen Sie die Datei, die Sie aus der Google Search Console herunterladen, und sehen Sie in klarer Sprache, wie sich Ihre Klicks und Einblendungen bei Google verändert haben.',
   'ui.home.gsc.action': 'Export analysieren',
   'ui.home.page.title': 'Ist meine Seite leicht zu finden?',
   'ui.home.page.text':
@@ -152,7 +152,7 @@ export const uiDe: UiCatalog = {
   'ui.home.page.action': 'Seite prüfen',
   'ui.home.mentions.title': 'Wo hat KI meine Website erwähnt?',
   'ui.home.mentions.text':
-    'Führen Sie ein datiertes Protokoll von KI-Antworten, die Ihre Website erwähnen oder zitieren.',
+    'Wenn ein KI-Assistent Ihre Website nennt oder auf sie verlinkt, notieren Sie es hier und sehen Sie Ihre Notizen nach Assistent und Monat zusammengefasst.',
   'ui.home.mentions.action': 'Protokoll öffnen',
   'ui.home.principles': 'So funktioniert SearchUnveil',
   'ui.home.principle.local':
@@ -190,7 +190,7 @@ export const uiDe: UiCatalog = {
   'ui.home.fact.languages': 'Sprachen',
   'ui.home.fact.uploads': 'hochgeladene Dateien',
   'ui.home.fact.trackers': 'Cookies oder Tracker',
-  'ui.home.fact.device': 'der Prüfungen laufen auf Ihrem Gerät',
+  'ui.home.fact.device': 'der Datei- und Seitenprüfungen laufen auf Ihrem Gerät',
   'ui.home.showcase.title': 'Was der Beispielexport zeigt',
   'ui.home.showcase.text':
     'Eine fiktive Website, example.com, in Ihrem Browser analysiert. Die Daten gehen mit dem Kalender mit: Wie bei einem echten Export endet der letzte Zeitraum ein paar Tage vor heute.',

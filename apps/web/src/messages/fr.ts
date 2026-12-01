@@ -147,7 +147,7 @@ export const uiFr: UiCatalog = {
     'Commencez par vos données de la recherche Google, l’une de vos pages ou les réponses d’IA qui vous mentionnent. Chaque résultat dit ce qu’il signifie et ce qu’il faut faire ensuite.',
   'ui.home.gsc.title': 'Comment mon site se comporte-t-il dans la recherche Google\u202F?',
   'ui.home.gsc.text':
-    'Ouvrez une exportation de la Search Console pour voir, expliqué simplement, comment vos clics et vos apparitions dans Google ont évolué.',
+    'Ouvrez le fichier que vous téléchargez depuis la Google Search Console pour voir, expliqué simplement, comment vos clics et vos apparitions dans Google ont évolué.',
   'ui.home.gsc.action': 'Analyser une exportation',
   'ui.home.page.title': 'Ma page est-elle facile à trouver\u202F?',
   'ui.home.page.text':
@@ -155,7 +155,7 @@ export const uiFr: UiCatalog = {
   'ui.home.page.action': 'Examiner une page',
   'ui.home.mentions.title': 'Où l’IA a-t-elle mentionné mon site\u202F?',
   'ui.home.mentions.text':
-    'Tenez un journal daté des réponses d’IA qui mentionnent ou citent votre site.',
+    'Quand un assistant d’IA nomme votre site ou renvoie vers lui, notez-le ici et retrouvez vos notes résumées par assistant et par mois.',
   'ui.home.mentions.action': 'Ouvrir le journal',
   'ui.home.principles': 'Comment fonctionne SearchUnveil',
   'ui.home.principle.local':
@@ -194,7 +194,7 @@ export const uiFr: UiCatalog = {
   'ui.home.fact.languages': 'langues',
   'ui.home.fact.uploads': 'fichiers envoyés',
   'ui.home.fact.trackers': 'cookies ou traceurs',
-  'ui.home.fact.device': 'des vérifications se font sur votre appareil',
+  'ui.home.fact.device': 'des analyses de fichiers et de pages se font sur votre appareil',
   'ui.home.showcase.title': 'Ce que montre l’export d’exemple',
   'ui.home.showcase.text':
     'Un site fictif, example.com, analysé dans votre navigateur. Ses dates suivent le calendrier\u00A0: comme dans une vraie exportation, la dernière période se termine quelques jours avant aujourd’hui.',

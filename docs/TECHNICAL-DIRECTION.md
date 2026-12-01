@@ -99,10 +99,11 @@ An early prototype now proposes answers to the first questions. Each is recorded
 - **Where uploaded data is processed:** on the person's own device, in the browser; nothing is uploaded ([ADR 0001](adr/0001-local-first-processing.md)).
 - **Whether any data is stored:** only the AI mention log and two preferences, in the person's browser, with a control to delete them ([ADR 0001](adr/0001-local-first-processing.md)). With the AI visibility check, also the last ten checks and, if the person asks, their license key, in the same place ([ADR 0011](adr/0011-ai-visibility-on-our-server.md)).
 
+- **Whether, and how, to fetch pages for review:** an optional server fetches one public page and its robots.txt when the person asks, refuses private network addresses, limits how often it runs, and keeps nothing; the review itself still runs on the device ([ADR 0005](adr/0005-optional-server-for-addresses-and-ai.md)).
+
 Still open:
 
 - Which workflows belong in the first release.
-- Whether, and how, to fetch pages for review. Fetching would need a server with the protections described above.
 - Whether people need their mention logs to sync between devices, and what that would require.
 
 The [architecture](ARCHITECTURE.md) describes the prototype and where it stands against each release gate.

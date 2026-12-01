@@ -147,14 +147,15 @@ const messages = {
     'Start with your Google Search data, one of your pages, or the AI answers that mention you. Each result says what it means and what to do next.',
   'ui.home.gsc.title': 'How is my website doing in Google Search?',
   'ui.home.gsc.text':
-    'Open a Search Console export to see how your clicks and appearances in Google changed, explained in plain words.',
+    'Open the file you download from Google Search Console to see, in plain words, how your clicks and appearances in Google changed.',
   'ui.home.gsc.action': 'Analyze an export',
   'ui.home.page.title': 'Is my page easy to find?',
   'ui.home.page.text':
     'Enter an address to see what makes a page hard to find in search, or hard to use.',
   'ui.home.page.action': 'Review a page',
   'ui.home.mentions.title': 'Where has AI mentioned my website?',
-  'ui.home.mentions.text': 'Keep a dated record of AI answers that mention or cite your site.',
+  'ui.home.mentions.text':
+    'When an AI assistant names your site or links to it, note it here, and see your notes summed up by assistant and by month.',
   'ui.home.mentions.action': 'Open the log',
   'ui.home.principles': 'How SearchUnveil works',
   'ui.home.principle.local':
@@ -192,7 +193,7 @@ const messages = {
   'ui.home.fact.languages': 'languages',
   'ui.home.fact.uploads': 'files uploaded',
   'ui.home.fact.trackers': 'cookies or trackers',
-  'ui.home.fact.device': 'of the checks run on your device',
+  'ui.home.fact.device': 'of file and page reviews run on your device',
   'ui.home.showcase.title': 'What the sample export shows',
   'ui.home.showcase.text':
     'A fictional site, example.com, analyzed in your browser. Its dates move with the calendar: as in a real export, the latest period ends a few days before today.',

@@ -146,7 +146,7 @@ export const uiEs: UiCatalog = {
     'Empieza por tus datos de la Búsqueda de Google, una de tus páginas o las respuestas de IA que te mencionan. Cada resultado dice qué significa y qué hacer después.',
   'ui.home.gsc.title': '¿Qué tal le va a mi sitio en la Búsqueda de Google?',
   'ui.home.gsc.text':
-    'Abre una exportación de Search Console para ver, con palabras sencillas, cómo cambiaron tus clics y apariciones en Google.',
+    'Abre el archivo que descargas de Google Search Console para ver, con palabras sencillas, cómo cambiaron tus clics y apariciones en Google.',
   'ui.home.gsc.action': 'Analizar una exportación',
   'ui.home.page.title': '¿Es fácil encontrar mi página?',
   'ui.home.page.text':
@@ -154,7 +154,7 @@ export const uiEs: UiCatalog = {
   'ui.home.page.action': 'Revisar una página',
   'ui.home.mentions.title': '¿Dónde ha mencionado la IA mi sitio web?',
   'ui.home.mentions.text':
-    'Lleva un registro fechado de las respuestas de IA que mencionan o citan tu sitio.',
+    'Cuando un asistente de IA nombre tu sitio o enlace a él, anótalo aquí y ve tus notas resumidas por asistente y por mes.',
   'ui.home.mentions.action': 'Abrir el registro',
   'ui.home.principles': 'Cómo funciona SearchUnveil',
   'ui.home.principle.local':
@@ -192,7 +192,7 @@ export const uiEs: UiCatalog = {
   'ui.home.fact.languages': 'idiomas',
   'ui.home.fact.uploads': 'archivos subidos',
   'ui.home.fact.trackers': 'cookies o rastreadores',
-  'ui.home.fact.device': 'de las revisiones se hacen en tu dispositivo',
+  'ui.home.fact.device': 'de las revisiones de archivos y páginas se hacen en tu dispositivo',
   'ui.home.showcase.title': 'Lo que muestra la exportación de ejemplo',
   'ui.home.showcase.text':
     'Un sitio ficticio, example.com, analizado en tu navegador. Sus fechas avanzan con el calendario: como en una exportación real, el último periodo termina unos días antes de hoy.',
