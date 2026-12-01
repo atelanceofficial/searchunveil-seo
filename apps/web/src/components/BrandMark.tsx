@@ -1,27 +1,127 @@
-import { useId } from 'preact/hooks';
+import { useEffect, useId, useRef } from 'preact/hooks';
+import { AT_REST, lightAt, pathOf, PLAY, pointsAt, THREADS } from '../art/mark.ts';
 
-/** The S the three threads follow, drawn on a 32-unit square. */
-const THREAD = 'M25 6.2C18 2.8 6.6 5 8.6 11.8S25 18.8 23.2 25.4C21.6 30.4 11 30 7 26.2';
+const REDUCED = '(prefers-reduced-motion: reduce)';
+
+/** Seconds after the mark first comes into view before it plays. */
+const FIRST_PLAY = 0.6;
 
 /**
  * The SearchUnveil mark: three fine threads running together as one S, unbroken. The threads
- * echo the cover's photograph, and the gaps between them let any ground show through, so the
- * mark works on light and dark alike. Decorative: the name next to it carries the meaning.
+ * echo the cover's, and the gaps between them let any ground show through, so the mark works on
+ * light and dark alike. Decorative: the name next to it carries the meaning.
+ *
+ * It plays now and then, as the cover's ribbons move (src/art/mark.ts): a turn rolls down the S
+ * with a light on it, when the mark first comes into view, after each move to another page, and
+ * when the pointer or the keyboard comes to it. While it plays, the link or line around it is
+ * marked `data-playing`, so the name's own S can catch the light too. Each play is over in under
+ * two seconds, and none comes for anyone who asks for less motion.
  */
 export function BrandMark() {
-  const mask = `${useId()}-threads`;
+  const id = useId();
+  const threads = `${id}-threads`;
+  const lit = `${id}-lit`;
+  const glow = `${id}-glow`;
+  const svg = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const root = svg.current;
+    if (root === null) return;
+    const paths = [...root.querySelectorAll<SVGPathElement>('[data-thread]')];
+    const light = root.querySelector<SVGCircleElement>('[data-light]');
+    // The link around the mark, or the line it sits in.
+    const host = root.closest('a') ?? root.parentElement;
+    let frame = 0;
+    let start = -1;
+    let visible = false;
+    let shown = false;
+    let timer = 0;
+
+    const rest = () => {
+      paths.forEach((path, n) => {
+        path.setAttribute('d', AT_REST[n] ?? '');
+      });
+      light?.setAttribute('opacity', '0');
+      if (host !== null) delete host.dataset['playing'];
+    };
+
+    const tick = (now: number) => {
+      if (start < 0) start = now;
+      const time = (now - start) / 1000;
+      if (time >= PLAY) {
+        frame = 0;
+        rest();
+        return;
+      }
+      pointsAt(time).forEach((points, n) => {
+        paths[n]?.setAttribute('d', pathOf(points));
+      });
+      const { x, y, glow: brightness } = lightAt(time);
+      light?.setAttribute('cx', x.toFixed(2));
+      light?.setAttribute('cy', y.toFixed(2));
+      light?.setAttribute('opacity', brightness.toFixed(3));
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    const play = () => {
+      if (frame !== 0 || !visible || window.matchMedia(REDUCED).matches) return;
+      start = -1;
+      // The name's S beside the mark, and the one across the footer, catch the light after it.
+      if (host !== null) host.dataset['playing'] = '';
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      if (visible && !shown) {
+        shown = true;
+        timer = window.setTimeout(play, FIRST_PLAY * 1000);
+      }
+    });
+    observer.observe(root);
+    host?.addEventListener('pointerenter', play);
+    host?.addEventListener('focusin', play);
+    window.addEventListener('hashchange', play);
+    return () => {
+      observer.disconnect();
+      host?.removeEventListener('pointerenter', play);
+      host?.removeEventListener('focusin', play);
+      window.removeEventListener('hashchange', play);
+      window.clearTimeout(timer);
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      rest();
+    };
+  }, []);
+
   return (
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <svg ref={svg} class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
       <defs>
-        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
-          <g fill="none">
-            <path d={THREAD} stroke="#fff" stroke-width="6.8" />
-            <path d={THREAD} stroke="#000" stroke-width="4" />
-            <path d={THREAD} stroke="#fff" stroke-width="2" />
-          </g>
+        <g id={threads} fill="none">
+          {THREADS.map((thread, n) => (
+            <path key={n} data-thread d={AT_REST[n]} stroke-width={thread.width} />
+          ))}
+        </g>
+        <mask id={lit} maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+          <use href={`#${threads}`} stroke="#fff" />
         </mask>
+        <radialGradient id={glow}>
+          <stop offset="0" class="brand-mark__glint" />
+          <stop offset="1" class="brand-mark__glint" stop-opacity="0" />
+        </radialGradient>
       </defs>
-      <rect class="brand-mark__threads" width="32" height="32" mask={`url(#${mask})`} />
+      <use href={`#${threads}`} class="brand-mark__threads" />
+      {/* The light on the turn, seen only on the threads. */}
+      <circle
+        data-light
+        class="brand-mark__light"
+        r="7"
+        cx="16"
+        cy="16"
+        opacity="0"
+        fill={`url(#${glow})`}
+        mask={`url(#${lit})`}
+      />
     </svg>
   );
 }

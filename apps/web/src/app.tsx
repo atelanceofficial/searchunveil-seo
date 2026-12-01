@@ -55,6 +55,7 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const firstRender = useRef(true);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
 
   const pageName = t.t(route === 'not-found' ? 'ui.not-found.title' : NAV_LABELS[route]);
 
@@ -63,6 +64,35 @@ export function App() {
     document.title =
       route === 'home' ? t.t('ui.meta.title') : t.t('ui.page-title', { page: text(pageName) });
   }, [route, pageName, t]);
+
+  // The header stays on top as the page scrolls: it says when the page has moved, so it can lift
+  // from what passes beneath it, and how tall it is, so nothing scrolled to rests beneath it.
+  useEffect(() => {
+    const bar = header.current;
+    if (bar === null) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      bar.dataset['scrolled'] = String(window.scrollY > 2);
+    };
+    const onScroll = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+    const size = new ResizeObserver(() => {
+      document.documentElement.style.setProperty(
+        '--header-block-size',
+        `${String(Math.round(bar.getBoundingClientRect().height))}px`,
+      );
+    });
+    update();
+    size.observe(bar);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.cancelAnimationFrame(frame);
+      size.disconnect();
+    };
+  }, []);
 
   // After navigating, start keyboard and screen reader users at the new page's heading.
   useEffect(() => {
@@ -89,7 +119,7 @@ export function App() {
         {t.t('ui.skip')}
       </a>
       {/* On the home page the header joins the dark cover below it, in both themes. */}
-      <header class={route === 'home' ? 'site-header tone-dark' : 'site-header'}>
+      <header ref={header} class={route === 'home' ? 'site-header tone-dark' : 'site-header'}>
         <div class="site-header__bar">
           <a class="brand" href={href('home')}>
             <BrandMark />

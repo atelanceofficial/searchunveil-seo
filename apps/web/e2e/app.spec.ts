@@ -11,8 +11,16 @@ import { createZip } from '../../../packages/core/src/test-support/zip-writer.ts
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-/** Fails on any WCAG A/AA violation, listing each rule and the elements involved. */
+/**
+ * Fails on any WCAG A/AA violation, listing each rule and the elements involved. The page is
+ * checked from its top: the header stays on top as the page scrolls, so at another position
+ * whatever passed beneath it at that moment would count as covered. That the focus never rests
+ * beneath it is checked on its own ('the header' below).
+ */
 async function expectAccessible(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const summary = results.violations.map(
     (v) =>
@@ -971,6 +979,95 @@ test.describe('search engines and AI assistants', () => {
     );
     await page.locator('.faq summary').first().click();
     await expectAccessible(page);
+  });
+});
+
+test.describe('the header', () => {
+  test('stays at the top as the page scrolls, and lifts from what passes beneath it', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const header = page.locator('.site-header');
+    await expect(header).toHaveAttribute('data-scrolled', 'false');
+    await page.evaluate(() => {
+      window.scrollTo(0, 1200);
+    });
+    await expect(header).toHaveAttribute('data-scrolled', 'true');
+    expect((await header.boundingBox())?.y).toBe(0);
+    // Whatever the page scrolls to, or moves the focus to, comes to rest below it.
+    const padding = await page.evaluate(() =>
+      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+    );
+    expect(padding).toBeGreaterThan((await header.boundingBox())?.height ?? Infinity);
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
+    await expect(header).toHaveAttribute('data-scrolled', 'false');
+  });
+
+  test('never hides the element in focus beneath it', async ({ page }) => {
+    await page.goto('/#search-console');
+    await page.evaluate(() => {
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+    // Moving the focus back up the page scrolls each element into view: below the header. (The
+    // skip link, when it has the focus, shows over the header; past it, the focus leaves the page.)
+    for (let step = 0; step < 10; step++) {
+      await page.keyboard.press('Shift+Tab');
+      const place = await page.evaluate(() => {
+        const focused = document.activeElement;
+        const header = document.querySelector('.site-header')?.getBoundingClientRect();
+        if (
+          focused === null ||
+          focused === document.body ||
+          header === undefined ||
+          focused.closest('.site-header, .skip-link') !== null
+        ) {
+          return null;
+        }
+        return { top: focused.getBoundingClientRect().top, below: header.bottom };
+      });
+      if (place !== null)
+        expect(place.top, `step ${String(step)}`).toBeGreaterThanOrEqual(place.below);
+    }
+  });
+});
+
+test.describe('the mark', () => {
+  test('plays when the pointer comes to it, and comes back to rest', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/#privacy');
+    const brand = page.locator('.site-header .brand');
+    const thread = brand.locator('[data-thread]').first();
+    // The first play, as the page opens.
+    await page.clock.runFor(3000);
+    const rest = await thread.getAttribute('d');
+    await expect(brand).not.toHaveAttribute('data-playing');
+
+    await brand.hover();
+    await page.clock.runFor(900);
+    expect(await thread.getAttribute('d')).not.toBe(rest);
+    await expect(brand).toHaveAttribute('data-playing', '');
+    await page.clock.runFor(1500);
+    expect(await thread.getAttribute('d')).toBe(rest);
+    await expect(brand).not.toHaveAttribute('data-playing');
+  });
+
+  test.describe('for anyone who asks for less motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('stays still', async ({ page }) => {
+      await page.clock.install();
+      await page.goto('/#privacy');
+      const brand = page.locator('.site-header .brand');
+      const thread = brand.locator('[data-thread]').first();
+      const rest = await thread.getAttribute('d');
+      await page.clock.runFor(1000);
+      await brand.hover();
+      await page.clock.runFor(900);
+      expect(await thread.getAttribute('d')).toBe(rest);
+      await expect(brand).not.toHaveAttribute('data-playing');
+    });
   });
 });
 

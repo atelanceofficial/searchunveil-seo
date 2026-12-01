@@ -123,6 +123,10 @@
     --color-accent: #7a5a1f;
     --color-accent-soft: #f2ecdf;
     --color-gold: #9a7630;
+    /* The light that runs along the mark's threads: gold catching the light. On the letters of
+       the name, whose ink is darker or paler than the mark, it is a deeper gold. */
+    --color-glint: #e7b94f;
+    --color-sheen: #e0a93d;
     --color-mist: #1f6f66;
     --color-primary: #0b1319;
     --color-on-primary: #f3f5f5;
@@ -178,6 +182,8 @@
       --color-accent: #d9c49a;
       --color-accent-soft: #1e1c15;
       --color-gold: #d9c49a;
+      --color-glint: #fff7e4;
+      --color-sheen: #d9ad5c;
       --color-mist: #8fd0c6;
       --color-primary: #d9c49a;
       --color-on-primary: #0a1218;
@@ -220,6 +226,8 @@
     --color-accent: #d9c49a;
     --color-accent-soft: #1e1c15;
     --color-gold: #d9c49a;
+    --color-glint: #fff7e4;
+    --color-sheen: #d9ad5c;
     --color-mist: #8fd0c6;
     --color-primary: #d9c49a;
     --color-on-primary: #0a1218;
@@ -267,7 +275,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-padding-block-start: var(--space-6);
+    /* Whatever the page scrolls to, or moves the focus to, comes to rest below the header that
+       stays on top (its height is measured by the app). */
+    scroll-padding-block-start: calc(var(--header-block-size, 4.5rem) + var(--space-5));
   }
 
   /* The body's ground, ink and type are set outside the layers, at the end of this file. */
@@ -404,12 +414,22 @@
 }
 
 @layer layout {
+  /*
+   * The header stays at the top of the screen as the page scrolls. Once the page has moved, a soft
+   * shadow lifts it a little from what passes beneath it. Its ground stays solid: no glass.
+   */
   .site-header {
-    position: relative;
-    z-index: 2;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
     background: var(--color-canvas);
     color: var(--color-text);
     border-block-end: 1px solid var(--color-border);
+    transition: box-shadow 0.25s ease;
+  }
+
+  .site-header[data-scrolled='true'] {
+    box-shadow: 0 12px 32px -20px rgb(0 0 0 / 0.55);
   }
 
   .site-header__bar {
@@ -534,8 +554,21 @@
       margin-inline: var(--brand-initial-left)
         calc(-1 * (var(--brand-initial-left) + var(--brand-initial-width)));
       vertical-align: var(--brand-initial-bottom);
-      background-color: currentColor;
+      background: linear-gradient(
+          to bottom,
+          transparent 43%,
+          var(--color-sheen) 50%,
+          transparent 57%
+        )
+        0 100% / 100% 300% no-repeat currentColor;
       mask: var(--brand-initial-threads) 0 0 / 100% 100% no-repeat;
+    }
+
+    /* When the footer's mark plays, a light runs down the great S after it. */
+    .site-footer:has(.site-footer__brand[data-playing])
+      .site-footer__wordmark
+      .brand__initial::before {
+      animation: initial-glint 1.4s ease-in-out 0.5s both;
     }
   }
 
@@ -617,7 +650,11 @@
   }
 
   .brand-mark__threads {
-    fill: var(--color-gold);
+    stroke: var(--color-gold);
+  }
+
+  .brand-mark__glint {
+    stop-color: var(--color-glint);
   }
 
   /* The name, with the studio's byline beneath it. */
@@ -669,8 +706,31 @@
       margin-inline: var(--brand-initial-left)
         calc(-1 * (var(--brand-initial-left) + var(--brand-initial-width)));
       vertical-align: var(--brand-initial-bottom);
-      background-color: currentColor;
+      background: linear-gradient(
+          to bottom,
+          transparent 43%,
+          var(--color-sheen) 50%,
+          transparent 57%
+        )
+        0 100% / 100% 300% no-repeat currentColor;
       mask: var(--brand-initial-threads) 0 0 / 100% 100% no-repeat;
+    }
+
+    /* As the light runs down the mark's S, it runs down the name's S after it. */
+    .brand[data-playing] .brand__initial::before {
+      animation: initial-glint 0.9s ease-in-out 0.8s both;
+    }
+  }
+
+  /* The light on the name's S: a band of gold above the letter, which a play draws down through
+     it and out below. */
+  @keyframes initial-glint {
+    from {
+      background-position: 0 100%;
+    }
+
+    to {
+      background-position: 0 0;
     }
   }
 
@@ -717,6 +777,10 @@
     display: grid;
     gap: var(--space-4);
     padding-block: var(--space-2) var(--space-4);
+    /* Open in the header that stays on top, it scrolls within the screen on a short one. */
+    max-block-size: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .site-nav ul {
