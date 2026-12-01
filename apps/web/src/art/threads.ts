@@ -4,10 +4,11 @@
  *
  * Each ribbon is a band of strands along a spine. The band turns about its spine as it goes, so
  * where it turns edge-on its strands draw together into one bright point and open out again;
- * strands on the near side of the turn are brighter and a little heavier than those behind. Over
- * time the turns roll along the ribbons, the spines sway, the bands breathe, and a soft light
- * runs along the strands. When the threads first appear, each strand is drawn in from its start,
- * with a spark at its tip.
+ * strands on the near side of the turn are brighter and a little heavier than those behind. Where
+ * ribbons cross, or one crosses itself, the band in front hides the strands behind it, as a real
+ * ribbon would, instead of meshing with them in a bright lattice. Over time the turns roll along
+ * the ribbons, the spines sway, the bands breathe, and a soft light runs along the strands. When
+ * the threads first appear, each strand is drawn in from its start, with a spark at its tip.
  *
  * Pure geometry and painting: nothing here reads the page, so the same frame can be tested, drawn
  * still or drawn in motion.
@@ -17,7 +18,8 @@ export const ART_WIDTH = 2000;
 export const ART_HEIGHT = 1000;
 
 type Point = readonly [number, number];
-type Stop = readonly [offset: number, color: string];
+/** A colour along the ribbon, from its left to its right: where, which (`r g b`), how opaque. */
+type Stop = readonly [offset: number, rgb: string, alpha: number];
 
 interface RibbonSpec {
   /** The spine's control points after `motion` seconds of movement. */
@@ -41,6 +43,12 @@ interface RibbonSpec {
   readonly pulse: { readonly travel: number; readonly every: number; readonly after: number };
   /** Seconds before this ribbon starts being drawn in. */
   readonly delay: number;
+  /**
+   * Where the ribbon crosses itself: the stretch, as shares of its length, that passes in front.
+   * The strands behind it are hidden under it rather than seen through it, where their fine
+   * lines would cross the front ones in a bright mesh.
+   */
+  readonly front?: readonly [from: number, to: number];
 }
 
 const TAU = Math.PI * 2;
@@ -132,10 +140,10 @@ const RIBBONS: readonly RibbonSpec[] = [
     samples: 130,
     opacity: 0.55,
     colours: [
-      [0, 'rgb(126 120 214 / 0)'],
-      [0.25, 'rgb(126 120 214 / 0.45)'],
-      [0.7, 'rgb(150 132 210 / 0.4)'],
-      [1, 'rgb(150 132 210 / 0)'],
+      [0, '126 120 214', 0],
+      [0.25, '126 120 214', 0.45],
+      [0.7, '150 132 210', 0.4],
+      [1, '150 132 210', 0],
     ],
     pulse: { travel: 14, every: 23, after: 7 },
     delay: 0.6,
@@ -150,10 +158,10 @@ const RIBBONS: readonly RibbonSpec[] = [
     samples: 160,
     opacity: 0.95,
     colours: [
-      [0, 'rgb(158 224 214 / 0.5)'],
-      [0.3, 'rgb(165 213 207 / 0.95)'],
-      [0.62, 'rgb(154 166 221 / 0.75)'],
-      [1, 'rgb(154 166 221 / 0)'],
+      [0, '158 224 214', 0.5],
+      [0.3, '165 213 207', 0.95],
+      [0.62, '154 166 221', 0.75],
+      [1, '154 166 221', 0],
     ],
     pulse: { travel: 12, every: 19, after: 4.5 },
     delay: 0.35,
@@ -168,15 +176,18 @@ const RIBBONS: readonly RibbonSpec[] = [
     samples: 220,
     opacity: 1,
     colours: [
-      [0, 'rgb(255 241 204 / 0.95)'],
-      [0.22, 'rgb(240 212 154 / 1)'],
-      [0.45, 'rgb(226 168 130 / 0.95)'],
-      [0.7, 'rgb(185 163 217 / 0.7)'],
-      [0.88, 'rgb(143 180 224 / 0.35)'],
-      [1, 'rgb(143 180 224 / 0)'],
+      [0, '255 241 204', 0.95],
+      [0.22, '240 212 154', 1],
+      [0.45, '226 168 130', 0.95],
+      [0.7, '185 163 217', 0.7],
+      [0.88, '143 180 224', 0.35],
+      [1, '143 180 224', 0],
     ],
     pulse: { travel: 10, every: 16, after: 2.8 },
     delay: 0,
+    // After its curl the ribbon passes over its own way in (which crosses it between about 0.52
+    // and 0.63 of its length, as it sways): from just before that crossing to its end.
+    front: [0.46, 1],
   },
 ];
 
@@ -295,6 +306,8 @@ export interface Strand {
   readonly near: Float64Array;
   /** Opacity, before the ribbon's colour. */
   readonly light: Float64Array;
+  /** How far each point is drawn in, from 0 (not yet) to 1. */
+  readonly drawn: Float64Array;
 }
 
 export interface Moment {
@@ -331,6 +344,7 @@ export function strandsOf(ribbon: RibbonSpec, moment: Moment): Strand[] {
     const y = new Float64Array(count);
     const near = new Float64Array(count);
     const light = new Float64Array(count);
+    const drawn = new Float64Array(count);
     for (let i = 0; i < count; i++) {
       const s = i / (count - 1);
       const span = ribbon.width * breathe * (0.32 + 0.68 * Math.sin(Math.PI * s) ** 0.7);
@@ -348,12 +362,12 @@ export function strandsOf(ribbon: RibbonSpec, moment: Moment): Strand[] {
       near[i] = depth;
       // Drawn in from the start, with a soft leading edge and a spark at the tip.
       const ahead = reach - s;
-      const drawn = clamp(ahead / 0.05);
+      drawn[i] = clamp(ahead / 0.05);
       const spark = progress < 1 ? 0.9 * Math.exp(-((ahead / 0.012) ** 2)) : 0;
       const glow = Number.isNaN(pulse) ? 0 : 0.55 * Math.exp(-(((s - pulse) / 0.05) ** 2));
-      light[i] = drawn * base * (0.3 + 0.7 * depth) + (spark + glow * depth) * base;
+      light[i] = (drawn[i] ?? 0) * base * (0.3 + 0.7 * depth) + (spark + glow * depth) * base;
     }
-    strands.push({ x, y, near, light });
+    strands.push({ x, y, near, light, drawn });
   }
   return strands;
 }
@@ -369,6 +383,8 @@ export interface Canvas {
 /** Line widths in CSS pixels, from the far side of a turn to the near side. */
 const LINE = { far: 0.55, near: 1.35 };
 const LIGHT_LEVELS = 24;
+/** A ribbon at least this opaque hides what passes behind it completely. */
+const COVERING = 0.35;
 const WIDTH_LEVELS = 5;
 
 /**
@@ -394,53 +410,162 @@ export function paintThreads(
   context.lineJoin = 'round';
   const unit = canvas.density / scale;
 
-  for (const ribbon of RIBBONS) {
+  // Back to front: each ribbon passes behind the ones listed after it.
+  const all = RIBBONS.map((ribbon) => strandsOf(ribbon, moment));
+  RIBBONS.forEach((ribbon, r) => {
+    const strands = all[r] ?? [];
     const gradient = context.createLinearGradient(0, 0, ART_WIDTH, 0);
-    for (const [offset, colour] of ribbon.colours) gradient.addColorStop(offset, colour);
-    context.strokeStyle = gradient;
+    const cover = context.createLinearGradient(0, 0, ART_WIDTH, 0);
+    for (const [offset, rgb, alpha] of ribbon.colours) {
+      gradient.addColorStop(offset, `rgb(${rgb} / ${String(alpha)})`);
+      cover.addColorStop(offset, `rgb(0 0 0 / ${String(clamp(alpha / COVERING))})`);
+    }
+    const last = ribbon.samples - 1;
+    // The stretch in front, as points along the ribbon: none for a ribbon that doesn't cross
+    // itself. The band is outlined in pieces that don't, so none of it is left out where it
+    // overlaps itself.
+    const first = Math.round((ribbon.front?.[0] ?? 1) * last);
+    const end = Math.round((ribbon.front?.[1] ?? 1) * last);
+    const pieces: readonly (readonly [from: number, to: number])[] =
+      first < end
+        ? [
+            [0, first],
+            [first, end],
+          ]
+        : [[0, last]];
 
-    // Runs of each strand that share a light and a width are drawn together, so a frame takes a
-    // few dozen strokes rather than thousands.
-    const runs = new Map<number, number[]>();
-    for (const strand of strandsOf(ribbon, moment)) {
-      let key = -1;
-      let run: number[] | undefined;
-      for (let i = 1; i < strand.x.length; i++) {
-        const light = ((strand.light[i - 1] ?? 0) + (strand.light[i] ?? 0)) / 2;
-        const level = Math.round(clamp(light) * (LIGHT_LEVELS - 1));
-        if (level === 0) {
-          key = -1;
-          continue;
-        }
-        const near = ((strand.near[i - 1] ?? 0) + (strand.near[i] ?? 0)) / 2;
-        const width = Math.round(near * (WIDTH_LEVELS - 1));
-        const next = width * LIGHT_LEVELS + level;
-        if (next !== key || run === undefined) {
-          key = next;
-          run = runs.get(key);
-          if (run === undefined) {
-            run = [];
-            runs.set(key, run);
-          }
-          if (run.length > 0) run.push(Number.NaN);
-          run.push(strand.x[i - 1] ?? 0, strand.y[i - 1] ?? 0);
-        }
-        run.push(strand.x[i] ?? 0, strand.y[i] ?? 0);
+    // The ribbons drawn before this one pass behind it: wherever it shows, its band hides their
+    // strands, and lets them through only where it fades away.
+    if (r > 0) {
+      context.save();
+      context.globalCompositeOperation = 'destination-out';
+      // Whole, whatever opacity the last strand was drawn with.
+      context.globalAlpha = 1;
+      context.fillStyle = cover;
+      for (const [from, to] of pieces) {
+        context.beginPath();
+        outline(context, strands, from, to);
+        context.fill();
       }
+      context.restore();
     }
 
-    for (const [key, run] of runs) {
-      const level = key % LIGHT_LEVELS;
-      const width = Math.floor(key / LIGHT_LEVELS);
-      context.globalAlpha = level / (LIGHT_LEVELS - 1);
-      context.lineWidth = (LINE.far + ((LINE.near - LINE.far) * width) / (WIDTH_LEVELS - 1)) * unit;
-      context.beginPath();
-      trace(context, run);
-      context.stroke();
+    context.strokeStyle = gradient;
+    if (first >= end) {
+      strokeRuns(
+        context,
+        runsOf(strands, () => true),
+        unit,
+      );
+      return;
     }
-  }
+    // Where the ribbon crosses itself, the stretch in front is drawn last, and none of its own
+    // strands behind it show through.
+    const inFront = (i: number) => i > first && i <= end;
+    context.save();
+    context.beginPath();
+    context.rect(-1e5, -1e5, 2e5, 2e5);
+    outline(context, strands, first, end);
+    context.clip('evenodd');
+    strokeRuns(
+      context,
+      runsOf(strands, (i) => !inFront(i)),
+      unit,
+    );
+    context.restore();
+    strokeRuns(context, runsOf(strands, inFront), unit);
+  });
   context.globalAlpha = 1;
   context.globalCompositeOperation = 'source-over';
+}
+
+/**
+ * Runs of each strand that share a light and a width, drawn together, so a frame takes a few
+ * dozen strokes rather than thousands. `include` says which segments (each ending at point `i`)
+ * belong to this drawing.
+ */
+function runsOf(
+  strands: readonly Strand[],
+  include: (i: number) => boolean,
+): Map<number, number[]> {
+  const runs = new Map<number, number[]>();
+  for (const strand of strands) {
+    let key = -1;
+    let run: number[] | undefined;
+    for (let i = 1; i < strand.x.length; i++) {
+      const light = ((strand.light[i - 1] ?? 0) + (strand.light[i] ?? 0)) / 2;
+      const level = Math.round(clamp(light) * (LIGHT_LEVELS - 1));
+      if (level === 0 || !include(i)) {
+        key = -1;
+        continue;
+      }
+      const near = ((strand.near[i - 1] ?? 0) + (strand.near[i] ?? 0)) / 2;
+      const width = Math.round(near * (WIDTH_LEVELS - 1));
+      const next = width * LIGHT_LEVELS + level;
+      if (next !== key || run === undefined) {
+        key = next;
+        run = runs.get(key);
+        if (run === undefined) {
+          run = [];
+          runs.set(key, run);
+        }
+        if (run.length > 0) run.push(Number.NaN);
+        run.push(strand.x[i - 1] ?? 0, strand.y[i - 1] ?? 0);
+      }
+      run.push(strand.x[i] ?? 0, strand.y[i] ?? 0);
+    }
+  }
+  return runs;
+}
+
+function strokeRuns(
+  context: CanvasRenderingContext2D,
+  runs: ReadonlyMap<number, readonly number[]>,
+  unit: number,
+): void {
+  for (const [key, run] of runs) {
+    const level = key % LIGHT_LEVELS;
+    const width = Math.floor(key / LIGHT_LEVELS);
+    context.globalAlpha = level / (LIGHT_LEVELS - 1);
+    context.lineWidth = (LINE.far + ((LINE.near - LINE.far) * width) / (WIDTH_LEVELS - 1)) * unit;
+    context.beginPath();
+    trace(context, run);
+    context.stroke();
+  }
+}
+
+/**
+ * Adds to the path the outline of a ribbon's band between points `first` and `end`, as far as its
+ * strands are drawn in: along its outermost drawn strand on one side and back along the other.
+ * Where the band turns edge-on the outline narrows to a point, as the band does.
+ */
+function outline(
+  context: CanvasRenderingContext2D,
+  strands: readonly Strand[],
+  first: number,
+  end: number,
+): void {
+  const edges: (readonly [i: number, low: Strand, high: Strand])[] = [];
+  for (let i = first; i <= end; i++) {
+    // The middle strands are drawn in first, so those drawn at a point are a run about the middle.
+    const shown = strands.filter((strand) => (strand.drawn[i] ?? 0) >= 0.5);
+    const low = shown[0];
+    const high = shown.at(-1);
+    if (low === undefined || high === undefined) break;
+    edges.push([i, low, high]);
+  }
+  if (edges.length < 2) return;
+  edges.forEach(([i, low], n) => {
+    const x = low.x[i] ?? 0;
+    const y = low.y[i] ?? 0;
+    if (n === 0) context.moveTo(x, y);
+    else context.lineTo(x, y);
+  });
+  for (let n = edges.length - 1; n >= 0; n--) {
+    const edge = edges[n];
+    if (edge !== undefined) context.lineTo(edge[2].x[edge[0]] ?? 0, edge[2].y[edge[0]] ?? 0);
+  }
+  context.closePath();
 }
 
 /**
@@ -472,6 +597,9 @@ function trace(context: CanvasRenderingContext2D, run: readonly number[]): void 
 export function threadsAt(moment: Moment): Strand[][] {
   return RIBBONS.map((ribbon) => strandsOf(ribbon, moment));
 }
+
+/** Each ribbon's stretch in front where it crosses itself, if it does, for tests and tools. */
+export const FRONTS = RIBBONS.map((ribbon) => ribbon.front ?? null);
 
 /**
  * Seconds of movement after `time` seconds on screen: still at first, then easing into its
