@@ -40,7 +40,7 @@ The root sends a first visit to the visitor's language before anything is drawn:
 
 `npm run build` and `npm run build:server` run `apps/web/scripts/prerender.ts` after Vite has built the app. It loads `src/prerender.tsx` through Vite, renders the overview in each language in a document made for it (jsdom), and writes each page from the built `index.html` (`src/seo/document.ts`): the head (`src/seo/head.ts`), the app's markup, and the files at the root (`src/seo/files.ts`). The build stops if `index.html` changes in a way the pages can't follow. The standalone file has a single page and none of this.
 
-The pages name their address as `https://searchunveil-seo.onrender.com`. A copy published elsewhere names its own when it is built:
+The pages name SearchUnveil's own address, set in `src/seo/site.ts`. A copy published elsewhere names its own when it is built:
 
 ```sh
 SITE_URL=https://searchunveil.example npm run build:server

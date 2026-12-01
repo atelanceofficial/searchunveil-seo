@@ -54,9 +54,9 @@ On Render, the repository's `render.yaml` sets all of this up:
 
 1. In Render, choose **New**, then **Blueprint**, and connect this repository.
 2. Choose the branch to deploy, then **Apply**. Render asks for `OPENROUTER_API_KEY`; leave it empty unless the AI visibility check should be on.
-3. Once the service is live, open its address, such as `https://searchunveil-seo.onrender.com`. Reviews by address work there, on phones too. Every push to the branch deploys again.
+3. Once the service is live, open the address Render gives it. Reviews by address work there, on phones too. Every push to the branch deploys again.
 
-SearchUnveil online, at `https://searchunveil-seo.onrender.com`, was set up by hand with the same settings, from the branch `claude/repo-analysis-coding-86seva`, before this file existed. A Blueprint doesn't take over a service made by hand: applying it would add a second one. Its settings are changed in Render instead, under the service's **Settings**, such as **Instance Type** for the plan.
+SearchUnveil's own preview was set up by hand with the same settings, from the branch `claude/repo-analysis-coding-86seva`, before this file existed. A Blueprint doesn't take over a service made by hand: applying it would add a second one. Its settings are changed in Render instead, under the service's **Settings**, such as **Instance Type** for the plan.
 
 The Blueprint asks for Render's smallest paid instance, Starter, which stays on: the free plan sleeps after 15 minutes without visits, and the next visit then waits about a minute for it to wake. Render shows the price before **Apply**; to try the app for free anyway, change `plan: starter` to `plan: free`. For the service made by hand, choose **Settings**, then **Instance Type**, then **Starter**. The AI visibility check's subscribers also need a disk, added to the service once the check is sold.
 
@@ -77,7 +77,7 @@ docker run -p 8080:8080 searchunveil   # then open http://localhost:8080
 
 Without Docker, run `npm ci`, `npm run build:server` and `node apps/server/src/main.ts` on a host with Node.js 22.22 or later, behind HTTPS.
 
-The pages name `https://searchunveil-seo.onrender.com` as their address, for search engines and link previews. A copy published at another address sets `SITE_URL` when it is built, as [SEO](SEO.md) describes.
+The pages name SearchUnveil's own address, set in `apps/web/src/seo/site.ts`, as theirs, for search engines and link previews. A copy published at another address sets `SITE_URL` when it is built, as [SEO](SEO.md) describes.
 
 Without a provider key, the server needs no API key, keeps no data and calls no paid service. CI builds the image, starts it and checks that it answers on every change.
 

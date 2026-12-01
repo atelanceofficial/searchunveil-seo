@@ -13,10 +13,10 @@ Shows, in plain words, how your website is found in Google Search and in the ans
 
 [View the still cover](assets/searchunveil-cover-still.png)
 
-**[Open the early preview](https://searchunveil-seo.onrender.com)** · [Run it yourself](#try-it) · [How it is built](docs/ARCHITECTURE.md)
+**[Run it yourself](#try-it)** · [How it is built](docs/ARCHITECTURE.md)
 
 > [!IMPORTANT]
-> **In development.** SearchUnveil is a project we are building, not a finished product. An early preview runs online, in seven languages, for review. It is not a public release: its features, results and plans can still change.
+> **In development.** SearchUnveil is a project we are building, not a finished product. It works in seven languages and is being reviewed before its first public release; its features, results and plans can still change.
 
 ## What SearchUnveil does
 
@@ -79,9 +79,9 @@ Read the [design principles](docs/DESIGN-PRINCIPLES.md) and the [writing guide](
 
 | Part | Where it stands |
 | :--- | :--- |
-| Search Console analysis | **Early preview**, online and in this repository |
-| Page and site review, with SearchUnveil Analyst | **Early preview**, online and in this repository. Reviews by address run on the server version |
-| AI mention log | **Early preview**, online and in this repository |
+| Search Console analysis | **Early preview** in this repository |
+| Page and site review, with SearchUnveil Analyst | **Early preview** in this repository. Reviews by address run on the server version |
+| AI mention log | **Early preview** in this repository |
 | AI visibility check: are you cited in AI answers? | **Built and tested, not offered yet**. It asks the four AIs from our own server, so you need no account with them; it counts questions against the plans below and the free trial; and it reports by AI and by question, with changes from one check to the next and CSV and PDF downloads. Before a check starts, you see how many questions it will use. It has been tested without real AI calls ([how it works](docs/AI-VISIBILITY.md)) |
 | SearchUnveil skill for AI assistants | **Draft** in this repository: an add-on that lets an AI assistant such as Claude Code run SearchUnveil's page reviews, Search Console analysis and AI visibility check for you ([SKILL.md](apps/skill/skill/SKILL.md)). Its AI visibility check is planned to move to our server |
 | Found by search engines and AI assistants | **In place**: a page in each language with its words already in the HTML, structured data, a sitemap and `llms.txt` ([SEO](docs/SEO.md)) |
@@ -117,16 +117,14 @@ SearchUnveil is planned as four monthly plans, with a 14-day free trial for each
 
 ## Try it
 
-**Online.** Open the early preview at [searchunveil-seo.onrender.com](https://searchunveil-seo.onrender.com), then choose **Try sample data** on the Search Console page, or enter one of your pages' addresses on the Page review page. It opens in your browser's language, and you can switch to any of the seven.
-
-**On your computer.** Every review happens in your browser, and your files are never uploaded. Files of any size work: archives are read from their table of contents, and only what an analysis needs is read. You need [Node.js](https://nodejs.org/) 22.22 or later.
+Run SearchUnveil on your own computer. Every review happens in your browser, and your files are never uploaded. Files of any size work: archives are read from their table of contents, and only what an analysis needs is read. You need [Node.js](https://nodejs.org/) 22.22 or later.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address it prints, then choose **Try sample data** on the Search Console page. The sample is fictional data for example.com. The [development guide](docs/DEVELOPMENT.md) covers tests and the production build.
+Open the address it prints, then choose **Try sample data** on the Search Console page. The sample is fictional data for example.com. SearchUnveil opens in your browser's language, and you can switch to any of the seven. The [development guide](docs/DEVELOPMENT.md) covers tests and the production build.
 
 To share the prototype as a single file, run `npm run build:standalone`. It writes `apps/web/dist-standalone/searchunveil.html`, which opens in any current browser without a server or a network connection.
 
@@ -145,7 +143,7 @@ docker run -p 8080:8080 searchunveil   # then open http://localhost:8080
 
 The [development guide](docs/DEVELOPMENT.md#put-it-online) lists the settings.
 
-AI assistants can read a plain summary of SearchUnveil at [`/llms.txt`](https://searchunveil-seo.onrender.com/llms.txt). To use SearchUnveil inside an AI assistant such as Claude Code, build the skill:
+To use SearchUnveil inside an AI assistant such as Claude Code, build the skill:
 
 ```sh
 npm run build:skill   # writes apps/skill/dist/searchunveil-skill.zip
@@ -163,7 +161,7 @@ Please do not include passwords, API keys, or private website information in a p
 
 ## Availability and license
 
-SearchUnveil has **no public release** yet. The online preview and the code in this repository are an early prototype for development and review, not a product to rely on.
+SearchUnveil has **no public release** yet. The code in this repository is an early prototype for development and review, not a product to rely on.
 
 This repository does not currently include a software license. Public access does **not** mean the code is offered under an open source license. Usage and contribution terms will be clarified before a wider code release.
 

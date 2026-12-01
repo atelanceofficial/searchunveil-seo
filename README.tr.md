@@ -13,10 +13,10 @@ Web sitenizin Google aramalarında ve yapay zekâ asistanlarının yanıtlarınd
 
 [Kapağın sabit hâlini görün](assets/searchunveil-cover-still.png)
 
-**[Erken önizlemeyi açın](https://searchunveil-seo.onrender.com)** · [Kendiniz çalıştırın](#deneyin) · [Nasıl yapıldığını okuyun](docs/ARCHITECTURE.md) (İngilizce)
+**[Kendiniz çalıştırın](#deneyin)** · [Nasıl yapıldığını okuyun](docs/ARCHITECTURE.md) (İngilizce)
 
 > [!IMPORTANT]
-> **Geliştirme aşamasında.** SearchUnveil, üzerinde çalıştığımız bir proje; henüz bitmiş bir ürün değil. İnceleme için yedi dilde bir erken önizleme çevrimiçi olarak yayında. Bu, herkese açık bir sürüm değildir: özellikleri, sonuçları ve planları hâlâ değişebilir.
+> **Geliştirme aşamasında.** SearchUnveil, üzerinde çalıştığımız bir proje; henüz bitmiş bir ürün değil. Yedi dilde çalışıyor ve herkese açık ilk sürümünden önce inceleniyor; özellikleri, sonuçları ve planları hâlâ değişebilir.
 
 ## SearchUnveil ne yapar?
 
@@ -79,9 +79,9 @@ SearchUnveil’in nasıl göründüğünü ve nasıl konuştuğunu [tasarım ilk
 
 | Bölüm | Durumu |
 | :--- | :--- |
-| Search Console analizi | **Erken önizleme**; çevrimiçi ve bu depoda |
-| SearchUnveil Analyst ile sayfa ve site incelemesi | **Erken önizleme**; çevrimiçi ve bu depoda. Adresle inceleme, sunucu sürümünde çalışır |
-| Yapay zekâ bahsetmeleri kaydı | **Erken önizleme**; çevrimiçi ve bu depoda |
+| Search Console analizi | **Erken önizleme**, bu depoda |
+| SearchUnveil Analyst ile sayfa ve site incelemesi | **Erken önizleme**, bu depoda. Adresle inceleme, sunucu sürümünde çalışır |
+| Yapay zekâ bahsetmeleri kaydı | **Erken önizleme**, bu depoda |
 | Yapay zekâ görünürlüğü kontrolü: yapay zekâ yanıtlarında kaynak olarak gösteriliyor musunuz? | **Hazır ve test edildi, henüz sunulmuyor**. Dört yapay zekâya kendi sunucumuzdan sorar, bu yüzden onlarda hesabınız olması gerekmez; soruları aşağıdaki planlardan ve ücretsiz denemeden düşer; sonuçları yapay zekâya ve soruya göre, bir kontrolden ötekine olan değişimlerle birlikte raporlar ve CSV ile PDF olarak indirmenizi sağlar. Bir kontrol başlamadan önce kaç soru kullanacağını görürsünüz. Gerçek yapay zekâ çağrıları yapılmadan test edildi ([nasıl çalıştığı](docs/AI-VISIBILITY.md)) |
 | Yapay zekâ asistanları için SearchUnveil becerisi (skill) | Bu depoda **taslak**: Claude Code gibi bir yapay zekâ asistanının SearchUnveil’in sayfa incelemesini, Search Console analizini ve yapay zekâ görünürlüğü kontrolünü sizin için çalıştırmasını sağlayan bir eklenti ([SKILL.md](apps/skill/skill/SKILL.md)). Yapay zekâ görünürlüğü kontrolünün sunucumuza taşınması planlanıyor |
 | Arama motorlarında ve yapay zekâ asistanlarında bulunma | **Hazır**: her dil için, metni HTML’de hazır gelen bir sayfa; yapılandırılmış veri, site haritası ve `llms.txt` ([SEO](docs/SEO.md)) |
@@ -117,16 +117,14 @@ SearchUnveil için dört aylık plan ve her kişiye 14 günlük ücretsiz deneme
 
 ## Deneyin
 
-**Çevrimiçi.** Erken önizlemeyi [searchunveil-seo.onrender.com](https://searchunveil-seo.onrender.com) adresinde açın. Ardından Search Console bölümünde **Örnek veriyi dene** düğmesini seçin ya da Sayfa incelemesi bölümüne sayfalarınızdan birinin adresini yazın. Önizleme tarayıcınızın dilinde açılır; yedi dilden herhangi birine geçebilirsiniz.
-
-**Bilgisayarınızda.** Her inceleme tarayıcınızda yapılır ve dosyalarınız hiçbir yere yüklenmez. Her boyuttaki dosya açılabilir: arşivler içindekiler listesinden okunur ve yalnızca analizin ihtiyaç duyduğu kısım okunur. [Node.js](https://nodejs.org/) 22.22 ya da daha yeni bir sürüm gerekir.
+SearchUnveil’i kendi bilgisayarınızda çalıştırın. Her inceleme tarayıcınızda yapılır ve dosyalarınız hiçbir yere yüklenmez. Her boyuttaki dosya açılabilir: arşivler içindekiler listesinden okunur ve yalnızca analizin ihtiyaç duyduğu kısım okunur. [Node.js](https://nodejs.org/) 22.22 ya da daha yeni bir sürüm gerekir.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Komutun yazdığı adresi açın, ardından Search Console bölümünde **Örnek veriyi dene** düğmesini seçin. Örnek, example.com için hazırlanmış hayalî verilerdir. Testler ve yayın derlemesi [geliştirme kılavuzunda](docs/DEVELOPMENT.md) anlatılır.
+Komutun yazdığı adresi açın, ardından Search Console bölümünde **Örnek veriyi dene** düğmesini seçin. Örnek, example.com için hazırlanmış hayalî verilerdir. SearchUnveil tarayıcınızın dilinde açılır; yedi dilden herhangi birine geçebilirsiniz. Testler ve yayın derlemesi [geliştirme kılavuzunda](docs/DEVELOPMENT.md) anlatılır.
 
 Prototipi tek bir dosya olarak paylaşmak için `npm run build:standalone` komutunu çalıştırın. Bu komut `apps/web/dist-standalone/searchunveil.html` dosyasını yazar; dosya, güncel her tarayıcıda sunucu ya da ağ bağlantısı olmadan açılır.
 
@@ -145,7 +143,7 @@ docker run -p 8080:8080 searchunveil   # ardından http://localhost:8080 adresin
 
 Gerekli ayarlar [geliştirme kılavuzunda](docs/DEVELOPMENT.md#put-it-online) listelenir.
 
-Yapay zekâ asistanları SearchUnveil’in sade bir özetini [`/llms.txt`](https://searchunveil-seo.onrender.com/llms.txt) adresinde okuyabilir. SearchUnveil’i Claude Code gibi bir yapay zekâ asistanının içinde kullanmak için beceri paketini derleyin:
+SearchUnveil’i Claude Code gibi bir yapay zekâ asistanının içinde kullanmak için beceri paketini derleyin:
 
 ```sh
 npm run build:skill   # apps/skill/dist/searchunveil-skill.zip dosyasını yazar
@@ -163,7 +161,7 @@ Lütfen herkese açık bir kayda (issue) parola, API anahtarı ya da sitenize ai
 
 ## Erişim ve lisans
 
-SearchUnveil’in henüz **herkese açık bir sürümü yok**. Çevrimiçi önizleme ve bu depodaki kod, geliştirme ve inceleme için hazırlanmış erken bir prototiptir; güvenilerek kullanılacak bir ürün değildir.
+SearchUnveil’in henüz **herkese açık bir sürümü yok**. Bu depodaki kod, geliştirme ve inceleme için hazırlanmış erken bir prototiptir; güvenilerek kullanılacak bir ürün değildir.
 
 Bu depoda şu anda bir yazılım lisansı yok. Deponun herkese açık olması, kodun açık kaynak lisansıyla sunulduğu anlamına **gelmez**. Kullanım ve katkı koşulları, kod daha geniş bir kitleye sunulmadan önce netleştirilecek.
 

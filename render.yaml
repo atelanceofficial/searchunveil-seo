@@ -2,7 +2,7 @@
 # branch, then Apply. It builds the Dockerfile (the server version, which reviews pages by their
 # address) and keeps it running. See docs/DEVELOPMENT.md.
 #
-# SearchUnveil online (searchunveil-seo.onrender.com) was set up by hand with these settings, so
+# SearchUnveil's own preview was set up by hand with these settings, so
 # this file is for setting it up again elsewhere: applying it next to that service adds a second
 # one. A setting changed here, such as the plan, is changed there in Render's own settings.
 services:
