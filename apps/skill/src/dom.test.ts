@@ -63,6 +63,9 @@ describe('parseHtml', () => {
   });
 
   it('matches a browser on generated markup', () => {
+    // Parse 300 independent HTML documents in a single browser window.
+    const { DOMParser } = new JSDOM().window;
+    const parser = new DOMParser();
     const pieces = [
       '<head>',
       '</head>',
@@ -122,7 +125,7 @@ describe('parseHtml', () => {
     fc.assert(
       fc.property(html, (markup) => {
         expect(extractSnapshot(parseHtml(markup), URL)).toEqual(
-          extractSnapshot(browser(markup), URL),
+          extractSnapshot(parser.parseFromString(markup, 'text/html'), URL),
         );
       }),
       { numRuns: 300 },

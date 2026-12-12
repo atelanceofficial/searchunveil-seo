@@ -165,13 +165,23 @@ describe('the cover’s threads', () => {
   it('stay smooth and near the drawing, however long they move', () => {
     for (const motion of [0, 3.7, 11, 29.5, 64, 250]) {
       const strands = threadsAt({ time: DRAWN, motion });
+      // Check every coordinate without constructing five matchers per vertex.
+      // NaN propagates through min/max and fails the bounds check, as do infinities.
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
       for (const [x, y] of points(strands)) {
-        expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
-        expect(x).toBeGreaterThan(-ART_WIDTH * 0.3);
-        expect(x).toBeLessThan(ART_WIDTH * 1.3);
-        expect(y).toBeGreaterThan(-ART_HEIGHT * 0.4);
-        expect(y).toBeLessThan(ART_HEIGHT * 1.4);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
       }
+      expect(left).toBeLessThanOrEqual(right);
+      expect(left).toBeGreaterThan(-ART_WIDTH * 0.3);
+      expect(right).toBeLessThan(ART_WIDTH * 1.3);
+      expect(top).toBeGreaterThan(-ART_HEIGHT * 0.4);
+      expect(bottom).toBeLessThan(ART_HEIGHT * 1.4);
       // No strand folds back or kinks, even on the inside of the curl.
       expect(sharpestTurn(strands), `at ${motion} s`).toBeLessThan(30);
     }
