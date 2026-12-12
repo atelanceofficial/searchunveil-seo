@@ -118,7 +118,7 @@ test.describe('sample export on the overview', () => {
   });
 });
 
-test.describe('the cover’s threads', () => {
+test.describe('the cover’s globe', () => {
   /** How much of the cover's canvas is lit, and a fingerprint of what it shows. */
   const picture = (page: Page) =>
     page.locator('.hero canvas').evaluate((canvas: HTMLCanvasElement) => {
@@ -133,7 +133,7 @@ test.describe('the cover’s threads', () => {
       return { lit, print };
     });
 
-  test('are drawn in, move slowly, and stop at a press', async ({ page }) => {
+  test('appears, moves slowly and stops at a press', async ({ page }) => {
     await page.clock.install();
     await page.goto('/');
     await expect(page.locator('.hero canvas')).toBeVisible();
@@ -143,8 +143,8 @@ test.describe('the cover’s threads', () => {
     await page.clock.runFor(1500);
     expect((await picture(page)).print).not.toBe(drawn.print);
 
-    await page.getByRole('button', { name: 'Pause the threads’ motion' }).click();
-    const play = page.getByRole('button', { name: 'Play the threads’ motion' });
+    await page.getByRole('button', { name: 'Pause globe animation' }).click();
+    const play = page.getByRole('button', { name: 'Play globe animation' });
     await expect(play).toBeVisible();
     await page.clock.runFor(100);
     const paused = await picture(page);
@@ -153,7 +153,7 @@ test.describe('the cover’s threads', () => {
     await expectAccessible(page);
 
     await play.click();
-    await expect(page.getByRole('button', { name: 'Pause the threads’ motion' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Pause globe animation' })).toBeVisible();
     await page.clock.runFor(1000);
     expect((await picture(page)).print).not.toBe(paused.print);
   });
@@ -169,7 +169,7 @@ test.describe('the cover’s threads', () => {
     const still = await picture(page);
     await page.clock.runFor(3000);
     expect((await picture(page)).print).toBe(still.print);
-    await expect(page.getByRole('button', { name: /threads’ motion/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /globe animation/ })).toHaveCount(0);
   });
 });
 
@@ -1251,4 +1251,65 @@ test.describe('standalone file', () => {
     );
     await expectAccessible(page);
   });
+});
+
+test.describe('first visit', () => {
+  test('opens the actual sample with one click and returns to a fresh import', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'View sample report' }).click();
+    await expect(page).toHaveURL(/#sample$/);
+    await expect(page.locator('.headline')).toContainText(
+      'Your pages appeared in search more often',
+    );
+    await expect(page.locator('.tag--sample')).toHaveText('Sample data');
+    await page.getByRole('button', { name: 'Analyze other files' }).click();
+    await expect(page).toHaveURL(/#search-console$/);
+    await expect(page.getByRole('button', { name: 'Try sample data' })).toBeVisible();
+  });
+
+  for (const hosted of [true, false]) {
+    test(`provides an installable skill in the ${hosted ? 'hosted' : 'offline'} app`, async ({
+      page,
+    }) => {
+      const file = new URL('../dist-standalone/searchunveil.html', import.meta.url);
+      await page.goto(hosted ? '/tr/' : file.href);
+      const opener = page.locator('.agent-setup__tools button').last();
+      await opener.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('code').first()).toContainText('--agent codex');
+      await expect(dialog.locator('code').last()).toContainText('$searchunveil');
+      await dialog.getByRole('button', { name: 'Cursor' }).click();
+      await expect(dialog.locator('code').first()).toContainText('--agent cursor');
+      await expect(dialog.locator('code').last()).toContainText('/searchunveil');
+      await dialog.getByRole('button', { name: 'Claude Code' }).click();
+      await expect(dialog.locator('code').first()).toContainText('--agent claude');
+      await expectAccessible(page);
+      const downloadPromise = page.waitForEvent('download');
+      await dialog.locator('a[download]').click();
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toBe('searchunveil-skill.zip');
+      const expected = await readFile(
+        new URL('../../skill/dist/searchunveil-skill.zip', import.meta.url),
+      );
+      expect((await readFile(await download.path())).equals(expected)).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
+      await expect(opener).toBeFocused();
+    });
+  }
+});
+
+test('matches proposed plans without sending a request or starting a trial', async ({ page }) => {
+  await page.goto('/#visibility');
+  const finder = page.locator('.plan-finder');
+  const answer = finder.getByRole('status');
+  await expect(answer).toContainText('Starter');
+  await finder.getByRole('checkbox').first().check();
+  await expect(answer).toContainText('Pro');
+  await finder.getByRole('checkbox').last().check();
+  await expect(answer).toContainText('Agency');
+  await finder.getByRole('spinbutton').last().fill('101');
+  await expect(answer).toContainText('No plan covers that peak');
+  await expect(finder).toContainText('Subscriptions are not yet on sale');
 });

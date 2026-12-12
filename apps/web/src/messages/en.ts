@@ -142,16 +142,22 @@ const messages = {
     'No cookies and no analytics. A web page is downloaded only when you ask to review it, and the review runs on your device.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.eyebrow': 'SEO & AI visibility',
+  'ui.home.audit': 'Audit a page',
+  'ui.home.demo': 'View sample report',
+  'ui.home.visibility':
+    'Compare mentions and citations across four AI assistants. See what each planned subscription includes.',
+  'ui.home.plans': 'Explore plans',
   'ui.home.title': 'See how your website gets *found*',
   'ui.home.lead':
-    'Start with your Google Search data, one of your pages, or the AI answers that mention you. Each result says what it means and what to do next.',
+    'Find what changed in Google Search, fix page issues and track where AI assistants mention your brand.',
   'ui.home.gsc.title': 'How is my website doing in Google Search?',
   'ui.home.gsc.text':
     'Open the file you download from Google Search Console to see, in plain words, how your clicks and appearances in Google changed.',
   'ui.home.gsc.action': 'Analyze an export',
   'ui.home.page.title': 'Is my page easy to find?',
   'ui.home.page.text':
-    'Enter an address to see what makes a page hard to find in search, or hard to use.',
+    'Check the HTML of a page or review your whole site from a ZIP file. See the evidence behind each fix.',
   'ui.home.page.action': 'Review a page',
   'ui.home.mentions.title': 'Where has AI mentioned my website?',
   'ui.home.mentions.text':
@@ -202,8 +208,8 @@ const messages = {
     'Understand your Search Console data in plain words, review any page for search and accessibility problems, and see whether AI assistants cite your site.',
   'ui.meta.image-alt':
     'SearchUnveil: see how your website gets found, beside ribbons of fine gold threads on night blue.',
-  'ui.home.motion.pause': 'Pause the threads’ motion',
-  'ui.home.motion.play': 'Play the threads’ motion',
+  'ui.home.motion.pause': 'Pause globe animation',
+  'ui.home.motion.play': 'Play globe animation',
 
   'ui.file.choose-one': 'Choose a file',
   'ui.file.drop': 'or drag files here',

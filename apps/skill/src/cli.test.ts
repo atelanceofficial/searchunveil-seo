@@ -103,6 +103,9 @@ describe('the command line', () => {
   it('refuses what it cannot review', async () => {
     await expect(run(['review', path('missing.html')], io)).rejects.toThrow(InputError);
     await expect(run(['review', 'localhost'], io)).rejects.toThrow('No such file or address');
+    for (const filename of ['missing.html', './missing.html', '/my.site/private/page']) {
+      await expect(run(['review', filename], io)).rejects.toThrow('No such file or address');
+    }
     await write('empty.html', '   ');
     await expect(run(['review', path('empty.html')], io)).rejects.toThrow('page.empty');
   });

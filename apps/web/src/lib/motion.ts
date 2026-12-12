@@ -18,15 +18,15 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
-/** Whether the cover's threads are paused, for as long as the page stays open. Nothing is stored. */
-let threadsPaused = false;
+/** Whether the globe is paused, for as long as the page stays open. Nothing is stored. */
+let globePaused = false;
 
-export function useThreadsPaused(): readonly [boolean, (paused: boolean) => void] {
-  const [paused, setPaused] = useState(threadsPaused);
+export function useGlobePaused(): readonly [boolean, (paused: boolean) => void] {
+  const [paused, setPaused] = useState(globePaused);
   return [
     paused,
     (next: boolean) => {
-      threadsPaused = next;
+      globePaused = next;
       setPaused(next);
     },
   ];

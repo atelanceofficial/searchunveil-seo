@@ -130,15 +130,19 @@ export const uiZhCN: UiCatalog = {
     '没有 Cookie，也没有访问统计。只有在您要求检查某个网页时才会下载它，检查在您的设备上进行。',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.eyebrow': 'SEO 与 AI 可见度',
+  'ui.home.audit': '检查网页',
+  'ui.home.demo': '查看示例报告',
+  'ui.home.visibility': '比较四款 AI 助手中的品牌提及和引用。查看计划推出的各档订阅。',
+  'ui.home.plans': '查看方案',
   'ui.home.title': '看看用户如何*找到*您的网站',
-  'ui.home.lead':
-    '从您在 Google 搜索中的数据、您的某个网页，或提到您的 AI 回答开始。每项结果都会说明它的含义，以及下一步该做什么。',
+  'ui.home.lead': '了解 Google 搜索中的变化，修复网页问题，并追踪 AI 助手在哪里提到你的品牌。',
   'ui.home.gsc.title': '我的网站在 Google 搜索中的表现如何？',
   'ui.home.gsc.text':
     '打开您从 Google Search Console 下载的文件，用通俗的语言查看您在 Google 中的点击和展示有什么变化。',
   'ui.home.gsc.action': '分析导出文件',
   'ui.home.page.title': '我的网页容易被找到吗？',
-  'ui.home.page.text': '输入网址，看看是什么让网页在搜索中难以被找到，或者难以使用。',
+  'ui.home.page.text': '检查网页 HTML 或整个网站的 ZIP 文件。查看每项修复建议的依据。',
   'ui.home.page.action': '检查网页',
   'ui.home.mentions.title': 'AI 在哪里提到过我的网站？',
   'ui.home.mentions.text':
@@ -186,8 +190,8 @@ export const uiZhCN: UiCatalog = {
   'ui.meta.description':
     '用通俗的语言读懂您的 Search Console 数据，检查网页在搜索和无障碍方面的问题，并了解 AI 是否引用您的网站。',
   'ui.meta.image-alt': 'SearchUnveil：看看您的网站如何被找到；旁边是夜蓝底色上的细金色丝带。',
-  'ui.home.motion.pause': '暂停丝线的动画',
-  'ui.home.motion.play': '播放丝线的动画',
+  'ui.home.motion.pause': '暂停地球动画',
+  'ui.home.motion.play': '播放地球动画',
 
   'ui.file.choose-one': '选择一个文件',
   'ui.file.drop': '或将文件拖到这里',

@@ -2,7 +2,7 @@
 
 > **Design direction · Work in progress**
 >
-> These principles guide SearchUnveil's identity and intended interface. The cover art in this repository is real; the product UI described below is not yet released.
+> These principles guide SearchUnveil's identity and intended interface. The interface is available as a development preview.
 
 ## The idea
 
@@ -23,7 +23,7 @@ A user should be able to understand what SearchUnveil is for, what a chart shows
 
 ## Visual direction
 
-The cover uses the letter shapes and engraved lines of the original gold SearchUnveil wordmark. The outlines stay still while the pattern moves inside the letters. The phone layout gives the wordmark room to read at a glance. Both layouts show a still image when a reader prefers reduced motion. [Original animation](../assets/searchunveil-approved-wordmark.gif) · [Cover rendering script](../scripts/render_cover.py)
+The GitHub cover uses the same globe, mark, type and editor logos as the app. Run `node scripts/brand/github-cover.js` after the standalone build with Playwright Chromium installed to update it. The [original animated wordmark](../assets/searchunveil-cover.png) and [its renderer](../scripts/render_cover.py) remain part of the identity.
 
 | Role | Reference tone | Hex |
 | :--- | :--- | :--- |
@@ -36,21 +36,21 @@ These are **brand references**, not final app color tokens. Interactive interfac
 
 ### How the prototype uses it
 
-The interface is an observing instrument at night: the cover's deep blue-black, brass for what matters, mist green for data. In the light theme, pages sit on a warm ivory ground with white surfaces; the cover, the sample section, the headline finding and the footer stay night blue.
+The interface uses blue-black for the night sky, brass for emphasis and mist green for data. In the light theme, pages sit on a warm ivory ground with white surfaces; the cover, tool previews, sample report, headline finding and footer stay dark.
 
-One family, Instrument Sans, sets every Latin word, using its width axis the way an editorial magazine uses its cuts. It is bundled with the app under the SIL Open Font License, so every device renders the same letters:
+Instrument Sans is the main typeface. Newsreader italic emphasizes the key phrase on the cover. Both are bundled locally under the SIL Open Font License.
 
 | Voice | Setting | Where |
 | :--- | :--- | :--- |
 | **Display** | Condensed (78–86% width), close-set, tighter as it grows | The home title, page and section titles, card titles and large figures. |
-| **Emphasis** | Condensed italic in brass | The one word the home title turns on ("found", "bulunduğunu"), marked in each language's message. |
+| **Emphasis** | Newsreader italic in gold | The one word the home title turns on ("found", "bulunduğunu"), marked in each language's message. |
 | **Text** | Full width, weight 430 | Everything people read: sentences, buttons, form fields, chart labels. |
-| **Label** | 13 px capitals, spaced 0.1 em | Short names engraved like an instrument's scale: tool names, metric names, column headings. |
+| **Label** | 14 px capitals, spaced 0.1 em | Short names engraved like an instrument's scale: tool names, metric names, column headings. |
 | **Code** | IBM Plex Mono | HTML, addresses and other values people may copy. |
 
 Typography rules:
 
-- Nothing people need to read is smaller than 13 pixels or lighter than the text weight. Spaced capitals are kept for short names; a sentence is never set in them.
+- Body copy starts at 16 pixels. Smaller text is reserved for labels, controls and metadata. Spaced capitals are kept for short names; a sentence is never set in them.
 - Every text colour reaches 4.5:1 against what is really behind it, including placeholders and unavailable buttons, which use quieter colours instead of transparency.
 - The home title is sized to its own column, so whole phrases stay together on any screen.
 - Figures in tables and readouts are tabular, so they line up; large figures are proportional.
@@ -60,10 +60,12 @@ Typography rules:
 | Element | Where it appears | What it is for |
 | :--- | :--- | :--- |
 | **Mark** | Header, footer, favicon | Three fine gold threads running together as one S, unbroken from end to end; the gaps between them let the ground show through. In the header, the name's S is Instrument Sans's own S split into the same three threads, in the text's colour, and drawn heavier so that with its gaps it is as dark as the rest of the name; its top end sweeps out like its bottom end (`scripts/brand/initial-s.py` draws it). Where a screen has fewer than about one and a half device pixels to the CSS pixel, threads that fine would blur, so the plain S stands in. "Built by Atelance" sits beneath the name, in English in every language, as part of the logo. The mark moves as the cover's ribbons do (`apps/web/src/art/mark.ts`): when it first comes into view, after each move to another page, and when the pointer or the keyboard comes to it, a half-turn rolls down the S, its threads drawing together into one point, crossing and opening out again, with a soft light riding on the turn; the name's S beside it, and the footer's great S when the footer's mark plays, catch the light after it. Each play is over in under two seconds, nothing repeats on its own, and nothing moves for anyone who asks for less motion. At rest the mark is as it has always been. |
-| **Threads** | The home page's cover, the sample section's far corner | Six ribbons of fine threads, painted at the screen's own resolution so every line stays sharp (`apps/web/src/art/threads.ts`): a brass one that curls once beside the title; a wave of sea-green light, turquoise where it comes in and paling to sea foam, that rises from the lower left, passes behind the curl and up through it, crosses over its far side and leaves at the top; its warm answer, a wave of rose light, coral in the curl and lilac as it runs away, that comes in at the top, passes behind the curl's crown into it and under the sea-green wave, crosses over its near side and steps down to leave at the right, each wave with a slow swell travelling along it; a slender ray of pale light that comes down from the left and threads through the curl, behind its far side and in front of its near side, as wide as the brass over the golden ratio squared, with 8 strands to the brass's 21 and the mist's 13; a narrower mist one that crosses them; and a faint violet one far behind. Each ribbon turns about itself, so its strands gather into a bright point and open out again; strands on the near side of a turn are brighter and a little heavier. They never pass behind words, and fade before the page's edge. On the cover they are drawn in as the page opens, a spark at each strand's tip, then move slowly: the turns roll along the ribbons, the bands breathe and sway, and now and then a soft light runs along them. A small brass ring in the art's corner pauses and plays them; they stop while off screen, and stay still, with no button, for anyone who asks their device for less motion. The sample section's corner shows the curl still. |
+| **Globe** | Home | The globe projects public-domain [Natural Earth land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) onto a rotating sphere. Points, arcs and pulses illustrate discovery. They show no traffic or personal locations. The star field is cached, the drawing pauses outside the viewport and users can pause playback. Reduced motion shows the complete still frame. See [the renderer](../apps/web/src/art/globe.ts) and [land preparation](../scripts/brand/land.py). |
+| **Threads** | Sample report | Six fine ribbons carry the original mark into the top corner of the report, clear of the text. |
+| **Agent setup** | Below the cover | The three marks open the installer with a matching command and example prompt. Icons from Simple Icons are bundled locally. |
 | **Wordmark** | The foot of every page | The whole name, as wide as the page's column, its S drawn in threads at a size every screen can show. Its box is trimmed to the capitals and the baseline, and it rests on a margin that grows with the letters, so it is never cut by the page's edge. Decorative: the line above it names the product. |
 | **Header** | Every page | Stays at the top of the screen as the page scrolls, with the way to every page and the language and theme choices always at hand. Once the page has moved, a soft shadow sets it apart; its ground stays solid. Whatever the page scrolls to, or moves the focus to, comes to rest below it, and on a phone its open menu scrolls within the screen. |
-| **Ruler** | Under the cover and every page title, along the footer | Marks where content begins, like the scale on an instrument. |
+| **Ruler** | Under tool page titles and along the footer | Marks where content begins, like the scale on an instrument. |
 | **Graph paper** | The drop zone | A sheet for data to land on, with a heavier line every fifth square. |
 | **Hatching** | The chart's earlier period, the sample data label | Tells the two periods apart without relying on colour. |
 | **Dark plates** | The cover, the sample section, the headline finding, the footer | These stay dark in both themes, so the threads always shine on night blue. |
@@ -72,7 +74,7 @@ Rules for every decorative element:
 
 - Decoration stays behind content and never carries meaning on its own.
 - Status is always an icon and words, then colour; the chart's periods also have labels and hatching.
-- No glows, gradients on text, glass effects, accent rails on cards or looping motion. The one light allowed is the soft one that runs along the threads now and then, on the cover and through the logo's S.
+- Keep motion away from evidence. Use light and motion in the globe and mark. Never hide readable content while an animation finishes.
 - Text colours are tested for contrast in both themes and on the dark plates.
 - Decoration disappears in forced-colour modes, when more contrast is requested, and in print.
 

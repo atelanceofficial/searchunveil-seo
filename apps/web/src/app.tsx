@@ -33,8 +33,9 @@ function View(props: { readonly route: Route }) {
   switch (props.route) {
     case 'home':
       return <Home />;
+    case 'sample':
     case 'search-console':
-      return <SearchConsoleView />;
+      return <SearchConsoleView key={props.route} sample={props.route === 'sample'} />;
     case 'page-review':
       return <PageReviewView />;
     case 'visibility':
@@ -57,7 +58,8 @@ export function App() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
 
-  const pageName = t.t(route === 'not-found' ? 'ui.not-found.title' : NAV_LABELS[route]);
+  const active = route === 'sample' ? 'search-console' : route;
+  const pageName = t.t(active === 'not-found' ? 'ui.not-found.title' : NAV_LABELS[active]);
 
   useEffect(() => {
     // The overview's title is the one search results show for it (see src/seo/head.ts).
@@ -135,7 +137,6 @@ export function App() {
                 Built by Atelance
               </span>
             </span>{' '}
-            <span class="brand__badge">{t.t('ui.app.preview')}</span>
           </a>
           <button
             ref={menuButton}
@@ -164,9 +165,9 @@ export function App() {
           >
             <nav class="site-nav" aria-label={t.t('ui.nav.label')}>
               <ul role="list">
-                {ROUTES.map((name) => (
+                {ROUTES.filter((name) => name !== 'privacy').map((name) => (
                   <li key={name}>
-                    <a href={href(name)} aria-current={route === name ? 'page' : undefined}>
+                    <a href={href(name)} aria-current={active === name ? 'page' : undefined}>
                       {t.t(NAV_LABELS[name])}
                     </a>
                   </li>
@@ -177,6 +178,9 @@ export function App() {
               <label class="preference">
                 <Icon name="globe" class="preference__icon" />
                 <span class="preference__label">{t.t('ui.language')}</span>
+                <span class="preference__locale" aria-hidden="true">
+                  {locale.slice(0, 2).toUpperCase()}
+                </span>
                 <select
                   value={locale}
                   onChange={(event) => {
@@ -192,9 +196,13 @@ export function App() {
                 </select>
               </label>
               <label class="preference">
-                <Icon name="moon" class="preference__icon" />
+                <Icon
+                  name={theme === 'light' ? 'sun' : theme === 'dark' ? 'moon' : 'system'}
+                  class="preference__icon"
+                />
                 <span class="preference__label">{t.t('ui.theme')}</span>
                 <select
+                  title={t.t(THEME_LABELS[theme])}
                   value={theme}
                   onChange={(event) => {
                     const next =
@@ -210,6 +218,21 @@ export function App() {
                   ))}
                 </select>
               </label>
+              <a
+                class="git-link"
+                aria-label="GitHub"
+                title="GitHub"
+                href="https://github.com/atelanceofficial/searchunveil-seo"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+                  <path
+                    fill="currentColor"
+                    d="M12 .3a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.54-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .1-.78.41-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.02 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.65.25 2.87.13 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.81 5.62-5.49 5.92.44.38.82 1.11.82 2.24v3.29c0 .32.21.69.83.58A12 12 0 0 0 12 .3Z"
+                  />
+                </svg>
+              </a>
             </div>
           </div>
         </div>
@@ -224,7 +247,9 @@ export function App() {
             <strong>{t.t('ui.footer.built-by')}</strong>
           </p>
           <div class="site-footer__notes">
-            <p>{t.t('ui.footer.status')}</p>
+            <p>
+              {t.t('ui.footer.status')} <a href={href('privacy')}>{t.t('ui.nav.privacy')}</a>
+            </p>
             <p>{t.t(DATA_MODE === 'server' ? 'ui.footer.privacy.server' : 'ui.footer.privacy')}</p>
           </div>
         </div>

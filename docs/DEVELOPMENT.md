@@ -148,6 +148,10 @@ Without `--yes`, a script prints the request it would send and stops. With it, i
 - the cost the service reports;
 - the shape of the response: its parts' types, never their content.
 
+## Install the skill
+
+The app's **Install skill** dialog downloads a self-contained ZIP for Claude Code, Cursor or Codex. See [installation and updates](AGENT-SETUP.md). The web dev and build scripts prepare the package before Vite runs. Hosted builds serve it as a hashed asset. The offline HTML embeds it as a data URL. Rebuild after changing the skill or analysis engine to refresh the packaged copy.
+
 ## Build the skill package
 
 ```sh

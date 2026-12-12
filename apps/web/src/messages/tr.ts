@@ -12,7 +12,7 @@ export const uiTr: UiCatalog = {
   'ui.nav.label': 'Ana menü',
   'ui.nav.home': 'Genel bakış',
   'ui.nav.search-console': 'Search Console',
-  'ui.nav.page-review': 'Sayfa incelemesi',
+  'ui.nav.page-review': 'Sayfa inceleme',
   'ui.nav.visibility': 'Yapay zekâ görünürlüğü',
   'ui.visibility.lead':
     'İnsanlar sorularınızı yapay zekâ asistanlarına sorduğunda sitenizin kaynak gösterilip gösterilmediğini ya da adının geçip geçmediğini görün.',
@@ -123,7 +123,7 @@ export const uiTr: UiCatalog = {
   'ui.visibility.loading': 'Lisans anahtarınız kontrol ediliyor…',
   'ui.visibility.level.trial':
     'Temel kontroller ücretsiz denemeye dahil değildir. Her pakette bulunur.',
-  'ui.nav.mentions': 'Yapay zekâ bahsetmeleri',
+  'ui.nav.mentions': 'Marka kayıtları',
   'ui.nav.privacy': 'Verileriniz',
   'ui.language': 'Dil',
   'ui.theme': 'Tema',
@@ -138,16 +138,22 @@ export const uiTr: UiCatalog = {
     'Çerez yok, ziyaretçi takibi yok. Bir web sayfası yalnızca siz incelenmesini istediğinizde indirilir; inceleme cihazınızda yapılır.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.eyebrow': 'SEO ve yapay zekâ görünürlüğü',
+  'ui.home.audit': 'Sayfa incele',
+  'ui.home.demo': 'Örnek raporu gör',
+  'ui.home.visibility':
+    'Dört yapay zekâ asistanının markanızdan ne sıklıkla bahsettiğini ve sitenize verdiği bağlantıları karşılaştırın. Planlanan abonelikleri inceleyin.',
+  'ui.home.plans': 'Planları incele',
   'ui.home.title': 'Web sitenizin nasıl *bulunduğunu* görün',
   'ui.home.lead':
-    'Google Arama verilerinizle, sayfalarınızdan biriyle ya da sizden bahseden yapay zekâ cevaplarıyla başlayın. Her sonuç ne anlama geldiğini ve sırada ne yapacağınızı söyler.',
-  'ui.home.gsc.title': 'Web sitem Google Arama’da nasıl gidiyor?',
+    'Google’da nelerin değiştiğini görün, sayfa sorunlarını giderin ve yapay zekâ yanıtlarında markanızın nerede geçtiğini takip edin.',
+  'ui.home.gsc.title': 'Google’da kaç tıklama aldım?',
   'ui.home.gsc.text':
     'Google Search Console’dan indirdiğiniz dosyayı açın; Google’daki tıklamalarınızın ve görünümlerinizin nasıl değiştiğini sade bir dille görün.',
   'ui.home.gsc.action': 'Dışa aktarımı analiz et',
   'ui.home.page.title': 'Sayfam kolayca bulunabiliyor mu?',
   'ui.home.page.text':
-    'Bir sayfayı aramada bulunması ya da kullanması zor kılan şeyleri görmek için adresini girin.',
+    'Sayfanızın HTML kodunu veya sitenizin ZIP dosyasını inceleyin. Her önerinin hangi bulguya dayandığını görün.',
   'ui.home.page.action': 'Sayfa incele',
   'ui.home.mentions.title': 'Yapay zekâ sitemden nerede bahsetti?',
   'ui.home.mentions.text':
@@ -198,8 +204,8 @@ export const uiTr: UiCatalog = {
     'Search Console verilerinizi sade bir dille anlayın, sayfalarınızı arama ve erişilebilirlik için inceleyin, yapay zekânın sitenizi anıp anmadığını görün.',
   'ui.meta.image-alt':
     'SearchUnveil: Web sitenizin nasıl bulunduğunu görün; gece mavisi üzerinde ince altın iplik şeritleri.',
-  'ui.home.motion.pause': 'İpliklerin hareketini durdur',
-  'ui.home.motion.play': 'İpliklerin hareketini başlat',
+  'ui.home.motion.pause': 'Dünya animasyonunu durdur',
+  'ui.home.motion.play': 'Dünya animasyonunu oynat',
 
   'ui.file.choose-one': 'Bir dosya seç',
   'ui.file.drop': 'ya da buraya sürükleyin',

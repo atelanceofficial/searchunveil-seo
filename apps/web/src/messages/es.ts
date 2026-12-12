@@ -141,16 +141,22 @@ export const uiEs: UiCatalog = {
     'Sin cookies y sin analítica. Una página web solo se descarga cuando pides revisarla, y la revisión se hace en tu dispositivo.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.eyebrow': 'SEO y visibilidad en IA',
+  'ui.home.audit': 'Revisar una página',
+  'ui.home.demo': 'Ver informe de ejemplo',
+  'ui.home.visibility':
+    'Compara menciones y citas en cuatro asistentes de IA. Consulta las funciones de los planes previstos.',
+  'ui.home.plans': 'Ver planes',
   'ui.home.title': 'Descubre cómo *encuentran* tu sitio web',
   'ui.home.lead':
-    'Empieza por tus datos de la Búsqueda de Google, una de tus páginas o las respuestas de IA que te mencionan. Cada resultado dice qué significa y qué hacer después.',
+    'Descubre qué cambió en Google, corrige problemas de tus páginas y registra dónde mencionan tu marca los asistentes de IA.',
   'ui.home.gsc.title': '¿Qué tal le va a mi sitio en la Búsqueda de Google?',
   'ui.home.gsc.text':
     'Abre el archivo que descargas de Google Search Console para ver, con palabras sencillas, cómo cambiaron tus clics y apariciones en Google.',
   'ui.home.gsc.action': 'Analizar una exportación',
   'ui.home.page.title': '¿Es fácil encontrar mi página?',
   'ui.home.page.text':
-    'Escribe una dirección para ver qué hace que una página sea difícil de encontrar en los buscadores o difícil de usar.',
+    'Revisa el HTML de una página o un ZIP de todo tu sitio. Consulta las pruebas de cada sugerencia.',
   'ui.home.page.action': 'Revisar una página',
   'ui.home.mentions.title': '¿Dónde ha mencionado la IA mi sitio web?',
   'ui.home.mentions.text':
@@ -201,8 +207,8 @@ export const uiEs: UiCatalog = {
     'Entiende tus datos de Search Console con palabras sencillas, revisa tus páginas para la búsqueda y la accesibilidad, y descubre si la IA cita tu sitio.',
   'ui.meta.image-alt':
     'SearchUnveil: mira cómo se encuentra tu sitio web; al lado, cintas de finos hilos dorados sobre azul noche.',
-  'ui.home.motion.pause': 'Pausar el movimiento de los hilos',
-  'ui.home.motion.play': 'Reanudar el movimiento de los hilos',
+  'ui.home.motion.pause': 'Pausar el globo',
+  'ui.home.motion.play': 'Reanudar el globo',
 
   'ui.file.choose-one': 'Elegir un archivo',
   'ui.file.drop': 'o arrastra los archivos aquí',

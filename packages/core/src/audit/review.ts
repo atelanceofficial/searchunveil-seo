@@ -130,10 +130,11 @@ export function reviewHtml(
 }
 
 export function reviewSnapshot(snapshot: PageSnapshot, http?: HttpFacts): PageReport {
+  const server = http === undefined ? undefined : reviewHttp(http);
   const findings = sortFindings([
-    ...(http === undefined ? [] : reviewHttp(http)),
+    ...(server ?? []),
     ...headRules(snapshot),
-    ...robotsRules(snapshot, http !== undefined),
+    ...robotsRules(snapshot, server),
     ...titleRules(snapshot),
     ...descriptionRules(snapshot),
     ...languageRules(snapshot),
@@ -313,7 +314,7 @@ function headRules(page: PageSnapshot): Finding[] {
       rule: 'page.head',
       status: 'attention',
       title: message('page.head.broken', { count: page.misplaced.length }),
-      summary: message('page.head.broken.summary', { count: page.misplaced.length }),
+      summary: message('page.head.broken.summary'),
       evidence,
       table,
       nextChecks: [message('page.check.head')],
@@ -322,49 +323,51 @@ function headRules(page: PageSnapshot): Finding[] {
   ];
 }
 
-function robotsRules(page: PageSnapshot, fetched: boolean): Finding[] {
+function robotsRules(page: PageSnapshot, server: readonly Finding[] | undefined): Finding[] {
   const findings: Finding[] = [];
-  const directives = page.robots.filter((r) => r.inHead);
-  const evidence = directives.map((r) =>
-    textEvidence(message('table.text', { text: r.name }), r.content),
-  );
-  const all = new Set(
-    directives.flatMap((r) =>
-      r.content
+  // Google respects robots meta tags in the body, even if invalid markup ended the head.
+  // Keep each restriction attached to its own tag so a permissive tag never looks at fault.
+  const directives = page.robots
+    .filter((r) => r.inHead || r.name !== 'bingbot')
+    .map((r) => ({
+      evidence: textEvidence(message('table.text', { text: r.name }), r.content),
+      rules: r.content
         .toLowerCase()
         .split(',')
         .map((d) => d.trim()),
-    ),
-  );
-  const has = (directive: string) => all.has(directive) || all.has('none');
+    }));
+  const matching = (pattern: RegExp) =>
+    directives.filter(({ rules }) => rules.some((d) => pattern.test(d))).map((r) => r.evidence);
+  const noindex = matching(/^(noindex|none)$/);
+  const nofollow = matching(/^(nofollow|none)$/);
 
-  if (has('noindex')) {
+  if (noindex.length > 0) {
     findings.push(
       finding({
         rule: 'page.robots.noindex',
         status: 'attention',
         title: message('page.robots.noindex'),
         summary: message('page.robots.noindex.summary'),
-        evidence,
+        evidence: noindex,
         nextChecks: [message('page.check.robots')],
         references: [REFERENCES.robotsMeta],
       }),
     );
   }
-  if (has('nofollow')) {
+  if (nofollow.length > 0) {
     findings.push(
       finding({
         rule: 'page.robots.nofollow',
         status: 'review',
         title: message('page.robots.nofollow'),
         summary: message('page.robots.nofollow.summary'),
-        evidence,
+        evidence: nofollow,
         references: [REFERENCES.robotsMeta],
       }),
     );
   }
-  const limiting = [...all].filter((d) =>
-    /^(nosnippet|noimageindex|notranslate|max-snippet:\s*0|unavailable_after:.*)$/.test(d),
+  const limiting = matching(
+    /^(nosnippet|noimageindex|notranslate|max-snippet:\s*0|unavailable_after:.*)$/,
   );
   if (limiting.length > 0) {
     findings.push(
@@ -373,19 +376,19 @@ function robotsRules(page: PageSnapshot, fetched: boolean): Finding[] {
         status: 'info',
         title: message('page.robots.limited'),
         summary: message('page.robots.limited.summary'),
-        evidence,
+        evidence: limiting,
         references: [REFERENCES.robotsMeta],
       }),
     );
   }
-  if (!has('noindex')) {
+  if (noindex.length === 0 && (server === undefined || server.some((f) => f.rule === 'http.ok'))) {
     findings.push(
       finding({
         rule: 'page.robots.indexable',
         status: 'good',
         title: message('page.robots.indexable'),
         // The summary points to headers and robots.txt, which a fetched page's own findings cover.
-        ...(fetched ? {} : { summary: message('page.robots.indexable.summary') }),
+        ...(server === undefined ? { summary: message('page.robots.indexable.summary') } : {}),
       }),
     );
   }

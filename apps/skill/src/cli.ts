@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { siteAddress } from '@searchunveil/core';
+import { installSkill } from './install.ts';
 import { ReviewError, reviewMarkdown, reviewPage } from './review.ts';
 import { analyzeExport, searchConsoleMarkdown } from './search-console.ts';
 import { wordsFor } from './text.ts';
@@ -22,6 +23,8 @@ export const USAGE = `SearchUnveil: how a website gets found by search engines a
 
 Usage: node searchunveil.mjs <command> [options]
 
+  install --project <folder> --agent <claude|cursor|codex|all>
+      --dry-run                     Preview the skill folders without writing to the project.
   review <page.html | address>      Review one page: a saved HTML file, or a web address.
       --url <address>               The address of a saved page, for checks that compare links.
   search-console <file>...          Read a Search Console export: its CSV files or its ZIP.
@@ -34,12 +37,19 @@ Usage: node searchunveil.mjs <command> [options]
   visibility trend <check.json>...  Compare saved checks over time.
   notice trial --provider <name>    The warning to show when a free trial starts.
 
-Every command takes --lang <code> (en, tr, de, es, fr, zh-CN, ar) and prints Markdown.`;
+Reports take --lang <code> (en, tr, de, es, fr, zh-CN, ar) and print Markdown.`;
 
 export interface CliIO {
   readonly out: (text: string) => void;
   readonly now: () => Date;
 }
+
+const INSTALL_OPTIONS = {
+  project: { type: 'string' },
+  agent: { type: 'string' },
+  'dry-run': { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+} as const;
 
 const OPTIONS = {
   lang: { type: 'string' },
@@ -59,6 +69,22 @@ function required(value: string | undefined, name: string): string {
 
 /** Runs one command. Problems the person can fix throw `InputError` or `ReviewError`. */
 export async function run(argv: readonly string[], io: CliIO): Promise<void> {
+  if (argv[0] === 'install') {
+    const { values } = parseArgs({ args: argv.slice(1), options: INSTALL_OPTIONS });
+    if (values.help) {
+      io.out(USAGE);
+      return;
+    }
+    io.out(
+      await installSkill(
+        required(values.project, 'project'),
+        required(values.agent, 'agent'),
+        values['dry-run'],
+      ),
+    );
+    return;
+  }
+
   const { values, positionals } = parseArgs({
     args: [...argv],
     options: OPTIONS,
@@ -79,7 +105,14 @@ export async function run(argv: readonly string[], io: CliIO): Promise<void> {
       try {
         bytes = await readFile(target);
       } catch {
-        if (siteAddress(target) === null)
+        // A missing index.html or absolute path must never become an outbound web request.
+        const filePath =
+          !/^https?:\/\//i.test(target) &&
+          (values.url !== undefined ||
+            /^[./\\]/.test(target) ||
+            target.includes('\\') ||
+            /\.x?html?$/i.test(target));
+        if (filePath || siteAddress(target) === null)
           throw new InputError(`No such file or address: ${target}`);
       }
       const report = await reviewPage(

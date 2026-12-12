@@ -6,16 +6,17 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && node scripts/prerender.ts dist",
-    "build:standalone": "vite build --mode standalone",
-    "build:server": "vite build --mode server && node scripts/prerender.ts dist-server --server",
+    "dev": "npm run build --workspace @searchunveil/skill && vite",
+    "build": "npm run build --workspace @searchunveil/skill && vite build && node scripts/prerender.ts dist",
+    "build:standalone": "npm run build --workspace @searchunveil/skill && vite build --mode standalone",
+    "build:server": "npm run build --workspace @searchunveil/skill && vite build --mode server && node scripts/prerender.ts dist-server --server",
     "preview": "vite preview",
     "social": "node scripts/social-images.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "5.3.0",
+    "@fontsource-variable/newsreader": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@searchunveil/core": "0.1.0",
     "preact": "11.2.0"

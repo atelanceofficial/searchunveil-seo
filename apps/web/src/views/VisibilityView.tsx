@@ -12,6 +12,7 @@ import {
 import { useEffect, useId, useMemo, useState } from 'preact/hooks';
 import { DataTable } from '../components/DataTable.tsx';
 import { PageHeading } from '../components/PageHeading.tsx';
+import { PlanFinder } from '../components/PlanFinder.tsx';
 import { PlansTable } from '../components/PlansTable.tsx';
 import { RESULTS_HEADING_ID, VisibilityReport } from '../components/VisibilityReport.tsx';
 import { VisibilityTrend } from '../components/VisibilityTrend.tsx';
@@ -810,9 +811,9 @@ export function VisibilityView() {
       <section class="panel" aria-labelledby={`${id}-plans`}>
         <h2 id={`${id}-plans`}>{t.t('ui.visibility.plans')}</h2>
         <p>{t.t('ui.visibility.plans.lead')}</p>
+        <PlanFinder />
         <PlansTable />
         <p class="muted">{t.t('ui.visibility.plans.trial')}</p>
-        <p class="muted">{t.t('ui.visibility.plans.soon')}</p>
       </section>
     </>
   );

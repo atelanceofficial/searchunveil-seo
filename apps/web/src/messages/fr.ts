@@ -142,16 +142,22 @@ export const uiFr: UiCatalog = {
     'Aucun cookie, aucune mesure d’audience. Une page web n’est téléchargée que lorsque vous demandez à l’examiner, et l’examen se fait sur votre appareil.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.eyebrow': 'SEO et visibilité dans l’IA',
+  'ui.home.audit': 'Analyser une page',
+  'ui.home.demo': 'Voir un exemple',
+  'ui.home.visibility':
+    'Comparez les mentions et les citations de quatre assistants IA. Découvrez le contenu des futurs abonnements.',
+  'ui.home.plans': 'Voir les offres',
   'ui.home.title': 'Voyez comment votre site est *trouvé*',
   'ui.home.lead':
-    'Commencez par vos données de la recherche Google, l’une de vos pages ou les réponses d’IA qui vous mentionnent. Chaque résultat dit ce qu’il signifie et ce qu’il faut faire ensuite.',
+    'Comprenez les évolutions dans Google, corrigez les problèmes de vos pages et suivez les mentions de votre marque dans les réponses des IA.',
   'ui.home.gsc.title': 'Comment mon site se comporte-t-il dans la recherche Google\u202F?',
   'ui.home.gsc.text':
     'Ouvrez le fichier que vous téléchargez depuis la Google Search Console pour voir, expliqué simplement, comment vos clics et vos apparitions dans Google ont évolué.',
   'ui.home.gsc.action': 'Analyser une exportation',
   'ui.home.page.title': 'Ma page est-elle facile à trouver\u202F?',
   'ui.home.page.text':
-    'Saisissez une adresse pour voir ce qui rend une page difficile à trouver dans les moteurs de recherche, ou difficile à utiliser.',
+    'Vérifiez le HTML d’une page ou le ZIP de votre site. Chaque recommandation s’appuie sur un constat précis.',
   'ui.home.page.action': 'Examiner une page',
   'ui.home.mentions.title': 'Où l’IA a-t-elle mentionné mon site\u202F?',
   'ui.home.mentions.text':
@@ -203,8 +209,8 @@ export const uiFr: UiCatalog = {
     'Comprenez vos données de la Search Console en mots simples, examinez vos pages pour la recherche et l’accessibilité, et voyez si les IA citent votre site.',
   'ui.meta.image-alt':
     'SearchUnveil\u00A0: voyez comment votre site est trouvé\u202F; à côté, des rubans de fins fils d’or sur bleu nuit.',
-  'ui.home.motion.pause': 'Mettre en pause le mouvement des fils',
-  'ui.home.motion.play': 'Relancer le mouvement des fils',
+  'ui.home.motion.pause': 'Suspendre le globe',
+  'ui.home.motion.play': 'Animer le globe',
 
   'ui.file.choose-one': 'Choisir un fichier',
   'ui.file.drop': 'ou faites glisser les fichiers ici',

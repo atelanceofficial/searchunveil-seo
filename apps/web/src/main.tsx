@@ -1,3 +1,4 @@
+import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource-variable/instrument-sans/wdth.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-ext-500.css';

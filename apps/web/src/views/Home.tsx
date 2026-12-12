@@ -1,7 +1,6 @@
 import {
   analyzeSearchConsole,
   importSearchConsole,
-  LOCALES,
   MENTION_CERTAINTY,
   MENTION_KINDS,
   percent,
@@ -10,7 +9,7 @@ import {
   type FindingStatus,
   type SearchConsoleReport,
 } from '@searchunveil/core';
-import { Fragment, type ComponentChildren } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { seriesFor } from '../components/chart-math.ts';
 import { FindingCard } from '../components/FindingCard.tsx';
@@ -18,22 +17,18 @@ import { Icon, type IconName } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
 import { Sparkline } from '../components/Sparkline.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
+import { AgentSetup } from '../components/AgentSetup.tsx';
+import { Globe } from '../components/Globe.tsx';
 import { Threads } from '../components/Threads.tsx';
 import { TrendChart } from '../components/TrendChart.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { parseInertHtml } from '../lib/inert-html.ts';
-import { useReducedMotion, useThreadsPaused } from '../lib/motion.ts';
+import { useReducedMotion, useGlobePaused } from '../lib/motion.ts';
 import { href, type ROUTES } from '../lib/router.ts';
 import { useLocalToday } from '../lib/today.ts';
 import { FAQ } from '../seo/faq.ts';
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from '../samples/page.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
-
-const TOOL_NAMES: readonly MessageKey[] = [
-  'ui.nav.search-console',
-  'ui.nav.page-review',
-  'ui.nav.mentions',
-];
 
 const PRINCIPLES: readonly { readonly icon: IconName; readonly text: MessageKey }[] = [
   { icon: 'lock', text: 'ui.home.principle.local' },
@@ -80,7 +75,7 @@ function ToolCard(props: {
 }) {
   const { t } = useI18n();
   return (
-    <li class="tool">
+    <li class="tool" data-tool={props.route}>
       <p class="tool__name">
         <span class="tool__icon">
           <Icon name={props.icon} />
@@ -89,13 +84,15 @@ function ToolCard(props: {
       </p>
       {/* A glimpse of the tool's real output on sample data; the words beside it explain it. */}
       <div class="tool__preview" aria-hidden="true">
+        {props.route === 'mentions' ? null : (
+          <span class="tool__sample">{t.t('ui.gsc.sample.badge')}</span>
+        )}
         {props.children}
       </div>
       <h2 class="tool__title">{t.t(props.title)}</h2>
       <p class="tool__text">{t.t(props.text)}</p>
       <a class="tool__action" href={href(props.route)}>
         {t.t(props.action)}
-        <Icon name="arrow" class="icon--inline icon--directional" />
       </a>
     </li>
   );
@@ -116,7 +113,7 @@ export function Home() {
   const report = useSampleReport(useLocalToday());
   const counts = useSampleCounts();
   const reducedMotion = useReducedMotion();
-  const [paused, setPaused] = useThreadsPaused();
+  const [paused, setPaused] = useGlobePaused();
   const impressions = report?.comparison?.impressions ?? null;
   const recentStart =
     report?.comparison === null || report?.comparison === undefined
@@ -127,36 +124,35 @@ export function Home() {
 
   return (
     <>
-      {/* The cover: the title beside threads of light, on the deep blue-black of the night sky. */}
       <section class="hero tone-dark" aria-labelledby="home-title">
         <div class="hero__inner">
           <div class="hero__copy">
             <p class="hero__label">
-              {TOOL_NAMES.map((name, index) => (
-                <Fragment key={name}>
-                  {index === 0 ? null : ' '}
-                  {/* A no-break space keeps each dot on the line of the name before it. */}
-                  <span class="hero__label-item">
-                    {t.t(name)}
-                    {index < TOOL_NAMES.length - 1 ? '\u00A0·' : null}
-                  </span>
-                </Fragment>
-              ))}
+              <Icon name="spark" />
+              {t.t('ui.home.eyebrow')}
             </p>
             <h1 id="home-title" class="hero__title" tabIndex={-1} data-page-heading>
               {emphasized(t.t('ui.home.title'))}
             </h1>
             <p class="hero__lead">{t.t('ui.home.lead')}</p>
-            <p class="local-note">
-              <Icon name="lock" />
+            <div class="actions hero__actions">
+              <a class="button button--primary" href={href('page-review')}>
+                <Icon name="scan" />
+                {t.t('ui.home.audit')}
+              </a>
+              <a class="button" href={href('sample')}>
+                <Icon name="demo" />
+                {t.t('ui.home.demo')}
+              </a>
+            </div>
+            <a class="local-note" href={href('privacy')}>
+              <Icon name="shield" />
               {t.t('ui.app.local')}
-            </p>
+            </a>
           </div>
-          {/* Ribbons of fine threads beside the title: drawn in as the page opens, then moving
-              slowly, with a button to pause them; still for anyone who asks for less motion. */}
           <div class="hero__art">
-            <div class="hero__threads" aria-hidden="true">
-              <Threads mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'} />
+            <div class="hero__globe" aria-hidden="true">
+              <Globe mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'} />
             </div>
             {reducedMotion ? null : (
               <button
@@ -172,112 +168,105 @@ export function Home() {
               </button>
             )}
           </div>
-          {/* Facts about how it works, read like the dials of an instrument. */}
-          <dl class="facts">
-            <div class="fact">
-              <dt>{t.t('ui.home.fact.languages')}</dt>
-              <dd>{t.value(LOCALES.length)}</dd>
-            </div>
-            <div class="fact">
-              <dt>{t.t('ui.home.fact.uploads')}</dt>
-              <dd>{t.value(0)}</dd>
-            </div>
-            <div class="fact">
-              <dt>{t.t('ui.home.fact.trackers')}</dt>
-              <dd>{t.value(0)}</dd>
-            </div>
-            <div class="fact">
-              <dt>{t.t('ui.home.fact.device')}</dt>
-              <dd>{t.value(percent(1))}</dd>
-            </div>
-          </dl>
+          <AgentSetup />
         </div>
       </section>
 
-      <ul class="tools" role="list">
-        <ToolCard
-          route="search-console"
-          icon="chart"
-          name="ui.nav.search-console"
-          title="ui.home.gsc.title"
-          text="ui.home.gsc.text"
-          action="ui.home.gsc.action"
-        >
-          {report === null ? null : (
-            <div class="preview-trend">
-              <Sparkline
-                values={seriesFor(report.series, 'impressions').average}
-                highlightFrom={recentStart > 0 ? recentStart : undefined}
-              />
-              {impressions?.relativeChange === null || impressions === null ? null : (
-                <p class="preview-trend__readout">
-                  <span class="preview-trend__value">
-                    {t.value(percent(impressions.relativeChange, true))}
-                  </span>
-                  <span class="readout">{t.t('metric.impressions')}</span>
-                </p>
-              )}
-            </div>
-          )}
-        </ToolCard>
-        <ToolCard
-          route="page-review"
-          icon="page"
-          name="ui.nav.page-review"
-          title="ui.home.page.title"
-          text="ui.home.page.text"
-          action="ui.home.page.action"
-        >
-          {counts === null || totalFindings === 0 ? null : (
-            <div class="preview-findings">
-              <div class="preview-findings__bar">
-                {STATUS_ORDER.map((status) =>
-                  counts[status] === 0 ? null : (
-                    <span
-                      key={status}
-                      class={`preview-findings__part preview-findings__part--${status}`}
-                      style={{ flexGrow: counts[status] }}
-                    />
-                  ),
+      <div class="tool-shelf tone-dark">
+        <ul class="tools" role="list">
+          <ToolCard
+            route="search-console"
+            icon="chart"
+            name="ui.nav.search-console"
+            title="ui.home.gsc.title"
+            text="ui.home.gsc.text"
+            action="ui.home.gsc.action"
+          >
+            {report === null ? null : (
+              <div class="preview-trend">
+                <Sparkline
+                  values={seriesFor(report.series, 'impressions').average}
+                  highlightFrom={recentStart > 0 ? recentStart : undefined}
+                />
+                {impressions?.relativeChange === null || impressions === null ? null : (
+                  <p class="preview-trend__readout">
+                    <span class="preview-trend__value">
+                      {t.value(percent(impressions.relativeChange, true))}
+                    </span>
+                    <span class="readout">{t.t('metric.impressions')}</span>
+                  </p>
                 )}
               </div>
-              <ul class="preview-findings__legend" role="list">
-                {STATUS_ORDER.map((status) => (
-                  <li key={status}>
-                    <StatusBadge status={status} />
-                    <strong>{t.value(counts[status])}</strong>
-                  </li>
-                ))}
-              </ul>
+            )}
+          </ToolCard>
+          <ToolCard
+            route="page-review"
+            icon="page"
+            name="ui.nav.page-review"
+            title="ui.home.page.title"
+            text="ui.home.page.text"
+            action="ui.home.page.action"
+          >
+            {counts === null || totalFindings === 0 ? null : (
+              <div class="preview-findings">
+                <div class="preview-findings__bar">
+                  {STATUS_ORDER.map((status) =>
+                    counts[status] === 0 ? null : (
+                      <span
+                        key={status}
+                        class={`preview-findings__part preview-findings__part--${status}`}
+                        style={{ flexGrow: counts[status] }}
+                      />
+                    ),
+                  )}
+                </div>
+                <ul class="preview-findings__legend" role="list">
+                  {STATUS_ORDER.map((status) => (
+                    <li key={status}>
+                      <StatusBadge status={status} />
+                      <strong>{t.value(counts[status])}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </ToolCard>
+          <ToolCard
+            route="mentions"
+            icon="quote"
+            name="ui.nav.mentions"
+            title="ui.home.mentions.title"
+            text="ui.home.mentions.text"
+            action="ui.home.mentions.action"
+          >
+            <div class="preview-log">
+              {MENTION_KINDS.map((kind) => (
+                <span key={kind} class="tag">
+                  {t.t(`mentions.kind.${kind}`)}
+                </span>
+              ))}
+              {MENTION_CERTAINTY.map((certainty) => (
+                <span
+                  key={certainty}
+                  class={certainty === 'uncertain' ? 'tag tag--uncertain' : 'tag'}
+                >
+                  {t.t(`mentions.certainty.${certainty}`)}
+                </span>
+              ))}
             </div>
-          )}
-        </ToolCard>
-        <ToolCard
-          route="mentions"
-          icon="quote"
-          name="ui.nav.mentions"
-          title="ui.home.mentions.title"
-          text="ui.home.mentions.text"
-          action="ui.home.mentions.action"
-        >
-          <div class="preview-log">
-            {MENTION_KINDS.map((kind) => (
-              <span key={kind} class="tag">
-                {t.t(`mentions.kind.${kind}`)}
-              </span>
-            ))}
-            {MENTION_CERTAINTY.map((certainty) => (
-              <span
-                key={certainty}
-                class={certainty === 'uncertain' ? 'tag tag--uncertain' : 'tag'}
-              >
-                {t.t(`mentions.certainty.${certainty}`)}
-              </span>
-            ))}
+          </ToolCard>
+        </ul>
+        <section class="ai-check" aria-labelledby="ai-check-title">
+          <Icon name="spark" />
+          <div>
+            <h2 id="ai-check-title">{t.t('ui.nav.visibility')}</h2>
+            <p>{t.t('ui.home.visibility')}</p>
           </div>
-        </ToolCard>
-      </ul>
-
+          <a href={href('visibility')} class="button">
+            {t.t('ui.home.plans')}
+          </a>
+        </section>
+      </div>
       {report?.headline === null || report?.headline === undefined ? null : (
         <section class="showcase tone-dark" aria-labelledby="showcase-title">
           {/* The cover's curl again, still and quiet, in the plate's far corner. */}

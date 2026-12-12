@@ -340,9 +340,7 @@ const FROM_FINDINGS: Readonly<Record<string, Build>> = {
       'noindex',
       f,
       message('analyst.do.noindex'),
-      message('analyst.do.noindex.how', {
-        snippet: snippet('<meta name="robots" content="index, follow">'),
-      }),
+      message('analyst.do.noindex.how'),
       'high',
       'low',
     ),

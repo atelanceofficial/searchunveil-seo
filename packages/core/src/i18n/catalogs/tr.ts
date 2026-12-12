@@ -206,7 +206,7 @@ export const tr: CoreCatalog = {
   'page.head.broken':
     '{count, plural, one {# önemli etiket} other {# önemli etiket}} sayfa kodunun yanlış bölümünde',
   'page.head.broken.summary':
-    'Sayfa kodunun başındaki <head> bölümü, arama motorlarına yönelik etiketleri taşır. Görünen sayfaya ait bir şey {count, plural, one {bu etiketten} other {bu etiketlerden}} önce geldiği için tarayıcılar <head> bölümünü erken bitiriyor; arama motorları da {count, plural, one {bu etiketi} other {bu etiketleri}} yok sayıyor.',
+    'Tarayıcı, görünür içerikle karşılaştığı için <head> bölümünü erken kapattı. Arama motorları bundan sonraki bazı etiketleri atlayabilir. Google, <body> içindeki robots etiketlerini de okur.',
   'page.head.noscript':
     '{count, plural, one {# etiket} other {# etiket}} bir noscript bloğu yüzünden yok sayılabilir',
   'page.head.noscript.summary':
@@ -217,18 +217,18 @@ export const tr: CoreCatalog = {
     'noscript bloğunu <head> bölümünün sonuna, önemli etiketlerin ardına taşıyın.',
   'page.robots.noindex': 'Sayfa, arama motorlarından kendisini sonuçlarda göstermemelerini istiyor',
   'page.robots.noindex.summary':
-    'noindex etiketi taşıyan sayfalar arama sonuçlarında hiç görünmez. Bu, özel ya da kopya sayfalar için doğrudur; başka her yerde pahalı bir hatadır.',
+    'Etikette adı geçen tarayıcı, bu kuralı okuduğunda sayfayı sonuçlarından çıkarır. robots adıyla yazılan kural, onu destekleyen tüm tarayıcılar için geçerlidir.',
   'page.check.robots':
-    'Bu sayfa aramada görünmeliyse <head> bölümündeki robots etiketinden noindex’i kaldırın ya da sitenizin ayarlarındaki “arama motorlarından gizle” seçeneğini kapatın.',
+    'Sayfanın aramada görünmesini istiyorsanız burada gösterilen etiketlerde noindex veya none ifadelerini arayın. Hem <head> hem de <body> bölümünü kontrol edin.',
   'page.robots.nofollow': 'Sayfa, arama motorlarından bağlantılarını izlememelerini istiyor',
   'page.robots.nofollow.summary':
     'Arama motorları bu sayfadaki bağlantıları diğer sayfalarınızı bulmak için kullanmaz.',
   'page.robots.limited': 'Sayfa, arama motorlarının kendisini nasıl gösterebileceğini sınırlıyor',
   'page.robots.limited.summary':
     'nosnippet ya da max-snippet gibi kurallar, sayfanın arama sonuçlarında ne kadarının görüneceğini değiştirir.',
-  'page.robots.indexable': 'Sayfa kodundaki hiçbir şey onu aramadan gizlemiyor',
+  'page.robots.indexable': 'HTML’de sayfayı aramadan gizleyen bir robots etiketi bulunamadı',
   'page.robots.indexable.summary':
-    'noindex etiketi bulmadık. Böyle bir talimat sunucunuzun ayarlarından ya da robots.txt dosyanızdan da gelebilir; bunlar sayfa kodunda görünmez.',
+    'Sunucu, X-Robots-Tag başlığında noindex gönderebilir. robots.txt dosyası ise sayfanın taranıp taranamayacağını belirler.',
   'page.title.why':
     'Sayfa başlığı, arama sonuçlarında insanların tıkladığı mavi bağlantı ve tarayıcı sekmesindeki sayfa adıdır.',
   'page.check.title':
@@ -419,11 +419,11 @@ export const tr: CoreCatalog = {
     '1. Menülerinizde, bağlantılarınızda, site haritanızda ve sayfanın asıl adres etiketinde (canonical) son adresi kullanın: {url}\n2. Her eski adres tek adımda, doğrudan oraya gitsin.',
   'analyst.do.noindex': 'Arama motorlarının sayfayı göstermesine izin verin',
   'analyst.do.noindex.how':
-    '1. Sayfa kodunun başındaki `<head>` bölümünde robots etiketini ya da sitenizin ayarlarındaki “arama motorlarından gizle” seçeneğini bulun.\n2. Etiketi {snippet} olarak değiştirin ya da seçeneği kapatın.',
+    '1. Sayfanın arama sonuçlarında görünmesi gerektiğinden emin olun.\n2. İlgili etiketlerden `noindex` ifadesini kaldırın. Etikette `none` yazıyorsa bağlantı kısıtlamasını korumak için yerine `nofollow` yazın. İki kısıtlamayı da kaldırmak için `none` ifadesini silin.',
   'analyst.do.nofollow':
     'Arama motorlarının bu sayfadaki bağlantıları izleyip izlemeyeceğine karar verin',
   'analyst.do.nofollow.how':
-    'Arama motorlarının bu sayfadaki bağlantıları izlemesini istiyorsanız sayfa kodunun başındaki `<head>` bölümündeki robots etiketinden nofollow’u kaldırın.',
+    'Bağlantıların izlenmesine izin vermek için ilgili etiketlerden `nofollow` ifadesini kaldırın. Sayfanın aramada gizli kalması gerekiyorsa `none` yerine `noindex` yazın.',
   'analyst.do.head': 'Önemli etiketleri sayfa kodunun başına geri taşıyın',
   'analyst.do.head.how':
     '1. Aşağıdaki dayanakta adı geçen öğeyi bulun.\n2. Onu `<head>` bölümünden çıkarıp görünen sayfaya (`<body>`), title, meta ve link etiketlerinin altına taşıyın.',

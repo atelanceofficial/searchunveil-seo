@@ -28,7 +28,7 @@ Each finding names its rule, so anyone can trace a statement back to this page.
 | `gsc.change.clicks`, `gsc.change.impressions` | The metric has enough data. States the change and the day-by-day pattern. | Up: looks good. Clicks down: needs attention. Impressions down: worth a look. |
 | `gsc.change.ctr` | Enough clicks and impressions. | Up: looks good. Down: worth a look, with title and snippet checks. |
 | `gsc.change.position` | Enough impressions and a position column. Always notes that the mix of searches moves the average. | Better: looks good. Worse: worth a look. |
-| `gsc.opportunity.low-ctr.query`, `.page` | A row in the top ten has at least 100 impressions and a CTR below 50% of its position group's CTR. Groups are positions 1–3, 4–6 and 7–10, each needing at least 5 rows and 1,000 impressions. The comparison is with the site's own results, never an industry curve. | Worth a look |
+| `gsc.opportunity.low-ctr.query`, `.page` | A row with average position ≤ 10 and at least 100 impressions has less than half the CTR of the site's other results in its position group. Positions are grouped as 1–3, 4–6 and 7–10 after rounding. Each benchmark needs at least 5 other rows with 1,000 impressions in total. It divides their combined clicks by their combined impressions, excluding rows with no impressions or more clicks than impressions. | Worth a look |
 | `gsc.opportunity.near-top.query`, `.page` | Average position above 10 and at most 20, with at least 50 impressions. | Worth a look |
 | `gsc.opportunity.zero-click-pages` | A page has at least 100 impressions and no clicks. | Worth a look |
 | `gsc.movers.gains`, `gsc.movers.losses` | A comparison export: rows whose clicks changed by at least 5, the five largest each way. Period labels are shown exactly as exported. | Gains: looks good. Losses: worth a look. |
@@ -60,7 +60,8 @@ A **site review** applies exactly these rules to every web page in a ZIP of the 
 | Rule | What it checks | Status when it fails |
 | :--- | :--- | :--- |
 | `page.head` | Important tags (title, description, robots, viewport, canonical, hreflang) that the HTML parser moved out of `<head>` because something invalid came first. | Needs attention; worth a look when a `<noscript>` block caused it, because only tools without JavaScript are affected. |
-| `page.robots.noindex` | A `robots`, `googlebot`, `googlebot-news` or `bingbot` meta tag with `noindex` or `none`. | Needs attention |
+| `page.robots.noindex` | A `robots`, `googlebot`, `googlebot-news` or `bingbot` meta tag with `noindex` or `none`. [Google also reads robots tags in the body](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag), so the first three count even when the browser closes the head early. | Needs attention |
+| `page.robots.indexable` | No blocking robots meta tag. For a fetched page, this positive finding also requires a successful server check. The finding describes the HTML only and cannot confirm that a search engine indexed the page. | Looks good |
 | `page.robots.nofollow` | The same tags with `nofollow` or `none`. | Worth a look |
 | `page.robots.limited` | `nosnippet`, `noimageindex`, `notranslate`, `max-snippet:0` or `unavailable_after`. | Good to know |
 | `page.title` | Exactly one non-empty title in `<head>` (SVG titles are ignored). Shorter than 10 or wider than 60 display units is flagged; wide characters such as Chinese count double. | Missing or empty: needs attention. Several, short or long: worth a look. |
@@ -80,7 +81,7 @@ A **site review** applies exactly these rules to every web page in a ZIP of the 
 
 ### Server response
 
-These rules run only when the [optional server](adr/0005-optional-server-for-addresses-and-ai.md) fetched the page by its address. robots.txt is read the way Googlebot reads it ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309)): its own group or the `*` group, the longest matching rule, `Allow` winning a tie, `*` and `$` in paths, and the first 500 KiB.
+These rules run only when the [optional server](adr/0005-optional-server-for-addresses-and-ai.md) fetched the page by its address. The robots.txt check uses the first 500 KiB and combines all [groups for Googlebot](https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt), falling back to `*` when none match. A sitemap or an unsupported field between crawler names leaves them in the same group. The longest matching path wins, with `Allow` winning a tie. Patterns support `*` and a final `$`, and an encoded `%2A` matches a literal asterisk ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309)).
 
 | Rule | What it checks | Status when it fails |
 | :--- | :--- | :--- |

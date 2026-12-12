@@ -44,7 +44,7 @@ type State =
       readonly sample: boolean;
     };
 
-export function SearchConsoleView() {
+export function SearchConsoleView({ sample = false }: { readonly sample?: boolean }) {
   const { t, locale } = useI18n();
   const announce = useAnnounce();
   const [state, setState] = useState<State>({ kind: 'idle' });
@@ -80,6 +80,10 @@ export function SearchConsoleView() {
       announce(t.t('ui.gsc.failed'));
     }
   };
+
+  useEffect(() => {
+    if (sample) void analyze(sampleSearchConsoleFiles(), true);
+  }, [sample]);
 
   // Files are read in parts as the analysis needs them, never loaded whole: any size works.
   const readFiles = async (files: readonly File[]) => {
@@ -179,6 +183,7 @@ export function SearchConsoleView() {
           sample={state.sample}
           headingRef={resultsHeading}
           onReset={() => {
+            if (sample) window.location.hash = href('search-console');
             setState({ kind: 'idle' });
           }}
         />

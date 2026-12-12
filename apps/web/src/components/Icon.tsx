@@ -1,6 +1,13 @@
 /** Decorative line icons, drawn with the current text color. Meaning always comes from text. */
 
 const PATHS = {
+  scan: 'M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M2 12h20',
+  demo: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM10 8.2l5.7 3.8-5.7 3.8Z',
+  shield:
+    'M12 2.4L3.7 6v5c0 4.9 3.8 8.4 8.3 10.5 4.5-2.1 8.3-5.6 8.3-10.5V6ZM8.8 11.5l2.1 2.2 4.6-4.6',
+  system: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Zm0 0v18m3-17v16m3-14v12',
+  sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19m0-14-1.4 1.4M6.4 17.6 5 19M17 12a5 5 0 1 0-10 0 5 5 0 0 0 10 0Z',
+
   attention: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM12 7.5V13M12 16.5v.01',
   review: 'M11 4.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM16 16l4.5 4.5',
   good: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM8 12.5l2.8 2.8L16.5 9',

@@ -139,16 +139,22 @@ export const uiDe: UiCatalog = {
     'Keine Cookies und kein Tracking. Eine Webseite wird nur geladen, wenn Sie sie prüfen lassen, und die Prüfung läuft auf Ihrem Gerät.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.eyebrow': 'SEO & KI-Sichtbarkeit',
+  'ui.home.audit': 'Seite prüfen',
+  'ui.home.demo': 'Beispielbericht ansehen',
+  'ui.home.visibility':
+    'Vergleichen Sie Erwähnungen und Quellen in vier KI-Assistenten. Entdecken Sie die geplanten Abos.',
+  'ui.home.plans': 'Tarife ansehen',
   'ui.home.title': 'Sehen Sie, wie Ihre Website *gefunden* wird',
   'ui.home.lead':
-    'Beginnen Sie mit Ihren Daten aus der Google-Suche, einer Ihrer Seiten oder den KI-Antworten, die Sie erwähnen. Jedes Ergebnis sagt, was es bedeutet und was als Nächstes zu tun ist.',
+    'Veränderungen in der Google-Suche verstehen, Seitenprobleme beheben und Erwähnungen Ihrer Marke in KI-Antworten verfolgen.',
   'ui.home.gsc.title': 'Wie schneidet meine Website in der Google-Suche ab?',
   'ui.home.gsc.text':
     'Öffnen Sie die Datei, die Sie aus der Google Search Console herunterladen, und sehen Sie in klarer Sprache, wie sich Ihre Klicks und Einblendungen bei Google verändert haben.',
   'ui.home.gsc.action': 'Export analysieren',
   'ui.home.page.title': 'Ist meine Seite leicht zu finden?',
   'ui.home.page.text':
-    'Geben Sie eine Adresse ein, um zu sehen, was eine Seite in der Suche schwer auffindbar oder schwer nutzbar macht.',
+    'Prüfen Sie das HTML einer Seite oder Ihre gesamte Website als ZIP-Datei. Sehen Sie die Belege für jede Empfehlung.',
   'ui.home.page.action': 'Seite prüfen',
   'ui.home.mentions.title': 'Wo hat KI meine Website erwähnt?',
   'ui.home.mentions.text':
@@ -199,8 +205,8 @@ export const uiDe: UiCatalog = {
     'Verstehen Sie Ihre Search-Console-Daten in klarer Sprache, prüfen Sie Seiten auf Suche und Barrierefreiheit, und sehen Sie, ob KI Ihre Website nennt.',
   'ui.meta.image-alt':
     'SearchUnveil: Sehen Sie, wie Ihre Website gefunden wird; daneben Bänder aus feinen Goldfäden auf Nachtblau.',
-  'ui.home.motion.pause': 'Bewegung der Fäden anhalten',
-  'ui.home.motion.play': 'Bewegung der Fäden starten',
+  'ui.home.motion.pause': 'Globus anhalten',
+  'ui.home.motion.play': 'Globus starten',
 
   'ui.file.choose-one': 'Datei auswählen',
   'ui.file.drop': 'oder Dateien hierher ziehen',

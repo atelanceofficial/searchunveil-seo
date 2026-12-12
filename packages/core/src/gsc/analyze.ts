@@ -50,7 +50,7 @@ export const SEARCH_CONSOLE_THRESHOLDS = Object.freeze({
     /** Only results in the top ten are compared. */
     maxPosition: 10,
     minImpressions: 100,
-    /** A row is flagged below this share of its position group's click-through rate. */
+    /** A row is flagged below this share of the other rows' CTR in the position group. */
     share: 0.5,
     minGroupRows: 5,
     minGroupImpressions: 1000,
@@ -364,13 +364,22 @@ function lowCtrFindings(table: MetricTable): Finding[] {
   const flagged: { row: MetricRow; typical: number; missed: number }[] = [];
   for (const [low, high] of POSITION_GROUPS) {
     const group = table.rows.filter(
-      (r) => r.primary.position !== null && r.primary.position >= low && r.primary.position < high,
+      ({ primary: { position, impressions, clicks } }) =>
+        position !== null &&
+        position >= low &&
+        position < high &&
+        position <= T.lowCtr.maxPosition &&
+        impressions > 0 &&
+        clicks <= impressions,
     );
+    if (group.length - 1 < T.lowCtr.minGroupRows) continue;
     const impressions = sum(group.map((r) => r.primary.impressions));
-    if (group.length < T.lowCtr.minGroupRows || impressions < T.lowCtr.minGroupImpressions)
-      continue;
-    const typical = sum(group.map((r) => r.primary.clicks)) / impressions;
+    const clicks = sum(group.map((r) => r.primary.clicks));
     for (const row of group) {
+      // A high-volume query can mask its own shortfall if it also sets the benchmark.
+      const otherImpressions = impressions - row.primary.impressions;
+      if (otherImpressions < T.lowCtr.minGroupImpressions) continue;
+      const typical = (clicks - row.primary.clicks) / otherImpressions;
       const ctr = row.primary.ctr ?? 0;
       if (row.primary.impressions >= T.lowCtr.minImpressions && ctr < typical * T.lowCtr.share) {
         flagged.push({
