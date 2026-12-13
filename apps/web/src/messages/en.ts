@@ -142,6 +142,11 @@ const messages = {
     'No cookies and no analytics. A web page is downloaded only when you ask to review it, and the review runs on your device.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.rotate': 'Rotate Earth',
+  'ui.home.drag': 'Drag to rotate',
+  'ui.home.tools': 'Tools',
+  'ui.home.choose': 'What would you like to *explore?*',
+  'ui.home.visibility.title': 'Do AI assistants cite my site?',
   'ui.home.eyebrow': 'SEO & AI visibility',
   'ui.home.audit': 'Audit a page',
   'ui.home.demo': 'View sample report',
@@ -163,7 +168,7 @@ const messages = {
   'ui.home.mentions.text':
     'When an AI assistant names your site or links to it, note it here, and see your notes summed up by assistant and by month.',
   'ui.home.mentions.action': 'Open the log',
-  'ui.home.principles': 'How SearchUnveil works',
+  'ui.home.principles': 'How *SearchUnveil* works',
   'ui.home.principle.local':
     'Every review runs in your browser, and the files you choose are never uploaded.',
   'ui.home.principle.evidence': 'Every finding shows the evidence it is based on.',
@@ -210,6 +215,8 @@ const messages = {
     'SearchUnveil: see how your website gets found, beside ribbons of fine gold threads on night blue.',
   'ui.home.motion.pause': 'Pause globe animation',
   'ui.home.motion.play': 'Play globe animation',
+  'ui.home.galaxy.play': 'Play galaxy animation',
+  'ui.home.galaxy.pause': 'Pause galaxy animation',
   'ui.home.signal.pause': 'Pause ribbon animation',
   'ui.home.signal.play': 'Play ribbon animation',
 

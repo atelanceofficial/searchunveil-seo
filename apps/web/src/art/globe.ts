@@ -1,3 +1,4 @@
+import { links } from './routes.ts';
 import blue from './earth/blue-marble.webp';
 import black from './earth/black-marble.webp';
 import weather from './earth/clouds.webp';
@@ -11,8 +12,10 @@ const W = 2048;
 const H = W / 2;
 const TAU = 2 * Math.PI;
 const DEG = TAU / 360;
-const R = 211;
-const SUN = -2.55;
+const R = 215;
+const pitch = 29 * DEG,
+  roll = -17 * DEG;
+const SUN = -2.58;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 /** Texture sources and credits are in earth/credits.txt. Nothing is loaded from third parties. */
@@ -44,7 +47,7 @@ async function readMaps(): Promise<Maps> {
   for (let i = 0; i < W * H; i++) {
     const p = i * 4;
     // Separate city lights from the much dimmer land and moonlit ice.
-    surface[p + 3] = Math.max(0, (lights[p] ?? 0) - 23) * 1.8;
+    surface[p + 3] = Math.max(0, (lights[p] ?? 0) - 19) * 2.2;
     clouds[i] = cloudMap[p] ?? 0;
   }
   return { surface, clouds };
@@ -71,8 +74,7 @@ function makeSphere(size: number, maps: Maps) {
   const data = frame.data;
   const stride = 8;
   const rays = new Float32Array(size * size * stride);
-  const pitch = 23 * DEG,
-    roll = -12 * DEG;
+
   const cp = Math.cos(pitch),
     sp = Math.sin(pitch),
     cr = Math.cos(roll),
@@ -88,8 +90,8 @@ function makeSphere(size: number, maps: Maps) {
       const v = -x * sr + y * cr;
       const latitude = Math.asin(z * sp - v * cp);
       const longitude = Math.atan2(u, z * cp + v * sp);
-      const mu = x * Math.cos(SUN) + y * Math.sin(SUN) + z * 0.08;
-      const daylight = smooth((mu + 0.2) * 2.1);
+      const mu = x * Math.cos(SUN) + y * Math.sin(SUN) + z * -0.26;
+      const daylight = smooth((mu + 0.26) * 2.25);
       const diffuse = Math.sqrt(Math.max(mu, 0));
       const edge = 1 - z;
       const haze = (0.04 + 0.96 * daylight) * (0.045 + 0.5 * edge ** 2 + 0.8 * edge ** 7);
@@ -98,17 +100,17 @@ function makeSphere(size: number, maps: Maps) {
       const k = p * stride;
       rays[k] = (0.5 + longitude / TAU) * W;
       rays[k + 1] = Math.min(H - 1, Math.max(0, Math.floor((0.5 - latitude / Math.PI) * H))) * W;
-      rays[k + 2] = 0.08 + daylight * (0.32 + 0.74 * diffuse);
-      rays[k + 3] = (1 - smooth((mu + 0.33) * 2.6)) * (1 - 0.65 * edge ** 3);
+      rays[k + 2] = 0.12 + daylight * (0.35 + 0.64 * diffuse);
+      rays[k + 3] = (1 - smooth((mu + 0.23) * 2.6)) * (1 - 0.65 * edge ** 3);
       rays[k + 4] = haze;
-      rays[k + 5] = 0.12 + daylight * (0.34 + 0.67 * diffuse);
+      rays[k + 5] = 0.17 + daylight * (0.4 + 0.64 * diffuse);
       rays[k + 6] = 0.7 * Math.max(0, (mu + z) / 1.52) ** 54;
       rays[k + 7] = Math.exp(-(((mu + 0.02) * 6) ** 2));
     }
   }
   const { surface, clouds } = maps;
-  return (seconds: number) => {
-    const offset = W * ((26 - seconds * 1.15) / 360);
+  return (seconds: number, longitude: number) => {
+    const offset = W * (longitude / 360);
     const drift = offset - W * (0.012 + seconds * 0.00042);
     for (let j = 0; j < size; j++) {
       const y = (2 * j + 1) / size - 1;
@@ -136,18 +138,18 @@ function makeSphere(size: number, maps: Maps) {
         const city =
           ((surface[a + 3] ?? 0) * (1 - f) + (surface[b + 3] ?? 0) * f) *
           (rays[k + 3] ?? 0) *
-          (1 - 0.5 * cloud);
+          (1 - 0.41 * cloud);
         const land = (rays[k + 2] ?? 0) * (1 - 0.85 * cloud);
         const haze = (rays[k + 4] ?? 0) * 255;
         const sky = cloud * (rays[k + 5] ?? 0) * 255;
         const specular = (rays[k + 6] ?? 0) * clamp((blue - r) * 0.04) * (1 - cloud) * 150;
         const dusk = rays[k + 7] ?? 0;
         const out = p * 4;
-        data[out] = 3 + land * r + haze * 0.42 + sky + specular + city * 1.35 + 12 * dusk;
+        data[out] = 3 + land * r + haze * 0.36 + sky + specular + city * 1.46 + 12 * dusk;
         data[out + 1] =
-          7 + land * (g + 5) + haze * 0.77 + sky * 1.02 + specular + city * 0.84 + 5 * dusk;
+          7 + land * (g + 9) + haze * 0.77 + sky * 1.02 + specular + city * 0.8 + 5 * dusk;
         data[out + 2] =
-          16 + land * (blue * 1.09 + 10) + haze * 1.2 + sky * 1.09 + specular + city * 0.37;
+          17 + land * (blue * 1.15 + 12) + haze * 1.2 + sky * 1.09 + specular + city * 0.31;
       }
     }
     context.putImageData(frame, 0, 0);
@@ -169,24 +171,11 @@ function glow(c: Context, x: number, y: number, r: number, colour: string, stren
 }
 
 function space(c: Context) {
-  let seed = 432;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  glow(c, -50, -60, 404, '25,76,152', 0.45);
-  for (let i = 0; i < 1380; i++) {
-    const x = (random() - 0.5) * 920,
-      y = (random() - 0.5) * 500;
-    const r = random() ** 5;
-    if (x * x + y * y < R * R) continue;
-    if (r > 0.89) glow(c, x, y, 4, '178,215,255', 0.22);
-    c.fillStyle = `rgba(214,228,255,${0.23 + r * 0.72})`;
-    c.beginPath();
-    c.arc(x, y, 0.25 + 0.62 * r, 0, TAU);
-    c.fill();
-  }
+  glow(c, -105, -90, 345, '43,101,209', 0.22);
   const air = c.createRadialGradient(0, 0, R - 1, 0, 0, R + 75);
   air.addColorStop(0, '#caeeff');
   air.addColorStop(0.038, '#409dffbb');
-  air.addColorStop(0.16, '#276ed755');
+  air.addColorStop(0.16, '#276ed760');
   air.addColorStop(0.54, '#1151bd12');
   air.addColorStop(1, '#12378200');
   c.save();
@@ -198,8 +187,8 @@ function space(c: Context) {
   const scatter = c.createLinearGradient(-R, -R * 0.5, R, R * 0.5);
   scatter.addColorStop(0, '#fff');
   scatter.addColorStop(0.4, '#fffd');
-  scatter.addColorStop(0.74, '#fff5');
-  scatter.addColorStop(1, '#fff2');
+  scatter.addColorStop(0.74, '#fff6');
+  scatter.addColorStop(1, '#fff3');
   c.save();
   c.globalCompositeOperation = 'destination-in';
   c.fillStyle = scatter;
@@ -213,10 +202,30 @@ function sunrise(c: Context) {
   c.save();
   c.translate(R * Math.cos(SUN), R * Math.sin(SUN));
   c.globalCompositeOperation = 'lighter';
+  // A fan of rays at grazing incidence. The shorter ones turn into a warm halo.
+  for (let i = 0; i < 63; i++) {
+    const a = SUN + (i - 31) * 0.044 + Math.sin(i * 299) * 0.035;
+    c.save();
+    c.rotate(a);
+    const n = (1 + Math.sin(i * 37.9)) * 0.5;
+    const length = 14 + 113 * n * n;
+    const ray = c.createLinearGradient(0, 0, length, 0);
+    ray.addColorStop(0, '#ffce8622');
+    ray.addColorStop(1, '#f2ab6600');
+    c.fillStyle = ray;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(length, 0.2 + n);
+    c.lineTo(length, -n * 1.1);
+    c.fill();
+    c.restore();
+  }
+  glow(c, 0, 0, 142, '255,161,58', 0.33);
   glow(c, 0, 0, 90, '241,142,53', 0.35);
   glow(c, 0, 0, 38, '255,191,95', 0.94);
   glow(c, 0, 0, 13, '255,240,193', 0.94);
-  c.scale(1, 0.038);
+  c.rotate(-0.03);
+  c.scale(1.63, 0.032);
   glow(c, 0, 0, 109, '255,205,140', 0.58);
   c.restore();
 }
@@ -226,7 +235,8 @@ export async function globeRenderer(ctx: Context) {
   const sky = document.createElement('canvas');
   const bg = sky.getContext('2d');
   let sphere: ReturnType<typeof makeSphere> = null;
-  return (time: number) => {
+  return (time: number, rotation = 0) => {
+    const longitude = 18 - time * 1.35 - rotation;
     const { width, height } = ctx.canvas;
     if (!bg || !width || !height) return;
     const scale = Math.min(width / 550, height / 500);
@@ -241,8 +251,9 @@ export async function globeRenderer(ctx: Context) {
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(sky, 0, 0);
     ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2);
-    const body = sphere?.(time);
+    const body = sphere?.(time, longitude);
     if (body) ctx.drawImage(body, -R, -R, 2 * R, 2 * R);
+    links(ctx, time, longitude, R, pitch, roll);
     sunrise(ctx);
   };
 }

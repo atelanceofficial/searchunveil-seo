@@ -32,7 +32,9 @@ const THEME_LABELS: Readonly<Record<ThemePreference, MessageKey>> = {
 function View(props: { readonly route: Route }) {
   switch (props.route) {
     case 'home':
-      return <Home />;
+    case 'tools':
+    case 'galaxy':
+      return <Home section={props.route} />;
     case 'sample':
     case 'search-console':
       return <SearchConsoleView key={props.route} sample={props.route === 'sample'} />;
@@ -51,7 +53,8 @@ function View(props: { readonly route: Route }) {
 
 export function App() {
   const { t, locale, setLocale } = useI18n();
-  const route = useRoute();
+  const destination = useRoute();
+  const route = destination === 'galaxy' || destination === 'tools' ? 'home' : destination;
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [menuOpen, setMenuOpen] = useState(false);
   const firstRender = useRef(true);
@@ -103,9 +106,10 @@ export function App() {
       firstRender.current = false;
       return;
     }
+    if (destination === 'galaxy' || destination === 'tools') return;
     document.querySelector<HTMLElement>('[data-page-heading]')?.focus();
     window.scrollTo({ top: 0 });
-  }, [route]);
+  }, [destination]);
 
   return (
     <>
@@ -238,7 +242,7 @@ export function App() {
         </div>
       </header>
       <main id="main" class="site-main" tabIndex={-1}>
-        <View route={route} />
+        <View route={destination} />
       </main>
       <footer class="site-footer tone-dark">
         <div class="site-footer__inner">

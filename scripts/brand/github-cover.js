@@ -20,7 +20,7 @@ try {
   await page.evaluate(async () => {
     const style = new CSSStyleSheet();
     style.replaceSync(`
-      header.site-header, .hero__copy, .hero ~ *, .site-footer {display:none}
+      header.site-header, .hero__copy, .hero ~ *, .site-footer, .globe-help, .globe-turn, .globe-drag {display:none}
       .hero__inner {display:block;height:394px}
       .hero__art {position:absolute;left:746px;top:0;width:430px;height:394px;margin:0}
       .hero__globe {inset:-3% -32%}

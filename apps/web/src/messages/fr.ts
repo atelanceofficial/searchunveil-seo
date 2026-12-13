@@ -142,6 +142,11 @@ export const uiFr: UiCatalog = {
     'Aucun cookie, aucune mesure d’audience. Une page web n’est téléchargée que lorsque vous demandez à l’examiner, et l’examen se fait sur votre appareil.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.rotate': 'Faire tourner la Terre',
+  'ui.home.drag': 'Glissez pour faire tourner',
+  'ui.home.tools': 'Outils',
+  'ui.home.choose': 'Que souhaitez-vous *explorer* ?',
+  'ui.home.visibility.title': 'Les IA citent-elles mon site ?',
   'ui.home.eyebrow': 'SEO et visibilité dans l’IA',
   'ui.home.audit': 'Analyser une page',
   'ui.home.demo': 'Voir un exemple',
@@ -163,7 +168,7 @@ export const uiFr: UiCatalog = {
   'ui.home.mentions.text':
     'Quand un assistant d’IA nomme votre site ou renvoie vers lui, notez-le ici et retrouvez vos notes résumées par assistant et par mois.',
   'ui.home.mentions.action': 'Ouvrir le journal',
-  'ui.home.principles': 'Comment fonctionne SearchUnveil',
+  'ui.home.principles': 'Comment fonctionne *SearchUnveil*',
   'ui.home.principle.local':
     'Chaque examen se fait dans votre navigateur, et les fichiers que vous choisissez ne sont jamais envoyés.',
   'ui.home.principle.evidence': 'Chaque constat montre les éléments sur lesquels il repose.',
@@ -211,6 +216,8 @@ export const uiFr: UiCatalog = {
     'SearchUnveil\u00A0: voyez comment votre site est trouvé\u202F; à côté, des rubans de fins fils d’or sur bleu nuit.',
   'ui.home.motion.pause': 'Suspendre le globe',
   'ui.home.motion.play': 'Animer le globe',
+  'ui.home.galaxy.play': 'Lire l’animation de la galaxie',
+  'ui.home.galaxy.pause': 'Mettre en pause l’animation de la galaxie',
   'ui.home.signal.pause': 'Mettre l’animation des rubans en pause',
   'ui.home.signal.play': 'Relancer l’animation des rubans',
 

@@ -1,33 +1,23 @@
 import {
   analyzeSearchConsole,
   importSearchConsole,
-  MENTION_CERTAINTY,
-  MENTION_KINDS,
-  percent,
-  reviewHtml,
-  STATUS_ORDER,
-  type FindingStatus,
   type SearchConsoleReport,
 } from '@searchunveil/core';
-import type { ComponentChildren } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
-import { seriesFor } from '../components/chart-math.ts';
+import { useEffect, useState } from 'preact/hooks';
 import { FindingCard } from '../components/FindingCard.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
-import { Sparkline } from '../components/Sparkline.tsx';
-import { StatusBadge } from '../components/StatusBadge.tsx';
 import { AgentSetup } from '../components/AgentSetup.tsx';
-import { Globe } from '../components/Globe.tsx';
+import { Galaxy } from '../components/Galaxy.tsx';
+import { Globe, Sky } from '../components/Globe.tsx';
 import { Signal } from '../components/Signal.tsx';
 import { TrendChart } from '../components/TrendChart.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
-import { parseInertHtml } from '../lib/inert-html.ts';
 import { useReducedMotion, useArtPaused } from '../lib/motion.ts';
-import { href, type ROUTES } from '../lib/router.ts';
+import { ToolLibrary } from '../components/ToolLibrary.tsx';
+import { href, type HomeSection } from '../lib/router.ts';
 import { useLocalToday } from '../lib/today.ts';
 import { FAQ } from '../seo/faq.ts';
-import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from '../samples/page.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
 
 const PRINCIPLES: readonly { readonly icon: IconName; readonly text: MessageKey }[] = [
@@ -56,48 +46,6 @@ function useSampleReport(today: string): SearchConsoleReport | null {
   return report;
 }
 
-/** How the sample page's findings divide between the four statuses. */
-function useSampleCounts(): Readonly<Record<FindingStatus, number>> | null {
-  return useMemo(() => {
-    const result = reviewHtml(SAMPLE_PAGE_HTML, parseInertHtml, { url: SAMPLE_PAGE_URL });
-    return result.ok ? result.value.counts : null;
-  }, []);
-}
-
-function ToolCard(props: {
-  readonly route: (typeof ROUTES)[number];
-  readonly icon: IconName;
-  readonly name: MessageKey;
-  readonly title: MessageKey;
-  readonly text: MessageKey;
-  readonly action: MessageKey;
-  readonly children: ComponentChildren;
-}) {
-  const { t } = useI18n();
-  return (
-    <li class="tool" data-tool={props.route}>
-      <p class="tool__name">
-        <span class="tool__icon">
-          <Icon name={props.icon} />
-        </span>
-        {t.t(props.name)}
-      </p>
-      {/* A glimpse of the tool's real output on sample data; the words beside it explain it. */}
-      <div class="tool__preview" aria-hidden="true">
-        {props.route === 'mentions' ? null : (
-          <span class="tool__sample">{t.t('ui.gsc.sample.badge')}</span>
-        )}
-        {props.children}
-      </div>
-      <h2 class="tool__title">{t.t(props.title)}</h2>
-      <p class="tool__text">{t.t(props.text)}</p>
-      <a class="tool__action" href={href(props.route)}>
-        {t.t(props.action)}
-      </a>
-    </li>
-  );
-}
-
 /**
  * A title with the word it turns on marked between asterisks, as each language's message marks it:
  * that word is set apart, in brass italics where the script has them.
@@ -108,25 +56,35 @@ function emphasized(text: string) {
     .map((part, index) => (index % 2 === 1 ? <em key={index}>{part}</em> : part));
 }
 
-export function Home() {
+export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   const { t } = useI18n();
   const report = useSampleReport(useLocalToday());
-  const counts = useSampleCounts();
+  // Wait for the sample above the target to settle before following a section link.
+  const ready = report !== null;
+  useEffect(() => {
+    if (section === 'home' || !ready) return;
+    let active = true;
+    void document.fonts.ready.then(() => {
+      if (!active) return;
+      const heading = document.getElementById(
+        section === 'galaxy' ? 'principles-title' : 'library-heading',
+      );
+      heading?.focus({ preventScroll: true });
+      heading?.closest('section')?.scrollIntoView({ block: 'start' });
+    });
+    return () => {
+      active = false;
+    };
+  }, [section, ready]);
+
   const reducedMotion = useReducedMotion();
   const [paused, setPaused] = useArtPaused('globe');
   const [signalPaused, setSignalPaused] = useArtPaused('signal');
   const signalLabel = t.t(signalPaused ? 'ui.home.signal.play' : 'ui.home.signal.pause');
-  const impressions = report?.comparison?.impressions ?? null;
-  const recentStart =
-    report?.comparison === null || report?.comparison === undefined
-      ? -1
-      : report.series.findIndex((p) => p.date === report.comparison?.current.start);
-  const totalFindings =
-    counts === null ? 0 : STATUS_ORDER.reduce((sum, status) => sum + counts[status], 0);
-
   return (
     <>
       <section class="hero tone-dark" aria-labelledby="home-title">
+        <Sky />
         <div class="hero__inner">
           <div class="hero__copy">
             <p class="hero__label">
@@ -153,7 +111,7 @@ export function Home() {
             </a>
           </div>
           <div class="hero__art">
-            <div class="hero__globe" aria-hidden="true">
+            <div class="hero__globe">
               <Globe mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'} />
             </div>
             {reducedMotion ? null : (
@@ -174,101 +132,7 @@ export function Home() {
         </div>
       </section>
 
-      <div class="tool-shelf tone-dark">
-        <ul class="tools" role="list">
-          <ToolCard
-            route="search-console"
-            icon="chart"
-            name="ui.nav.search-console"
-            title="ui.home.gsc.title"
-            text="ui.home.gsc.text"
-            action="ui.home.gsc.action"
-          >
-            {report === null ? null : (
-              <div class="preview-trend">
-                <Sparkline
-                  values={seriesFor(report.series, 'impressions').average}
-                  highlightFrom={recentStart > 0 ? recentStart : undefined}
-                />
-                {impressions?.relativeChange === null || impressions === null ? null : (
-                  <p class="preview-trend__readout">
-                    <span class="preview-trend__value">
-                      {t.value(percent(impressions.relativeChange, true))}
-                    </span>
-                    <span class="readout">{t.t('metric.impressions')}</span>
-                  </p>
-                )}
-              </div>
-            )}
-          </ToolCard>
-          <ToolCard
-            route="page-review"
-            icon="page"
-            name="ui.nav.page-review"
-            title="ui.home.page.title"
-            text="ui.home.page.text"
-            action="ui.home.page.action"
-          >
-            {counts === null || totalFindings === 0 ? null : (
-              <div class="preview-findings">
-                <div class="preview-findings__bar">
-                  {STATUS_ORDER.map((status) =>
-                    counts[status] === 0 ? null : (
-                      <span
-                        key={status}
-                        class={`preview-findings__part preview-findings__part--${status}`}
-                        style={{ flexGrow: counts[status] }}
-                      />
-                    ),
-                  )}
-                </div>
-                <ul class="preview-findings__legend" role="list">
-                  {STATUS_ORDER.map((status) => (
-                    <li key={status}>
-                      <StatusBadge status={status} />
-                      <strong>{t.value(counts[status])}</strong>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </ToolCard>
-          <ToolCard
-            route="mentions"
-            icon="quote"
-            name="ui.nav.mentions"
-            title="ui.home.mentions.title"
-            text="ui.home.mentions.text"
-            action="ui.home.mentions.action"
-          >
-            <div class="preview-log">
-              {MENTION_KINDS.map((kind) => (
-                <span key={kind} class="tag">
-                  {t.t(`mentions.kind.${kind}`)}
-                </span>
-              ))}
-              {MENTION_CERTAINTY.map((certainty) => (
-                <span
-                  key={certainty}
-                  class={certainty === 'uncertain' ? 'tag tag--uncertain' : 'tag'}
-                >
-                  {t.t(`mentions.certainty.${certainty}`)}
-                </span>
-              ))}
-            </div>
-          </ToolCard>
-        </ul>
-        <section class="ai-check" aria-labelledby="ai-check-title">
-          <Icon name="spark" />
-          <div>
-            <h2 id="ai-check-title">{t.t('ui.nav.visibility')}</h2>
-            <p>{t.t('ui.home.visibility')}</p>
-          </div>
-          <a href={href('visibility')} class="button">
-            {t.t('ui.home.plans')}
-          </a>
-        </section>
-      </div>
+      <ToolLibrary heading={emphasized(t.t('ui.home.choose'))} report={report} />
       {report?.headline === null || report?.headline === undefined ? null : (
         <section class="showcase tone-dark" aria-labelledby="showcase-title">
           <div class="showcase__inner">
@@ -311,18 +175,25 @@ export function Home() {
         </section>
       )}
 
-      <section class="principles" aria-labelledby="principles-title">
-        <h2 id="principles-title">{t.t('ui.home.principles')}</h2>
-        <ul class="principles__list" role="list">
-          {PRINCIPLES.map((principle) => (
-            <li key={principle.text}>
-              <span class="principles__icon">
-                <Icon name={principle.icon} />
-              </span>
-              <span>{t.t(principle.text)}</span>
-            </li>
-          ))}
-        </ul>
+      <section class="principles tone-dark" aria-labelledby="principles-title">
+        <div class="principles__inner">
+          <div class="principles__copy">
+            <h2 id="principles-title" tabIndex={-1}>
+              {emphasized(t.t('ui.home.principles'))}
+            </h2>
+            <ul class="principles__list" role="list">
+              {PRINCIPLES.map((principle) => (
+                <li key={principle.text}>
+                  <span class="principles__icon">
+                    <Icon name={principle.icon} />
+                  </span>
+                  <span>{t.t(principle.text)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Galaxy reduced={reducedMotion} />
+        </div>
       </section>
 
       {/* Plain answers to what people ask about SearchUnveil, the same words as the page's

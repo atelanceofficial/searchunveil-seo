@@ -91,6 +91,42 @@ test.describe('overview', () => {
     ).toBeFocused();
     await expect(page).toHaveTitle('Search Console · SearchUnveil');
   });
+
+  test('opens the galaxy and tools directly and can return to the cover', async ({ page }) => {
+    await page.goto('/#galaxy');
+    await expect(page.locator('#principles-title')).toBeFocused();
+    await expect(page.locator('.galaxy img')).toBeInViewport();
+    await page.goto('/#tools');
+    await expect(page.locator('#library-heading')).toBeFocused();
+    await expect(page.locator('.tool-option').first()).toBeInViewport();
+    await page.locator('header a.brand').click();
+    await expect(page.locator('#home-title')).toBeInViewport();
+  });
+
+  test('switches the preview and action together when choosing a tool', async ({ page }) => {
+    await page.goto('/');
+    const shelf = page.locator('.tool-shelf');
+    const search = shelf.getByRole('button', { name: 'Search Console', exact: true });
+    const review = shelf.getByRole('button', { name: 'Page review', exact: true });
+    const analyze = shelf.locator('a[href="#search-console"]');
+    const audit = shelf.locator('a[href="#page-review"]');
+
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
+    await expect(analyze).toBeVisible();
+    await expect(audit).toBeHidden();
+    await review.click();
+    await expect(review).toHaveAttribute('aria-expanded', 'true');
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+    await expect(audit).toBeVisible();
+    await expect(analyze).toBeHidden();
+    await expectAccessible(page);
+
+    await search.press('Enter');
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
+    await expect(review).toHaveAttribute('aria-expanded', 'false');
+    await expect(analyze).toBeVisible();
+    await expect(audit).toBeHidden();
+  });
 });
 
 test.describe('sample export on the overview', () => {
@@ -121,7 +157,7 @@ test.describe('sample export on the overview', () => {
 test.describe('the cover’s globe', () => {
   /** How much of the cover's canvas is lit, and a fingerprint of what it shows. */
   const picture = (page: Page) =>
-    page.locator('.hero canvas').evaluate((canvas: HTMLCanvasElement) => {
+    page.locator('.hero canvas.globe').evaluate((canvas: HTMLCanvasElement) => {
       const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
       let lit = 0;
       let print = 0;
@@ -136,7 +172,7 @@ test.describe('the cover’s globe', () => {
   test('appears, moves slowly and stops at a press', async ({ page }) => {
     await page.clock.install();
     await page.goto('/');
-    await expect(page.locator('.hero canvas')).toBeVisible();
+    await expect(page.locator('.hero canvas.globe')).toBeVisible();
     await page.clock.runFor(4000);
     await expect.poll(async () => (await picture(page)).lit).toBeGreaterThan(10_000);
     const drawn = await picture(page);
@@ -164,12 +200,55 @@ test.describe('the cover’s globe', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install();
     await page.goto('/');
-    await expect(page.locator('.hero canvas')).toBeVisible();
+    await expect(page.locator('.hero canvas.globe')).toBeVisible();
     await expect.poll(async () => (await picture(page)).lit).toBeGreaterThan(10_000);
     const still = await picture(page);
     await page.clock.runFor(3000);
     expect((await picture(page)).print).toBe(still.print);
     await expect(page.getByRole('button', { name: /globe animation/ })).toHaveCount(0);
+  });
+
+  test('turns the globe and updates its slider on horizontal drag', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('.globe[data-ready=true]')).toBeVisible();
+    const surface = page.locator('.globe-drag');
+    await surface.scrollIntoViewIfNeeded();
+    const bounds = await surface.boundingBox();
+    if (!bounds) throw new Error('Missing globe drag surface');
+    const slider = page.locator('.globe-turn');
+    await expect(slider).toHaveValue('0');
+    const start = await picture(page);
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + bounds.width / 4, y, { steps: 6 });
+    await page.mouse.up();
+    expect(Number(await slider.inputValue())).toBeGreaterThan(0);
+    await expect.poll(async () => (await picture(page)).print).not.toBe(start.print);
+  });
+
+  test('turns by keyboard without starting motion when less motion is requested', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install();
+    await page.goto('/');
+    await expect(page.locator('.hero canvas.globe')).toHaveAttribute('data-ready', 'true');
+    const turn = page.getByRole('slider', { name: 'Rotate Earth', exact: true });
+    await expect(turn).toHaveValue('0');
+    const start = await picture(page);
+    await turn.press('ArrowRight');
+    await expect(turn).not.toHaveValue('0');
+    await expect.poll(async () => (await picture(page)).print).not.toBe(start.print);
+    const turned = await picture(page);
+    await page.clock.runFor(1000);
+    expect(await picture(page)).toEqual(turned);
+
+    await turn.press('ArrowLeft');
+    await expect(turn).toHaveValue('0');
+    await expect.poll(() => picture(page)).toEqual(start);
   });
 });
 
@@ -232,6 +311,38 @@ test.describe('the sample report’s ribbons', () => {
     const still = await fingerprint(page);
     await page.clock.runFor(500);
     expect(await fingerprint(page)).toBe(still);
+  });
+});
+
+test.describe('the galaxy background', () => {
+  async function viewGalaxy(page: Page) {
+    await page.goto('/');
+    await expect(page.locator('.showcase')).toBeVisible();
+    const image = page.locator('.galaxy img');
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toBeInViewport();
+    await expect
+      .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(100);
+  }
+
+  test('loads the telescope image and responds to pause and play', async ({ page }) => {
+    await viewGalaxy(page);
+    const scene = page.locator('.galaxy__scene');
+    await expect(scene).not.toHaveCSS('animation-name', 'none');
+    await expect(scene).toHaveCSS('animation-play-state', 'running');
+    await page.getByRole('button', { name: 'Pause galaxy animation' }).click();
+    await expect(scene).toHaveCSS('animation-play-state', 'paused');
+    await page.getByRole('button', { name: 'Play galaxy animation' }).click();
+    await expect(scene).toHaveCSS('animation-play-state', 'running');
+  });
+
+  test('keeps the photograph without motion controls when less motion is requested', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await viewGalaxy(page);
+    await expect(page.getByRole('button', { name: /galaxy animation/ })).toHaveCount(0);
   });
 });
 
@@ -454,7 +565,7 @@ test.describe('server version', () => {
     await page.goto('/#/page-review');
     await page.getByLabel('Website address').fill('example.com');
     await page.getByRole('button', { name: 'Review page' }).click();
-    await expect(page.getByText('The website didn’t answer.')).toBeVisible();
+    await expect(page.getByRole('main').getByText('The website didn’t answer.')).toBeVisible();
   });
 
   test('connects only to its own server', async ({ page }) => {
@@ -1218,13 +1329,13 @@ test.describe('inside a host page', () => {
     );
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await expect(page.locator('.tool__title').first()).toBeVisible();
+    await expect(page.locator('.tool-option, .tool-detail h3').first()).toBeVisible();
 
     const black = 'rgb(0, 0, 0)';
     await expect(page.locator('body')).not.toHaveCSS('color', black);
     await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
-    for (const title of await page.locator('.tool__title').all()) {
+    for (const title of await page.locator('.tool-option, .tool-detail h3').all()) {
       await expect(title).not.toHaveCSS('color', black);
     }
     await expectAccessible(page);

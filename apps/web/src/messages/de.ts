@@ -139,6 +139,11 @@ export const uiDe: UiCatalog = {
     'Keine Cookies und kein Tracking. Eine Webseite wird nur geladen, wenn Sie sie prüfen lassen, und die Prüfung läuft auf Ihrem Gerät.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.rotate': 'Erde drehen',
+  'ui.home.drag': 'Zum Drehen ziehen',
+  'ui.home.tools': 'Werkzeuge',
+  'ui.home.choose': 'Was möchten Sie *untersuchen?*',
+  'ui.home.visibility.title': 'Zitieren KI-Assistenten meine Website?',
   'ui.home.eyebrow': 'SEO & KI-Sichtbarkeit',
   'ui.home.audit': 'Seite prüfen',
   'ui.home.demo': 'Beispielbericht ansehen',
@@ -160,7 +165,7 @@ export const uiDe: UiCatalog = {
   'ui.home.mentions.text':
     'Wenn ein KI-Assistent Ihre Website nennt oder auf sie verlinkt, notieren Sie es hier und sehen Sie Ihre Notizen nach Assistent und Monat zusammengefasst.',
   'ui.home.mentions.action': 'Protokoll öffnen',
-  'ui.home.principles': 'So funktioniert SearchUnveil',
+  'ui.home.principles': 'So funktioniert *SearchUnveil*',
   'ui.home.principle.local':
     'Jede Prüfung läuft in Ihrem Browser, und die Dateien, die Sie auswählen, werden nie hochgeladen.',
   'ui.home.principle.evidence': 'Jedes Ergebnis zeigt die Belege, auf denen es beruht.',
@@ -207,6 +212,8 @@ export const uiDe: UiCatalog = {
     'SearchUnveil: Sehen Sie, wie Ihre Website gefunden wird; daneben Bänder aus feinen Goldfäden auf Nachtblau.',
   'ui.home.motion.pause': 'Globus anhalten',
   'ui.home.motion.play': 'Globus starten',
+  'ui.home.galaxy.play': 'Galaxieanimation abspielen',
+  'ui.home.galaxy.pause': 'Galaxieanimation pausieren',
   'ui.home.signal.pause': 'Animation der Bänder anhalten',
   'ui.home.signal.play': 'Animation der Bänder starten',
 

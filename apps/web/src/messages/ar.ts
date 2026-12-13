@@ -139,6 +139,11 @@ export const uiAr: UiCatalog = {
     'لا ملفات تعريف ارتباط ولا تتبّع للزوار. لا تُنزَّل صفحة الويب إلا عندما تطلب مراجعتها، وتجري المراجعة على جهازك.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.rotate': 'تدوير الأرض',
+  'ui.home.drag': 'اسحب للتدوير',
+  'ui.home.tools': 'الأدوات',
+  'ui.home.choose': 'ماذا تريد أن *تحلّل؟*',
+  'ui.home.visibility.title': 'هل تستشهد أدوات الذكاء الاصطناعي بموقعي؟',
   'ui.home.eyebrow': 'الظهور في البحث والذكاء الاصطناعي',
   'ui.home.audit': 'مراجعة صفحة',
   'ui.home.demo': 'عرض تقرير نموذجي',
@@ -160,7 +165,7 @@ export const uiAr: UiCatalog = {
   'ui.home.mentions.text':
     'عندما يذكر مساعد ذكاء اصطناعي موقعك أو يضع رابطًا إليه، دوِّن ذلك هنا وشاهد ملاحظاتك ملخّصة حسب المساعد وحسب الشهر.',
   'ui.home.mentions.action': 'فتح السجل',
-  'ui.home.principles': 'كيف يعمل SearchUnveil',
+  'ui.home.principles': 'كيف يعمل *SearchUnveil*',
   'ui.home.principle.local': 'تجري كل مراجعة داخل متصفحك، ولا تُحمَّل الملفات التي تختارها أبدًا.',
   'ui.home.principle.evidence': 'تعرض كل نتيجة الأدلة التي تستند إليها.',
   'ui.home.principle.limits': 'توضّح كل نتيجة ما لا تستطيع البيانات إخبارك به.',
@@ -206,6 +211,8 @@ export const uiAr: UiCatalog = {
     'SearchUnveil: اكتشف كيف يُعثر على موقعك؛ وبجانبه أشرطة من خيوط ذهبية رفيعة على أزرق ليلي.',
   'ui.home.motion.pause': 'إيقاف حركة الكرة الأرضية',
   'ui.home.motion.play': 'تشغيل حركة الكرة الأرضية',
+  'ui.home.galaxy.play': 'تشغيل حركة المجرة',
+  'ui.home.galaxy.pause': 'إيقاف حركة المجرة مؤقتًا',
   'ui.home.signal.pause': 'إيقاف حركة الأشرطة مؤقتًا',
   'ui.home.signal.play': 'تشغيل حركة الأشرطة',
 

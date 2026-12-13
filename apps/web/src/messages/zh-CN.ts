@@ -130,6 +130,11 @@ export const uiZhCN: UiCatalog = {
     '没有 Cookie，也没有访问统计。只有在您要求检查某个网页时才会下载它，检查在您的设备上进行。',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.rotate': '旋转地球',
+  'ui.home.drag': '拖动以旋转',
+  'ui.home.tools': '工具',
+  'ui.home.choose': '想*分析*什么？',
+  'ui.home.visibility.title': 'AI 助手会引用我的网站吗？',
   'ui.home.eyebrow': 'SEO 与 AI 可见度',
   'ui.home.audit': '检查网页',
   'ui.home.demo': '查看示例报告',
@@ -148,7 +153,7 @@ export const uiZhCN: UiCatalog = {
   'ui.home.mentions.text':
     '当 AI 助手提到您的网站或附上指向它的链接时，在这里记下来，并按助手和月份查看汇总。',
   'ui.home.mentions.action': '打开记录',
-  'ui.home.principles': 'SearchUnveil 的工作方式',
+  'ui.home.principles': '*SearchUnveil* 的工作方式',
   'ui.home.principle.local': '每次检查都在您的浏览器中运行，您选择的文件绝不会被上传。',
   'ui.home.principle.evidence': '每项发现都会展示其依据。',
   'ui.home.principle.limits': '每个结果都会说明数据无法告诉您的内容。',
@@ -192,6 +197,8 @@ export const uiZhCN: UiCatalog = {
   'ui.meta.image-alt': 'SearchUnveil：看看您的网站如何被找到；旁边是夜蓝底色上的细金色丝带。',
   'ui.home.motion.pause': '暂停地球动画',
   'ui.home.motion.play': '播放地球动画',
+  'ui.home.galaxy.play': '播放星系动画',
+  'ui.home.galaxy.pause': '暂停星系动画',
   'ui.home.signal.pause': '暂停光带动画',
   'ui.home.signal.play': '播放光带动画',
 

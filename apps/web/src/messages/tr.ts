@@ -138,18 +138,23 @@ export const uiTr: UiCatalog = {
     'Çerez yok, ziyaretçi takibi yok. Bir web sayfası yalnızca siz incelenmesini istediğinizde indirilir; inceleme cihazınızda yapılır.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.rotate': 'Dünya’yı döndür',
+  'ui.home.drag': 'Döndürmek için sürükle',
+  'ui.home.tools': 'Araçlar',
+  'ui.home.choose': 'Neyi *incelemek* istersiniz?',
+  'ui.home.visibility.title': 'Yapay zekâ sitemi kaynak gösteriyor mu?',
   'ui.home.eyebrow': 'SEO ve yapay zekâ görünürlüğü',
   'ui.home.audit': 'Sayfa incele',
   'ui.home.demo': 'Örnek raporu gör',
   'ui.home.visibility':
-    'Dört yapay zekâ asistanının markanızdan ne sıklıkla bahsettiğini ve sitenize verdiği bağlantıları karşılaştırın. Planlanan abonelikleri inceleyin.',
+    'Dört yapay zekâ asistanının yanıtlarında markanızın ne sıklıkla geçtiğini ve hangi sayfalara bağlantı verildiğini karşılaştırın.',
   'ui.home.plans': 'Planları incele',
   'ui.home.title': 'Web sitenizin nasıl *bulunduğunu* görün',
   'ui.home.lead':
     'Google’da nelerin değiştiğini görün, sayfa sorunlarını giderin ve yapay zekâ yanıtlarında markanızın nerede geçtiğini takip edin.',
-  'ui.home.gsc.title': 'Google’da kaç tıklama aldım?',
+  'ui.home.gsc.title': 'Google’da görünürlüğüm nasıl değişti?',
   'ui.home.gsc.text':
-    'Google Search Console’dan indirdiğiniz dosyayı açın; Google’daki tıklamalarınızın ve görünümlerinizin nasıl değiştiğini sade bir dille görün.',
+    'Search Console dosyanızı açın. Gösterim ve tıklamaları karşılaştırın, hangi sayfadan başlamanız gerektiğini görün.',
   'ui.home.gsc.action': 'Dışa aktarımı analiz et',
   'ui.home.page.title': 'Sayfam kolayca bulunabiliyor mu?',
   'ui.home.page.text':
@@ -157,13 +162,13 @@ export const uiTr: UiCatalog = {
   'ui.home.page.action': 'Sayfa incele',
   'ui.home.mentions.title': 'Yapay zekâ sitemden nerede bahsetti?',
   'ui.home.mentions.text':
-    'Bir yapay zekâ asistanı sitenizin adını andığında ya da sitenize bağlantı verdiğinde bunu buraya not edin; notlarınız asistana ve aya göre özetlenir.',
+    'Markanızdan bahseden yanıtları ve kaynak bağlantılarını kaydedin. Kayıtları asistana ve aya göre karşılaştırın.',
   'ui.home.mentions.action': 'Günlüğü aç',
-  'ui.home.principles': 'SearchUnveil nasıl çalışır?',
-  'ui.home.principle.local':
-    'Her inceleme tarayıcınızda çalışır; seçtiğiniz dosyalar asla yüklenmez.',
+  'ui.home.principles': '*SearchUnveil* nasıl çalışır?',
+  'ui.home.principle.local': 'İnceleme tarayıcınızda yapılır. Dosyalarınız cihazınızda kalır.',
   'ui.home.principle.evidence': 'Her bulgu, dayandığı kanıtı gösterir.',
-  'ui.home.principle.limits': 'Her sonuç, verinin size neyi söyleyemeyeceğini de belirtir.',
+  'ui.home.principle.limits':
+    'Sonuçlarda verilerin hangi soruları yanıtlayamadığını da görürsünüz.',
   'ui.faq.title': 'Sık sorulan sorular',
   'ui.faq.q1': 'SearchUnveil nedir?',
   'ui.faq.a1':
@@ -206,6 +211,8 @@ export const uiTr: UiCatalog = {
     'SearchUnveil: Web sitenizin nasıl bulunduğunu görün; gece mavisi üzerinde ince altın iplik şeritleri.',
   'ui.home.motion.pause': 'Dünya animasyonunu durdur',
   'ui.home.motion.play': 'Dünya animasyonunu oynat',
+  'ui.home.galaxy.play': 'Galaksi animasyonunu oynat',
+  'ui.home.galaxy.pause': 'Galaksi animasyonunu durdur',
   'ui.home.signal.pause': 'Şerit animasyonunu durdur',
   'ui.home.signal.play': 'Şerit animasyonunu oynat',
 

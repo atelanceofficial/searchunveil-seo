@@ -34,3 +34,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+SearchUnveil galaxy background
+Barred spiral galaxy NGC 1300, imaged with the Hubble Space Telescope.
+NASA, ESA, and The Hubble Heritage Team (STScI/AURA)
+https://esahubble.org/images/opo0501a/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+The image was resized and compressed for local use. SearchUnveil adds a moving crop,
+light effects and a simulated foreground star field. The motion is illustrative.
