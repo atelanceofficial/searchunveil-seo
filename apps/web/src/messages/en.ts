@@ -200,7 +200,7 @@ const messages = {
   'ui.home.fact.uploads': 'files uploaded',
   'ui.home.fact.trackers': 'cookies or trackers',
   'ui.home.fact.device': 'of file and page reviews run on your device',
-  'ui.home.showcase.title': 'What the sample export shows',
+  'ui.home.showcase.title': 'What the sample export *shows*',
   'ui.home.showcase.text':
     'A fictional site, example.com, analyzed in your browser. Its dates move with the calendar: as in a real export, the latest period ends a few days before today.',
   'ui.meta.title': 'SearchUnveil: see how your site is found in search and AI',
@@ -210,6 +210,8 @@ const messages = {
     'SearchUnveil: see how your website gets found, beside ribbons of fine gold threads on night blue.',
   'ui.home.motion.pause': 'Pause globe animation',
   'ui.home.motion.play': 'Play globe animation',
+  'ui.home.signal.pause': 'Pause ribbon animation',
+  'ui.home.signal.play': 'Play ribbon animation',
 
   'ui.file.choose-one': 'Choose a file',
   'ui.file.drop': 'or drag files here',

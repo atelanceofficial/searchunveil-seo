@@ -196,9 +196,9 @@ export const uiTr: UiCatalog = {
   'ui.home.fact.uploads': 'yüklenen dosya',
   'ui.home.fact.trackers': 'çerez ya da izleyici',
   'ui.home.fact.device': 'dosya ve sayfa incelemeleri cihazınızda yapılır',
-  'ui.home.showcase.title': 'Örnek dışa aktarımın gösterdikleri',
+  'ui.home.showcase.title': 'Örnek dışa aktarımın *gösterdikleri*',
   'ui.home.showcase.text':
-    'Kurgusal bir site olan example.com, tarayıcınızda analiz edildi. Tarihler takvimle birlikte ilerler: gerçek bir dışa aktarımda olduğu gibi son dönem, bugünden birkaç gün önce biter.',
+    'Bu raporu tarayıcınızda example.com için üretilen örnek verilerle hazırladık. Tarihler her gün güncellenir. Son dönem birkaç gün önce biter.',
   'ui.meta.title': 'SearchUnveil: Siteniz aramada ve yapay zekâda nasıl bulunuyor',
   'ui.meta.description':
     'Search Console verilerinizi sade bir dille anlayın, sayfalarınızı arama ve erişilebilirlik için inceleyin, yapay zekânın sitenizi anıp anmadığını görün.',
@@ -206,6 +206,8 @@ export const uiTr: UiCatalog = {
     'SearchUnveil: Web sitenizin nasıl bulunduğunu görün; gece mavisi üzerinde ince altın iplik şeritleri.',
   'ui.home.motion.pause': 'Dünya animasyonunu durdur',
   'ui.home.motion.play': 'Dünya animasyonunu oynat',
+  'ui.home.signal.pause': 'Şerit animasyonunu durdur',
+  'ui.home.signal.play': 'Şerit animasyonunu oynat',
 
   'ui.file.choose-one': 'Bir dosya seç',
   'ui.file.drop': 'ya da buraya sürükleyin',

@@ -19,11 +19,11 @@ import { Sparkline } from '../components/Sparkline.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { AgentSetup } from '../components/AgentSetup.tsx';
 import { Globe } from '../components/Globe.tsx';
-import { Threads } from '../components/Threads.tsx';
+import { Signal } from '../components/Signal.tsx';
 import { TrendChart } from '../components/TrendChart.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { parseInertHtml } from '../lib/inert-html.ts';
-import { useReducedMotion, useGlobePaused } from '../lib/motion.ts';
+import { useReducedMotion, useArtPaused } from '../lib/motion.ts';
 import { href, type ROUTES } from '../lib/router.ts';
 import { useLocalToday } from '../lib/today.ts';
 import { FAQ } from '../seo/faq.ts';
@@ -113,7 +113,9 @@ export function Home() {
   const report = useSampleReport(useLocalToday());
   const counts = useSampleCounts();
   const reducedMotion = useReducedMotion();
-  const [paused, setPaused] = useGlobePaused();
+  const [paused, setPaused] = useArtPaused('globe');
+  const [signalPaused, setSignalPaused] = useArtPaused('signal');
+  const signalLabel = t.t(signalPaused ? 'ui.home.signal.play' : 'ui.home.signal.pause');
   const impressions = report?.comparison?.impressions ?? null;
   const recentStart =
     report?.comparison === null || report?.comparison === undefined
@@ -269,15 +271,32 @@ export function Home() {
       </div>
       {report?.headline === null || report?.headline === undefined ? null : (
         <section class="showcase tone-dark" aria-labelledby="showcase-title">
-          {/* The cover's curl again, still and quiet, in the plate's far corner. */}
-          <div class="showcase__threads" aria-hidden="true">
-            <Threads mode="still" />
-          </div>
           <div class="showcase__inner">
-            <div class="showcase__head">
-              <p class="hero__label">{t.t('ui.gsc.sample.badge')}</p>
-              <h2 id="showcase-title">{t.t('ui.home.showcase.title')}</h2>
-              <p class="showcase__text">{t.t('ui.home.showcase.text')}</p>
+            <div class="showcase__intro">
+              <div class="showcase__head">
+                <p class="hero__label">
+                  <Icon name="chart" />
+                  {t.t('ui.gsc.sample.badge')}
+                </p>
+                <h2 id="showcase-title">{emphasized(t.t('ui.home.showcase.title'))}</h2>
+                <p class="showcase__text">{t.t('ui.home.showcase.text')}</p>
+              </div>
+              <div class="showcase__art">
+                <Signal mode={reducedMotion ? 'still' : signalPaused ? 'paused' : 'moving'} />
+                {reducedMotion ? null : (
+                  <button
+                    type="button"
+                    class="motion-toggle"
+                    aria-label={signalLabel}
+                    title={signalLabel}
+                    onClick={() => {
+                      setSignalPaused(!signalPaused);
+                    }}
+                  >
+                    <Icon name={signalPaused ? 'play' : 'pause'} />
+                  </button>
+                )}
+              </div>
             </div>
             <div class="showcase__grid">
               <div class="headline">

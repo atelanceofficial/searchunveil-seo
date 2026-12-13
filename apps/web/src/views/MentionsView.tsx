@@ -179,7 +179,9 @@ export function MentionsView() {
 
   return (
     <>
-      <PageHeading lead={t.t('ui.mentions.lead')}>{t.t('ui.mentions.title')}</PageHeading>
+      <PageHeading icon="quote" lead={t.t('ui.mentions.lead')}>
+        {t.t('ui.mentions.title')}
+      </PageHeading>
       <p class="callout">{t.t('mentions.limit.scope')}</p>
       {storageFailed ? (
         <p class="alert" role="alert">

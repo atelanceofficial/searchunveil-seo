@@ -68,6 +68,8 @@ Arayüz ve raporlar Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Arap
 
 [Geliştirme](docs/DEVELOPMENT.md) · [Mimari](docs/ARCHITECTURE.md) · [Tasarım](docs/DESIGN-PRINCIPLES.md) · [Arama ve paylaşım](docs/SEO.md)
 
+Dünya görselinde [NASA Dünya Gözlemevi görüntüleri ve three.js bulut haritası](apps/web/src/art/earth/credits.txt) kullanıldı.
+
 </details>
 
 ## Erişim ve lisans

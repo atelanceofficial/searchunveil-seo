@@ -201,7 +201,7 @@ export const uiFr: UiCatalog = {
   'ui.home.fact.uploads': 'fichiers envoyés',
   'ui.home.fact.trackers': 'cookies ou traceurs',
   'ui.home.fact.device': 'des analyses de fichiers et de pages se font sur votre appareil',
-  'ui.home.showcase.title': 'Ce que montre l’export d’exemple',
+  'ui.home.showcase.title': 'Ce que *montre* l’export d’exemple',
   'ui.home.showcase.text':
     'Un site fictif, example.com, analysé dans votre navigateur. Ses dates suivent le calendrier\u00A0: comme dans une vraie exportation, la dernière période se termine quelques jours avant aujourd’hui.',
   'ui.meta.title': 'SearchUnveil\u00A0: votre site vu par la recherche et l’IA',
@@ -211,6 +211,8 @@ export const uiFr: UiCatalog = {
     'SearchUnveil\u00A0: voyez comment votre site est trouvé\u202F; à côté, des rubans de fins fils d’or sur bleu nuit.',
   'ui.home.motion.pause': 'Suspendre le globe',
   'ui.home.motion.play': 'Animer le globe',
+  'ui.home.signal.pause': 'Mettre l’animation des rubans en pause',
+  'ui.home.signal.play': 'Relancer l’animation des rubans',
 
   'ui.file.choose-one': 'Choisir un fichier',
   'ui.file.drop': 'ou faites glisser les fichiers ici',

@@ -16,7 +16,7 @@ try {
     reducedMotion: 'reduce',
   });
   await page.goto(new URL('apps/web/dist-standalone/searchunveil.html', root).href);
-  await page.locator('canvas.globe').waitFor();
+  await page.locator('canvas.globe[data-ready="true"]').waitFor();
   await page.evaluate(async () => {
     const style = new CSSStyleSheet();
     style.replaceSync(`

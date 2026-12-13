@@ -196,7 +196,7 @@ export const uiAr: UiCatalog = {
   'ui.home.fact.uploads': 'ملفات مرفوعة',
   'ui.home.fact.trackers': 'ملفات تعريف ارتباط أو أدوات تتبّع',
   'ui.home.fact.device': 'من مراجعات الملفات والصفحات تجري على جهازك',
-  'ui.home.showcase.title': 'ما يُظهره الملف المُصدَّر النموذجي',
+  'ui.home.showcase.title': 'ما *يُظهره* الملف المُصدَّر النموذجي',
   'ui.home.showcase.text':
     'موقع خيالي هو example.com، حُلِّل في متصفحك. تتقدم تواريخه مع التقويم: كما في ملف تصدير حقيقي، تنتهي الفترة الأخيرة قبل اليوم ببضعة أيام.',
   'ui.meta.title': 'SearchUnveil: كيف يُعثر على موقعك في البحث والذكاء الاصطناعي',
@@ -206,6 +206,8 @@ export const uiAr: UiCatalog = {
     'SearchUnveil: اكتشف كيف يُعثر على موقعك؛ وبجانبه أشرطة من خيوط ذهبية رفيعة على أزرق ليلي.',
   'ui.home.motion.pause': 'إيقاف حركة الكرة الأرضية',
   'ui.home.motion.play': 'تشغيل حركة الكرة الأرضية',
+  'ui.home.signal.pause': 'إيقاف حركة الأشرطة مؤقتًا',
+  'ui.home.signal.play': 'تشغيل حركة الأشرطة',
 
   'ui.file.choose-one': 'اختيار ملف',
   'ui.file.drop': 'أو اسحب الملفات إلى هنا',

@@ -1,327 +1,248 @@
-import rows from './land.json';
+import blue from './earth/blue-marble.webp';
+import black from './earth/black-marble.webp';
+import weather from './earth/clouds.webp';
+
+type Context = CanvasRenderingContext2D;
+interface Maps {
+  surface: Uint8ClampedArray;
+  clouds: Uint8Array;
+}
+const W = 2048;
+const H = W / 2;
+const TAU = 2 * Math.PI;
+const DEG = TAU / 360;
+const R = 211;
+const SUN = -2.55;
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+
+/** Texture sources and credits are in earth/credits.txt. Nothing is loaded from third parties. */
+async function readMaps(): Promise<Maps> {
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('Canvas unavailable');
+  const textures = await Promise.all(
+    [blue, black, weather].map(async (url) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return image;
+    }),
+  );
+  const pixels = (index: number) => {
+    const image = textures[index];
+    if (!image) throw new Error('Missing map');
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(image, 0, 0, W, H);
+    return ctx.getImageData(0, 0, W, H).data;
+  };
+  const surface = pixels(0);
+  const lights = pixels(1);
+  const cloudMap = pixels(2);
+  const clouds = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    const p = i * 4;
+    // Separate city lights from the much dimmer land and moonlit ice.
+    surface[p + 3] = Math.max(0, (lights[p] ?? 0) - 23) * 1.8;
+    clouds[i] = cloudMap[p] ?? 0;
+  }
+  return { surface, clouds };
+}
+
+// Reuse the decoded maps when navigating or pausing. Only the visible globe keeps its ray table.
+let atlas: Promise<Maps> | undefined;
+function smooth(value: number) {
+  const v = clamp(value);
+  return v * v * (3 - 2 * v);
+}
 
 /**
- * A tilted orthographic globe. Land is sampled at nearly equal distances on the sphere
- * from Natural Earth scanlines (scripts/brand/land.py). All the routes are illustrative.
- * No network, external texture, WebGL context or location permission is needed.
+ * Orthographic camera looking slightly north of the equator. For a stable camera and sun,
+ * solve the ray/sphere intersections, lighting and atmospheric scattering once per resize.
+ * A turn changes only longitude, so frames need no trigonometry in the pixel loop.
  */
-const TAU = Math.PI * 2;
-const DEG = TAU / 360;
-const RADIUS = 205;
-const TILT = 23 * DEG;
-const ROLL = -12 * DEG;
-const ct = Math.cos(TILT),
-  st = Math.sin(TILT);
-const cr = Math.cos(ROLL),
-  sr = Math.sin(ROLL);
-type Vector = readonly [number, number, number];
-type Context = CanvasRenderingContext2D;
-
-function randomSequence() {
-  let seed = 93;
-  return () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
+function makeSphere(size: number, maps: Maps) {
+  const disk = document.createElement('canvas');
+  disk.width = disk.height = size;
+  const context = disk.getContext('2d');
+  if (!context) return null;
+  const frame = context.createImageData(size, size);
+  const data = frame.data;
+  const stride = 8;
+  const rays = new Float32Array(size * size * stride);
+  const pitch = 23 * DEG,
+    roll = -12 * DEG;
+  const cp = Math.cos(pitch),
+    sp = Math.sin(pitch),
+    cr = Math.cos(roll),
+    sr = Math.sin(roll);
+  for (let j = 0; j < size; j++) {
+    const y = (2 * j + 1) / size - 1;
+    for (let i = 0; i < size; i++) {
+      const x = (2 * i + 1) / size - 1;
+      const z2 = 1 - x * x - y * y;
+      if (z2 <= 0) continue;
+      const z = Math.sqrt(z2);
+      const u = x * cr + y * sr;
+      const v = -x * sr + y * cr;
+      const latitude = Math.asin(z * sp - v * cp);
+      const longitude = Math.atan2(u, z * cp + v * sp);
+      const mu = x * Math.cos(SUN) + y * Math.sin(SUN) + z * 0.08;
+      const daylight = smooth((mu + 0.2) * 2.1);
+      const diffuse = Math.sqrt(Math.max(mu, 0));
+      const edge = 1 - z;
+      const haze = (0.04 + 0.96 * daylight) * (0.045 + 0.5 * edge ** 2 + 0.8 * edge ** 7);
+      const p = j * size + i;
+      data[p * 4 + 3] = Math.min(255, z2 * size * 80);
+      const k = p * stride;
+      rays[k] = (0.5 + longitude / TAU) * W;
+      rays[k + 1] = Math.min(H - 1, Math.max(0, Math.floor((0.5 - latitude / Math.PI) * H))) * W;
+      rays[k + 2] = 0.08 + daylight * (0.32 + 0.74 * diffuse);
+      rays[k + 3] = (1 - smooth((mu + 0.33) * 2.6)) * (1 - 0.65 * edge ** 3);
+      rays[k + 4] = haze;
+      rays[k + 5] = 0.12 + daylight * (0.34 + 0.67 * diffuse);
+      rays[k + 6] = 0.7 * Math.max(0, (mu + z) / 1.52) ** 54;
+      rays[k + 7] = Math.exp(-(((mu + 0.02) * 6) ** 2));
+    }
+  }
+  const { surface, clouds } = maps;
+  return (seconds: number) => {
+    const offset = W * ((26 - seconds * 1.15) / 360);
+    const drift = offset - W * (0.012 + seconds * 0.00042);
+    for (let j = 0; j < size; j++) {
+      const y = (2 * j + 1) / size - 1;
+      const pad = Math.floor(size * 0.5 * (1 - Math.sqrt(1 - y * y)));
+      for (let p = j * size + pad, end = (j + 1) * size - pad; p < end; p++) {
+        const k = p * stride;
+        const lon = rays[k] ?? 0;
+        const row = rays[k + 1] ?? 0;
+        const tx = lon + offset,
+          floorX = Math.floor(tx),
+          f = tx - floorX;
+        const a = (row + (floorX & (W - 1))) * 4,
+          b = (row + ((floorX + 1) & (W - 1))) * 4;
+        const tc = lon + drift,
+          floorC = Math.floor(tc),
+          t = tc - floorC;
+        // Subpixel movement preserves the light from a single city as it crosses the frame.
+        const cloud =
+          ((clouds[row + (floorC & (W - 1))] ?? 0) * (1 - t) +
+            (clouds[row + ((floorC + 1) & (W - 1))] ?? 0) * t) /
+          255;
+        const r = (surface[a] ?? 0) * (1 - f) + (surface[b] ?? 0) * f;
+        const g = (surface[a + 1] ?? 0) * (1 - f) + (surface[b + 1] ?? 0) * f;
+        const blue = (surface[a + 2] ?? 0) * (1 - f) + (surface[b + 2] ?? 0) * f;
+        const city =
+          ((surface[a + 3] ?? 0) * (1 - f) + (surface[b + 3] ?? 0) * f) *
+          (rays[k + 3] ?? 0) *
+          (1 - 0.5 * cloud);
+        const land = (rays[k + 2] ?? 0) * (1 - 0.85 * cloud);
+        const haze = (rays[k + 4] ?? 0) * 255;
+        const sky = cloud * (rays[k + 5] ?? 0) * 255;
+        const specular = (rays[k + 6] ?? 0) * clamp((blue - r) * 0.04) * (1 - cloud) * 150;
+        const dusk = rays[k + 7] ?? 0;
+        const out = p * 4;
+        data[out] = 3 + land * r + haze * 0.42 + sky + specular + city * 1.35 + 12 * dusk;
+        data[out + 1] =
+          7 + land * (g + 5) + haze * 0.77 + sky * 1.02 + specular + city * 0.84 + 5 * dusk;
+        data[out + 2] =
+          16 + land * (blue * 1.09 + 10) + haze * 1.2 + sky * 1.09 + specular + city * 0.37;
+      }
+    }
+    context.putImageData(frame, 0, 0);
+    return disk;
   };
 }
 
-function unit(longitude: number, latitude: number): Vector {
-  const r = Math.cos(latitude * DEG);
-  return [Math.sin(longitude * DEG) * r, Math.sin(latitude * DEG), Math.cos(longitude * DEG) * r];
+function glow(c: Context, x: number, y: number, r: number, colour: string, strength: number) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  for (const [p, m] of [
+    [0, 1],
+    [0.28, 0.39],
+    [0.62, 0.085],
+    [1, 0],
+  ] as const)
+    g.addColorStop(p, `rgba(${colour},${m * strength})`);
+  c.fillStyle = g;
+  c.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
 
-function atlas() {
-  const next = randomSequence();
-  const points: number[] = [];
-  for (const row of rows) {
-    const lat = row[0] ?? 0;
-    const pitch = 360 / Math.round(450 * Math.cos(lat * DEG));
-    for (let i = 1; i < row.length; i += 2) {
-      const lo = row[i] ?? 0,
-        hi = row[i + 1] ?? 0;
-      for (let j = Math.ceil(lo / pitch); j * pitch < hi; j++) {
-        points.push(...unit(j * pitch, lat), next());
-      }
-    }
+function space(c: Context) {
+  let seed = 432;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  glow(c, -50, -60, 404, '25,76,152', 0.45);
+  for (let i = 0; i < 1380; i++) {
+    const x = (random() - 0.5) * 920,
+      y = (random() - 0.5) * 500;
+    const r = random() ** 5;
+    if (x * x + y * y < R * R) continue;
+    if (r > 0.89) glow(c, x, y, 4, '178,215,255', 0.22);
+    c.fillStyle = `rgba(214,228,255,${0.23 + r * 0.72})`;
+    c.beginPath();
+    c.arc(x, y, 0.25 + 0.62 * r, 0, TAU);
+    c.fill();
   }
-  return new Float32Array(points);
+  const air = c.createRadialGradient(0, 0, R - 1, 0, 0, R + 75);
+  air.addColorStop(0, '#caeeff');
+  air.addColorStop(0.038, '#409dffbb');
+  air.addColorStop(0.16, '#276ed755');
+  air.addColorStop(0.54, '#1151bd12');
+  air.addColorStop(1, '#12378200');
+  c.save();
+  c.beginPath();
+  c.arc(0, 0, R + 75, 0, TAU);
+  c.fillStyle = air;
+  c.fill();
+  c.restore();
+  const scatter = c.createLinearGradient(-R, -R * 0.5, R, R * 0.5);
+  scatter.addColorStop(0, '#fff');
+  scatter.addColorStop(0.4, '#fffd');
+  scatter.addColorStop(0.74, '#fff5');
+  scatter.addColorStop(1, '#fff2');
+  c.save();
+  c.globalCompositeOperation = 'destination-in';
+  c.fillStyle = scatter;
+  c.fillRect(-600, -300, 1200, 600);
+  c.restore();
+  glow(c, R * Math.cos(SUN), R * Math.sin(SUN), 175, '255,162,68', 0.56);
 }
 
-// Fixed routes join points on the globe, lifted along a great circle.
-function route(a: Vector, b: Vector, height: number) {
-  return Array.from({ length: 81 }, (_, i): Vector => {
-    const t = i / 80;
-    const x = a[0] * (1 - t) + b[0] * t,
-      y = a[1] * (1 - t) + b[1] * t,
-      z = a[2] * (1 - t) + b[2] * t;
-    const r = (1 + height * 4 * t * (1 - t)) / Math.hypot(x, y, z);
-    return [x * r, y * r, z * r];
-  });
+// A warm sun peeks over the limb. The penumbra is wide and the core only a few pixels.
+function sunrise(c: Context) {
+  c.save();
+  c.translate(R * Math.cos(SUN), R * Math.sin(SUN));
+  c.globalCompositeOperation = 'lighter';
+  glow(c, 0, 0, 90, '241,142,53', 0.35);
+  glow(c, 0, 0, 38, '255,191,95', 0.94);
+  glow(c, 0, 0, 13, '255,240,193', 0.94);
+  c.scale(1, 0.038);
+  glow(c, 0, 0, 109, '255,205,140', 0.58);
+  c.restore();
 }
 
-const london = unit(-0.1, 51.5),
-  istanbul = unit(29, 41),
-  newYork = unit(-74, 40.7),
-  lagos = unit(3.4, 6.5);
-const dubai = unit(55.3, 25.2),
-  mumbai = unit(72.9, 19),
-  cape = unit(18.4, -33.9),
-  saoPaulo = unit(-46.6, -23.5);
-const tokyo = unit(139.7, 35.7),
-  oslo = unit(10.8, 59.9),
-  singapore = unit(103.8, 1.3);
-const routes = [
-  route(newYork, london, 0.29),
-  route(london, istanbul, 0.12),
-  route(london, lagos, 0.15),
-  route(istanbul, dubai, 0.1),
-  route(istanbul, mumbai, 0.21),
-  route(dubai, cape, 0.25),
-  route(lagos, saoPaulo, 0.22),
-  route(lagos, cape, 0.12),
-  route(oslo, tokyo, 0.32),
-  route(saoPaulo, newYork, 0.28),
-  route(mumbai, singapore, 0.12),
-  route(dubai, lagos, 0.17),
-];
-const hubs = [newYork, london, istanbul, lagos, dubai, mumbai, cape, saoPaulo, oslo, singapore];
-
-function glow(ctx: Context, x: number, y: number, r: number, color: string, strength: number) {
-  const halo = ctx.createRadialGradient(x, y, 0, x, y, r);
-  halo.addColorStop(0, `rgba(${color},${strength})`);
-  halo.addColorStop(0.28, `rgba(${color},${strength * 0.34})`);
-  halo.addColorStop(1, `rgba(${color},0)`);
-  ctx.fillStyle = halo;
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
-}
-
-function dot(ctx: Context, x: number, y: number, r: number) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fill();
-}
-
-function star(ctx: Context, x: number, y: number, r: number) {
-  glow(ctx, x, y, r * 14, '255,166,64', 0.46);
-  glow(ctx, x, y, r * 5, '255,193,107', 0.86);
-  ctx.fillStyle = '#fff7d6';
-  dot(ctx, x, y, r);
-  ctx.fillStyle = '#fff0c899';
-  ctx.fillRect(x - r * 5, y - 0.25, r * 10, 0.5);
-  ctx.fillRect(x - 0.25, y - r * 4, 0.5, r * 8);
-}
-
-const orbits = [
-  { angle: -0.32, w: 363, h: 91 },
-  { angle: -0.39, w: 344, h: 88 },
-  { angle: 0.47, w: 302, h: 100 },
-  { angle: -0.9, w: 265, h: 174 },
-];
-
-function rings(ctx: Context, time: number, front: boolean) {
-  orbits.forEach(({ angle, w, h }, i) => {
-    ctx.save();
-    ctx.rotate(angle);
-    const from = front ? 0 : Math.PI;
-    const lane = ctx.createLinearGradient(-w, 0, w, 0);
-    lane.addColorStop(0, '#b5834920');
-    lane.addColorStop(0.23, '#ffd18580');
-    lane.addColorStop(0.47, '#c9874680');
-    lane.addColorStop(0.75, '#ffe4ad');
-    lane.addColorStop(1, '#cb93502a');
-    ctx.strokeStyle = lane;
-    ctx.globalAlpha = i === 0 ? 0.93 : i === 1 ? 0.45 : 0.32;
-    ctx.lineWidth = i === 0 ? 0.95 : 0.72;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, w, h, 0, from, from + Math.PI);
-    ctx.stroke();
-    // Trailing specks along the path lend the closer orbit some depth.
-    const a = (0.89 + i * 1.57 + time * (0.16 + i * 0.028)) % TAU;
-    if (a >= from && a < from + Math.PI) {
-      for (let n = 1; n <= 32; n++) {
-        const p = a - 0.012 * n;
-        if (p < from) break;
-        ctx.globalAlpha = (1 - n / 33) * 0.8;
-        ctx.lineWidth = 1.7 - n * 0.04;
-        ctx.strokeStyle = '#ffe3a6';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, w, h, 0, p, p + 0.013);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      star(ctx, Math.cos(a) * w, Math.sin(a) * h, i === 0 ? 2.85 : 1.65);
-    }
-    ctx.restore();
-  });
-}
-
-function night(ctx: Context) {
-  const random = randomSequence();
-  glow(ctx, 0, 0, 334, '177,118,45', 0.21);
-  glow(ctx, -118, -123, 180, '255,171,70', 0.16);
-  for (let i = 0; i < 1240; i++) {
-    const x = (random() - 0.5) * 835,
-      y = (random() - 0.5) * 530;
-    const s = random();
-    ctx.fillStyle = `rgba(255,221,165,${s * 0.69})`;
-    dot(ctx, x, y, 0.15 + s ** 5 * 0.85);
-  }
-  for (const [x, y] of [
-    [-268, -106],
-    [230, -152],
-    [245, 89],
-    [-153, 179],
-    [-323, 68],
-    [99, -223],
-  ] as const) {
-    star(ctx, x, y, 0.95);
-  }
-}
-
-function sphere(ctx: Context) {
-  const body = ctx.createRadialGradient(-115, -171, 6, 33, 34, 259);
-  body.addColorStop(0, '#674734');
-  body.addColorStop(0.25, '#2d251e');
-  body.addColorStop(0.52, '#131820');
-  body.addColorStop(0.85, '#070c14');
-  body.addColorStop(1, '#151311');
-  ctx.fillStyle = body;
-  dot(ctx, 0, 0, RADIUS);
-  const rim = ctx.createRadialGradient(0, 0, 151, 0, 0, RADIUS);
-  rim.addColorStop(0, '#d4973b00');
-  rim.addColorStop(0.77, '#f7b64617');
-  rim.addColorStop(0.95, '#ffbd6044');
-  rim.addColorStop(1, '#ffdf9c99');
-  ctx.fillStyle = rim;
-  dot(ctx, 0, 0, RADIUS);
-  const edge = ctx.createLinearGradient(-98, -183, 90, 184);
-  edge.addColorStop(0, '#fff0b4');
-  edge.addColorStop(0.34, '#ffcf8588');
-  edge.addColorStop(1, '#ecaf6f55');
-  ctx.strokeStyle = edge;
-  ctx.lineWidth = 1.05;
-  ctx.stroke();
-}
-
-const tones = [
-  '#665435',
-  '#836637',
-  '#997345',
-  '#b68446',
-  '#d39e5b',
-  '#eeb66e',
-  '#ffce80',
-  '#ffda94',
-  '#ffe2a9',
-  '#ffebbf',
-  '#fff5d6',
-];
-const grid: Vector[][] = [];
-for (let lat = -75; lat <= 75; lat += 15)
-  grid.push(Array.from({ length: 121 }, (_, i) => unit(i * 3, lat)));
-for (let lon = 0; lon < 360; lon += 15)
-  grid.push(Array.from({ length: 61 }, (_, i) => unit(lon, i * 3 - 90)));
-
-export function globeRenderer(ctx: Context) {
-  const land = atlas();
+export async function globeRenderer(ctx: Context) {
+  const maps = await (atlas ??= readMaps());
   const sky = document.createElement('canvas');
-  const background = sky.getContext('2d');
-  // Cache the star field at the device's pixel density. Repaint it only after resize.
+  const bg = sky.getContext('2d');
+  let sphere: ReturnType<typeof makeSphere> = null;
   return (time: number) => {
     const { width, height } = ctx.canvas;
-    if (!width || !height) return;
+    if (!bg || !width || !height) return;
     const scale = Math.min(width / 550, height / 500);
-    const place = (c: Context) => {
-      c.setTransform(scale, 0, 0, scale, width / 2, height / 2);
-    };
+    if (sky.width !== width || sky.height !== height || !sphere) {
+      sky.width = width;
+      sky.height = height;
+      bg.setTransform(scale, 0, 0, scale, width / 2, height / 2);
+      space(bg);
+      sphere = makeSphere(Math.min(720, Math.ceil(R * 2 * scale)), maps);
+    }
     ctx.resetTransform();
     ctx.clearRect(0, 0, width, height);
-    if (background !== null) {
-      if (sky.width !== width || sky.height !== height) {
-        sky.width = width;
-        sky.height = height;
-        place(background);
-        night(background);
-      }
-      ctx.drawImage(sky, 0, 0);
-    }
-    place(ctx);
-    rings(ctx, time, false);
-    sphere(ctx);
-    ctx.save();
-    ctx.rotate(ROLL);
-    const turn = DEG * (17 + 19 * Math.sin(time / 13));
-    const c = Math.cos(turn),
-      s = Math.sin(turn);
-    function project([x, y, z]: Vector): Vector {
-      const depth = x * s + z * c;
-      return [(x * c - z * s) * RADIUS, (depth * st - y * ct) * RADIUS, depth * ct + y * st];
-    }
-    function line(points: Vector[]) {
-      ctx.beginPath();
-      let drawing = false;
-      for (const point of points) {
-        const [x, y, z] = project(point);
-        if (z < 0 && x * x + y * y < RADIUS * RADIUS) {
-          drawing = false;
-          continue;
-        }
-        if (drawing) ctx.lineTo(x, y);
-        else ctx.moveTo(x, y);
-        drawing = true;
-      }
-      ctx.stroke();
-    }
-    ctx.strokeStyle = '#fbd8953d';
-    ctx.lineWidth = 0.58;
-    grid.forEach(line);
-    // Batch the small circles by illumination, avoiding a style switch per dot.
-    const paths = tones.map(() => new Path2D());
-    for (let i = 0; i < land.length; i += 4) {
-      const x = land[i] ?? 0,
-        y = land[i + 1] ?? 0,
-        z = land[i + 2] ?? 0;
-      const depth = x * s + z * c,
-        near = depth * ct + y * st;
-      if (near <= 0) continue;
-      const u = x * c - z * s,
-        v = depth * st - y * ct;
-      const noise = land[i + 3] ?? 0;
-      const light = 0.32 * near - 0.4 * u - 0.59 * v + 0.42 * noise;
-      const index = Math.min(tones.length - 1, Math.max(0, Math.floor(3.4 + light * 5.7)));
-      const r = (0.84 + noise * 0.43) * (0.57 + 0.43 * near);
-      const path = paths[index];
-      path?.moveTo(u * RADIUS + r, v * RADIUS);
-      path?.arc(u * RADIUS, v * RADIUS, r, 0, TAU);
-    }
-    paths.forEach((p, i) => {
-      ctx.fillStyle = tones[i] ?? '#ffc870';
-      ctx.fill(p);
-    });
-    ctx.lineWidth = 0.86;
-    routes.forEach((points, i) => {
-      ctx.strokeStyle = i % 3 === 2 ? '#ffd89683' : '#ffe4b0c9';
-      line(points);
-      const point = points[Math.floor(((time * 0.12 + i * 0.137) % 1) * 80)];
-      if (!point) return;
-      const [x, y, z] = project(point);
-      if (z > 0 || x * x + y * y > RADIUS * RADIUS) star(ctx, x, y, 1.16);
-    });
-    ctx.restore();
-    rings(ctx, time, true);
-    hubs.forEach((hub, i) => {
-      const [u, v, z] = project(hub);
-      if (z <= 0) return;
-      const x = cr * u - sr * v,
-        y = sr * u + cr * v;
-      const pulse = (time * 0.45 + i * 0.45) % 1;
-      ctx.strokeStyle = `rgba(255,210,125,${0.75 * (1 - pulse)})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.arc(x, y, 5 + 12 * pulse, 0, TAU);
-      ctx.stroke();
-      star(ctx, x, y, 2.3 + 0.45 * Math.cos(pulse * TAU));
-    });
-    star(ctx, -119, -167, 2.5);
+    ctx.drawImage(sky, 0, 0);
+    ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2);
+    const body = sphere?.(time);
+    if (body) ctx.drawImage(body, -R, -R, 2 * R, 2 * R);
+    sunrise(ctx);
   };
 }

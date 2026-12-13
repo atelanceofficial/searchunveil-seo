@@ -199,7 +199,7 @@ export const uiEs: UiCatalog = {
   'ui.home.fact.uploads': 'archivos subidos',
   'ui.home.fact.trackers': 'cookies o rastreadores',
   'ui.home.fact.device': 'de las revisiones de archivos y páginas se hacen en tu dispositivo',
-  'ui.home.showcase.title': 'Lo que muestra la exportación de ejemplo',
+  'ui.home.showcase.title': 'Lo que *muestra* la exportación de ejemplo',
   'ui.home.showcase.text':
     'Un sitio ficticio, example.com, analizado en tu navegador. Sus fechas avanzan con el calendario: como en una exportación real, el último periodo termina unos días antes de hoy.',
   'ui.meta.title': 'SearchUnveil: cómo encuentran tu web la búsqueda y la IA',
@@ -209,6 +209,8 @@ export const uiEs: UiCatalog = {
     'SearchUnveil: mira cómo se encuentra tu sitio web; al lado, cintas de finos hilos dorados sobre azul noche.',
   'ui.home.motion.pause': 'Pausar el globo',
   'ui.home.motion.play': 'Reanudar el globo',
+  'ui.home.signal.pause': 'Pausar la animación de las cintas',
+  'ui.home.signal.play': 'Reanudar la animación de las cintas',
 
   'ui.file.choose-one': 'Elegir un archivo',
   'ui.file.drop': 'o arrastra los archivos aquí',

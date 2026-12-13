@@ -17,7 +17,10 @@ export function PrivacyView() {
 
   return (
     <>
-      <PageHeading lead={t.t(mode === 'server' ? 'ui.privacy.lead.server' : 'ui.privacy.lead')}>
+      <PageHeading
+        icon="shield"
+        lead={t.t(mode === 'server' ? 'ui.privacy.lead.server' : 'ui.privacy.lead')}
+      >
         {t.t('ui.privacy.title')}
       </PageHeading>
       <ul class="privacy-list" role="list">

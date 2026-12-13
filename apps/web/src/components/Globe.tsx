@@ -10,17 +10,21 @@ export function Globe({ mode }: { readonly mode: 'still' | 'paused' | 'moving' }
     const node = canvas.current;
     const context = node?.getContext('2d');
     if (!node || !context) return;
-    const render = globeRenderer(context);
+    let render: Awaited<ReturnType<typeof globeRenderer>> | undefined;
+    let active = true;
     const draw = () => {
-      render(mode === 'still' ? 0 : elapsed);
+      render?.(mode === 'still' ? 0 : elapsed);
     };
     let frame = 0,
       last = 0,
       visible = true;
     const fit = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      node.width = Math.round(node.clientWidth * dpr);
-      node.height = Math.round(node.clientHeight * dpr);
+      const w = Math.round(node.clientWidth * dpr);
+      const h = Math.round(node.clientHeight * dpr);
+      if (node.width === w && node.height === h) return;
+      node.width = w;
+      node.height = h;
       draw();
     };
     const tick = (now: number) => {
@@ -34,7 +38,8 @@ export function Globe({ mode }: { readonly mode: 'still' | 'paused' | 'moving' }
     const update = () => {
       cancelAnimationFrame(frame);
       last = 0;
-      if (mode === 'moving' && visible && !document.hidden) frame = requestAnimationFrame(tick);
+      if (render && mode === 'moving' && visible && !document.hidden)
+        frame = requestAnimationFrame(tick);
     };
     const resize = new ResizeObserver(fit);
     const view = new IntersectionObserver((entries) => {
@@ -45,8 +50,19 @@ export function Globe({ mode }: { readonly mode: 'still' | 'paused' | 'moving' }
     resize.observe(node);
     view.observe(node);
     fit();
-    update();
+    void globeRenderer(context)
+      .then((paint) => {
+        if (!active) return;
+        render = paint;
+        draw();
+        node.dataset['ready'] = 'true';
+        update();
+      })
+      .catch(() => {
+        if (active) node.dataset['ready'] = 'fallback';
+      });
     return () => {
+      active = false;
       document.removeEventListener('visibilitychange', update);
       resize.disconnect();
       view.disconnect();

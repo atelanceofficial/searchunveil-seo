@@ -173,6 +173,68 @@ test.describe('the cover’s globe', () => {
   });
 });
 
+test.describe('the sample report’s ribbons', () => {
+  // Read a thumbnail, so checking for movement stays cheap on high-density screens.
+  const fingerprint = (page: Page) =>
+    page.locator('.showcase canvas.signal').evaluate((canvas: HTMLCanvasElement) => {
+      const thumbnail = document.createElement('canvas');
+      thumbnail.width = 96;
+      thumbnail.height = 40;
+      const context = thumbnail.getContext('2d');
+      if (!context || !canvas.width || !canvas.height) return 0;
+      context.drawImage(canvas, 0, 0, thumbnail.width, thumbnail.height);
+      const pixels = context.getImageData(0, 0, thumbnail.width, thumbnail.height).data;
+      let hash = 0;
+      for (const channel of pixels) hash = (Math.imul(hash, 31) + channel) >>> 0;
+      return hash;
+    });
+
+  async function viewRibbons(page: Page) {
+    await page.clock.install();
+    await page.goto('/');
+    const ribbons = page.locator('.showcase canvas.signal');
+    await ribbons.evaluate((el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    await expect(ribbons).toBeInViewport();
+    await expect.poll(() => fingerprint(page)).not.toBe(0);
+  }
+
+  test('flow in view and respond to their own pause and play controls', async ({ page }) => {
+    await viewRibbons(page);
+    const sample = page.locator('.showcase');
+    const drawn = await fingerprint(page);
+    await expect.poll(() => fingerprint(page)).not.toBe(drawn);
+    await sample.getByRole('button', { name: 'Pause ribbon animation' }).click();
+    const play = sample.getByRole('button', { name: 'Play ribbon animation' });
+    await expect(play).toBeVisible();
+    await page.clock.runFor(100);
+    const paused = await fingerprint(page);
+    expect(paused).not.toBe(0);
+    await page.clock.runFor(500);
+    expect(await fingerprint(page)).toBe(paused);
+    await play.click();
+    await expect.poll(() => fingerprint(page)).not.toBe(paused);
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    await expect(sample.locator('canvas.signal')).not.toBeInViewport();
+    await page.clock.runFor(100);
+    const hidden = await fingerprint(page);
+    await page.clock.runFor(500);
+    expect(await fingerprint(page)).toBe(hidden);
+  });
+
+  test('stay visible and still when less motion is requested', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await viewRibbons(page);
+    await expect(page.locator('.showcase .motion-toggle')).toHaveCount(0);
+    const still = await fingerprint(page);
+    await page.clock.runFor(500);
+    expect(await fingerprint(page)).toBe(still);
+  });
+});
+
 test.describe('Search Console export', () => {
   test('says what to do, in order, before anything is chosen', async ({ page }) => {
     await page.goto('/#/search-console');

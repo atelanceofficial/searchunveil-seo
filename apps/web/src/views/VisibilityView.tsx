@@ -296,7 +296,7 @@ export function VisibilityView() {
 
   return (
     <>
-      <PageHeading lead={t.t('ui.visibility.lead')} note={t.t('ui.visibility.note')}>
+      <PageHeading icon="spark" lead={t.t('ui.visibility.lead')} note={t.t('ui.visibility.note')}>
         {t.t('ui.nav.visibility')}
       </PageHeading>
 

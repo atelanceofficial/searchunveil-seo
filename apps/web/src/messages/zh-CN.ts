@@ -183,7 +183,7 @@ export const uiZhCN: UiCatalog = {
   'ui.home.fact.uploads': '个上传的文件',
   'ui.home.fact.trackers': '个 Cookie 或跟踪器',
   'ui.home.fact.device': '的文件和网页检查在您的设备上完成',
-  'ui.home.showcase.title': '示例导出文件显示了什么',
+  'ui.home.showcase.title': '示例导出文件*显示了什么*',
   'ui.home.showcase.text':
     '虚构网站 example.com，在您的浏览器中完成分析。它的日期随日历前进：和真实的导出文件一样，最近一个时段在今天的几天前结束。',
   'ui.meta.title': 'SearchUnveil：您的网站如何在搜索和 AI 中被找到',
@@ -192,6 +192,8 @@ export const uiZhCN: UiCatalog = {
   'ui.meta.image-alt': 'SearchUnveil：看看您的网站如何被找到；旁边是夜蓝底色上的细金色丝带。',
   'ui.home.motion.pause': '暂停地球动画',
   'ui.home.motion.play': '播放地球动画',
+  'ui.home.signal.pause': '暂停光带动画',
+  'ui.home.signal.play': '播放光带动画',
 
   'ui.file.choose-one': '选择一个文件',
   'ui.file.drop': '或将文件拖到这里',

@@ -68,6 +68,8 @@ The interface and reports support English, Turkish, German, Spanish, French, Ara
 
 [Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN-PRINCIPLES.md) · [Search and sharing](docs/SEO.md)
 
+The globe uses [NASA Earth Observatory imagery and a three.js cloud map](apps/web/src/art/earth/credits.txt).
+
 </details>
 
 ## Availability and license

@@ -1,0 +1,57 @@
+import { useEffect, useRef } from 'preact/hooks';
+import { paintSignal } from '../art/signal.ts';
+
+// Preserve the folds and the positions of the glints when pausing or returning to the overview.
+let elapsed = 0;
+
+export function Signal({ mode }: { readonly mode: 'moving' | 'paused' | 'still' }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const node = canvas.current;
+    const ctx = node?.getContext('2d');
+    if (!node || !ctx) return;
+    let visible = false;
+    let frame = 0;
+    let previous = 0;
+    const draw = () => {
+      if (visible && !document.hidden && node.width && node.height) {
+        paintSignal(ctx, mode === 'still' ? 0 : elapsed);
+      }
+    };
+    const resize = new ResizeObserver(() => {
+      const density = Math.min(2, window.devicePixelRatio || 1);
+      node.width = Math.round(node.clientWidth * density);
+      node.height = Math.round(node.clientHeight * density);
+      draw();
+    });
+    const tick = (now: number) => {
+      if (now - previous >= 1000 / 30 - 1) {
+        if (previous) elapsed += Math.min(0.1, (now - previous) / 1000);
+        previous = now;
+        draw();
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    const update = () => {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      draw();
+      if (visible && !document.hidden && mode === 'moving') frame = requestAnimationFrame(tick);
+    };
+    const view = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      update();
+    });
+    document.addEventListener('visibilitychange', update);
+    resize.observe(node);
+    view.observe(node);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+      resize.disconnect();
+      view.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [mode]);
+
+  return <canvas ref={canvas} class="signal" aria-hidden="true" />;
+}

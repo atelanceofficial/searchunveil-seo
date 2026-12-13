@@ -166,7 +166,9 @@ export function PageReviewView() {
 
   return (
     <>
-      <PageHeading lead={t.t('ui.page.lead')}>{t.t('ui.page.title')}</PageHeading>
+      <PageHeading icon="page" lead={t.t('ui.page.lead')}>
+        {t.t('ui.page.title')}
+      </PageHeading>
 
       <form
         class="panel form page-form"

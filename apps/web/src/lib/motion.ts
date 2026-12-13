@@ -18,15 +18,17 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
-/** Whether the globe is paused, for as long as the page stays open. Nothing is stored. */
-let globePaused = false;
+/** Each illustration remembers its own state across navigation for this page visit. */
+const pausedArt = { globe: false, signal: false };
 
-export function useGlobePaused(): readonly [boolean, (paused: boolean) => void] {
-  const [paused, setPaused] = useState(globePaused);
+export function useArtPaused(
+  art: keyof typeof pausedArt,
+): readonly [boolean, (paused: boolean) => void] {
+  const [paused, setPaused] = useState(pausedArt[art]);
   return [
     paused,
     (next: boolean) => {
-      globePaused = next;
+      pausedArt[art] = next;
       setPaused(next);
     },
   ];

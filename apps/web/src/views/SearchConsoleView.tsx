@@ -98,7 +98,9 @@ export function SearchConsoleView({ sample = false }: { readonly sample?: boolea
 
   return (
     <>
-      <PageHeading lead={t.t('ui.gsc.lead')}>{t.t('ui.gsc.title')}</PageHeading>
+      <PageHeading icon="chart" lead={t.t('ui.gsc.lead')}>
+        {t.t('ui.gsc.title')}
+      </PageHeading>
 
       {state.kind === 'ready' || state.kind === 'failed' ? null : (
         <section class="panel" aria-busy={state.kind === 'reading'}>

@@ -5,7 +5,7 @@
  * warm champagne #D6C49E and mist green #A5D5CF. Interface tokens derive from them and are
  * tested for WCAG contrast in both themes (src/styles/contrast.test.ts).
  *
- * The dot globe, gold mark and Newsreader italic echo the repository cover. Body copy uses
+ * The satellite globe, gold mark and Newsreader italic echo the repository cover. Body copy uses
  * Instrument Sans. IBM Plex Mono is reserved for code and addresses. Chart hatching keeps
  * periods distinguishable without relying on colour.
  * Every direction-dependent rule uses logical properties, so Arabic mirrors correctly.
@@ -321,10 +321,10 @@
   }
 
   h1 {
-    font-size: var(--text-3xl);
-    font-stretch: 80%;
-    font-weight: 560;
-    line-height: 0.97;
+    font-size: clamp(2.25rem, 4.7vw, 4rem);
+    font-stretch: 95%;
+    font-weight: 540;
+    line-height: 1.07;
     letter-spacing: -0.035em;
   }
 
@@ -865,6 +865,14 @@
       flex-wrap: wrap;
       gap: clamp(0.64rem, 1.65vw, 1.78rem);
     }
+    @media (max-width: 76rem) {
+      .site-nav ul {
+        gap: 0.8rem;
+      }
+      .site-header__bar {
+        column-gap: 0.5rem;
+      }
+    }
     .site-nav a {
       position: relative;
       min-block-size: 4.875rem;
@@ -984,7 +992,9 @@
     isolation: isolate;
     overflow: hidden;
     background:
-      radial-gradient(ellipse at 74% 45%, rgb(110 84 52 / 8%), transparent 51%), var(--color-canvas);
+      radial-gradient(ellipse at 78% 42%, rgb(25 67 116 / 26%), transparent 53%),
+      radial-gradient(ellipse at 60% 19%, rgb(224 163 95 / 6%), transparent 29%),
+      var(--color-canvas);
   }
 
   .hero__inner {
@@ -1033,13 +1043,18 @@
     color: #fbfaf6;
   }
 
-  .hero__title em {
+  .hero__title em,
+  .showcase__head h2 em {
     font-family: 'Newsreader Variable', Georgia, serif;
     font-style: italic;
     font-weight: 395;
     letter-spacing: -0.058em;
     color: #f4cf91;
-    padding-inline: 0.035em;
+    background: linear-gradient(120deg, #ebbd7f, #ffe4b3 45%, #ecc082 78%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-inline: 0.04em;
+    padding-block-end: 0.1em;
   }
   :lang(tr) .hero__title {
     font-size: clamp(2.15rem, 11.5cqi, 5rem);
@@ -1051,7 +1066,8 @@
     font-size: clamp(2.4rem, 11cqi, 4.8rem);
   }
   :lang(ar) .hero__title em,
-  :lang(zh) .hero__title em {
+  :lang(zh) .hero__title em,
+  :is(:lang(zh), :lang(ar)) .showcase__head h2 em {
     font: inherit;
     letter-spacing: 0;
   }
@@ -1083,6 +1099,11 @@
     background: linear-gradient(#ffe4b0, #edc386);
     box-shadow: 0 4px 25px rgb(232 180 102 / 12%);
     border-color: #f4d39a;
+  }
+  .hero__actions .button--primary:is(:hover, :focus-visible) {
+    background: linear-gradient(#ffedc8, #fed196);
+    box-shadow: 0 4px 26px rgb(235 175 84 / 22%);
+    translate: 0 -2px;
   }
   .hero__actions .button:not(.button--primary) {
     border-color: #42464d;
@@ -1123,7 +1144,9 @@
     mask-composite: intersect;
     pointer-events: none;
   }
-  .threads,
+  .globe[data-ready='fallback'] {
+    background: radial-gradient(circle closest-side, #264582, #122749 75%, transparent 84%);
+  }
   .globe {
     display: block;
     inline-size: 100%;
@@ -1234,7 +1257,7 @@
       }
     }
   }
-  /* Pauses or plays the globe: a small brass ring in the art's corner, quiet until it's wanted. */
+  /* Each illustration has its own pause control. */
   .motion-toggle {
     position: absolute;
     inset-block-end: 0;
@@ -1246,7 +1269,7 @@
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--color-band) 72%, transparent);
+    background: color-mix(in srgb, var(--color-band) 85%, transparent);
     color: var(--color-accent);
     cursor: pointer;
     opacity: 0.78;
@@ -1289,7 +1312,9 @@
     padding: 1.6rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-l);
-    background: linear-gradient(112deg, #201d1a, #10151c 70%);
+    background:
+      radial-gradient(ellipse at 1% -70%, #372e24, transparent 70%),
+      linear-gradient(112deg, #151820, #121922 70%);
   }
   .ai-check > .icon {
     inline-size: 2rem;
@@ -1351,7 +1376,13 @@
     padding: var(--space-5) var(--space-5) var(--space-4);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-l);
-    background: var(--color-surface);
+    background:
+      radial-gradient(
+        ellipse at 4% 0%,
+        color-mix(in srgb, var(--tint) 7%, transparent),
+        transparent 52%
+      ),
+      linear-gradient(150deg, #111820, #0d1219);
     box-shadow: var(--shadow);
     transition:
       border-color 200ms ease,
@@ -1360,7 +1391,7 @@
   }
 
   .tool:hover {
-    border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-border));
+    border-color: color-mix(in oklab, var(--tint) 55%, var(--color-border));
     box-shadow: var(--shadow-raised);
     translate: 0 -3px;
   }
@@ -1401,9 +1432,9 @@
   }
 
   .tool__title {
-    font-size: var(--text-xl);
-    font-stretch: 84%;
-    line-height: 1.04;
+    font-size: clamp(1.35rem, 1.95vw, 1.625rem);
+    font-stretch: 94%;
+    line-height: 1.14;
     letter-spacing: -0.025em;
   }
 
@@ -1514,35 +1545,39 @@
     border-block: 1px solid var(--color-border);
   }
 
-  /* The cover's curl comes back, still and quieter, in the plate's far corner, where no words
-     sit; mirrored, so its strands lead in towards the page and fade before they reach the title. */
-  .showcase__threads {
-    display: none;
+  .showcase {
+    background:
+      radial-gradient(ellipse at 76% 6%, rgb(45 94 147 / 12%), transparent 36%),
+      linear-gradient(#0b1017, var(--color-canvas));
   }
-
-  @media (min-width: 64rem) {
-    .showcase__threads {
-      position: absolute;
-      z-index: -1;
-      inset-block-start: 0;
-      inset-inline-end: 0;
-      display: block;
-      block-size: 24rem;
-      inline-size: 22rem;
-      transform: scaleX(-1);
-      opacity: 0.6;
-      mask-image:
-        linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent 94%),
-        linear-gradient(to right, #000 45%, transparent 92%);
-      mask-composite: intersect;
-      pointer-events: none;
+  .showcase__intro {
+    display: grid;
+    align-items: center;
+    gap: 1rem;
+    margin-block-end: 1rem;
+  }
+  .showcase__art {
+    position: relative;
+    min-inline-size: 0;
+    block-size: clamp(8.75rem, 36vw, 14rem);
+    inline-size: 100%;
+    max-inline-size: 40rem;
+    justify-self: center;
+  }
+  .signal {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+  @media (min-width: 52rem) {
+    .showcase__intro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
-
-    [dir='rtl'] .showcase__threads {
-      transform: none;
+    .showcase__art {
+      block-size: clamp(10rem, 18vw, 16rem);
     }
   }
-
   .showcase__inner {
     display: grid;
     gap: var(--space-5);
@@ -1557,17 +1592,37 @@
   }
 
   .showcase__head h2 {
-    font-size: var(--text-3xl);
-    letter-spacing: -0.028em;
+    font-size: clamp(2.15rem, 4.2vw, 3.875rem);
+    letter-spacing: -0.04em;
+    font-stretch: 98%;
+    font-weight: 540;
+    line-height: 1.06;
   }
 
+  @media (max-width: 51.999rem) {
+    .showcase__head {
+      text-align: center;
+    }
+    .showcase__text {
+      margin-inline: auto;
+    }
+    .showcase__intro {
+      gap: 0.375rem;
+      margin-block-end: 0.5rem;
+    }
+  }
+
+  :lang(tr) .showcase__head h2 {
+    text-wrap: wrap;
+  }
   .showcase__head .hero__label {
     color: var(--color-accent);
   }
 
   .showcase__text {
-    max-inline-size: var(--measure);
-    color: var(--color-text-soft);
+    max-inline-size: 55ch;
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
   }
 
   .showcase__grid {
@@ -1651,8 +1706,9 @@
 
   .principles h2 {
     font-size: var(--text-2xl);
-    font-stretch: 80%;
-    letter-spacing: -0.03em;
+    font-stretch: 96%;
+    font-weight: 550;
+    letter-spacing: -0.04em;
   }
 
   .principles__list {
@@ -1700,10 +1756,20 @@
 
   .faq h2 {
     font-size: var(--text-2xl);
-    font-stretch: 80%;
-    letter-spacing: -0.03em;
+    font-stretch: 96%;
+    font-weight: 550;
+    letter-spacing: -0.04em;
   }
 
+  @media (min-width: 60rem) {
+    .faq {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 2rem;
+    }
+    .principles + .faq {
+      margin-block-start: clamp(3rem, 6vw, 6rem);
+    }
+  }
   .faq__list {
     max-inline-size: 52rem;
     border-block-end: 1px solid var(--color-border);
@@ -1716,7 +1782,7 @@
   /* A question on two lines keeps its chevron beside the first. */
   .faq__item > summary {
     align-items: flex-start;
-    padding-block: var(--space-3);
+    padding-block: 1.25rem;
     font-size: var(--text-lg);
     font-weight: 560;
     line-height: 1.4;
@@ -1750,7 +1816,7 @@
     font-size: clamp(1.125rem, 1.02rem + 0.5vw, 1.375rem);
   }
 
-  .page-heading > * + * {
+  .page-heading > * + :not(.local-note) {
     margin-block-start: var(--space-3);
   }
 
@@ -1758,16 +1824,66 @@
     margin-block-start: var(--space-4);
   }
 
+  .page-orbit {
+    display: none;
+  }
+  @media screen and (min-width: 56rem) and (forced-colors: none) {
+    .page-heading:has(.page-orbit) {
+      padding-inline-end: 33%;
+      min-block-size: 16.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .page-orbit {
+      display: grid;
+      position: absolute;
+      place-items: center;
+      inset-inline-end: 0;
+      inset-block: 0;
+      margin-block: auto;
+      inline-size: 32%;
+      aspect-ratio: 390/236;
+      color: var(--color-accent);
+      background: radial-gradient(
+        ellipse closest-side,
+        color-mix(in srgb, var(--color-accent) 11%, transparent),
+        transparent
+      );
+      pointer-events: none;
+    }
+    .page-orbit svg {
+      grid-area: 1/1;
+    }
+    .page-orbit .icon {
+      inline-size: 16%;
+      block-size: auto;
+      stroke-width: 1.1;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .page-orbit svg:first-child {
+        animation: settle 1.6s cubic-bezier(0.22, 0.67, 0.21, 1) both;
+      }
+      @keyframes settle {
+        from {
+          transform: rotate(-12deg) scale(0.97);
+          opacity: 0.16;
+        }
+      }
+    }
+  }
   .page-heading::after {
     content: '';
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
-    block-size: 10px;
-    border-block-end: 1px solid var(--color-border);
-    background:
-      linear-gradient(to right, var(--color-tick) 1px, transparent 1px) 0 100% / 40px 10px repeat-x,
-      linear-gradient(to right, var(--color-tick) 1px, transparent 1px) 0 100% / 8px 5px repeat-x;
+    block-size: 1px;
+    background: linear-gradient(
+      to right,
+      var(--color-border),
+      color-mix(in srgb, var(--color-accent) 45%, transparent) 72%,
+      var(--color-border)
+    );
   }
 
   .lead {
@@ -1819,8 +1935,23 @@
   .panel,
   .chart {
     box-shadow: var(--shadow);
+    background-image: radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--color-mist) 4%, transparent),
+      transparent 56%
+    );
   }
-
+  .showcase .tile {
+    background: linear-gradient(130deg, #141c25, #0f151d);
+  }
+  .showcase .headline .finding {
+    background: radial-gradient(ellipse at 0 0, #26221c, transparent 56%), #10151c;
+    padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  }
+  .showcase .tile__number {
+    font-stretch: 96%;
+    font-weight: 510;
+  }
   /* Buttons */
   .button {
     display: inline-flex;
@@ -2095,7 +2226,7 @@
     padding: var(--space-2) var(--space-4);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-m);
-    background: var(--color-surface);
+    background: color-mix(in srgb, var(--color-surface) 55%, var(--color-surface-sunken));
     color: var(--color-text);
     transition:
       border-color 160ms ease,
@@ -2541,10 +2672,10 @@
   }
 
   .headline .finding__title {
-    font-size: var(--text-2xl);
-    font-stretch: 80%;
-    font-weight: 560;
-    line-height: 1;
+    font-size: clamp(1.65rem, 2.75vw, 2.45rem);
+    font-stretch: 94%;
+    font-weight: 540;
+    line-height: 1.1;
     letter-spacing: -0.032em;
     max-inline-size: 18em;
   }
@@ -3740,9 +3871,13 @@ body:lang(ar) {
     background: none;
   }
 
+  .hero__title em,
+  .showcase__head h2 em {
+    -webkit-text-fill-color: currentColor;
+  }
   .hero__globe,
   .motion-toggle,
-  .showcase__threads {
+  .showcase__art {
     display: none;
   }
 
@@ -3765,8 +3900,12 @@ body:lang(ar) {
     border: 1px solid CanvasText;
   }
 
+  .hero__title em,
+  .showcase__head h2 em {
+    -webkit-text-fill-color: currentColor;
+  }
   .hero__art,
-  .showcase__threads {
+  .showcase__art {
     display: none;
   }
 

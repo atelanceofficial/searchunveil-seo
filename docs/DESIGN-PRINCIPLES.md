@@ -42,7 +42,7 @@ Instrument Sans is the main typeface. Newsreader italic emphasizes the key phras
 
 | Voice | Setting | Where |
 | :--- | :--- | :--- |
-| **Display** | Condensed (78–86% width), close-set, tighter as it grows | The home title, page and section titles, card titles and large figures. |
+| **Display** | Near full width with close spacing for large type | The home title, page and section titles, card titles and large figures. |
 | **Emphasis** | Newsreader italic in gold | The one word the home title turns on ("found", "bulunduğunu"), marked in each language's message. |
 | **Text** | Full width, weight 430 | Everything people read: sentences, buttons, form fields, chart labels. |
 | **Label** | 14 px capitals, spaced 0.1 em | Short names engraved like an instrument's scale: tool names, metric names, column headings. |
@@ -60,8 +60,8 @@ Typography rules:
 | Element | Where it appears | What it is for |
 | :--- | :--- | :--- |
 | **Mark** | Header, footer, favicon | Three fine gold threads running together as one S, unbroken from end to end; the gaps between them let the ground show through. In the header, the name's S is Instrument Sans's own S split into the same three threads, in the text's colour, and drawn heavier so that with its gaps it is as dark as the rest of the name; its top end sweeps out like its bottom end (`scripts/brand/initial-s.py` draws it). Where a screen has fewer than about one and a half device pixels to the CSS pixel, threads that fine would blur, so the plain S stands in. "Built by Atelance" sits beneath the name, in English in every language, as part of the logo. The mark moves as the cover's ribbons do (`apps/web/src/art/mark.ts`): when it first comes into view, after each move to another page, and when the pointer or the keyboard comes to it, a half-turn rolls down the S, its threads drawing together into one point, crossing and opening out again, with a soft light riding on the turn; the name's S beside it, and the footer's great S when the footer's mark plays, catch the light after it. Each play is over in under two seconds, nothing repeats on its own, and nothing moves for anyone who asks for less motion. At rest the mark is as it has always been. |
-| **Globe** | Home | The globe projects public-domain [Natural Earth land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) onto a rotating sphere. Points, arcs and pulses illustrate discovery. They show no traffic or personal locations. The star field is cached, the drawing pauses outside the viewport and users can pause playback. Reduced motion shows the complete still frame. See [the renderer](../apps/web/src/art/globe.ts) and [land preparation](../scripts/brand/land.py). |
-| **Threads** | Sample report | Six fine ribbons carry the original mark into the top corner of the report, clear of the text. |
+| **Globe** | Home | [The renderer](../apps/web/src/art/globe.ts) projects NASA Blue Marble and Black Marble imagery onto a tilted sphere. The atmosphere and sunlight are simulated. A separate cloud texture moves slightly faster. [Imagery credits](../apps/web/src/art/earth/credits.txt) travel with every build. |
+| **Light ribbons** | Sample report | Gold and blue strands fold past one another alongside the introduction. These are decorative. The charts below use actual results from the sample export. The globe and ribbons each pause off screen and have independent controls. Reduced motion shows a static composition. |
 | **Agent setup** | Below the cover | The three marks open the installer with a matching command and example prompt. Icons from Simple Icons are bundled locally. |
 | **Wordmark** | The foot of every page | The whole name, as wide as the page's column, its S drawn in threads at a size every screen can show. Its box is trimmed to the capitals and the baseline, and it rests on a margin that grows with the letters, so it is never cut by the page's edge. Decorative: the line above it names the product. |
 | **Header** | Every page | Stays at the top of the screen as the page scrolls, with the way to every page and the language and theme choices always at hand. Once the page has moved, a soft shadow sets it apart; its ground stays solid. Whatever the page scrolls to, or moves the focus to, comes to rest below it, and on a phone its open menu scrolls within the screen. |
@@ -74,7 +74,7 @@ Rules for every decorative element:
 
 - Decoration stays behind content and never carries meaning on its own.
 - Status is always an icon and words, then colour; the chart's periods also have labels and hatching.
-- Keep motion away from evidence. Use light and motion in the globe and mark. Never hide readable content while an animation finishes.
+- Keep motion away from evidence. Use light and motion in the globe, ribbons and mark. Never hide readable content while an animation finishes.
 - Text colours are tested for contrast in both themes and on the dark plates.
 - Decoration disappears in forced-colour modes, when more contrast is requested, and in print.
 
