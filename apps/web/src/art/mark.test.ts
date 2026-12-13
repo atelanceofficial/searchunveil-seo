@@ -24,6 +24,36 @@ describe('the mark', () => {
     }
   });
 
+  it('keeps every stroke inside the frame for a complete play', () => {
+    let margin = Infinity;
+    for (let frame = 0; frame <= 120; frame++) {
+      pointsAt((frame * PLAY) / 120).forEach((thread, index) => {
+        const halfWidth = (THREADS[index]?.width ?? 0) / 2;
+        for (const value of thread)
+          margin = Math.min(margin, value - halfWidth, 32 - value - halfWidth);
+      });
+    }
+    expect(margin).toBeGreaterThan(0.5);
+  });
+
+  it('keeps the bends symmetric and the inner strokes moving forward', () => {
+    const [outside = [], spine = [], inside = []] = pointsAt(0);
+    for (let i = 0; i < spine.length; i += 2) {
+      const opposite = spine.length - 2 - i;
+      for (const axis of [0, 1]) {
+        expect((inside[i + axis] ?? 0) + (outside[opposite + axis] ?? 0)).toBeCloseTo(32, 5);
+      }
+      if (i < 2) continue;
+      const dx = (spine[i] ?? 0) - (spine[i - 2] ?? 0);
+      const dy = (spine[i + 1] ?? 0) - (spine[i - 1] ?? 0);
+      for (const stroke of [inside, outside]) {
+        const ux = (stroke[i] ?? 0) - (stroke[i - 2] ?? 0);
+        const uy = (stroke[i + 1] ?? 0) - (stroke[i - 1] ?? 0);
+        expect(dx * ux + dy * uy).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('ends a play as it began: the outer threads, alike, have traded places', () => {
     const [left = [], middle = [], right = []] = pointsAt(0);
     const [after0 = [], after1 = [], after2 = []] = pointsAt(PLAY);

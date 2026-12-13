@@ -1,6 +1,6 @@
 import { LOCALE_INFO, LOCALES, isLocale, text } from '@searchunveil/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { BrandMark } from './components/BrandMark.tsx';
+import { Wordmark } from './components/BrandMark.tsx';
 import { Icon } from './components/Icon.tsx';
 import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
@@ -124,23 +124,15 @@ export function App() {
       >
         {t.t('ui.skip')}
       </a>
-      {/* On the home page the header joins the dark cover below it, in both themes. */}
-      <header ref={header} class={route === 'home' ? 'site-header tone-dark' : 'site-header'}>
+      <header ref={header} class="site-header tone-dark">
         <div class="site-header__bar">
-          <a class="brand" href={href('home')}>
-            <BrandMark />
+          <a class="brand" href={href('home')} dir="ltr">
             <span class="brand__lockup">
-              {/* A Latin name: it runs left to right in every language, so the drawn S stays
-                  over its letter. */}
-              <span class="brand__name" dir="ltr">
-                <span class="brand__initial">S</span>earch
-                <span class="brand__accent">Unveil</span>
-              </span>{' '}
-              {/* Part of the logo, so it stays in English in every language. */}
+              <Wordmark />{' '}
               <span class="brand__byline" lang="en">
                 Built by Atelance
               </span>
-            </span>{' '}
+            </span>
           </a>
           <button
             ref={menuButton}
@@ -247,7 +239,6 @@ export function App() {
       <footer class="site-footer tone-dark">
         <div class="site-footer__inner">
           <p class="site-footer__brand">
-            <BrandMark />
             <strong>{t.t('ui.footer.built-by')}</strong>
           </p>
           <div class="site-footer__notes">
@@ -257,11 +248,8 @@ export function App() {
             <p>{t.t(DATA_MODE === 'server' ? 'ui.footer.privacy.server' : 'ui.footer.privacy')}</p>
           </div>
         </div>
-        {/* The name across the page's foot, its S drawn in threads at full size. Decorative: the
-            line above already names the product. */}
         <p class="site-footer__wordmark" dir="ltr" aria-hidden="true">
-          <span class="brand__initial">S</span>earch
-          <span class="brand__accent">Unveil</span>
+          <Wordmark />
         </p>
       </footer>
     </>

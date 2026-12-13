@@ -507,12 +507,7 @@
     max-inline-size: var(--measure);
   }
 
-  /*
-   * The name across the foot of the page, whole and as wide as the column: quiet ivory with Unveil
-   * in champagne, its S drawn in threads (a size at which every screen can show them). Its box is
-   * trimmed to the capitals and the baseline, so the space around it is the space the eye sees,
-   * and the margin it rests on grows with the letters.
-   */
+  /* Use the same gold and white signature at display size, with room for the S curves. */
   .site-footer__wordmark {
     max-inline-size: var(--page);
     margin: var(--space-4) auto 0;
@@ -528,42 +523,9 @@
     font-stretch: 94%;
     letter-spacing: -0.02em;
     line-height: 1;
-    text-box: trim-both cap alphabetic;
     white-space: nowrap;
     user-select: none;
-    --wordmark-ems: 5.66;
-  }
-
-  @media (forced-colors: none) {
-    .site-footer__wordmark .brand__initial {
-      margin-inline-end: var(--brand-initial-extra);
-      -webkit-text-fill-color: transparent;
-    }
-
-    .site-footer__wordmark .brand__initial::before {
-      content: '';
-      display: inline-block;
-      inline-size: var(--brand-initial-width);
-      block-size: var(--brand-initial-height);
-      margin-inline: var(--brand-initial-left)
-        calc(-1 * (var(--brand-initial-left) + var(--brand-initial-width)));
-      vertical-align: var(--brand-initial-bottom);
-      background: linear-gradient(
-          to bottom,
-          transparent 43%,
-          var(--color-sheen) 50%,
-          transparent 57%
-        )
-        0 100% / 100% 300% no-repeat currentColor;
-      mask: var(--brand-initial-threads) 0 0 / 100% 100% no-repeat;
-    }
-
-    /* When the footer's mark plays, a light runs down the great S after it. */
-    .site-footer:has(.site-footer__brand[data-playing])
-      .site-footer__wordmark
-      .brand__initial::before {
-      animation: initial-glint 1.4s ease-in-out 0.5s both;
-    }
+    --wordmark-ems: 5.79;
   }
 
   .section > * + * {
@@ -636,13 +598,15 @@
   }
 
   .brand-mark {
-    inline-size: 2.55rem;
-    block-size: 2.55rem;
-    flex: none;
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: -0.14em;
+    margin-inline: -0.135em -0.135em;
   }
 
   .brand-mark__threads {
-    stroke: var(--color-gold);
+    stroke: currentColor;
   }
 
   .brand-mark__glint {
@@ -653,7 +617,12 @@
   .brand__lockup {
     display: inline-flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.24rem;
+    align-items: flex-start;
+  }
+  .brand__lockup .brand__name {
+    font-size: 1.65rem;
+    line-height: 1;
   }
 
   .brand__byline {
@@ -665,64 +634,22 @@
   }
 
   .brand__name {
-    line-height: 1.1;
+    display: inline-block;
+    color: #f3d39a;
+    white-space: nowrap;
     font-family: var(--font-display);
-    font-size: 1.42rem;
     font-weight: 650;
     font-stretch: 94%;
     letter-spacing: -0.02em;
   }
 
   .brand__accent {
-    color: var(--color-accent);
+    color: #fff;
   }
 
-  /* The name's S. On screens with the pixels for them, the mark's threads are drawn in its
-     place: Instrument Sans's own S split into three and drawn heavier, so that with its gaps it is
-     as dark as the letters beside it (initial-s.css, made by scripts/brand/initial-s.py), in the
-     text's colour. The drawing's box is its ink box in em, set on the baseline, and the heavier S
-     gets the little extra room it needs. The letter stays in the text, unseen, so the name reads
-     and copies as before. Below about one and a half device pixels to the CSS pixel the threads
-     would blur into a grey S at this size, so the plain letter shows instead. */
-  @media (min-resolution: 1.5dppx) and (forced-colors: none) {
-    .brand__initial {
-      margin-inline-end: var(--brand-initial-extra);
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand__initial::before {
-      content: '';
-      display: inline-block;
-      inline-size: var(--brand-initial-width);
-      block-size: var(--brand-initial-height);
-      margin-inline: var(--brand-initial-left)
-        calc(-1 * (var(--brand-initial-left) + var(--brand-initial-width)));
-      vertical-align: var(--brand-initial-bottom);
-      background: linear-gradient(
-          to bottom,
-          transparent 43%,
-          var(--color-sheen) 50%,
-          transparent 57%
-        )
-        0 100% / 100% 300% no-repeat currentColor;
-      mask: var(--brand-initial-threads) 0 0 / 100% 100% no-repeat;
-    }
-
-    /* As the light runs down the mark's S, it runs down the name's S after it. */
-    .brand[data-playing] .brand__initial::before {
-      animation: initial-glint 0.9s ease-in-out 0.8s both;
-    }
-  }
-
-  /* The light on the name's S: a band of gold above the letter, which a play draws down through
-     it and out below. */
-  @keyframes initial-glint {
-    from {
-      background-position: 0 100%;
-    }
-
-    to {
-      background-position: 0 0;
+  @media (forced-colors: active) {
+    .brand-mark__threads {
+      stroke: CanvasText;
     }
   }
 
@@ -829,12 +756,8 @@
     .site-header__bar {
       column-gap: 0.5rem;
     }
-    .site-header .brand-mark {
-      inline-size: 2rem;
-      block-size: 2rem;
-    }
     .site-header .brand__name {
-      font-size: 1.2rem;
+      font-size: 1.4rem;
     }
     .menu-button {
       padding-inline: 0.6rem;
@@ -1052,7 +975,6 @@
 
   .hero__title em,
   .tool-heading em,
-  .principles h2 em,
   .showcase__head h2 em {
     font-family: 'Newsreader Variable', Georgia, serif;
     font-style: italic;
@@ -1076,7 +998,7 @@
   }
   :lang(ar) .hero__title em,
   :lang(zh) .hero__title em,
-  :is(:lang(zh), :lang(ar)) :is(.showcase__head h2, .tool-heading, .principles h2) em {
+  :is(:lang(zh), :lang(ar)) :is(.showcase__head h2, .tool-heading) em {
     font: inherit;
     letter-spacing: 0;
   }
@@ -3620,7 +3542,6 @@ body:lang(ar) {
 
   .hero__title em,
   .tool-heading em,
-  .principles h2 em,
   .showcase__head h2 em {
     -webkit-text-fill-color: currentColor;
   }
@@ -3652,7 +3573,6 @@ body:lang(ar) {
 
   .hero__title em,
   .tool-heading em,
-  .principles h2 em,
   .showcase__head h2 em {
     -webkit-text-fill-color: currentColor;
   }

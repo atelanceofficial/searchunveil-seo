@@ -211,7 +211,7 @@ export const uiEs: UiCatalog = {
   'ui.meta.description':
     'Entiende tus datos de Search Console con palabras sencillas, revisa tus páginas para la búsqueda y la accesibilidad, y descubre si la IA cita tu sitio.',
   'ui.meta.image-alt':
-    'SearchUnveil: mira cómo se encuentra tu sitio web; al lado, cintas de finos hilos dorados sobre azul noche.',
+    'SearchUnveil — Descubre cómo encuentran tu sitio web. Rutas doradas unen ciudades sobre la Tierra azul.',
   'ui.home.motion.pause': 'Pausar el globo',
   'ui.home.motion.play': 'Reanudar el globo',
   'ui.home.galaxy.play': 'Reproducir la animación de la galaxia',

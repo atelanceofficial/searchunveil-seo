@@ -194,7 +194,7 @@ export const uiZhCN: UiCatalog = {
   'ui.meta.title': 'SearchUnveil：您的网站如何在搜索和 AI 中被找到',
   'ui.meta.description':
     '用通俗的语言读懂您的 Search Console 数据，检查网页在搜索和无障碍方面的问题，并了解 AI 是否引用您的网站。',
-  'ui.meta.image-alt': 'SearchUnveil：看看您的网站如何被找到；旁边是夜蓝底色上的细金色丝带。',
+  'ui.meta.image-alt': 'SearchUnveil — 看看用户如何找到您的网站。金色弧线连接着蓝色地球上的城市。',
   'ui.home.motion.pause': '暂停地球动画',
   'ui.home.motion.play': '播放地球动画',
   'ui.home.galaxy.play': '播放星系动画',

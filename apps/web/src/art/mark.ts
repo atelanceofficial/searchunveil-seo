@@ -14,23 +14,25 @@ type Curve = readonly [Point, Point, Point, Point];
 
 /** The S as three cubic curves, from its top end to its bottom end. */
 const CURVES: readonly Curve[] = [
+  // Opposite lobes share a centre at (16, 16). Both joins have vertical
+  // tangents and matching curvature. The tighter inner line never doubles back.
   [
-    [25, 6.2],
-    [18, 2.8],
-    [6.6, 5],
-    [8.6, 11.8],
+    [25, 6.1],
+    [19, 2.55],
+    [8, 3.8],
+    [8, 10.1],
   ],
   [
-    [8.6, 11.8],
-    [10.6, 18.6],
-    [25, 18.8],
-    [23.2, 25.4],
+    [8, 10.1],
+    [8, 17.7],
+    [24, 14.3],
+    [24, 21.9],
   ],
   [
-    [23.2, 25.4],
-    [21.6, 30.4],
-    [11, 30],
-    [7, 26.2],
+    [24, 21.9],
+    [24, 28.2],
+    [13, 29.45],
+    [7, 25.9],
   ],
 ];
 
@@ -142,7 +144,7 @@ export function pointsAt(time: number): number[][] {
   });
 }
 
-const round = (value: number) => String(Math.round(value * 100) / 100);
+const round = (value: number) => String(Math.round(value * 1000) / 1000);
 
 /**
  * A thread's points as a smooth SVG path: each point a control point, the curve passing through

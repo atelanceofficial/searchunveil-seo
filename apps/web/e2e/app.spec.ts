@@ -1226,6 +1226,23 @@ test.describe('the header', () => {
 });
 
 test.describe('the mark', () => {
+  test('uses a single gold S, gold Search and white Unveil at every size', async ({ page }) => {
+    await page.goto('/');
+    const brand = page.locator('.site-header .brand');
+    await expect(brand).toHaveAccessibleName('SearchUnveil Built by Atelance');
+    for (const host of ['.site-header', '.principles', '.site-footer__wordmark']) {
+      const name = page.locator(host).locator('.brand__name');
+      // The footer repeats the attribution immediately above it and is decorative.
+      if (host === '.site-footer__wordmark') await expect(name).toHaveAccessibleName('');
+      else await expect(name).toHaveAccessibleName('SearchUnveil');
+      await expect(name.locator('svg.brand-mark')).toHaveCount(1);
+      await expect(name.locator('.brand-mark__threads')).toHaveCSS('stroke', 'rgb(243, 211, 154)');
+      await expect(name).toHaveCSS('color', 'rgb(243, 211, 154)');
+      await expect(name.locator('.brand__accent')).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await expect(name.locator('.visually-hidden')).toHaveCSS('clip-path', 'inset(50%)');
+    }
+  });
+
   test('plays when the pointer comes to it, and comes back to rest', async ({ page }) => {
     await page.clock.install();
     await page.goto('/#privacy');

@@ -208,7 +208,7 @@ export const uiTr: UiCatalog = {
   'ui.meta.description':
     'Search Console verilerinizi sade bir dille anlayın, sayfalarınızı arama ve erişilebilirlik için inceleyin, yapay zekânın sitenizi anıp anmadığını görün.',
   'ui.meta.image-alt':
-    'SearchUnveil: Web sitenizin nasıl bulunduğunu görün; gece mavisi üzerinde ince altın iplik şeritleri.',
+    'SearchUnveil — Web sitenizin nasıl bulunduğunu görün. Mavi Dünya üzerindeki şehirleri altın renkli ışık yolları birbirine bağlıyor.',
   'ui.home.motion.pause': 'Dünya animasyonunu durdur',
   'ui.home.motion.play': 'Dünya animasyonunu oynat',
   'ui.home.galaxy.play': 'Galaksi animasyonunu oynat',

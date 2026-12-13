@@ -28,12 +28,9 @@ try {
       .agent-setup__label,.agent-setup .agent-setup__install{display:none}
       .agent-setup__tools {gap:48px}
       .agent-name {font-size:23px}
-      .hero .brand {position:absolute;left:54px;top:79px;gap:11px}
-      .hero .brand-mark {width:103px;height:103px}
-      .hero .brand__name {font-size:99px;letter-spacing:-.042em;font-weight:560}
+      .hero .brand {position:absolute;left:76px;top:79px}
+      .hero .brand__name {font-size:109px;letter-spacing:-.04em;font-weight:590}
       .hero .brand__byline {display:none}
-      .hero .brand__initial { -webkit-text-fill-color: currentColor; margin:0; }
-      .hero .brand__initial::before {display:none}
       .hero .brand__accent {margin-left:.03em;font-family:"Newsreader Variable",serif;font-weight:400;font-style:italic}
       .hero .strap {position:absolute;left:76px;top:198px;font-size:27px;letter-spacing:-.012em;color:#c0c7cf}
     `);

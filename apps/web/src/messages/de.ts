@@ -209,7 +209,7 @@ export const uiDe: UiCatalog = {
   'ui.meta.description':
     'Verstehen Sie Ihre Search-Console-Daten in klarer Sprache, prüfen Sie Seiten auf Suche und Barrierefreiheit, und sehen Sie, ob KI Ihre Website nennt.',
   'ui.meta.image-alt':
-    'SearchUnveil: Sehen Sie, wie Ihre Website gefunden wird; daneben Bänder aus feinen Goldfäden auf Nachtblau.',
+    'SearchUnveil — Sehen Sie, wie Ihre Website gefunden wird. Goldene Linien verbinden Städte auf der blauen Erde.',
   'ui.home.motion.pause': 'Globus anhalten',
   'ui.home.motion.play': 'Globus starten',
   'ui.home.galaxy.play': 'Galaxieanimation abspielen',

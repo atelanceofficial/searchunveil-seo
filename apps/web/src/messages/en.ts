@@ -212,7 +212,7 @@ const messages = {
   'ui.meta.description':
     'Understand your Search Console data in plain words, review any page for search and accessibility problems, and see whether AI assistants cite your site.',
   'ui.meta.image-alt':
-    'SearchUnveil: see how your website gets found, beside ribbons of fine gold threads on night blue.',
+    'SearchUnveil — See how your website gets found. Golden paths connect cities across a blue Earth.',
   'ui.home.motion.pause': 'Pause globe animation',
   'ui.home.motion.play': 'Play globe animation',
   'ui.home.galaxy.play': 'Play galaxy animation',

@@ -33,9 +33,9 @@ const browser = await chromium.launch();
 try {
   const context = await browser.newContext({
     viewport: { width: 1200, height: 630 },
-    // Drawn at twice the size and scaled down, so fine threads and letters stay smooth.
+    // Drawn at twice the size and scaled down, so the globe and brand lettering stay sharp.
     deviceScaleFactor: 2,
-    // The threads at rest, fully drawn, and no button to pause them.
+    // A consistent view of Earth across every language.
     reducedMotion: 'reduce',
     colorScheme: 'dark',
   });
@@ -46,8 +46,13 @@ try {
     await page.locator('.hero__title').waitFor();
     await page.addStyleTag({ content: card });
     await page.evaluate(() => document.fonts.ready);
-    // The threads are painted again once their canvas takes the card's size.
-    await page.waitForTimeout(600);
+    // A failed map load must not silently produce a card with an empty night sky.
+    await page.locator('canvas.globe[data-ready="true"]').waitFor();
+    // Wait for the card stylesheet to reposition the logo before capturing the frame.
+    await page.waitForFunction(() => {
+      const logo = document.querySelector('.site-header .brand')?.getBoundingClientRect();
+      return logo && logo.left >= 60 && logo.right <= 1140 && logo.top >= 45;
+    });
     const file = path.join(out, `searchunveil-${locale}.jpg`);
     await page.screenshot({ path: file, type: 'jpeg', quality: 90, scale: 'css' });
     process.stdout.write(`${path.relative(web, file)}\n`);

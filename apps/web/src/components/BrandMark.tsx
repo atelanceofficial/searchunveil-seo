@@ -9,15 +9,15 @@ const FIRST_PLAY = 0.6;
 /**
  * The SearchUnveil mark: three fine threads running together as one S, unbroken. The threads
  * echo the cover's, and the gaps between them let any ground show through, so the mark works on
- * light and dark alike. Decorative: the name next to it carries the meaning.
+ * light and dark alike. The SVG replaces the initial in the wordmark.
  *
  * It plays now and then, as the cover's ribbons move (src/art/mark.ts): a turn rolls down the S
  * with a light on it, when the mark first comes into view, after each move to another page, and
  * when the pointer or the keyboard comes to it. While it plays, the link or line around it is
- * marked `data-playing`, so the name's own S can catch the light too. Each play is over in under
+ * marked `data-playing`. Each play is over in under
  * two seconds, and none comes for anyone who asks for less motion.
  */
-export function BrandMark() {
+function BrandMark() {
   const id = useId();
   const threads = `${id}-threads`;
   const lit = `${id}-lit`;
@@ -95,14 +95,14 @@ export function BrandMark() {
   }, []);
 
   return (
-    <svg ref={svg} class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <svg ref={svg} class="brand-mark" viewBox="-1 -1 34 34" aria-hidden="true" focusable="false">
       <defs>
-        <g id={threads} fill="none">
+        <g id={threads} fill="none" stroke-linecap="round" stroke-linejoin="round">
           {THREADS.map((thread, n) => (
             <path key={n} data-thread d={AT_REST[n]} stroke-width={thread.width} />
           ))}
         </g>
-        <mask id={lit} maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+        <mask id={lit} maskUnits="userSpaceOnUse" x="-1" y="-1" width="34" height="34">
           <use href={`#${threads}`} stroke="#fff" />
         </mask>
         <radialGradient id={glow}>
@@ -123,5 +123,15 @@ export function BrandMark() {
         mask={`url(#${lit})`}
       />
     </svg>
+  );
+}
+
+/** Only the custom S is visible. Keep the entire product name selectable as text. */
+export function Wordmark() {
+  return (
+    <span class="brand__name" dir="ltr" role="img" aria-label="SearchUnveil">
+      <BrandMark />
+      <span class="visually-hidden">S</span>earch<span class="brand__accent">Unveil</span>
+    </span>
   );
 }

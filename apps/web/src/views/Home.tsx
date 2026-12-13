@@ -4,6 +4,7 @@ import {
   type SearchConsoleReport,
 } from '@searchunveil/core';
 import { useEffect, useState } from 'preact/hooks';
+import { Wordmark } from '../components/BrandMark.tsx';
 import { FindingCard } from '../components/FindingCard.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
@@ -53,7 +54,15 @@ function useSampleReport(today: string): SearchConsoleReport | null {
 function emphasized(text: string) {
   return text
     .split(/\*([^*]+)\*/)
-    .map((part, index) => (index % 2 === 1 ? <em key={index}>{part}</em> : part));
+    .map((part, index) =>
+      index % 2 === 0 ? (
+        part
+      ) : part === 'SearchUnveil' ? (
+        <Wordmark key={index} />
+      ) : (
+        <em key={index}>{part}</em>
+      ),
+    );
 }
 
 export function Home({ section }: { readonly section: 'home' | HomeSection }) {
