@@ -1246,6 +1246,14 @@ test.describe('the mark', () => {
     }
   });
 
+  test('keeps Unveil solid white when higher contrast is requested', async ({ page }) => {
+    await page.emulateMedia({ contrast: 'more' });
+    await page.goto('/');
+    const word = page.locator('.site-header .brand__accent');
+    await expect(word).toHaveCSS('background-image', 'none');
+    await expect(word).toHaveCSS('-webkit-text-fill-color', 'rgb(255, 255, 255)');
+  });
+
   test('plays when the pointer comes to it, and comes back to rest', async ({ page }) => {
     await page.clock.install();
     await page.goto('/#privacy');

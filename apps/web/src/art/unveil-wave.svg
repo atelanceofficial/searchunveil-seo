@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 110" preserveAspectRatio="none" fill="none" stroke="#080e15">
+  <style>
+    /* At navigation size two hairlines would blend into one dark band. */
+    @media (max-width: 170px) {
+      #wave { stroke-width: 2.6; }
+      #echo { display: none; }
+    }
+    @media (max-width: 86px) {
+      #wave { stroke-width: 3.25; }
+    }
+  </style>
+  <defs>
+    <path id="curve" d="M-7 57 C45 31 76 53 119 66 S186 62 215 51 S272 43 311 55"/>
+  </defs>
+  <use id="echo" href="#curve" y="4.5" stroke-width=".85"/>
+  <g id="wave" stroke-width="1.7"><use href="#curve"/></g>
+</svg>
