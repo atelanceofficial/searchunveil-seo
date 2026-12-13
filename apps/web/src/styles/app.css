@@ -647,6 +647,23 @@
     color: #fff;
   }
 
+  /* A white face with tapered diagonal cuts. Keep the smaller mark legible
+     by using fewer cuts and giving those cuts a little more weight. */
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    @media (forced-colors: none) and (prefers-contrast: no-preference) {
+      .brand__accent {
+        --cuts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110' preserveAspectRatio='none'%3E%3Cpath fill='%23040609' d='M-9 91 66 15 21 65Z M10 93 71 29 34 71Z M72 85 146 9 100 61Z M103 91 168 25 129 69Z M138 98 232 2 185 55Z M170 92 236 25 195 71Z M228 98 309 15 267 63Z'/%3E%3C/svg%3E");
+        background: #fff var(--cuts) center/100% 100% no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .site-header .brand__accent {
+        --cuts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110' preserveAspectRatio='none'%3E%3Cpath fill='%23000000' d='M-14 96 76 6 27 64Z M63 98 143 18 93 76Z M151 99 242 6 194 63Z M223 99 316 6 270 61Z'/%3E%3C/svg%3E");
+      }
+    }
+  }
+
   @media (forced-colors: active) {
     .brand-mark__threads {
       stroke: CanvasText;

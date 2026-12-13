@@ -1238,7 +1238,10 @@ test.describe('the mark', () => {
       await expect(name.locator('svg.brand-mark')).toHaveCount(1);
       await expect(name.locator('.brand-mark__threads')).toHaveCSS('stroke', 'rgb(243, 211, 154)');
       await expect(name).toHaveCSS('color', 'rgb(243, 211, 154)');
-      await expect(name.locator('.brand__accent')).toHaveCSS('color', 'rgb(255, 255, 255)');
+      const unveil = name.locator('.brand__accent');
+      await expect(unveil).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await expect(unveil).toHaveCSS('background-clip', 'text');
+      await expect(unveil).toHaveCSS('background-image', /image\/svg\+xml/);
       await expect(name.locator('.visually-hidden')).toHaveCSS('clip-path', 'inset(50%)');
     }
   });
@@ -1255,9 +1258,15 @@ test.describe('the mark', () => {
 
     await brand.hover();
     await page.clock.runFor(900);
-    expect(await thread.getAttribute('d')).not.toBe(rest);
+    expect(await thread.getAttribute('d')).toBe(rest);
+    const light = brand.locator('[data-light]');
+    await expect(light).toHaveAttribute('opacity', '1.000');
+    const before = await light.getAttribute('cx');
+    await page.clock.runFor(160);
+    expect(await light.getAttribute('cx')).not.toBe(before);
     await expect(brand).toHaveAttribute('data-playing', '');
     await page.clock.runFor(1500);
+    await expect(light).toHaveAttribute('opacity', '0');
     expect(await thread.getAttribute('d')).toBe(rest);
     await expect(brand).not.toHaveAttribute('data-playing');
   });

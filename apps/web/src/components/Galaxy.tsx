@@ -76,16 +76,13 @@ export function Galaxy({ reduced }: { readonly reduced: boolean }) {
       </div>
       <figcaption>
         <div dir="ltr" lang="en">
-          <a href="https://esahubble.org/images/opo0501a/" rel="noreferrer" target="_blank">
-            Hubble · NGC 1300 <Icon name="external" />
+          <a
+            href="https://science.nasa.gov/asset/hubble/barred-spiral-galaxy-ngc-1300/"
+            rel="noreferrer"
+            target="_blank"
+          >
+            NASA/Hubble · NGC 1300 <Icon name="external" />
           </a>
-          <span>
-            NASA, ESA, and The Hubble Heritage Team (STScI/AURA)
-            {' · '}
-            <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">
-              CC BY 4.0
-            </a>
-          </span>
         </div>
         {reduced ? null : (
           <button

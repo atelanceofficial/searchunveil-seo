@@ -38,8 +38,7 @@ THE SOFTWARE.
 SearchUnveil galaxy background
 Barred spiral galaxy NGC 1300, imaged with the Hubble Space Telescope.
 NASA, ESA, and The Hubble Heritage Team (STScI/AURA)
-https://esahubble.org/images/opo0501a/
-Creative Commons Attribution 4.0 International
-https://creativecommons.org/licenses/by/4.0/
+NASA Science, Hubble release 2005-01, STScI-01EVT8DP1YM9FYPF0Y33VY7ANB.
+https://science.nasa.gov/asset/hubble/barred-spiral-galaxy-ngc-1300/
 The image was resized and compressed for local use. SearchUnveil adds a moving crop,
 light effects and a simulated foreground star field. The motion is illustrative.

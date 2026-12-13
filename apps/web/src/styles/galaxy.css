@@ -138,9 +138,6 @@
     inline-size: 1em;
     block-size: 1em;
   }
-  .galaxy figcaption span {
-    display: block;
-  }
   .galaxy .motion-toggle {
     position: relative;
     flex: none;
@@ -211,7 +208,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .principles__copy {
-      padding-block: 1.6rem 3rem;
+      padding-block: 0 3rem;
     }
     .principles h2 {
       text-align: center;
@@ -232,7 +229,7 @@
     /* Portrait crop. Show both arms diagonally and fade all four edges of the original plate. */
     .galaxy {
       grid-row: 1;
-      min-block-size: min(calc(101vw + 4rem), 36rem);
+      min-block-size: min(calc(101vw + 3.5rem), 36rem);
       justify-items: stretch;
     }
     .galaxy__field {
@@ -305,14 +302,6 @@
       right: 0;
       left: auto;
       opacity: 1;
-    }
-    .galaxy figcaption span {
-      position: absolute;
-      inset-inline: 0;
-      bottom: 0.2rem;
-      color: #aebdcf;
-      text-align: center;
-      text-wrap: balance;
     }
     .galaxy__depth {
       inline-size: 176%;

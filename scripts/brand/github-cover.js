@@ -31,7 +31,7 @@ try {
       .hero .brand {position:absolute;left:76px;top:79px}
       .hero .brand__name {font-size:109px;letter-spacing:-.04em;font-weight:590}
       .hero .brand__byline {display:none}
-      .hero .brand__accent {margin-left:.03em;font-family:"Newsreader Variable",serif;font-weight:400;font-style:italic}
+      .hero .brand__accent {margin-left:.012em}
       .hero .strap {position:absolute;left:76px;top:198px;font-size:27px;letter-spacing:-.012em;color:#c0c7cf}
     `);
     document.adoptedStyleSheets = [style];

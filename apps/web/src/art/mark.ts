@@ -1,14 +1,4 @@
-/**
- * The SearchUnveil mark: three fine threads running together as one S, on a 32-unit square.
- *
- * At rest the threads run side by side. When the mark plays, a half-turn of twist rolls down the
- * S, as the turns roll along the cover's ribbons: where it passes, the threads draw together into
- * one point, cross, and open out again on the other side, and a light rides on the turn. The outer
- * threads are alike, so once the turn has passed the mark is as it was.
- *
- * Pure geometry: nothing here reads the page, so every moment of a play can be tested.
- */
-
+/** Three fixed gold paths and the highlight that follows their shared centre line. */
 type Point = readonly [number, number];
 type Curve = readonly [Point, Point, Point, Point];
 
@@ -43,11 +33,11 @@ export const THREADS = [
   { offset: 2.7, width: 1.4 },
 ] as const;
 
-/** Seconds a play takes, from the turn entering the top of the S to leaving its foot. */
+/** Seconds a play takes, from the light entering the top of the S to leaving its foot. */
 export const PLAY = 1.9;
 
-/** How long the turn is, as a share of the S. */
-const TURN = 0.3;
+/** Fade distance beyond each tip, as a share of the path length. */
+const FADE = 0.3;
 
 /** Points along the S, evenly spaced. */
 const SAMPLES = 97;
@@ -115,34 +105,24 @@ const smoothstep = (t: number) => {
   return c * c * (3 - 2 * c);
 };
 
-/** Where the turn is at `time` seconds into a play, as a share of the S: before it, then past it. */
-export function turnAt(time: number): number {
+/** Where the light is at `time` seconds into a play, as a share of the S: before it, then past it. */
+export function progressAt(time: number): number {
   const t = Math.min(1, Math.max(0, time / PLAY));
   const eased = (1 - Math.cos(Math.PI * t)) / 2;
-  return -TURN + (1 + 2 * TURN) * eased;
+  return -FADE + (1 + 2 * FADE) * eased;
 }
 
-/**
- * Each thread's points at `time` seconds into a play (0, or any time past the play, is the mark
- * at rest), as [x0, y0, x1, y1 …].
- */
-export function pointsAt(time: number): number[][] {
-  const turn = turnAt(time);
-  return THREADS.map(({ offset }) => {
-    const points: number[] = [];
-    for (let i = 0; i < SAMPLES; i++) {
-      const s = i / (SAMPLES - 1);
-      // 0 ahead of the turn, a half-turn behind it: the thread crosses the middle where it is.
-      const angle = Math.PI * smoothstep((turn - s) / TURN + 0.5);
-      const shift = offset * Math.cos(angle);
-      points.push(
-        (SPINE.x[i] ?? 0) + (SPINE.nx[i] ?? 0) * shift,
-        (SPINE.y[i] ?? 0) + (SPINE.ny[i] ?? 0) * shift,
-      );
-    }
-    return points;
-  });
-}
+/** Sample each parallel path once, including the full stroke around the lower bend. */
+export const STROKES = THREADS.map(({ offset }) => {
+  const points: number[] = [];
+  for (let i = 0; i < SAMPLES; i++) {
+    points.push(
+      (SPINE.x[i] ?? 0) + (SPINE.nx[i] ?? 0) * offset,
+      (SPINE.y[i] ?? 0) + (SPINE.ny[i] ?? 0) * offset,
+    );
+  }
+  return points;
+});
 
 const round = (value: number) => String(Math.round(value * 1000) / 1000);
 
@@ -165,18 +145,18 @@ export function pathOf(points: readonly number[]): string {
 }
 
 /** The mark at rest: each thread's path. */
-export const AT_REST: readonly string[] = pointsAt(0).map(pathOf);
+export const AT_REST: readonly string[] = STROKES.map(pathOf);
 
 /**
- * The light riding on the turn at `time` seconds into a play: where it is, and how bright, from
- * 0 (none) to 1. It brightens as the turn enters the S and fades as it leaves.
+ * The highlight at `time` seconds into a play: where it is, and how bright, from
+ * 0 (none) to 1. It brightens as it enters the S and fades as it leaves.
  */
 export function lightAt(time: number): {
   readonly x: number;
   readonly y: number;
   readonly glow: number;
 } {
-  const turn = turnAt(time);
+  const turn = progressAt(time);
   const s = Math.min(1, Math.max(0, turn));
   const i = s * (SAMPLES - 1);
   const low = Math.floor(i);
@@ -185,6 +165,6 @@ export function lightAt(time: number): {
   const x = (SPINE.x[low] ?? 0) + ((SPINE.x[high] ?? 0) - (SPINE.x[low] ?? 0)) * f;
   const y = (SPINE.y[low] ?? 0) + ((SPINE.y[high] ?? 0) - (SPINE.y[low] ?? 0)) * f;
   const glow =
-    time <= 0 || time >= PLAY ? 0 : smoothstep(Math.min(turn + TURN, 1 + TURN - turn) / TURN);
+    time <= 0 || time >= PLAY ? 0 : smoothstep(Math.min(turn + FADE, 1 + FADE - turn) / FADE);
   return { x, y, glow };
 }
