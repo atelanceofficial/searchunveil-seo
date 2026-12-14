@@ -647,18 +647,6 @@
     color: #fff;
   }
 
-  /* Clip the wave to Unveil. Without clipping or in high contrast, use plain white. */
-  @supports (background-clip: text) or (-webkit-background-clip: text) {
-    @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-      .brand__accent {
-        background: #fff url('../art/unveil-wave.svg?inline') center / 100% 100% no-repeat;
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-    }
-  }
-
   @media (forced-colors: active) {
     .brand-mark__threads {
       stroke: CanvasText;
@@ -1382,7 +1370,11 @@
   }
 
   :lang(tr) .showcase__head h2 {
-    text-wrap: wrap;
+    text-wrap: balance;
+  }
+  :lang(tr) .showcase__head h2 em {
+    display: inline-block;
+    padding-inline-end: 0.16em;
   }
   .showcase__head .hero__label {
     color: var(--color-accent);

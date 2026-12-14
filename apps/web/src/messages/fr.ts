@@ -218,8 +218,8 @@ export const uiFr: UiCatalog = {
   'ui.home.motion.play': 'Animer le globe',
   'ui.home.galaxy.play': 'Lire l’animation de la galaxie',
   'ui.home.galaxy.pause': 'Mettre en pause l’animation de la galaxie',
-  'ui.home.signal.pause': 'Mettre l’animation des rubans en pause',
-  'ui.home.signal.play': 'Relancer l’animation des rubans',
+  'ui.home.signal.pause': 'Mettre l’animation des vagues en pause',
+  'ui.home.signal.play': 'Relancer l’animation des vagues',
 
   'ui.file.choose-one': 'Choisir un fichier',
   'ui.file.drop': 'ou faites glisser les fichiers ici',

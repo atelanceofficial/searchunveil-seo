@@ -216,8 +216,8 @@ export const uiEs: UiCatalog = {
   'ui.home.motion.play': 'Reanudar el globo',
   'ui.home.galaxy.play': 'Reproducir la animación de la galaxia',
   'ui.home.galaxy.pause': 'Pausar la animación de la galaxia',
-  'ui.home.signal.pause': 'Pausar la animación de las cintas',
-  'ui.home.signal.play': 'Reanudar la animación de las cintas',
+  'ui.home.signal.pause': 'Pausar la animación de las olas',
+  'ui.home.signal.play': 'Reanudar la animación de las olas',
 
   'ui.file.choose-one': 'Elegir un archivo',
   'ui.file.drop': 'o arrastra los archivos aquí',

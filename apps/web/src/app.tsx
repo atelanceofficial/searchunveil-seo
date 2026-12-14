@@ -4,7 +4,7 @@ import { Wordmark } from './components/BrandMark.tsx';
 import { Icon } from './components/Icon.tsx';
 import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
-import { href, ROUTES, useRoute, type Route } from './lib/router.ts';
+import { href, isHomeSection, ROUTES, useRoute, type Route } from './lib/router.ts';
 import { readTheme, saveTheme, THEMES, type ThemePreference } from './lib/theme.ts';
 import { Home } from './views/Home.tsx';
 import { MentionsView } from './views/MentionsView.tsx';
@@ -33,6 +33,7 @@ function View(props: { readonly route: Route }) {
   switch (props.route) {
     case 'home':
     case 'tools':
+    case 'showcase':
     case 'galaxy':
       return <Home section={props.route} />;
     case 'sample':
@@ -54,7 +55,7 @@ function View(props: { readonly route: Route }) {
 export function App() {
   const { t, locale, setLocale } = useI18n();
   const destination = useRoute();
-  const route = destination === 'galaxy' || destination === 'tools' ? 'home' : destination;
+  const route = isHomeSection(destination) ? 'home' : destination;
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [menuOpen, setMenuOpen] = useState(false);
   const firstRender = useRef(true);
@@ -106,7 +107,7 @@ export function App() {
       firstRender.current = false;
       return;
     }
-    if (destination === 'galaxy' || destination === 'tools') return;
+    if (isHomeSection(destination)) return;
     document.querySelector<HTMLElement>('[data-page-heading]')?.focus();
     window.scrollTo({ top: 0 });
   }, [destination]);

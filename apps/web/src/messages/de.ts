@@ -214,8 +214,8 @@ export const uiDe: UiCatalog = {
   'ui.home.motion.play': 'Globus starten',
   'ui.home.galaxy.play': 'Galaxieanimation abspielen',
   'ui.home.galaxy.pause': 'Galaxieanimation pausieren',
-  'ui.home.signal.pause': 'Animation der Bänder anhalten',
-  'ui.home.signal.play': 'Animation der Bänder starten',
+  'ui.home.signal.pause': 'Wellenanimation anhalten',
+  'ui.home.signal.play': 'Wellenanimation starten',
 
   'ui.file.choose-one': 'Datei auswählen',
   'ui.file.drop': 'oder Dateien hierher ziehen',

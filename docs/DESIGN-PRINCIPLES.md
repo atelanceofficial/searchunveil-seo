@@ -59,9 +59,9 @@ Typography rules:
 
 | Element | Where it appears | What it is for |
 | :--- | :--- | :--- |
-| **Mark** | Header, footer, favicon | A single S drawn with three gold threads is the initial of SearchUnveil. The rest of Search is gold, and Unveil is white. The same mark appears at every pixel density. The two bends have matching tangents, and the view box leaves room for the full stroke through every frame. A light follows the fixed drawing unless the person prefers reduced motion. A gentle dark wave follows the white letters of Unveil. Large versions add a second, finer line along the same curve. High contrast mode keeps the white letters solid. |
+| **Mark** | Header, footer, favicon | A single S drawn with three gold threads is the initial of SearchUnveil. The rest of Search is gold, and Unveil is solid white at every size. The two bends of the S have matching tangents, and the view box leaves room for the full stroke through every frame. A light follows the fixed drawing unless the person prefers reduced motion. |
 | **Globe** | Home | [The renderer](../apps/web/src/art/globe.ts) projects NASA Blue Marble and Black Marble imagery onto a tilted sphere. The atmosphere and sunlight are simulated. A separate cloud texture moves slightly faster. The arcs connect fixed cities for illustration and carry no traffic data. Drag horizontally or use the arrow keys to turn the planet. Vertical swipes still scroll the page. [Imagery credits](../apps/web/src/art/earth/credits.txt) travel with every build. |
-| **Light ribbons** | Sample report | Gold and blue strands fold past one another alongside the introduction. These are decorative. The charts below use actual results from the sample export. The globe, ribbons and galaxy each pause off screen and have independent controls. Reduced motion shows a static composition. |
+| **Waves** | Sample report | Fine gold and muted blue lines follow three overlapping swells. The waves are decorative. The charts below use actual results from the sample export. The globe, waves and galaxy each pause off screen and have independent controls. Reduced motion shows a static composition. |
 | **Tool list** | After the cover | Select a tool to see its preview, description and action together. The Search Console chart uses the same 56 days as the report and switches between clicks and impressions. On narrow screens the chosen preview appears below its button. |
 | **NGC 1300** | How SearchUnveil works | [Hubble’s photograph](https://science.nasa.gov/asset/hubble/barred-spiral-galaxy-ngc-1300/) sits behind the text with a gently moving camera and two simulated foreground star layers. The NASA/Hubble label links to the 2005 release. Full credits travel with the HTML. |
 | **Agent setup** | Below the cover | The three marks open the installer with a matching command and example prompt. Icons from Simple Icons are bundled locally. |
@@ -76,7 +76,7 @@ Rules for every decorative element:
 
 - Decoration stays behind content and never carries meaning on its own.
 - Status is always an icon and words, then colour; the chart's periods also have labels and hatching.
-- Keep motion away from evidence. Use light and motion in the globe, ribbons, galaxy and mark. Never hide readable content while an animation finishes.
+- Keep motion away from evidence. Use light and motion in the globe, waves, galaxy and mark. Never hide readable content while an animation finishes.
 - Text colours are tested for contrast in both themes and on the dark plates.
 - Decoration disappears in forced-colour modes, when more contrast is requested, and in print.
 

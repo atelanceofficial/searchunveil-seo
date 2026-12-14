@@ -213,8 +213,8 @@ export const uiAr: UiCatalog = {
   'ui.home.motion.play': 'تشغيل حركة الكرة الأرضية',
   'ui.home.galaxy.play': 'تشغيل حركة المجرة',
   'ui.home.galaxy.pause': 'إيقاف حركة المجرة مؤقتًا',
-  'ui.home.signal.pause': 'إيقاف حركة الأشرطة مؤقتًا',
-  'ui.home.signal.play': 'تشغيل حركة الأشرطة',
+  'ui.home.signal.pause': 'إيقاف حركة الأمواج مؤقتًا',
+  'ui.home.signal.play': 'تشغيل حركة الأمواج',
 
   'ui.file.choose-one': 'اختيار ملف',
   'ui.file.drop': 'أو اسحب الملفات إلى هنا',

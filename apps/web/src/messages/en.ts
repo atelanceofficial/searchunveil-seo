@@ -217,8 +217,8 @@ const messages = {
   'ui.home.motion.play': 'Play globe animation',
   'ui.home.galaxy.play': 'Play galaxy animation',
   'ui.home.galaxy.pause': 'Pause galaxy animation',
-  'ui.home.signal.pause': 'Pause ribbon animation',
-  'ui.home.signal.play': 'Play ribbon animation',
+  'ui.home.signal.pause': 'Pause wave animation',
+  'ui.home.signal.play': 'Play wave animation',
 
   'ui.file.choose-one': 'Choose a file',
   'ui.file.drop': 'or drag files here',

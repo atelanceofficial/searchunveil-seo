@@ -199,8 +199,8 @@ export const uiZhCN: UiCatalog = {
   'ui.home.motion.play': '播放地球动画',
   'ui.home.galaxy.play': '播放星系动画',
   'ui.home.galaxy.pause': '暂停星系动画',
-  'ui.home.signal.pause': '暂停光带动画',
-  'ui.home.signal.play': '播放光带动画',
+  'ui.home.signal.pause': '暂停波浪动画',
+  'ui.home.signal.play': '播放波浪动画',
 
   'ui.file.choose-one': '选择一个文件',
   'ui.file.drop': '或将文件拖到这里',

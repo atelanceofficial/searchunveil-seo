@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { paintSignal } from '../art/signal.ts';
 
-// Preserve the folds and the positions of the glints when pausing or returning to the overview.
+// Preserve the shape of the waves when pausing or returning to the overview.
 let elapsed = 0;
 
 export function Signal({ mode }: { readonly mode: 'moving' | 'paused' | 'still' }) {
@@ -19,7 +19,12 @@ export function Signal({ mode }: { readonly mode: 'moving' | 'paused' | 'still' 
       }
     };
     const resize = new ResizeObserver(() => {
-      const density = Math.min(2, window.devicePixelRatio || 1);
+      // Match a phone's native resolution without oversizing the canvas on tablets.
+      const density = Math.min(
+        window.devicePixelRatio || 1,
+        3,
+        1280 / Math.max(node.clientWidth, 1),
+      );
       node.width = Math.round(node.clientWidth * density);
       node.height = Math.round(node.clientHeight * density);
       draw();

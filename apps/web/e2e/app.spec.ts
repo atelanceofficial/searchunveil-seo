@@ -92,10 +92,15 @@ test.describe('overview', () => {
     await expect(page).toHaveTitle('Search Console · SearchUnveil');
   });
 
-  test('opens the galaxy and tools directly and can return to the cover', async ({ page }) => {
+  test('opens the galaxy, sample overview and tools directly and returns to the cover', async ({
+    page,
+  }) => {
     await page.goto('/#galaxy');
     await expect(page.locator('#principles-title')).toBeFocused();
     await expect(page.locator('.galaxy img')).toBeInViewport();
+    await page.goto('/#showcase');
+    await expect(page.locator('#showcase-title')).toBeFocused();
+    await expect(page.locator('.showcase canvas.signal')).toBeInViewport();
     await page.goto('/#tools');
     await expect(page.locator('#library-heading')).toBeFocused();
     await expect(page.locator('.tool-option').first()).toBeInViewport();
@@ -252,7 +257,7 @@ test.describe('the cover’s globe', () => {
   });
 });
 
-test.describe('the sample report’s ribbons', () => {
+test.describe('the sample report’s waves', () => {
   // Read a thumbnail, so checking for movement stays cheap on high-density screens.
   const fingerprint = (page: Page) =>
     page.locator('.showcase canvas.signal').evaluate((canvas: HTMLCanvasElement) => {
@@ -268,24 +273,24 @@ test.describe('the sample report’s ribbons', () => {
       return hash;
     });
 
-  async function viewRibbons(page: Page) {
+  async function viewWaves(page: Page) {
     await page.clock.install();
     await page.goto('/');
-    const ribbons = page.locator('.showcase canvas.signal');
-    await ribbons.evaluate((el) => {
+    const waves = page.locator('.showcase canvas.signal');
+    await waves.evaluate((el) => {
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
     });
-    await expect(ribbons).toBeInViewport();
+    await expect(waves).toBeInViewport();
     await expect.poll(() => fingerprint(page)).not.toBe(0);
   }
 
   test('flow in view and respond to their own pause and play controls', async ({ page }) => {
-    await viewRibbons(page);
+    await viewWaves(page);
     const sample = page.locator('.showcase');
     const drawn = await fingerprint(page);
     await expect.poll(() => fingerprint(page)).not.toBe(drawn);
-    await sample.getByRole('button', { name: 'Pause ribbon animation' }).click();
-    const play = sample.getByRole('button', { name: 'Play ribbon animation' });
+    await sample.getByRole('button', { name: 'Pause wave animation' }).click();
+    const play = sample.getByRole('button', { name: 'Play wave animation' });
     await expect(play).toBeVisible();
     await page.clock.runFor(100);
     const paused = await fingerprint(page);
@@ -306,7 +311,7 @@ test.describe('the sample report’s ribbons', () => {
 
   test('stay visible and still when less motion is requested', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await viewRibbons(page);
+    await viewWaves(page);
     await expect(page.locator('.showcase .motion-toggle')).toHaveCount(0);
     const still = await fingerprint(page);
     await page.clock.runFor(500);
@@ -1226,7 +1231,7 @@ test.describe('the header', () => {
 });
 
 test.describe('the mark', () => {
-  test('uses a single gold S, gold Search and white Unveil at every size', async ({ page }) => {
+  test('uses one gold S, gold Search and solid white Unveil at every size', async ({ page }) => {
     await page.goto('/');
     const brand = page.locator('.site-header .brand');
     await expect(brand).toHaveAccessibleName('SearchUnveil Built by Atelance');
@@ -1240,8 +1245,8 @@ test.describe('the mark', () => {
       await expect(name).toHaveCSS('color', 'rgb(243, 211, 154)');
       const unveil = name.locator('.brand__accent');
       await expect(unveil).toHaveCSS('color', 'rgb(255, 255, 255)');
-      await expect(unveil).toHaveCSS('background-clip', 'text');
-      await expect(unveil).toHaveCSS('background-image', /image\/svg\+xml/);
+      await expect(unveil).toHaveCSS('background-image', 'none');
+      await expect(unveil).toHaveCSS('-webkit-text-fill-color', 'rgb(255, 255, 255)');
       await expect(name.locator('.visually-hidden')).toHaveCSS('clip-path', 'inset(50%)');
     }
   });

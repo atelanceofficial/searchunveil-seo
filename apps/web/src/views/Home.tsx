@@ -16,7 +16,7 @@ import { TrendChart } from '../components/TrendChart.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { useReducedMotion, useArtPaused } from '../lib/motion.ts';
 import { ToolLibrary } from '../components/ToolLibrary.tsx';
-import { href, type HomeSection } from '../lib/router.ts';
+import { href, SECTION_HEADINGS, type HomeSection } from '../lib/router.ts';
 import { useLocalToday } from '../lib/today.ts';
 import { FAQ } from '../seo/faq.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
@@ -68,16 +68,14 @@ function emphasized(text: string) {
 export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   const { t } = useI18n();
   const report = useSampleReport(useLocalToday());
-  // Wait for the sample above the target to settle before following a section link.
+  // Wait for the sample to render before following a section link.
   const ready = report !== null;
   useEffect(() => {
     if (section === 'home' || !ready) return;
     let active = true;
     void document.fonts.ready.then(() => {
       if (!active) return;
-      const heading = document.getElementById(
-        section === 'galaxy' ? 'principles-title' : 'library-heading',
-      );
+      const heading = document.getElementById(SECTION_HEADINGS[section]);
       heading?.focus({ preventScroll: true });
       heading?.closest('section')?.scrollIntoView({ block: 'start' });
     });
@@ -151,7 +149,9 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
                   <Icon name="chart" />
                   {t.t('ui.gsc.sample.badge')}
                 </p>
-                <h2 id="showcase-title">{emphasized(t.t('ui.home.showcase.title'))}</h2>
+                <h2 id="showcase-title" tabIndex={-1}>
+                  {emphasized(t.t('ui.home.showcase.title'))}
+                </h2>
                 <p class="showcase__text">{t.t('ui.home.showcase.text')}</p>
               </div>
               <div class="showcase__art">
