@@ -45,10 +45,11 @@ const entries = [
 
 export function ToolLibrary(props: {
   readonly heading: ComponentChildren;
+  readonly initialTool: (typeof entries)[number]['id'];
   readonly report: SearchConsoleReport | null;
 }) {
   const { t } = useI18n();
-  const [selected, select] = useState<string>('search-console');
+  const [selected, select] = useState(props.initialTool);
   return (
     <section class="tool-shelf tone-dark" aria-labelledby="library-heading">
       <div class="tool-browser">
@@ -104,6 +105,7 @@ export function ToolLibrary(props: {
                 hidden={!opened}
                 id={`preview-${entry.id}`}
                 role="region"
+                tabIndex={-1}
                 aria-labelledby={`choose-${entry.id}`}
               >
                 {opened ? (

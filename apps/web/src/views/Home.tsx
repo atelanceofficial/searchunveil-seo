@@ -68,6 +68,7 @@ function emphasized(text: string) {
 export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   const { t } = useI18n();
   const report = useSampleReport(useLocalToday());
+  const initialTool = section === 'tools/visibility' ? 'visibility' : 'search-console';
   // Wait for the sample to render before following a section link.
   const ready = report !== null;
   useEffect(() => {
@@ -76,8 +77,18 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
     void document.fonts.ready.then(() => {
       if (!active) return;
       const heading = document.getElementById(SECTION_HEADINGS[section]);
-      heading?.focus({ preventScroll: true });
-      heading?.closest('section')?.scrollIntoView({ block: 'start' });
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      if (section === 'tools/visibility') {
+        // The button sits above the preview on phones and beside it on wider screens.
+        const control = document.getElementById('choose-visibility');
+        const previewTop = heading.getBoundingClientRect().top;
+        const top = Math.min(previewTop, control?.getBoundingClientRect().top ?? previewTop);
+        const header = document.querySelector('.site-header');
+        window.scrollBy({ top: top - (header?.getBoundingClientRect().bottom ?? 0) - 16 });
+        return;
+      }
+      heading.closest('section')?.scrollIntoView({ block: 'start' });
     });
     return () => {
       active = false;
@@ -139,7 +150,12 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
         </div>
       </section>
 
-      <ToolLibrary heading={emphasized(t.t('ui.home.choose'))} report={report} />
+      <ToolLibrary
+        key={initialTool}
+        initialTool={initialTool}
+        heading={emphasized(t.t('ui.home.choose'))}
+        report={report}
+      />
       {report?.headline === null || report?.headline === undefined ? null : (
         <section class="showcase tone-dark" aria-labelledby="showcase-title">
           <div class="showcase__inner">

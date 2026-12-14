@@ -135,6 +135,26 @@ test.describe('overview', () => {
 });
 
 test.describe('tool previews', () => {
+  test('opens the four connected assistants directly and keeps Search Console as the default', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#tools/visibility');
+    const preview = page.locator('#preview-visibility');
+    const art = preview.getByRole('img', { name: 'ChatGPT, Claude, Gemini, Perplexity' });
+    await expect(preview).toBeFocused();
+    await expect(page.locator('#choose-visibility')).toBeInViewport();
+    await expect(art).toBeInViewport();
+    for (const mark of ['openai', 'claude', 'gemini', 'perplexity']) {
+      const source = art.locator(`[data-source="${mark}"]`);
+      await expect(source.locator('[data-assistant] path')).toBeVisible();
+      await expect(source.locator('[data-link]')).toBeVisible();
+    }
+    await expect(art.locator('[data-thought-dot]')).toHaveCount(3);
+    await expect(preview.locator('a')).toHaveAttribute('href', '#visibility');
+    await page.goto('/tr/#tools');
+    await expect(page.locator('#choose-search-console')).toHaveAttribute('aria-expanded', 'true');
+  });
+
   test('names each daily series and lets readers inspect the day and rolling mean', async ({
     page,
     isMobile,
@@ -181,7 +201,7 @@ test.describe('tool previews', () => {
     const part = (selector: string) => shelf.locator(selector).first().getAttribute('transform');
     for (const [name, selector] of [
       ['page-review', '[data-beam]'],
-      ['visibility', '[data-dial]'],
+      ['visibility', '[data-thought-dot]'],
       ['mentions', '[data-message]'],
     ] as const) {
       await page.locator('#choose-' + name).click();
@@ -217,10 +237,10 @@ test.describe('tool previews', () => {
     await page.locator('#choose-visibility').click();
     await expect(page.locator('.tool-graphic')).toBeVisible();
     await expect(page.locator('.tool-shelf .motion-toggle')).toHaveCount(0);
-    const dial = page.locator('.tool-graphic [data-dial]');
-    const fixed = await dial.getAttribute('transform');
+    const dot = page.locator('.tool-graphic [data-thought-dot]').first();
+    const fixed = await dot.getAttribute('transform');
     await page.waitForTimeout(180);
-    expect(await dial.getAttribute('transform')).toBe(fixed);
+    expect(await dot.getAttribute('transform')).toBe(fixed);
   });
 });
 

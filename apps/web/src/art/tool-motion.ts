@@ -4,50 +4,28 @@ const { sin, cos, PI } = Math;
 const turn = 2 * PI;
 const move = (x: number, y: number) => `translate(${x.toFixed(2)} ${y.toFixed(2)})`;
 
-export const orbits = [
-  { tilt: -18, rx: 197, ry: 39, period: 19, phase: 0.45 },
-  { tilt: 16, rx: 204, ry: 46, period: 24, phase: 0.94 },
-  { tilt: -9, rx: 182, ry: 51, period: 14, phase: 0.1 },
-] as const;
-
-/** The back half is painted before the star, the near half after it. */
-export function orbitAt(index: number, time: number) {
-  const { rx, ry, phase, period } = orbits[index] ?? orbits[0];
-  const angle = turn * (phase + time / period);
-  const depth = sin(angle);
-  const x = rx * cos(angle);
-  const y = ry * depth;
-  const start = angle - 0.29;
-  return {
-    near: depth >= 0,
-    transform: `${move(x, y)} scale(${(0.79 + 0.23 * depth).toFixed(3)})`,
-    trail: `M${(rx * cos(start)).toFixed(2)} ${(ry * sin(start)).toFixed(2)} A${rx} ${ry} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`,
-  };
-}
-
 function visibility(svg: SVGSVGElement) {
-  const planets = Array.from(svg.querySelectorAll<SVGGElement>('[data-planet]'), (planet) => ({
-    planet,
-    runner: planet.querySelector('g'),
-    trail: planet.querySelector('path'),
-    near: planet.dataset['planet'] === 'near',
+  const links = Array.from(svg.querySelectorAll<SVGPathElement>('[data-link]'), (path) => ({
+    path,
+    length: path.getTotalLength(),
+    light: path.parentElement?.querySelector('[data-light-trail]'),
   }));
-  const lens = svg.querySelector('[data-lens]');
-  const star = svg.querySelector('[data-star]');
-  const dial = svg.querySelector('[data-dial]');
+  const thought = svg.querySelector('[data-thought]');
+  const dots = svg.querySelectorAll('[data-thought-dot]');
   return (time: number) => {
-    const positions = orbits.map((_, i) => orbitAt(i, time));
-    planets.forEach(({ planet, runner, trail, near }, i) => {
-      const point = positions[i % orbits.length];
-      if (!point) return;
-      planet.setAttribute('opacity', point.near === near ? '1' : '0');
-      if (near !== point.near) return;
-      runner?.setAttribute('transform', point.transform);
-      trail?.setAttribute('d', point.trail);
+    // Space the arrivals so the four sources take turns feeding the thought.
+    links.forEach(({ path, length, light }, i) => {
+      const phase = (time / 5.8 + i / links.length + 0.12) % 1;
+      const distance = Math.min(1, phase * 1.8);
+      const point = path.getPointAtLength(length * distance);
+      light?.setAttribute('transform', move(point.x, point.y));
+      light?.setAttribute('opacity', String(Math.min(1, 3 * sin(distance * PI) ** 2)));
     });
-    dial?.setAttribute('transform', `rotate(${time * 2.4})`);
-    lens?.setAttribute('transform', `rotate(${45 + 9 * sin(time * 0.62)}) scale(.74)`);
-    star?.setAttribute('transform', `scale(${1 + 0.025 * sin(time * 1.26)})`);
+    thought?.setAttribute('transform', move(0, 2.25 * sin(time * 1.1)));
+    dots.forEach((dot, i) => {
+      const lift = (0.5 + 0.5 * cos((turn * time) / 2.9 - 1.13 * i)) ** 4;
+      dot.setAttribute('transform', move(0, 2.5 - 8 * lift));
+    });
   };
 }
 

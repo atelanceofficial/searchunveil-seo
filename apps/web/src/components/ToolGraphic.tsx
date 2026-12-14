@@ -1,14 +1,14 @@
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
-import { animateGraphic, orbitAt, orbits, type GraphicKind } from '../art/tool-motion.ts';
+import { animateGraphic, type GraphicKind } from '../art/tool-motion.ts';
 import { useArtPaused, useReducedMotion } from '../lib/motion.ts';
 import { useI18n } from '../lib/i18n.tsx';
+import { AssistantThought } from './AssistantThought.tsx';
 import { Icon } from './Icon.tsx';
 import '../styles/tool-graphic.css';
 
 const gold = '#ffd38b';
 const mist = '#9bd6ed';
 const flare = 'M-10 0Q-.9 -.9 0 -10Q.9 -.9 10 0Q.9 .9 0 10Q-.9 .9 -10 0Z';
-const spark = 'M0 -75C9 -21 21 -9 75 0C21 9 9 21 0 75C-9 21 -21 9 -75 0C-21 -9 -9 -21 0 -75Z';
 const plane = 'matrix(.99 -.236 .79 .64 0 -17)';
 const screen = { x: -120, y: -66, width: 240, height: 132, rx: 11 } as const;
 const frame =
@@ -272,94 +272,6 @@ export function ToolGraphic({ kind }: { readonly kind: GraphicKind }) {
     );
   }
 
-  // Split each orbit around the central lens for real occlusion, including its moving light.
-  function sky(near: boolean) {
-    return orbits.map(({ rx, ry, tilt }, i) => {
-      const point = orbitAt(i, 0);
-      const tone = i === 1 ? mist : gold;
-      return (
-        <g key={i} transform={`rotate(${tilt})`}>
-          <path
-            d={`M${rx} 0 A${rx} ${ry} 0 0 ${near ? 1 : 0} ${-rx} 0`}
-            stroke={paint('edge')}
-            stroke-opacity={near ? 0.75 : 0.52}
-            stroke-dasharray={i === 2 ? '2 5' : undefined}
-          />
-          <g data-planet={near ? 'near' : 'far'} opacity={point.near === near ? 1 : 0}>
-            <path
-              d={point.trail}
-              stroke={tone}
-              stroke-width="1.4"
-              stroke-linecap="round"
-              opacity=".8"
-            />
-            <g transform={point.transform}>{light(0, 0, 1.1, i !== 1)}</g>
-          </g>
-        </g>
-      );
-    });
-  }
-
-  function visibility() {
-    return (
-      <>
-        <circle r="91" fill={paint('amber')} opacity=".35" />
-        <g data-dial="" stroke={mist} stroke-width=".8" opacity=".58">
-          <circle r="83" stroke-dasharray="1 5" />
-          <circle r="64" opacity=".42" />
-          {Array.from({ length: 24 }, (_, n) => (
-            <path key={n} d={n % 3 ? 'M0 -79V-76' : 'M0 -80V-72'} transform={`rotate(${n * 15})`} />
-          ))}
-        </g>
-        {sky(false)}
-        <g stroke={gold} stroke-linejoin="round">
-          <path
-            data-lens=""
-            d={spark}
-            fill={paint('edge')}
-            transform="rotate(45) scale(.74)"
-            stroke-opacity=".4"
-          />
-          <g data-star="">
-            <path d={spark} fill="#372819" stroke="#fff0bf" stroke-width="1.6" />
-            <path d={spark} fill={paint('foil')} opacity=".94" />
-            {[0, 90, 180, 270].map((angle) => (
-              <g key={angle} transform={`rotate(${angle})`} stroke="none">
-                <path
-                  d="M0 0V-75C4 -46 9 -31 18.75 -20Z"
-                  fill="#824624"
-                  opacity={angle === 270 ? 0.36 : 0.53}
-                />
-                <path
-                  d="M0 0V-75C-4 -46 -9 -31 -18.75 -20Z"
-                  fill="#fff0be"
-                  opacity={angle === 90 ? 0.26 : 0.58}
-                />
-              </g>
-            ))}
-            {Array.from({ length: 7 }, (_, i) => (
-              <path
-                key={i}
-                d={spark}
-                transform={`scale(${0.94 - i * 0.093})`}
-                stroke-width={0.92 + i * 0.12}
-                stroke={i % 2 ? '#ffc679' : '#fff0c6'}
-                stroke-opacity=".85"
-                fill={paint('amber')}
-              />
-            ))}
-            <path d={spark} transform="scale(.34)" fill="#ffebba" />
-          </g>
-        </g>
-        {light(0, 0, 1.65)}
-        {sky(true)}
-        {light(93, -39, 0.68)}
-        {light(-105, -49, 0.59, false)}
-        {light(130, 48, 0.59, false)}
-      </>
-    );
-  }
-
   return (
     <>
       <svg
@@ -369,9 +281,11 @@ export function ToolGraphic({ kind }: { readonly kind: GraphicKind }) {
         data-paused={paused}
         width="100%"
         height="100%"
-        viewBox="-285 -104 570 208"
+        viewBox={kind === 'visibility' ? '-285 -114 570 228' : '-285 -104 570 208'}
         fill="none"
-        aria-hidden="true"
+        role={kind === 'visibility' ? 'img' : undefined}
+        aria-label={kind === 'visibility' ? 'ChatGPT, Claude, Gemini, Perplexity' : undefined}
+        aria-hidden={kind === 'visibility' ? undefined : true}
         focusable="false"
       >
         <defs>
@@ -449,7 +363,7 @@ export function ToolGraphic({ kind }: { readonly kind: GraphicKind }) {
             opacity={0.25 + (i % 6) * 0.095}
           />
         ))}
-        {kind === 'review' ? review() : kind === 'mentions' ? mentions() : visibility()}
+        {kind === 'review' ? review() : kind === 'mentions' ? mentions() : <AssistantThought />}
       </svg>
       {reduced ? null : (
         <button
