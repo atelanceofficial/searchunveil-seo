@@ -157,7 +157,7 @@ export const uiEs: UiCatalog = {
     'Descubre qué cambió en Google, corrige problemas de tus páginas y registra dónde mencionan tu marca los asistentes de IA.',
   'ui.home.gsc.title': '¿Qué tal le va a mi sitio en la Búsqueda de Google?',
   'ui.home.gsc.text':
-    'Abre el archivo que descargas de Google Search Console para ver, con palabras sencillas, cómo cambiaron tus clics y apariciones en Google.',
+    'Consulta cuántas veces apareció tu sitio en Google y cuántos clics recibió. Elige una fecha en el gráfico para ver las cifras de ese día.',
   'ui.home.gsc.action': 'Analizar una exportación',
   'ui.home.page.title': '¿Es fácil encontrar mi página?',
   'ui.home.page.text':
@@ -216,6 +216,8 @@ export const uiEs: UiCatalog = {
   'ui.home.motion.play': 'Reanudar el globo',
   'ui.home.galaxy.play': 'Reproducir la animación de la galaxia',
   'ui.home.galaxy.pause': 'Pausar la animación de la galaxia',
+  'ui.home.tool.pause': 'Pausar la animación de la herramienta',
+  'ui.home.tool.play': 'Reanudar la animación de la herramienta',
   'ui.home.signal.pause': 'Pausar la animación de las olas',
   'ui.home.signal.play': 'Reanudar la animación de las olas',
 
@@ -263,8 +265,12 @@ export const uiEs: UiCatalog = {
   'ui.chart.description':
     '{metric} de cada día, del {start} al {end}. La línea más gruesa muestra la media de 7 días.',
   'ui.chart.metric': 'Mostrar',
+  'ui.chart.daily.impressions': 'Impresiones diarias',
+  'ui.chart.daily.clicks': 'Clics diarios',
+  'ui.chart.comparison': 'Total de {days} días frente a los {days} anteriores',
   'ui.chart.average': 'Media de 7 días',
-  'ui.chart.daily': 'Cada día',
+  'ui.chart.daily.ctr': 'Porcentaje de clics diario',
+  'ui.chart.daily.position': 'Posición media diaria',
   'ui.chart.lower-better': 'Cuanto menor el número, mejor',
   'ui.chart.incomplete': 'Posiblemente incompleto',
   'ui.chart.table': 'Mostrar los números en una tabla',

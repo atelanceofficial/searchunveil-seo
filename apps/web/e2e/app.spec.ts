@@ -134,6 +134,96 @@ test.describe('overview', () => {
   });
 });
 
+test.describe('tool previews', () => {
+  test('names each daily series and lets readers inspect the day and rolling mean', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/tr/#tools');
+    const chart = page.locator('.library-chart');
+    const legend = chart.locator('.library-chart__legend');
+    await expect(legend).toContainText('Günlük gösterim sayısı');
+    await expect(legend).toContainText('7 günlük ortalama');
+    await expect(chart.locator('.library-chart__summary')).toContainText('28 gün');
+    const plot = chart.locator('.library-chart__pane');
+    const slider = chart.getByRole('slider');
+    await expect(slider).toHaveAttribute('max', '55');
+    if (isMobile) await plot.tap();
+    else await plot.click();
+    const readings = chart.locator('.library-chart__dates b');
+    await expect(readings).toHaveCount(3);
+    await expect(slider).toHaveAttribute(
+      'aria-valuetext',
+      /Günlük gösterim sayısı.+7 günlük ortalama/,
+    );
+    await slider.press('Home');
+    await expect(slider).toHaveValue('0');
+    const first = await readings.first().innerText();
+    await slider.press('ArrowRight');
+    await expect(readings.first()).not.toHaveText(first);
+    await slider.press('End');
+    await expect(slider).toHaveValue('55');
+    await slider.press('Escape');
+    await expect(readings).toHaveCount(0);
+    await chart.getByRole('button', { name: 'Tıklamalar' }).click();
+    await expect(legend).toContainText('Günlük tıklama sayısı');
+    await expect(slider).toHaveAccessibleName('Günlük tıklama sayısı');
+    await expect(page.locator('.showcase .legend--daily')).toHaveText('Günlük tıklama sayısı');
+  });
+
+  test('animates each drawing only in view and preserves the pause choice across tools', async ({
+    page,
+  }) => {
+    await page.goto('/#tools');
+    const shelf = page.locator('.tool-shelf');
+    const pause = shelf.getByRole('button', { name: 'Pause tool animation' });
+    const play = shelf.getByRole('button', { name: 'Play tool animation' });
+    const part = (selector: string) => shelf.locator(selector).first().getAttribute('transform');
+    for (const [name, selector] of [
+      ['page-review', '[data-beam]'],
+      ['visibility', '[data-dial]'],
+      ['mentions', '[data-message]'],
+    ] as const) {
+      await page.locator('#choose-' + name).click();
+      await shelf.locator('.tool-graphic').scrollIntoViewIfNeeded();
+      if (name !== 'page-review') await play.click();
+      const first = await part(selector);
+      await expect.poll(() => part(selector)).not.toBe(first);
+      await pause.click();
+      await expect(play).toBeVisible();
+      const frozen = await part(selector);
+      await page.waitForTimeout(160);
+      expect(await part(selector)).toBe(frozen);
+    }
+    await play.click();
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    await expect(shelf.locator('.tool-graphic')).not.toBeInViewport();
+    await page.waitForTimeout(120);
+    const hidden = await part('[data-message]');
+    await page.waitForTimeout(180);
+    expect(await part('[data-message]')).toBe(hidden);
+  });
+
+  test('keeps illustrations static and chart controls usable with reduced motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#tools');
+    const chart = page.locator('.library-chart');
+    await chart.getByRole('button', { name: 'Clicks', exact: true }).click();
+    await expect(chart.locator('.library-chart__series')).toHaveCSS('animation-name', 'none');
+    await page.locator('#choose-visibility').click();
+    await expect(page.locator('.tool-graphic')).toBeVisible();
+    await expect(page.locator('.tool-shelf .motion-toggle')).toHaveCount(0);
+    const dial = page.locator('.tool-graphic [data-dial]');
+    const fixed = await dial.getAttribute('transform');
+    await page.waitForTimeout(180);
+    expect(await dial.getAttribute('transform')).toBe(fixed);
+  });
+});
+
 test.describe('sample export on the overview', () => {
   test.use({ timezoneId: 'UTC' });
 

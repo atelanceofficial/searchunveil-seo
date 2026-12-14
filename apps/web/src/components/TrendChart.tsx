@@ -128,6 +128,7 @@ export function TrendChart(props: {
   const last = points.at(-1)?.date ?? '';
   const lastAverage = series.average.findLastIndex((value) => value !== null);
   const metricName = t.t(LABELS[metric]);
+  const dailyLabel = t.t(`ui.chart.daily.${metric}`);
   const title = t.t('ui.chart.title', { metric: text(metricName) });
 
   return (
@@ -257,7 +258,7 @@ export function TrendChart(props: {
       </div>
       <p class="chart__legend">
         <span class="legend legend--average">{t.t('ui.chart.average')}</span>
-        <span class="legend legend--daily">{t.t('ui.chart.daily')}</span>
+        <span class="legend legend--daily">{dailyLabel}</span>
         {bands.map((band) => (
           <span key={band.key} class={`legend legend--${band.key}`}>
             {band.label}
@@ -273,7 +274,7 @@ export function TrendChart(props: {
           caption={title}
           columns={[
             { label: t.t('ui.table.date') },
-            { label: t.t('ui.chart.daily'), numeric: true },
+            { label: dailyLabel, numeric: true },
             { label: t.t('ui.chart.average'), numeric: true },
           ]}
           rows={points.map((point, i) => {

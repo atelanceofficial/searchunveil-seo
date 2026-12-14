@@ -158,7 +158,7 @@ const messages = {
     'Find what changed in Google Search, fix page issues and track where AI assistants mention your brand.',
   'ui.home.gsc.title': 'How is my website doing in Google Search?',
   'ui.home.gsc.text':
-    'Open the file you download from Google Search Console to see, in plain words, how your clicks and appearances in Google changed.',
+    'See how often your site appeared on Google and how many clicks it received. Select a date on the chart to see that day’s numbers.',
   'ui.home.gsc.action': 'Analyze an export',
   'ui.home.page.title': 'Is my page easy to find?',
   'ui.home.page.text':
@@ -217,6 +217,8 @@ const messages = {
   'ui.home.motion.play': 'Play globe animation',
   'ui.home.galaxy.play': 'Play galaxy animation',
   'ui.home.galaxy.pause': 'Pause galaxy animation',
+  'ui.home.tool.pause': 'Pause tool animation',
+  'ui.home.tool.play': 'Play tool animation',
   'ui.home.signal.pause': 'Pause wave animation',
   'ui.home.signal.play': 'Play wave animation',
 
@@ -261,8 +263,12 @@ const messages = {
   'ui.chart.description':
     '{metric} for each day from {start} to {end}. The thicker line shows the 7-day average.',
   'ui.chart.metric': 'Show',
+  'ui.chart.daily.impressions': 'Daily impressions',
+  'ui.chart.daily.clicks': 'Daily clicks',
+  'ui.chart.comparison': '{days}-day total vs. the previous {days} days',
   'ui.chart.average': '7-day average',
-  'ui.chart.daily': 'Each day',
+  'ui.chart.daily.ctr': 'Daily click-through rate',
+  'ui.chart.daily.position': 'Daily average position',
   'ui.chart.lower-better': 'A lower number is better',
   'ui.chart.incomplete': 'Possibly incomplete',
   'ui.chart.table': 'Show the numbers as a table',

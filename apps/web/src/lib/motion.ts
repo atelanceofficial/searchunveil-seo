@@ -19,7 +19,7 @@ export function useReducedMotion(): boolean {
 }
 
 /** Each illustration remembers its own state across navigation for this page visit. */
-const pausedArt = { globe: false, signal: false, galaxy: false };
+const pausedArt = { globe: false, signal: false, galaxy: false, tool: false };
 
 export function useArtPaused(
   art: keyof typeof pausedArt,

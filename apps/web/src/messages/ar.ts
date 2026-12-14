@@ -155,7 +155,7 @@ export const uiAr: UiCatalog = {
     'تعرّف على ما تغيّر في بحث Google، وأصلح مشكلات الصفحات وتابع أين يذكر مساعدو الذكاء الاصطناعي علامتك التجارية.',
   'ui.home.gsc.title': 'كيف يبلي موقعي في بحث Google؟',
   'ui.home.gsc.text':
-    'افتح الملف الذي تنزّله من Google Search Console لترى بلغة بسيطة كيف تغيّرت نقراتك ومرات ظهورك في Google.',
+    'تعرّف على عدد مرات ظهور موقعك في Google وعدد النقرات التي تلقّاها. اختر تاريخًا على الرسم البياني للاطّلاع على أرقام ذلك اليوم.',
   'ui.home.gsc.action': 'تحليل ملف مُصدَّر',
   'ui.home.page.title': 'هل يسهل العثور على صفحتي؟',
   'ui.home.page.text':
@@ -213,6 +213,8 @@ export const uiAr: UiCatalog = {
   'ui.home.motion.play': 'تشغيل حركة الكرة الأرضية',
   'ui.home.galaxy.play': 'تشغيل حركة المجرة',
   'ui.home.galaxy.pause': 'إيقاف حركة المجرة مؤقتًا',
+  'ui.home.tool.pause': 'إيقاف حركة الأداة مؤقتًا',
+  'ui.home.tool.play': 'تشغيل حركة الأداة',
   'ui.home.signal.pause': 'إيقاف حركة الأمواج مؤقتًا',
   'ui.home.signal.play': 'تشغيل حركة الأمواج',
 
@@ -255,8 +257,12 @@ export const uiAr: UiCatalog = {
   'ui.chart.title': '{metric} يوميًا',
   'ui.chart.description': '{metric} لكل يوم من {start} إلى {end}. يُظهر الخط الأعرض متوسط 7 أيام.',
   'ui.chart.metric': 'عرض',
+  'ui.chart.daily.impressions': 'مرات الظهور اليومية',
+  'ui.chart.daily.clicks': 'النقرات اليومية',
+  'ui.chart.comparison': 'إجمالي آخر {days} يومًا مقارنةً بالأيام الـ{days} السابقة',
   'ui.chart.average': 'متوسط 7 أيام',
-  'ui.chart.daily': 'كل يوم',
+  'ui.chart.daily.ctr': 'نسبة النقر إلى الظهور يوميًا',
+  'ui.chart.daily.position': 'متوسط موضع الظهور يوميًا',
   'ui.chart.lower-better': 'الرقم الأصغر أفضل',
   'ui.chart.incomplete': 'ربما غير مكتمل',
   'ui.chart.table': 'عرض الأرقام في جدول',

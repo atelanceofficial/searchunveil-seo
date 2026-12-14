@@ -154,7 +154,7 @@ export const uiTr: UiCatalog = {
     'Google’da nelerin değiştiğini görün, sayfa sorunlarını giderin ve yapay zekâ yanıtlarında markanızın nerede geçtiğini takip edin.',
   'ui.home.gsc.title': 'Google’da görünürlüğüm nasıl değişti?',
   'ui.home.gsc.text':
-    'Search Console dosyanızı açın. Gösterim ve tıklamaları karşılaştırın, hangi sayfadan başlamanız gerektiğini görün.',
+    'Sitenizin Google’da kaç kez göründüğünü ve kaç kez tıklandığını inceleyin. Günlük değerleri görmek için grafikte bir tarih seçin.',
   'ui.home.gsc.action': 'Dışa aktarımı analiz et',
   'ui.home.page.title': 'Sayfam kolayca bulunabiliyor mu?',
   'ui.home.page.text':
@@ -213,6 +213,8 @@ export const uiTr: UiCatalog = {
   'ui.home.motion.play': 'Dünya animasyonunu oynat',
   'ui.home.galaxy.play': 'Galaksi animasyonunu oynat',
   'ui.home.galaxy.pause': 'Galaksi animasyonunu durdur',
+  'ui.home.tool.pause': 'Araç animasyonunu durdur',
+  'ui.home.tool.play': 'Araç animasyonunu oynat',
   'ui.home.signal.pause': 'Dalga animasyonunu durdur',
   'ui.home.signal.play': 'Dalga animasyonunu oynat',
 
@@ -258,8 +260,12 @@ export const uiTr: UiCatalog = {
   'ui.chart.description':
     '{start} ile {end} arasındaki her gün için {metric}. Kalın çizgi 7 günlük ortalamayı gösterir.',
   'ui.chart.metric': 'Göster',
+  'ui.chart.daily.impressions': 'Günlük gösterim sayısı',
+  'ui.chart.daily.clicks': 'Günlük tıklama sayısı',
+  'ui.chart.comparison': 'Son {days} günün toplamı · Önceki {days} güne göre',
   'ui.chart.average': '7 günlük ortalama',
-  'ui.chart.daily': 'Her gün',
+  'ui.chart.daily.ctr': 'Günlük tıklama oranı',
+  'ui.chart.daily.position': 'Günlük ortalama konum',
   'ui.chart.lower-better': 'Küçük sayı daha iyidir',
   'ui.chart.incomplete': 'Eksik olabilir',
   'ui.chart.table': 'Sayıları tablo olarak göster',

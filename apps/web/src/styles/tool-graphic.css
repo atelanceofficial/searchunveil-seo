@@ -5,33 +5,45 @@
     block-size: 100%;
     pointer-events: none;
   }
+  .tool-detail__figure:has(.tool-graphic) {
+    background:
+      radial-gradient(ellipse at 41% 51%, #2041646b, transparent 69%),
+      linear-gradient(154deg, #09111b, #0e1926 54%, #091119);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .tool-detail__figure .motion-toggle {
+    inset-block-end: clamp(0.4rem, 1vw, 0.95rem);
+    inset-inline-end: clamp(0.4rem, 1vw, 0.95rem);
+    inline-size: 2rem;
+    block-size: 2rem;
+    color: #dae5ef;
+    border-color: #adc6dc61;
+    background: #0a1524d1;
+    opacity: 0.86;
+  }
+  .tool-detail__figure .motion-toggle:is(:hover, :focus-visible) {
+    opacity: 1;
+    color: #ffe3b6;
+    border-color: currentColor;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .tool-graphic {
-      animation: tool-fade 600ms cubic-bezier(0.21, 0.65, 0.25, 1) both;
+      animation: tool-arrive 700ms cubic-bezier(0.19, 0.72, 0.34, 1) backwards;
     }
-    .tool-graphic__scan {
-      animation: tool-scan 1.75s cubic-bezier(0.28, 0.1, 0.22, 1) both;
+    .tool-graphic[data-paused='true'] {
+      animation: none;
     }
-    @keyframes tool-fade {
+    @keyframes tool-arrive {
       from {
-        opacity: 0;
-        transform: translateY(6px) scale(0.985);
+        opacity: 0.3;
+        transform: translateY(5px) scale(0.965);
       }
     }
-    @keyframes tool-scan {
-      from {
-        transform: translateY(-53px);
-        opacity: 0;
-      }
-      14% {
-        opacity: 1;
-      }
-      62% {
-        transform: translateY(49px);
-      }
-      to {
-        transform: translateY(0);
-      }
+  }
+  @media (forced-colors: active), (prefers-contrast: more), print {
+    .tool-detail__figure:has(.tool-graphic) {
+      display: none;
     }
   }
 }

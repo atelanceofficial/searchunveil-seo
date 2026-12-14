@@ -158,7 +158,7 @@ export const uiFr: UiCatalog = {
     'Comprenez les évolutions dans Google, corrigez les problèmes de vos pages et suivez les mentions de votre marque dans les réponses des IA.',
   'ui.home.gsc.title': 'Comment mon site se comporte-t-il dans la recherche Google\u202F?',
   'ui.home.gsc.text':
-    'Ouvrez le fichier que vous téléchargez depuis la Google Search Console pour voir, expliqué simplement, comment vos clics et vos apparitions dans Google ont évolué.',
+    'Voyez combien de fois votre site est apparu sur Google et combien de clics il a reçus. Sélectionnez une date sur le graphique pour voir les chiffres du jour.',
   'ui.home.gsc.action': 'Analyser une exportation',
   'ui.home.page.title': 'Ma page est-elle facile à trouver\u202F?',
   'ui.home.page.text':
@@ -218,6 +218,8 @@ export const uiFr: UiCatalog = {
   'ui.home.motion.play': 'Animer le globe',
   'ui.home.galaxy.play': 'Lire l’animation de la galaxie',
   'ui.home.galaxy.pause': 'Mettre en pause l’animation de la galaxie',
+  'ui.home.tool.pause': 'Mettre l’animation de l’outil en pause',
+  'ui.home.tool.play': 'Relancer l’animation de l’outil',
   'ui.home.signal.pause': 'Mettre l’animation des vagues en pause',
   'ui.home.signal.play': 'Relancer l’animation des vagues',
 
@@ -265,8 +267,12 @@ export const uiFr: UiCatalog = {
   'ui.chart.description':
     '{metric} pour chaque jour du {start} au {end}. La ligne la plus épaisse montre la moyenne sur 7 jours.',
   'ui.chart.metric': 'Afficher',
+  'ui.chart.daily.impressions': 'Impressions par jour',
+  'ui.chart.daily.clicks': 'Clics par jour',
+  'ui.chart.comparison': 'Total sur {days} jours comparé aux {days} précédents',
   'ui.chart.average': 'Moyenne sur 7 jours',
-  'ui.chart.daily': 'Chaque jour',
+  'ui.chart.daily.ctr': 'Taux de clics quotidien',
+  'ui.chart.daily.position': 'Position moyenne par jour',
   'ui.chart.lower-better': 'Plus le nombre est petit, mieux c’est',
   'ui.chart.incomplete': 'Peut-être incomplet',
   'ui.chart.table': 'Afficher les chiffres dans un tableau',

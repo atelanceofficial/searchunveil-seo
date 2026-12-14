@@ -155,7 +155,7 @@ export const uiDe: UiCatalog = {
     'Veränderungen in der Google-Suche verstehen, Seitenprobleme beheben und Erwähnungen Ihrer Marke in KI-Antworten verfolgen.',
   'ui.home.gsc.title': 'Wie schneidet meine Website in der Google-Suche ab?',
   'ui.home.gsc.text':
-    'Öffnen Sie die Datei, die Sie aus der Google Search Console herunterladen, und sehen Sie in klarer Sprache, wie sich Ihre Klicks und Einblendungen bei Google verändert haben.',
+    'Wie oft erschien Ihre Website bei Google und wie viele Klicks erhielt sie? Wählen Sie ein Datum im Diagramm, um die Tageswerte zu sehen.',
   'ui.home.gsc.action': 'Export analysieren',
   'ui.home.page.title': 'Ist meine Seite leicht zu finden?',
   'ui.home.page.text':
@@ -214,6 +214,8 @@ export const uiDe: UiCatalog = {
   'ui.home.motion.play': 'Globus starten',
   'ui.home.galaxy.play': 'Galaxieanimation abspielen',
   'ui.home.galaxy.pause': 'Galaxieanimation pausieren',
+  'ui.home.tool.pause': 'Werkzeuganimation anhalten',
+  'ui.home.tool.play': 'Werkzeuganimation starten',
   'ui.home.signal.pause': 'Wellenanimation anhalten',
   'ui.home.signal.play': 'Wellenanimation starten',
 
@@ -260,8 +262,12 @@ export const uiDe: UiCatalog = {
   'ui.chart.description':
     '{metric} für jeden Tag vom {start} bis zum {end}. Die dickere Linie zeigt den 7-Tage-Durchschnitt.',
   'ui.chart.metric': 'Anzeigen',
+  'ui.chart.daily.impressions': 'Tägliche Impressionen',
+  'ui.chart.daily.clicks': 'Tägliche Klicks',
+  'ui.chart.comparison': 'Summe der letzten {days} Tage im Vergleich zu den {days} Tagen davor',
   'ui.chart.average': '7-Tage-Durchschnitt',
-  'ui.chart.daily': 'Jeder Tag',
+  'ui.chart.daily.ctr': 'Tägliche Klickrate',
+  'ui.chart.daily.position': 'Mittlere Position pro Tag',
   'ui.chart.lower-better': 'Eine kleinere Zahl ist besser',
   'ui.chart.incomplete': 'Möglicherweise unvollständig',
   'ui.chart.table': 'Zahlen als Tabelle anzeigen',
