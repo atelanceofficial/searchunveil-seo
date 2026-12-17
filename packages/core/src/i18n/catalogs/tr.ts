@@ -566,7 +566,7 @@ export const tr: CoreCatalog = {
   'mentions.error.future-date': 'Tarih gelecekte olamaz.',
   'mentions.error.invalid-choice': 'Seçeneklerden birini seçin.',
   'mentions.limit.scope':
-    'Bunlar sizin kaydettiğiniz bahsetmeler. Yapay zekâ asistanlarının sitenizden genel olarak ne sıklıkla bahsettiğini değil, sitenizi nerede gördüğünüzü gösterir.',
+    'Özete yalnızca eklediğiniz yanıtlar girer. Buradaki sayılardan markanızın tüm yanıtlarda ne sıklıkla geçtiği çıkarılamaz.',
 
   // AI visibility check
   'visibility.approximate': 'Yaklaşık görünürlük',

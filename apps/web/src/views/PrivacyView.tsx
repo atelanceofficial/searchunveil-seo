@@ -18,58 +18,60 @@ export function PrivacyView() {
   return (
     <>
       <PageHeading
-        icon="shield"
+        illustration="privacy"
         lead={t.t(mode === 'server' ? 'ui.privacy.lead.server' : 'ui.privacy.lead')}
       >
         {t.t('ui.privacy.title')}
       </PageHeading>
-      <ul class="privacy-list" role="list">
-        <li>
-          <Icon name="lock" />
-          {t.t('ui.privacy.files')}
-        </li>
-        {mode === 'server' ? (
+      <div class="panel privacy-panel">
+        <ul class="privacy-list" role="list">
           <li>
-            <Icon name="globe" />
-            {t.t('ui.privacy.address')}
+            <Icon name="lock" />
+            {t.t('ui.privacy.files')}
           </li>
-        ) : null}
-        {mode === 'server' ? (
+          {mode === 'server' ? (
+            <li>
+              <Icon name="globe" />
+              {t.t('ui.privacy.address')}
+            </li>
+          ) : null}
+          {mode === 'server' ? (
+            <li>
+              <Icon name="assistant" />
+              {t.t('ui.privacy.visibility')}
+            </li>
+          ) : null}
           <li>
-            <Icon name="spark" />
-            {t.t('ui.privacy.visibility')}
+            <Icon name="info" />
+            {t.t('ui.privacy.stored')}
           </li>
-        ) : null}
-        <li>
-          <Icon name="info" />
-          {t.t('ui.privacy.stored')}
-        </li>
-        <li>
-          <Icon name="good" />
-          {t.t(mode === 'server' ? 'ui.privacy.network.server' : 'ui.privacy.network')}
-        </li>
-        <li>
-          <Icon name="good" />
-          {t.t('ui.privacy.tracking')}
-        </li>
-      </ul>
-      <p>
-        <button
-          type="button"
-          class="button button--danger"
-          onClick={() => {
-            setConfirming(true);
-          }}
-        >
-          <Icon name="trash" />
-          {t.t('ui.privacy.clear')}
-        </button>
-      </p>
-      {cleared ? (
-        <p class="callout" role="status">
-          {t.t('ui.privacy.cleared')}
+          <li>
+            <Icon name="good" />
+            {t.t(mode === 'server' ? 'ui.privacy.network.server' : 'ui.privacy.network')}
+          </li>
+          <li>
+            <Icon name="good" />
+            {t.t('ui.privacy.tracking')}
+          </li>
+        </ul>
+        <p>
+          <button
+            type="button"
+            class="button button--danger"
+            onClick={() => {
+              setConfirming(true);
+            }}
+          >
+            <Icon name="trash" />
+            {t.t('ui.privacy.clear')}
+          </button>
         </p>
-      ) : null}
+        {cleared ? (
+          <p class="callout" role="status">
+            {t.t('ui.privacy.cleared')}
+          </p>
+        ) : null}
+      </div>
       <ConfirmDialog
         open={confirming}
         message={t.t('ui.privacy.clear.confirm')}

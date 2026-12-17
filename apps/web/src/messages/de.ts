@@ -128,7 +128,7 @@ export const uiDe: UiCatalog = {
   'ui.nav.privacy': 'Ihre Daten',
   'ui.language': 'Sprache',
   'ui.theme': 'Design',
-  'ui.theme.system': 'Wie Gerät',
+  'ui.theme.system': 'System',
   'ui.theme.light': 'Hell',
   'ui.theme.dark': 'Dunkel',
   'ui.footer.built-by': 'SearchUnveil · Entwickelt von Atelance',
@@ -139,6 +139,9 @@ export const uiDe: UiCatalog = {
     'Keine Cookies und kein Tracking. Eine Webseite wird nur geladen, wenn Sie sie prüfen lassen, und die Prüfung läuft auf Ihrem Gerät.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.routes': 'Beispielverbindungen auf dem Globus',
+  'ui.home.report': 'Vollständigen Bericht öffnen',
+  'ui.home.explore': 'Alle Werkzeuge ansehen',
   'ui.home.rotate': 'Erde drehen',
   'ui.home.drag': 'Zum Drehen ziehen',
   'ui.home.tools': 'Werkzeuge',
@@ -228,6 +231,7 @@ export const uiDe: UiCatalog = {
   'ui.gsc.report': 'Ihre Search Console-Daten',
   'ui.gsc.lead':
     'Sehen Sie, wie oft Ihre Website in Google erschienen ist, wie viele Klicks sie bekommen hat und was sich geändert hat.',
+  'ui.gsc.instructions': 'Leistungsdaten exportieren',
   'ui.gsc.step.report': 'Öffnen Sie in der Google Search Console den Leistungsbericht.',
   'ui.gsc.step.dates': 'Behalten Sie den Zeitraum „Letzte 3 Monate“ bei.',
   'ui.gsc.step.export':
@@ -238,6 +242,8 @@ export const uiDe: UiCatalog = {
   'ui.gsc.sample': 'Beispieldaten ausprobieren',
   'ui.gsc.sample.note':
     'Keine Datei zur Hand? Sehen Sie mit den erfundenen Daten einer Beispielwebsite, wie es funktioniert.',
+  'ui.gsc.sample.title': 'Search Console-Beispielbericht',
+  'ui.gsc.sample.own': 'Eigene Dateien öffnen',
   'ui.gsc.sample.badge': 'Beispieldaten',
   'ui.gsc.reading': 'Ihre Dateien werden gelesen …',
   'ui.gsc.ready': 'Analyse fertig.',

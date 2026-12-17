@@ -14,8 +14,8 @@ const TAU = 2 * Math.PI;
 const DEG = TAU / 360;
 const R = 215;
 const pitch = 29 * DEG,
-  roll = -17 * DEG;
-const SUN = -2.58;
+  roll = -14 * DEG;
+const SUN = -2.49;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 /** Texture sources and credits are in earth/credits.txt. Nothing is loaded from third parties. */
@@ -90,11 +90,11 @@ function makeSphere(size: number, maps: Maps) {
       const v = -x * sr + y * cr;
       const latitude = Math.asin(z * sp - v * cp);
       const longitude = Math.atan2(u, z * cp + v * sp);
-      const mu = x * Math.cos(SUN) + y * Math.sin(SUN) + z * -0.26;
+      const mu = x * Math.cos(SUN) + y * Math.sin(SUN) + z * -0.17;
       const daylight = smooth((mu + 0.26) * 2.25);
       const diffuse = Math.sqrt(Math.max(mu, 0));
       const edge = 1 - z;
-      const haze = (0.04 + 0.96 * daylight) * (0.045 + 0.5 * edge ** 2 + 0.8 * edge ** 7);
+      const haze = (0.04 + 0.96 * daylight) * (0.046 + 0.38 * edge ** 2 + 0.69 * edge ** 7);
       const p = j * size + i;
       data[p * 4 + 3] = Math.min(255, z2 * size * 80);
       const k = p * stride;
@@ -103,7 +103,7 @@ function makeSphere(size: number, maps: Maps) {
       rays[k + 2] = 0.12 + daylight * (0.35 + 0.64 * diffuse);
       rays[k + 3] = (1 - smooth((mu + 0.23) * 2.6)) * (1 - 0.65 * edge ** 3);
       rays[k + 4] = haze;
-      rays[k + 5] = 0.17 + daylight * (0.4 + 0.64 * diffuse);
+      rays[k + 5] = 0.135 + daylight * (0.38 + 0.54 * diffuse);
       rays[k + 6] = 0.7 * Math.max(0, (mu + z) / 1.52) ** 54;
       rays[k + 7] = Math.exp(-(((mu + 0.02) * 6) ** 2));
     }
@@ -147,9 +147,9 @@ function makeSphere(size: number, maps: Maps) {
         const out = p * 4;
         data[out] = 3 + land * r + haze * 0.36 + sky + specular + city * 1.46 + 12 * dusk;
         data[out + 1] =
-          7 + land * (g + 9) + haze * 0.77 + sky * 1.02 + specular + city * 0.8 + 5 * dusk;
+          7 + land * (g + 9) + haze * 0.84 + sky * 1.02 + specular + city * 0.9 + 5 * dusk;
         data[out + 2] =
-          17 + land * (blue * 1.15 + 12) + haze * 1.2 + sky * 1.09 + specular + city * 0.31;
+          17 + land * (blue * 1.08 + 12) + haze * 1.12 + sky * 1.09 + specular + city * 0.42;
       }
     }
     context.putImageData(frame, 0, 0);
@@ -170,13 +170,44 @@ function glow(c: Context, x: number, y: number, r: number, colour: string, stren
   c.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
 
+/** A fine brass scale fades into the sky on each side of the globe. One tick
+ * represents one degree. Draw it on the cached layer, never over a city. */
+function limbScale(c: Context) {
+  c.save();
+  const gold = c.createLinearGradient(0, -R * 0.97, 0, R * 0.97);
+  gold.addColorStop(0, '#ffe6bf00');
+  gold.addColorStop(0.25, '#ffe5bc6b');
+  gold.addColorStop(0.55, '#ffdab564');
+  gold.addColorStop(0.9, '#ffdfbb25');
+  gold.addColorStop(1, '#ffdfbb00');
+  c.strokeStyle = gold;
+  c.lineWidth = 0.54;
+  const r = R + 27;
+  c.beginPath();
+  c.arc(0, 0, r, 0, TAU);
+  c.stroke();
+  for (let degree = 0; degree < 360; degree++) {
+    if (Math.abs(Math.sin(degree * DEG)) > 0.88) continue;
+    const major = degree % 10 === 0;
+    const length = major ? 6.5 : degree % 5 === 0 ? 4 : 1.95;
+    const x = Math.cos(degree * DEG),
+      y = Math.sin(degree * DEG);
+    c.beginPath();
+    c.globalAlpha = major ? 1 : 0.7;
+    c.moveTo((r + 2) * x, (r + 2) * y);
+    c.lineTo((r + 2 + length) * x, (r + 2 + length) * y);
+    c.stroke();
+  }
+  c.restore();
+}
+
 function space(c: Context) {
-  glow(c, -105, -90, 345, '43,101,209', 0.22);
+  glow(c, -105, -90, 345, '43,114,169', 0.185);
   const air = c.createRadialGradient(0, 0, R - 1, 0, 0, R + 75);
   air.addColorStop(0, '#caeeff');
-  air.addColorStop(0.038, '#409dffbb');
-  air.addColorStop(0.16, '#276ed760');
-  air.addColorStop(0.54, '#1151bd12');
+  air.addColorStop(0.038, '#56b9edb8');
+  air.addColorStop(0.16, '#317fb155');
+  air.addColorStop(0.54, '#22609f18');
   air.addColorStop(1, '#12378200');
   c.save();
   c.beginPath();
@@ -202,31 +233,14 @@ function sunrise(c: Context) {
   c.save();
   c.translate(R * Math.cos(SUN), R * Math.sin(SUN));
   c.globalCompositeOperation = 'lighter';
-  // A fan of rays at grazing incidence. The shorter ones turn into a warm halo.
-  for (let i = 0; i < 63; i++) {
-    const a = SUN + (i - 31) * 0.044 + Math.sin(i * 299) * 0.035;
-    c.save();
-    c.rotate(a);
-    const n = (1 + Math.sin(i * 37.9)) * 0.5;
-    const length = 14 + 113 * n * n;
-    const ray = c.createLinearGradient(0, 0, length, 0);
-    ray.addColorStop(0, '#ffce8622');
-    ray.addColorStop(1, '#f2ab6600');
-    c.fillStyle = ray;
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(length, 0.2 + n);
-    c.lineTo(length, -n * 1.1);
-    c.fill();
-    c.restore();
-  }
-  glow(c, 0, 0, 142, '255,161,58', 0.33);
-  glow(c, 0, 0, 90, '241,142,53', 0.35);
-  glow(c, 0, 0, 38, '255,191,95', 0.94);
+  // High clouds scatter light near sunrise.
+  glow(c, 0, 0, 175, '255,184,92', 0.23);
+  glow(c, 0, 0, 91, '234,148,74', 0.42);
+  glow(c, 0, 0, 38, '255,185,109', 0.77);
   glow(c, 0, 0, 13, '255,240,193', 0.94);
   c.rotate(-0.03);
-  c.scale(1.63, 0.032);
-  glow(c, 0, 0, 109, '255,205,140', 0.58);
+  c.scale(1.91, 0.021);
+  glow(c, 0, 0, 109, '255,215,160', 0.41);
   c.restore();
 }
 
@@ -235,8 +249,8 @@ export async function globeRenderer(ctx: Context) {
   const sky = document.createElement('canvas');
   const bg = sky.getContext('2d');
   let sphere: ReturnType<typeof makeSphere> = null;
-  return (time: number, rotation = 0) => {
-    const longitude = 18 - time * 1.35 - rotation;
+  return (time: number, rotation = 0, connections = true) => {
+    const longitude = 14 - time * 1.05 - rotation;
     const { width, height } = ctx.canvas;
     if (!bg || !width || !height) return;
     const scale = Math.min(width / 550, height / 500);
@@ -245,6 +259,7 @@ export async function globeRenderer(ctx: Context) {
       sky.height = height;
       bg.setTransform(scale, 0, 0, scale, width / 2, height / 2);
       space(bg);
+      limbScale(bg);
       sphere = makeSphere(Math.min(720, Math.ceil(R * 2 * scale)), maps);
     }
     ctx.resetTransform();
@@ -253,7 +268,7 @@ export async function globeRenderer(ctx: Context) {
     ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2);
     const body = sphere?.(time, longitude);
     if (body) ctx.drawImage(body, -R, -R, 2 * R, 2 * R);
-    links(ctx, time, longitude, R, pitch, roll);
+    if (connections) links(ctx, time, longitude, R, pitch, roll);
     sunrise(ctx);
   };
 }

@@ -323,6 +323,22 @@ test.describe('the cover’s globe', () => {
     await expect(page.getByRole('button', { name: /globe animation/ })).toHaveCount(0);
   });
 
+  test('can hide just the illustrative routes on a still Earth', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('.globe[data-ready=true]')).toBeVisible();
+    const toggle = page.getByRole('button', { name: 'Illustrative routes on Earth' });
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    const mapped = await picture(page);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => (await picture(page)).print).not.toBe(mapped.print);
+    await toggle.press('Space');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await picture(page)).print).toBe(mapped.print);
+    await expect(page.getByRole('button', { name: /globe animation/ })).toHaveCount(0);
+  });
+
   test('turns the globe and updates its slider on horizontal drag', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -462,6 +478,46 @@ test.describe('the galaxy background', () => {
 });
 
 test.describe('Search Console export', () => {
+  test('links the daily chart to the selected metric, table and real file import', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/#sample');
+    await expect(page.getByRole('heading', { name: 'Sample Search Console report' })).toBeVisible();
+    const chart = page.locator('.results .chart');
+    const slider = chart.getByRole('slider');
+    const day = chart.locator('time');
+    await expect(slider).toHaveAccessibleName('Daily clicks');
+    await expect(slider).toHaveValue('89');
+    const last = await day.innerText();
+    if (isMobile) await slider.tap();
+    else await slider.click();
+    await expect(day).not.toHaveText(last);
+    await slider.press('Home');
+    await expect(slider).toHaveValue('0');
+    const first = await day.innerText();
+    await slider.press('ArrowRight');
+    await expect(slider).toHaveValue('1');
+    await expect(day).not.toHaveText(first);
+    await slider.press('End');
+    await expect(day).toHaveText(last);
+    const impressions = page.getByRole('radio', { name: 'Impressions' });
+    await impressions.check();
+    await expect(impressions).toBeChecked();
+    await expect(slider).toHaveAccessibleName('Daily impressions');
+    await expect(slider).toHaveAttribute('aria-valuetext', /Daily impressions.+7-day average/);
+    await slider.press('End');
+    const values = await chart.locator('.chart__readings bdi').allInnerTexts();
+    await chart.locator('summary').click();
+    const rows = chart.locator('tbody tr');
+    await expect(rows).toHaveCount(90);
+    await expect(rows.last().locator('td')).toHaveText([last, ...values]);
+    await page.getByRole('button', { name: 'Open my own files' }).click();
+    await expect(page).toHaveURL(/#search-console$/);
+    await expect(page.locator('.import-panel')).toBeVisible();
+    await expect(chart).toHaveCount(0);
+  });
+
   test('says what to do, in order, before anything is chosen', async ({ page }) => {
     await page.goto('/#/search-console');
     const steps = page.locator('.steps > li');
@@ -1568,9 +1624,7 @@ test.describe('standalone file', () => {
       'Your pages appeared in search more often, but clicks stayed about the same.',
     );
     await chooseLanguage(page, 'tr');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Search Console verilerinizi açın',
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Örnek Search Console raporu');
     await expectAccessible(page);
   });
 });

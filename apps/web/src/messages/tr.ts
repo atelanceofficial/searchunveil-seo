@@ -15,11 +15,10 @@ export const uiTr: UiCatalog = {
   'ui.nav.page-review': 'Sayfa inceleme',
   'ui.nav.visibility': 'Yapay zekâ görünürlüğü',
   'ui.visibility.lead':
-    'İnsanlar sorularınızı yapay zekâ asistanlarına sorduğunda sitenizin kaynak gösterilip gösterilmediğini ya da adının geçip geçmediğini görün.',
-  'ui.visibility.note':
-    'SearchUnveil sunucusunda çalışır. Yapay zekâlara yalnızca sorularınız gider.',
+    'Hangi asistanların markanızdan söz ettiğini ve hangi sayfalarınızı kaynak gösterdiğini karşılaştırın.',
+  'ui.visibility.note': 'Çevrimiçi kontrolde asistanlara yalnızca sorularınız gider.',
   'ui.visibility.no-server':
-    'SearchUnveil’in bu kopyası yalnızca cihazınızda çalışır, bu yüzden yapay zekâlara soru soramaz. Yapay zekâ görünürlüğü kontrolü SearchUnveil sunucusunda, bir paketle ya da ücretsiz denemeyle çalışır.',
+    'Burada planları karşılaştırabilirsiniz. Asistanlara soru sormak için SearchUnveil’in çevrimiçi sürümünde bir plan veya deneme anahtarı gerekir.',
   'ui.visibility.key': 'Lisans anahtarı',
   'ui.visibility.key.hint':
     'Paketiniz ya da ücretsiz denemenizle birlikte aldığınız anahtar. su_ ile başlar.',
@@ -127,17 +126,20 @@ export const uiTr: UiCatalog = {
   'ui.nav.privacy': 'Verileriniz',
   'ui.language': 'Dil',
   'ui.theme': 'Tema',
-  'ui.theme.system': 'Cihaza uy',
+  'ui.theme.system': 'Sistem',
   'ui.theme.light': 'Açık',
   'ui.theme.dark': 'Koyu',
   'ui.footer.built-by': 'SearchUnveil · Atelance tarafından geliştiriliyor',
-  'ui.footer.status': 'Geliştirme aşamasında. Herkese açık bir sürüm değil.',
+  'ui.footer.status': 'Özel önizleme sürümü.',
   'ui.footer.privacy':
-    'Çerez yok, ziyaretçi takibi yok; sayfa yüklendikten sonra hiçbir yere hiçbir şey gönderilmez.',
+    'Çerez kullanılmaz. Ziyaretçiler takip edilmez. Dosyalarınız tarayıcınızda incelenir.',
   'ui.footer.privacy.server':
     'Çerez yok, ziyaretçi takibi yok. Bir web sayfası yalnızca siz incelenmesini istediğinizde indirilir; inceleme cihazınızda yapılır.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.routes': 'Dünya üzerindeki örnek bağlantılar',
+  'ui.home.report': 'Raporun tamamını aç',
+  'ui.home.explore': 'Tüm araçları gör',
   'ui.home.rotate': 'Dünya’yı döndür',
   'ui.home.drag': 'Döndürmek için sürükle',
   'ui.home.tools': 'Araçlar',
@@ -151,10 +153,10 @@ export const uiTr: UiCatalog = {
   'ui.home.plans': 'Planları incele',
   'ui.home.title': 'Web sitenizin nasıl *bulunduğunu* görün',
   'ui.home.lead':
-    'Google’da nelerin değiştiğini görün, sayfa sorunlarını giderin ve yapay zekâ yanıtlarında markanızın nerede geçtiğini takip edin.',
+    'Google’da nelerin değiştiğini öğrenin, sayfa sorunlarını giderin ve yapay zekâ yanıtlarında markanızı takip edin.',
   'ui.home.gsc.title': 'Google’da görünürlüğüm nasıl değişti?',
   'ui.home.gsc.text':
-    'Sitenizin Google’da kaç kez göründüğünü ve kaç kez tıklandığını inceleyin. Günlük değerleri görmek için grafikte bir tarih seçin.',
+    'Google’daki gösterim ve tıklamalarınızı karşılaştırın. Günlük değerler için grafikte bir tarih seçin.',
   'ui.home.gsc.action': 'Dışa aktarımı analiz et',
   'ui.home.page.title': 'Sayfam kolayca bulunabiliyor mu?',
   'ui.home.page.text':
@@ -225,17 +227,19 @@ export const uiTr: UiCatalog = {
 
   'ui.gsc.title': 'Search Console verilerinizi açın',
   'ui.gsc.report': 'Search Console verileriniz',
-  'ui.gsc.lead':
-    'Sitenizin Google’da kaç kez göründüğünü, kaç tıklama aldığını ve neyin değiştiğini görün.',
+  'ui.gsc.lead': 'Google’daki gösterim ve tıklamalarınızı önceki dönemle karşılaştırın.',
+  'ui.gsc.instructions': 'Performans verilerini dışa aktarın',
   'ui.gsc.step.report': 'Google Search Console’da Performans raporunu açın.',
   'ui.gsc.step.dates': 'Tarih aralığını son 3 ay olarak bırakın.',
   'ui.gsc.step.export':
     'Dışa aktar’ı seçin, ardından CSV’yi indirin. Cihazınıza bir ZIP dosyası iner.',
   'ui.gsc.step.open': 'İnen ZIP dosyasını burada açın.',
   'ui.gsc.choose': 'Dosyayı seç',
-  'ui.gsc.choose.hint': 'Search Console’dan inen ZIP dosyası ya da içindeki CSV dosyaları.',
+  'ui.gsc.choose.hint': 'Search Console’dan indirdiğiniz ZIP veya içindeki CSV dosyaları.',
   'ui.gsc.sample': 'Örnek veriyi dene',
-  'ui.gsc.sample.note': 'Dosyanız yoksa nasıl çalıştığını hayalî bir sitenin verileriyle görün.',
+  'ui.gsc.sample.note': 'Dosyanız yoksa örnek bir sitenin raporunu inceleyin.',
+  'ui.gsc.sample.title': 'Örnek Search Console raporu',
+  'ui.gsc.sample.own': 'Kendi dosyalarımı aç',
   'ui.gsc.sample.badge': 'Örnek veri',
   'ui.gsc.reading': 'Dosyalarınız okunuyor…',
   'ui.gsc.ready': 'Analiz hazır.',
@@ -244,7 +248,7 @@ export const uiTr: UiCatalog = {
     'Dosyalar okunurken bir şeyler ters gitti. Hiçbir şey hiçbir yere gönderilmedi. Yeniden deneyin ya da başka bir dışa aktarım deneyin.',
   'ui.gsc.again': 'Başka dosyaları analiz et',
   'ui.gsc.website': 'Bu sitenin sayfalarını incele',
-  'ui.gsc.what-happened': 'Ne oldu?',
+  'ui.gsc.what-happened': 'Ne değişti?',
   'ui.gsc.overview': 'Genel bakış',
   'ui.gsc.covers': 'Kapsanan dönem: {range}',
   'ui.gsc.previous-value': 'Önceki: {value}',
@@ -282,15 +286,15 @@ export const uiTr: UiCatalog = {
 
   'ui.page.title': 'Sayfa incelemesi',
   'ui.page.lead':
-    'Bir web sitesinin adresini girin ya da bir sayfanın kodunu (HTML) yapıştırın. Her bulgu, kanıtı ve kaynaklarıyla birlikte gelir.',
+    'Bir web adresi girin veya HTML kodunu yapıştırın. Sayfanızın arama sonuçlarında nasıl göründüğünü ve neleri düzeltebileceğinizi öğrenin.',
   'ui.page.mode': 'İnceleme yöntemi',
-  'ui.page.mode.address': 'Adresle',
-  'ui.page.mode.html': 'Kod yapıştırarak (HTML)',
+  'ui.page.mode.address': 'Web adresi',
+  'ui.page.mode.html': 'HTML kodu',
   'ui.page.address': 'Web sitesi adresi',
   'ui.page.address.hint':
     'Örneğin atelance.com ya da atelance.com/hakkimizda. Sayfayı, sitenin arama motorlarına yönelik kurallarını taşıyan robots.txt dosyasıyla birlikte bir tarayıcı gibi indiririz.',
   'ui.page.address.no-server':
-    'Adresle inceleme için SearchUnveil’in sunucusu gerekir; bu kopya sunucusuz çalışıyor. Sayfanın HTML’ini yine de yapıştırabilirsiniz.',
+    'Web adresiyle inceleme için SearchUnveil sunucusu gerekir. Bu sürümde HTML kodunu yapıştırabilirsiniz.',
   'ui.page.address.invalid': 'example.com gibi bir web sitesi adresi girin.',
   'ui.page.html': 'Sayfanın kodu (HTML)',
   'ui.page.html.hint':
@@ -304,12 +308,12 @@ export const uiTr: UiCatalog = {
   'ui.page.fetching': '{address} indiriliyor…',
   'ui.page.no-server.title': 'Bu kopya sayfa indiremiyor',
   'ui.page.no-server.steps':
-    'Bir bilgisayarda {address} adresini tarayıcınızda açın ve kodunu görmek için Ctrl+U’ya (Mac’te ⌥⌘U) basın. Tamamını kopyalayıp “Kod yapıştırarak (HTML)” bölümüne yapıştırın.',
+    'Bir bilgisayarda {address} adresini tarayıcınızda açın ve kodunu görmek için Ctrl+U’ya (Mac’te ⌥⌘U) basın. Tamamını kopyalayıp “HTML kodu” bölümüne yapıştırın.',
   'ui.page.no-server.switch': 'Bunun yerine HTML yapıştır',
   'ui.page.address.online':
-    'Bu kopya SearchUnveil’in sunucusu olmadan çalışıyor; adresi, yeni bir sekmede inceleyecek olan SearchUnveil’in çevrimiçi sürümüne iletir. Sayfanın HTML’ini de yapıştırabilirsiniz.',
+    'Adres, SearchUnveil’in çevrimiçi sürümüne gönderilir ve yeni sekmede açılır. İncelemenin bu cihazda kalması için HTML kodunu kullanın.',
   'ui.page.no-server.online':
-    'SearchUnveil’in çevrimiçi sürümü indirebilir: {address} adresini yeni bir sekmede açar ve orada inceler; hiçbir şey kopyalamanız gerekmez.',
+    'SearchUnveil’in çevrimiçi sürümü {address} adresini yeni bir sekmede açıp inceleyebilir.',
   'ui.page.no-server.open': 'SearchUnveil çevrimiçi sürümünde incele',
   'ui.page.fetch.invalid-address':
     'Bu bir web sitesi adresine benzemiyor. example.com gibi bir adres deneyin.',
@@ -425,11 +429,11 @@ export const uiTr: UiCatalog = {
   'ui.site.skipped': 'İncelenemeyen sayfalar',
   'ui.site.again': 'Başka bir site incele',
 
-  'ui.mentions.title': 'Yapay zekâ bahsetme günlüğü',
+  'ui.mentions.title': 'Marka kayıtları',
   'ui.mentions.lead':
-    'Bir yapay zekâ asistanı sitenizden bahsettiğinde veya sitenizi kaynak gösterdiğinde kaydedin. Kayıtlar yalnızca bu tarayıcıda saklanır.',
-  'ui.mentions.add': 'Bahsetme ekle',
-  'ui.mentions.edit-title': 'Bahsetmeyi düzenle',
+    'Markanızın geçtiği yanıtları ve kaynak bağlantılarını kaydedin. Kayıtlarınız bu tarayıcıda saklanır.',
+  'ui.mentions.add': 'Yeni kayıt ekle',
+  'ui.mentions.edit-title': 'Kaydı düzenle',
   'ui.mentions.observedOn': 'Görüldüğü tarih',
   'ui.mentions.assistant': 'Yapay zekâ asistanı',
   'ui.mentions.assistant.hint': 'Örneğin ChatGPT, Gemini veya Perplexity.',
@@ -444,40 +448,40 @@ export const uiTr: UiCatalog = {
   'ui.mentions.certainty': 'Ne kadar eminsiniz?',
   'ui.mentions.notes': 'Notlar',
   'ui.mentions.optional': 'isteğe bağlı',
-  'ui.mentions.save': 'Bahsetmeyi kaydet',
+  'ui.mentions.save': 'Kaydet',
   'ui.mentions.update': 'Değişiklikleri kaydet',
   'ui.mentions.cancel': 'Vazgeç',
-  'ui.mentions.saved': 'Bahsetme kaydedildi.',
-  'ui.mentions.deleted': 'Bahsetme silindi.',
+  'ui.mentions.saved': 'Kayıt eklendi.',
+  'ui.mentions.deleted': 'Kayıt silindi.',
   'ui.mentions.fix': 'Lütfen aşağıda işaretlenen alanları düzeltin.',
-  'ui.mentions.list': 'Kaydedilen bahsetmeler',
-  'ui.mentions.empty': 'Henüz kaydedilmiş bahsetme yok.',
+  'ui.mentions.list': 'Kayıt geçmişi',
+  'ui.mentions.empty': 'Henüz kayıt yok.',
   'ui.mentions.edit': 'Düzenle',
   'ui.mentions.delete': 'Sil',
-  'ui.mentions.delete.confirm': 'Bu bahsetme silinsin mi? Bu işlem geri alınamaz.',
+  'ui.mentions.delete.confirm': 'Bu kayıt silinsin mi? Bu işlem geri alınamaz.',
   'ui.mentions.summary': 'Özet',
-  'ui.mentions.total': 'Kaydedilen bahsetmeler',
+  'ui.mentions.total': 'Toplam kayıt',
   'ui.mentions.citations': 'Sitenize bağlantı verenler',
   'ui.mentions.uncertain': 'Belirsiz olarak işaretlenenler',
   'ui.mentions.period': 'İlk ve son görülme',
   'ui.mentions.by-assistant': 'Asistana göre',
   'ui.mentions.by-month': 'Aya göre',
   'ui.mentions.cited-pages': 'En çok kaynak gösterilen sayfalar',
-  'ui.mentions.count': 'Bahsetme',
+  'ui.mentions.count': 'Kayıt',
   'ui.mentions.export': 'Bir kopyasını saklayın',
   'ui.mentions.export.json': 'Günlüğü indir (JSON)',
   'ui.mentions.export.csv': 'Elektronik tablo için indir (CSV)',
   'ui.mentions.import': 'Günlük içe aktar',
   'ui.mentions.imported':
-    '{count, plural, one {# bahsetme içe aktarıldı.} other {# bahsetme içe aktarıldı.}}',
-  'ui.mentions.clear': 'Tüm bahsetmeleri sil',
+    '{count, plural, one {# kayıt içe aktarıldı.} other {# kayıt içe aktarıldı.}}',
+  'ui.mentions.clear': 'Tüm kayıtları sil',
   'ui.mentions.clear.confirm':
-    'Bu tarayıcıdaki {count} bahsetmenin tümü silinsin mi? Saklamak istiyorsanız önce bir kopyasını indirin.',
+    'Bu tarayıcıdaki {count} kaydın tümü silinsin mi? Saklamak istiyorsanız önce bir kopyasını indirin.',
   'ui.mentions.storage-error':
     'Bu tarayıcı kaydetmemize izin vermedi. Gizli gezinme veya dolu depolama buna yol açabilir. Hiçbir şey kaybolmasın diye bir kopyasını indirin.',
 
   'ui.privacy.title': 'Verileriniz',
-  'ui.privacy.lead': 'SearchUnveil tamamen tarayıcınızda çalışır.',
+  'ui.privacy.lead': 'Dosya incelemeleri tarayıcınızda çalışır.',
   'ui.privacy.lead.server':
     'SearchUnveil sayfaları tarayıcınızda inceler. Sunucusu yalnızca siz istediğinizde devreye girer.',
   'ui.privacy.address':
@@ -488,12 +492,13 @@ export const uiTr: UiCatalog = {
     'Sayfanın güvenlik politikası, yalnızca kendi sunucusuna bağlanmasına izin verir.',
   'ui.privacy.files': 'Analiz ettiğiniz dosyalar bellekte okunur. Asla saklanmaz veya yüklenmez.',
   'ui.privacy.stored':
-    'Bu tarayıcı yalnızca yapay zekâ bahsetme günlüğünüzü, dil ile tema tercihlerinizi ve yapay zekâ görünürlüğü kontrolünü kullanırsanız önceki kontrollerinizi ve hatırlamasını istediğiniz lisans anahtarını saklar.',
+    'Tarayıcınız dil ve tema tercihlerinizi, marka kayıtlarınızı ve varsa önceki görünürlük raporlarınızı saklar. Lisans anahtarınız yalnızca bunu seçerseniz kaydedilir.',
   'ui.privacy.network':
-    'Sayfa yüklendikten sonra güvenlik politikası tüm ağ bağlantılarını engeller; böylece verileriniz cihazınızdan çıkamaz.',
+    'Bu sayfa yüklendikten sonra arka planda ağ isteği yapamaz. Web adresiyle çevrimiçi inceleme başlatırsanız adres yeni bir sekmede açılır.',
   'ui.privacy.tracking': 'Çerez, analiz aracı veya izleyici yok.',
-  'ui.privacy.clear': 'Bu tarayıcıda saklanan her şeyi sil',
-  'ui.privacy.clear.confirm': 'Bahsetme günlüğünüz ve tercihleriniz bu tarayıcıdan silinsin mi?',
+  'ui.privacy.clear': 'SearchUnveil verilerimi sil',
+  'ui.privacy.clear.confirm':
+    'Marka kayıtlarınız, görünürlük geçmişiniz, kayıtlı anahtarınız ve tercihleriniz bu tarayıcıdan silinsin mi?',
   'ui.privacy.cleared': 'SearchUnveil’in bu tarayıcıda sakladığı her şey silindi.',
 
   'ui.not-found.title': 'Sayfa bulunamadı',

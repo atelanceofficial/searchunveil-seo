@@ -27,7 +27,7 @@ export function isHomeSection(path: string): path is HomeSection {
 }
 
 /** Plain names (`#mentions`): the form every host passes through intact; `#/mentions` still works. */
-export function href(route: (typeof ROUTES)[number] | 'sample'): string {
+export function href(route: (typeof ROUTES)[number] | 'sample' | HomeSection): string {
   return `#${route}`;
 }
 

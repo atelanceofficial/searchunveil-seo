@@ -130,7 +130,7 @@ export const uiEs: UiCatalog = {
   'ui.nav.privacy': 'Tus datos',
   'ui.language': 'Idioma',
   'ui.theme': 'Tema',
-  'ui.theme.system': 'Igual que el dispositivo',
+  'ui.theme.system': 'Sistema',
   'ui.theme.light': 'Claro',
   'ui.theme.dark': 'Oscuro',
   'ui.footer.built-by': 'SearchUnveil · Creado por Atelance',
@@ -141,6 +141,9 @@ export const uiEs: UiCatalog = {
     'Sin cookies y sin analítica. Una página web solo se descarga cuando pides revisarla, y la revisión se hace en tu dispositivo.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.routes': 'Rutas de ejemplo en la Tierra',
+  'ui.home.report': 'Abrir el informe completo',
+  'ui.home.explore': 'Ver herramientas',
   'ui.home.rotate': 'Girar la Tierra',
   'ui.home.drag': 'Arrastra para girar',
   'ui.home.tools': 'Herramientas',
@@ -231,6 +234,7 @@ export const uiEs: UiCatalog = {
   'ui.gsc.report': 'Tus datos de Search Console',
   'ui.gsc.lead':
     'Mira cuántas veces apareció tu sitio en Google, cuántos clics recibió y qué cambió.',
+  'ui.gsc.instructions': 'Exporta tus datos de rendimiento',
   'ui.gsc.step.report': 'Abre el informe de rendimiento en Google Search Console.',
   'ui.gsc.step.dates': 'Deja las fechas en los últimos 3 meses.',
   'ui.gsc.step.export':
@@ -241,6 +245,8 @@ export const uiEs: UiCatalog = {
   'ui.gsc.sample': 'Probar con datos de ejemplo',
   'ui.gsc.sample.note':
     '¿No tienes un archivo? Mira cómo funciona con los datos inventados de un sitio de ejemplo.',
+  'ui.gsc.sample.title': 'Ejemplo de informe de Search Console',
+  'ui.gsc.sample.own': 'Abrir mis archivos',
   'ui.gsc.sample.badge': 'Datos de ejemplo',
   'ui.gsc.reading': 'Leyendo tus archivos…',
   'ui.gsc.ready': 'Análisis listo.',

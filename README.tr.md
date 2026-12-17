@@ -7,12 +7,12 @@
   <a href="#deneyin">Uygulamayı çalıştırın</a> · <a href="#kurulum">Skill’i kurun</a> · <a href="docs/FINDINGS.md">Bulgular nasıl hesaplanıyor?</a>
 </p>
 
-**SearchUnveil**, Google Search Console verilerinizi ve sayfalarınızın HTML kodunu inceler. Hangi sorunu önce çözmeniz gerektiğini, önerinin dayandığı sayı veya kodla birlikte gösterir. Yapay zekâ yanıtlarında markanızın nerede geçtiğini ve hangi sayfalarınızın kaynak gösterildiğini de kaydedebilirsiniz.
+**SearchUnveil**, insanların sitenizi nasıl bulduğunu ve önce hangi SEO sorununu çözmeniz gerektiğini gösterir. Google Search Console dosyanızı veya bir sayfanın HTML kodunu açın. Her önerinin dayandığı sayıları ya da kodu görün. Yapay zekâ yanıtlarında markanızın nerede geçtiğini ve hangi sayfalarınızın kaynak gösterildiğini de kaydedebilirsiniz.
 
-> **Örnek rapordan**<br>
-> Gösterimler **%26 arttı**, tıklamalar **%0,8 azaldı**. Ek gösterimler hangi aramalardan geldi? Bu aramalarda görünen sayfaların başlıklarını kontrol edin. Başlıklar, insanların aradığı şeyi doğru anlatıyor mu?
+> **Gösterimler artarken tıklamalar neden aynı kaldı?**<br>
+> Örnek raporda sayfalarınız yaklaşık dörtte bir oranında daha sık görünüyor. **Gösterimler** kutusunu seçin. Bir günün değerini yedi günlük ortalamayla karşılaştırın. Sonra gösterimleri artan sorgulara bakın. Sayfa başlıklarınız bu sorguları yanıtlıyor mu?
 >
-> Bu örnekte example.com için üretilen temsili veriler kullanıldı. Kendi dosyalarınız cihazınızda kalır.
+> Örnek veriler example.com için üretilir. Tarihler ve değerler her gün güncellenir.
 
 ## Deneyin
 
@@ -23,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-Terminaldeki bağlantıyı açıp **Örnek raporu gör** seçeneğine basın. Yerel analiz için hesap veya API anahtarı gerekmez.
+Terminaldeki bağlantıyı açıp **Örnek raporu gör** seçeneğine basın. Kendi verilerinize geçmek için **Kendi dosyalarımı aç** düğmesini kullanın. Yerel analiz cihazınızda çalışır. Hesap veya API anahtarı gerekmez.
 
 | Başlangıç noktası | Neler görebilirsiniz? |
 | --- | --- |

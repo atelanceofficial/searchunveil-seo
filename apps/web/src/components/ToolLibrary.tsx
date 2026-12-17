@@ -28,7 +28,7 @@ const entries = [
   {
     id: 'visibility',
     kind: 'visibility',
-    icon: 'spark',
+    icon: 'assistant',
     title: 'ui.home.visibility.title',
     text: 'ui.home.visibility',
     action: 'ui.home.plans',
@@ -51,7 +51,7 @@ export function ToolLibrary(props: {
   const { t } = useI18n();
   const [selected, select] = useState(props.initialTool);
   return (
-    <section class="tool-shelf tone-dark" aria-labelledby="library-heading">
+    <section id="tools" class="tool-shelf tone-dark" aria-labelledby="library-heading">
       <div class="tool-browser">
         <div class="tool-heading">
           <p class="hero__label">
@@ -85,7 +85,9 @@ export function ToolLibrary(props: {
                   });
                 }}
               >
-                <Icon name={entry.icon} />
+                <span class="tool-option__symbol">
+                  <Icon name={entry.icon} />
+                </span>
                 <span>{name}</span>
                 <svg
                   class="tool-option__mark"

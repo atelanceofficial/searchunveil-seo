@@ -1,7 +1,7 @@
 import { LOCALE_INFO, LOCALES, isLocale, text } from '@searchunveil/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Wordmark } from './components/BrandMark.tsx';
-import { Icon } from './components/Icon.tsx';
+import { Icon, type IconName } from './components/Icon.tsx';
 import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
 import { href, isHomeSection, ROUTES, useRoute, type Route } from './lib/router.ts';
@@ -21,6 +21,15 @@ const NAV_LABELS: Readonly<Record<(typeof ROUTES)[number], MessageKey>> = {
   visibility: 'ui.nav.visibility',
   mentions: 'ui.nav.mentions',
   privacy: 'ui.nav.privacy',
+};
+
+const NAV_ICONS: Readonly<Record<(typeof ROUTES)[number], IconName>> = {
+  home: 'orbit',
+  'search-console': 'chart',
+  'page-review': 'scan',
+  visibility: 'assistant',
+  mentions: 'quote',
+  privacy: 'shield',
 };
 
 const THEME_LABELS: Readonly<Record<ThemePreference, MessageKey>> = {
@@ -101,6 +110,33 @@ export function App() {
     };
   }, []);
 
+  // A disclosure, not a modal. Tab can continue into the page and Escape returns to the trigger.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOutside = (event: Event) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target))
+        setMenuOpen(false);
+    };
+    const resized = () => {
+      if (!menuButton.current?.offsetHeight) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    window.addEventListener('resize', resized);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+      window.removeEventListener('resize', resized);
+    };
+  }, [menuOpen]);
+
+  const visit = (name: (typeof ROUTES)[number]) => {
+    setMenuOpen(false);
+    if (name !== destination) return;
+    document.querySelector<HTMLElement>('[data-page-heading]')?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  };
+
   // After navigating, start keyboard and screen reader users at the new page's heading.
   useEffect(() => {
     setMenuOpen(false);
@@ -126,9 +162,25 @@ export function App() {
       >
         {t.t('ui.skip')}
       </a>
-      <header ref={header} class="site-header tone-dark">
+      <header
+        ref={header}
+        class="site-header tone-dark"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && menuOpen) {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+          }
+        }}
+      >
         <div class="site-header__bar">
-          <a class="brand" href={href('home')} dir="ltr">
+          <a
+            class="brand"
+            href={href('home')}
+            dir="ltr"
+            onClick={() => {
+              visit('home');
+            }}
+          >
             <span class="brand__lockup">
               <Wordmark />{' '}
               <span class="brand__byline" lang="en">
@@ -150,22 +202,19 @@ export function App() {
             <span>{t.t('ui.menu')}</span>
           </button>
           {/* One menu for every width: a row on wide screens, a panel behind the button on narrow ones. */}
-          <div
-            id="site-menu"
-            class="site-menu"
-            data-open={menuOpen}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape' && menuOpen) {
-                setMenuOpen(false);
-                menuButton.current?.focus();
-              }
-            }}
-          >
+          <div id="site-menu" class="site-menu" data-open={menuOpen}>
             <nav class="site-nav" aria-label={t.t('ui.nav.label')}>
               <ul role="list">
                 {ROUTES.filter((name) => name !== 'privacy').map((name) => (
                   <li key={name}>
-                    <a href={href(name)} aria-current={active === name ? 'page' : undefined}>
+                    <a
+                      href={href(name)}
+                      onClick={() => {
+                        visit(name);
+                      }}
+                      aria-current={active === name ? 'page' : undefined}
+                    >
+                      <Icon class="site-nav__icon" name={NAV_ICONS[name]} />
                       {t.t(NAV_LABELS[name])}
                     </a>
                   </li>
@@ -244,11 +293,13 @@ export function App() {
             <strong>{t.t('ui.footer.built-by')}</strong>
           </p>
           <div class="site-footer__notes">
-            <p>
-              {t.t('ui.footer.status')} <a href={href('privacy')}>{t.t('ui.nav.privacy')}</a>
-            </p>
+            <p>{t.t('ui.footer.status')}</p>
             <p>{t.t(DATA_MODE === 'server' ? 'ui.footer.privacy.server' : 'ui.footer.privacy')}</p>
           </div>
+          <a class="site-footer__privacy" href={href('privacy')}>
+            <Icon name="shield" />
+            {t.t('ui.nav.privacy')}
+          </a>
         </div>
         <p class="site-footer__wordmark" dir="ltr" aria-hidden="true">
           <Wordmark />

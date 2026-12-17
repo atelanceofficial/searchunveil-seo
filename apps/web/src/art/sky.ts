@@ -47,18 +47,6 @@ function glint(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
   halo.addColorStop(1, 'rgba(89,165,251,0)');
   ctx.fillStyle = halo;
   ctx.fillRect(x - size, y - size, size * 2, size * 2);
-  if (size < 8) return;
-  ctx.fillStyle = '#dceeffa8';
-  ctx.beginPath();
-  ctx.moveTo(x - size * 0.6, y);
-  ctx.lineTo(x - 0.35, y - 0.3);
-  ctx.lineTo(x, y - size * 0.43);
-  ctx.lineTo(x + 0.35, y - 0.3);
-  ctx.lineTo(x + size * 0.6, y);
-  ctx.lineTo(x + 0.35, y + 0.3);
-  ctx.lineTo(x, y + size * 0.43);
-  ctx.lineTo(x - 0.35, y + 0.3);
-  ctx.fill();
 }
 
 /** Full-bleed backing layer. All coordinates are CSS pixels on the caller's scaled context. */
@@ -72,11 +60,11 @@ export function paintSky(
 ): void {
   if (width <= 0 || height <= 0 || radius <= 0) return;
   const cloud = interstellarCloud();
-  const stacked = planetY > height * 0.61;
+  const stacked = planetY > height * 0.56;
   const right = planetX < width * 0.45 ? -1 : 1;
   const exposure = (u: number, v: number) => {
-    const side = stacked ? fade((v - 0.39) * 4) : fade(((u - 0.5) * right + 0.25) * 2.8);
-    return (0.03 + 0.97 * side) * fade(Math.min(v, 1 - v) * 6.3);
+    const side = stacked ? fade((v - 0.405) * 5.5) : fade(((u - 0.5) * right + 0.25) * 2.8);
+    return (0.105 + 0.895 * side) * fade(Math.min(v, 1 - v) * 6.3);
   };
   // Smooth dust at a bounded resolution, then pinpoint stars at device resolution.
   const field = document.createElement('canvas');
@@ -113,9 +101,9 @@ export function paintSky(
       const veil = 0.7 * falloff(1.38 * cross) * mist;
       const blue = falloff(x * 0.62) * falloff(y * 0.58);
       const amber = falloff((x * right + 0.93) * 2.25) * falloff((y + 0.58) * 3.15) * mist;
-      pixels[p] = 7 + strength * (3 * blue + 5 * veil + 24 * light + 44 * amber);
-      pixels[p + 1] = 11 + strength * (9 * blue + 14 * veil + 38 * light + 23 * amber);
-      pixels[p + 2] = 16 + strength * (20 * blue + 25 * veil + 48 * light + 12 * amber);
+      pixels[p] = 5 + strength * (3 * blue + 5 * veil + 22 * light + 54 * amber);
+      pixels[p + 1] = 10 + strength * (11 * blue + 15 * veil + 37 * light + 31 * amber);
+      pixels[p + 2] = 18 + strength * (20 * blue + 22 * veil + 50 * light + 17 * amber);
     }
   }
   low.putImageData(layer, 0, 0);
@@ -135,8 +123,9 @@ export function paintSky(
     const hue = random();
     const density = random();
     if (visible < 0.025 || density > 0.37 + 0.53 * falloff((cross + 0.08) * 4.3)) continue;
-    ctx.globalAlpha = visible * (0.41 + 0.59 * value);
-    if (value > 0.89) glint(ctx, px, py, 3 + Math.pow((value - 0.89) / 0.11, 4) * 13);
+    ctx.globalAlpha = visible * (0.38 + 0.56 * value);
+    if (visible > 0.55 && value > 0.89)
+      glint(ctx, px, py, 3 + Math.pow((value - 0.89) / 0.11, 4) * 8);
     ctx.fillStyle = hue < 0.17 ? '#ffd299' : hue < 0.55 ? '#a3c9ff' : '#e1efff';
     ctx.beginPath();
     ctx.arc(px, py, 0.34 + value * 0.58, 0, Math.PI * 2);

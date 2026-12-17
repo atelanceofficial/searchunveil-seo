@@ -47,7 +47,13 @@ function wrap(angle: number) {
 
 /** A native range control gives keyboard and assistive technology access to the same
  * longitude offset that direct manipulation changes. Pausing preserves the selected view. */
-export function Globe({ mode }: { readonly mode: 'still' | 'paused' | 'moving' }) {
+export function Globe({
+  mode,
+  connections,
+}: {
+  readonly connections: boolean;
+  readonly mode: 'still' | 'paused' | 'moving';
+}) {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const surface = useRef<HTMLSpanElement>(null);
@@ -67,7 +73,7 @@ export function Globe({ mode }: { readonly mode: 'still' | 'paused' | 'moving' }
       velocity = 0;
     let drag: { id: number; x: number; at: number } | null = null;
     const draw = () => {
-      render?.(mode === 'still' ? 0 : elapsed, rotation);
+      render?.(mode === 'still' ? 0 : elapsed, rotation, connections);
     };
     const fit = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -176,7 +182,7 @@ export function Globe({ mode }: { readonly mode: 'still' | 'paused' | 'moving' }
       view.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [mode]);
+  }, [mode, connections]);
   return (
     <>
       <canvas ref={canvas} class="globe" aria-hidden="true" />
@@ -191,20 +197,6 @@ export function Globe({ mode }: { readonly mode: 'still' | 'paused' | 'moving' }
         aria-label={t.t('ui.home.rotate')}
       />
       <span class="globe-drag" ref={surface} aria-hidden="true" />
-      <span class="globe-help" aria-hidden="true">
-        <svg
-          viewBox="0 0 30 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.25"
-        >
-          <circle cx="15" cy="10" r="8.25" />
-          <path d="M7 6C-3 8 1 14 15 14S33 8 23 6M12 11l3 3-3 3" />
-        </svg>
-        {t.t('ui.home.drag')}
-      </span>
     </>
   );
 }

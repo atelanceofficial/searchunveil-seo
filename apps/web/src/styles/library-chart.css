@@ -35,7 +35,7 @@
   .library-chart__controls > span {
     text-transform: uppercase;
     letter-spacing: 0.075em;
-    font-size: 0.7375rem;
+    font-size: 0.75rem;
     font-weight: 580;
     color: #d3dfec;
   }

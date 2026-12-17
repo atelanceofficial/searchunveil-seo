@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { AnalysisPanel } from '../components/AnalysisPanel.tsx';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
 import { FindingList } from '../components/FindingCard.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { PageHeading } from '../components/PageHeading.tsx';
 import { PageOverview } from '../components/PageOverview.tsx';
 import { SiteReview } from '../components/SiteReview.tsx';
@@ -166,7 +167,7 @@ export function PageReviewView() {
 
   return (
     <>
-      <PageHeading icon="page" lead={t.t('ui.page.lead')}>
+      <PageHeading illustration="review" lead={t.t('ui.page.lead')}>
         {t.t('ui.page.title')}
       </PageHeading>
 
@@ -193,6 +194,7 @@ export function PageReviewView() {
                   if (state.kind !== 'ready') setState({ kind: 'editing', diagnostics: [] });
                 }}
               />
+              <Icon name={option === 'address' ? 'globe' : 'code'} />
               <span>
                 {t.t(option === 'address' ? 'ui.page.mode.address' : 'ui.page.mode.html')}
               </span>
@@ -231,6 +233,7 @@ export function PageReviewView() {
                 }}
               />
               <button type="submit" class="button button--primary" disabled={busy}>
+                <Icon name="scan" />
                 {t.t('ui.page.submit')}
               </button>
             </div>
@@ -362,6 +365,7 @@ export function PageReviewView() {
         <div class="actions">
           {mode === 'html' ? (
             <button type="submit" class="button button--primary">
+              <Icon name="scan" />
               {t.t('ui.page.submit')}
             </button>
           ) : null}
@@ -375,6 +379,7 @@ export function PageReviewView() {
               review(SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL);
             }}
           >
+            <Icon name="demo" />
             {t.t('ui.page.sample')}
           </button>
         </div>

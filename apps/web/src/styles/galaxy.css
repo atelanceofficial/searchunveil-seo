@@ -23,8 +23,7 @@
   }
   .principles h2 {
     font-size: clamp(2.35rem, 4.3vw, 3.875rem);
-    font-weight: 540;
-    font-stretch: 96%;
+    font-weight: 390;
     line-height: 1.065;
     letter-spacing: -0.042em;
     text-wrap: balance;
@@ -82,7 +81,7 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    filter: saturate(1.42) contrast(1.12) brightness(1.13);
+    filter: saturate(1.32) contrast(1.09) brightness(1.075);
   }
   .galaxy__scene::after {
     content: '';
@@ -93,7 +92,7 @@
       radial-gradient(ellipse at 48% 52%, transparent 18%, #1046a22b 42%, transparent 75%);
     mix-blend-mode: screen;
   }
-  .galaxy__depth path {
+  .galaxy__depth .galaxy__star {
     filter: drop-shadow(0 0 5px #addbff);
   }
   .galaxy figcaption {
@@ -253,7 +252,7 @@
       mask-image: radial-gradient(ellipse 51% 51%, #000 62%, #000e 76%, transparent);
     }
     .galaxy__scene img {
-      filter: saturate(1.63) brightness(1.1) contrast(1.14);
+      filter: saturate(1.36) brightness(1.055) contrast(1.09);
     }
     .galaxy__field::before,
     .galaxy__field::after {
@@ -273,7 +272,7 @@
     .galaxy__field::after {
       mix-blend-mode: screen;
       background:
-        radial-gradient(ellipse 42% 0.4% at 49.8% 46.8%, #fff7d4ac, #eda44151 27%, transparent),
+        radial-gradient(ellipse 42% 0.32% at 49.8% 46.8%, #fff7d479, #eda44142 27%, transparent),
         radial-gradient(ellipse 35% 6% at 50% 47%, #ffc77847, transparent);
     }
     .galaxy figcaption,

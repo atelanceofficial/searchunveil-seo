@@ -7,12 +7,12 @@
   <a href="#try-it">Run the app</a> · <a href="#install-the-skill">Install the skill</a> · <a href="docs/FINDINGS.md">How findings work</a>
 </p>
 
-**SearchUnveil** turns Google Search Console exports and page HTML into a short list of next steps. Each finding points to the numbers or code behind it. You can also record where AI assistants mention your brand and which pages they cite.
+**SearchUnveil** shows how people find your site and which SEO fixes to make first. Open a Google Search Console export or review a page’s HTML. Each finding points to the numbers or code behind it. You can also keep a record of where AI assistants mention your brand and cite your pages.
 
-> **Inside the sample report**<br>
-> Impressions rose **26%**. Clicks fell **0.8%**. Which searches account for the extra visibility? Check whether the page titles match what those people were looking for.
+> **Why did impressions rise while clicks stayed flat?**<br>
+> In the sample report, your pages appear in about a quarter more searches. Select **Impressions**, inspect a date and compare it with the seven-day average. Then check which searches brought the extra visibility and whether your page titles answer those searches.
 >
-> The sample uses fictional data for example.com. Your files stay on your device.
+> The example.com data is fictional. The dates and values update with the calendar.
 
 ## Try it
 
@@ -23,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-Open the local link and choose **View sample report**. No account or API key is required for local analysis.
+Open the local link and choose **View sample report**. Select **Open my own files** to switch to your export. Local analysis runs on your device without an account or API key.
 
 | Start with | What you get |
 | --- | --- |

@@ -8,7 +8,7 @@
     min-block-size: 6.5rem;
     gap: 1rem;
     padding-block: 1rem;
-    border-block-start: 1px solid rgb(230 219 200 / 16%);
+    border-block-start: 1px solid rgb(185 203 221 / 16%);
     color: var(--color-text);
   }
 
@@ -30,16 +30,32 @@
   }
 
   .agent-setup__label {
-    font-size: var(--text-base);
+    font-size: var(--text-sm);
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+    font-weight: 520;
     color: var(--color-text-muted);
   }
 
   .agent-setup__tools {
     display: flex;
     align-items: center;
-    gap: clamp(2rem, 5vw, 5rem);
+    gap: 0;
   }
 
+  @media (min-width: 52.01rem) {
+    .agent-setup__tools button {
+      padding-inline: clamp(1.4rem, 3vw, 3.1rem);
+      position: relative;
+    }
+    .agent-setup__tools button + button::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      block-size: 1.5em;
+      border-inline-start: 1px solid #a9c0d52e;
+    }
+  }
   .agent-name {
     display: inline-flex;
     align-items: center;
@@ -61,7 +77,8 @@
 
   .agent-setup .agent-setup__install {
     gap: 0.6rem;
-    padding-inline: 1rem;
+    background: linear-gradient(120deg, #ffe5b60e, #ffe5b603);
+    padding-inline: 1.12rem;
     border: 1px solid rgb(243 212 155 / 34%);
     color: #f3d49b;
     font-weight: 560;
@@ -110,32 +127,47 @@
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .agent-setup__tools .agent-name {
+      transition:
+        color 0.24s ease,
+        translate 0.24s ease;
+    }
+    .agent-setup__tools button:is(:hover, :focus-visible) .agent-name {
+      translate: 0 -2px;
+    }
+  }
   /* The download is embedded in the standalone app. The dialog is mounted on demand. */
   html:has(.agent-dialog[open]) {
     overflow: hidden;
   }
 
   .agent-dialog {
-    inline-size: min(37rem, 100% - 1.5rem);
+    inline-size: min(39rem, 100% - 1.5rem);
     max-inline-size: none;
     max-block-size: calc(100dvh - 1.5rem);
     padding: 0;
     border: 1px solid rgb(243 212 155 / 24%);
     border-radius: var(--radius-l);
     color: var(--color-text);
-    background: #10161d;
-    box-shadow: 0 30px 80px rgb(0 0 0 / 45%);
+    background:
+      radial-gradient(ellipse at 12% 0%, #24394b85, transparent 40%),
+      linear-gradient(148deg, #101a27, #0a111b 80%);
+    box-shadow:
+      inset 0 1px #fff2,
+      0 30px 80px rgb(0 0 0 / 45%);
     overscroll-behavior: contain;
   }
 
   .agent-dialog::backdrop {
-    background: rgb(1 5 11 / 80%);
+    background: rgb(1 5 11 / 73%);
+    backdrop-filter: blur(8px);
   }
 
   .agent-dialog__content {
     display: grid;
     gap: var(--space-3);
-    padding: clamp(1rem, 4vw, 1.875rem);
+    padding: clamp(1rem, 4vw, 2rem);
   }
 
   .agent-dialog__content > * {
@@ -150,6 +182,12 @@
     gap: 0.75rem;
   }
 
+  .agent-dialog header h2 {
+    font-weight: 530;
+    letter-spacing: -0.024em;
+    font-size: clamp(1.35rem, 4.7vw, 1.7rem);
+    line-height: 1.19;
+  }
   .agent-dialog header button,
   .agent-snippet button {
     flex: none;
@@ -166,8 +204,9 @@
     display: flex;
     gap: 0.25rem;
     padding: 0.25rem;
-    background: #080c11;
-    border-radius: var(--radius-m);
+    background: #050d16da;
+    border: 1px solid #a0bbd225;
+    border-radius: 1rem;
   }
 
   .agent-dialog__tools button {
@@ -178,7 +217,7 @@
 
   .agent-dialog__tools button[aria-pressed='true'] {
     border-color: rgb(243 212 155 / 55%);
-    background: rgb(243 212 155 / 9%);
+    background: linear-gradient(124deg, #f3d39a22, #f3d39a09);
     color: #f3d49b;
   }
 
@@ -193,8 +232,9 @@
   }
 
   .agent-dialog__download a {
-    border-radius: var(--radius-s);
-    background: #f3d49b;
+    min-block-size: 2.95rem;
+    border-radius: 0.85rem;
+    background: linear-gradient(115deg, #f6ce8f, #ffe5b4 45%, #efc07a);
     color: #080c11;
   }
 
@@ -226,27 +266,77 @@
     padding: 0.625rem;
     border: 1px solid rgb(255 255 255 / 14%);
     border-radius: var(--radius-m);
-    background: #080c11;
+    background: #050b13;
+    position: relative;
   }
 
   .agent-snippet code {
     background: transparent;
     color: #f6e2be;
     user-select: all;
-    text-wrap: balance;
+    font-size: 0.89rem;
+    line-height: 1.65;
+    padding: 0.15rem 0.27rem;
   }
-
+  .agent-snippet .agent-snippet__option {
+    color: #a6cfee;
+  }
+  .agent-snippet:not([data-command]) code {
+    color: var(--color-text-soft);
+  }
+  .agent-snippet button {
+    border: 1px solid #b6cfe52a;
+    background: #a6cfee09;
+    border-radius: 0.82rem;
+    align-self: start;
+  }
+  .agent-snippet:has([data-result='copied']) button {
+    color: var(--color-good);
+    border-color: var(--color-good);
+  }
   .agent-snippet [role='status'] {
     grid-column: 1 / -1;
     font-size: var(--text-sm);
     color: var(--color-mist);
   }
 
+  .agent-snippet [data-result='copied'] {
+    position: absolute;
+    inset-inline-end: 0.42rem;
+    inset-block-end: calc(100% + 0.35rem);
+    padding: 0.36rem 0.8rem;
+    background: #142c2e;
+    border: 1px solid #a5d5cf66;
+    border-radius: 0.6rem;
+    box-shadow: 0 6px 18px #0006;
+  }
   .agent-snippet [role='status']:empty {
     position: absolute;
   }
 
   @media (max-width: 28rem) {
+    .agent-snippet code {
+      font-size: 0.818rem;
+    }
+    .agent-dialog__tools button {
+      min-inline-size: 0;
+    }
+    .agent-dialog__content {
+      gap: 0.79rem;
+    }
+    .agent-dialog__download {
+      margin-block: 0.15rem;
+    }
+    .agent-dialog__download .button {
+      padding-inline: 0.9rem;
+    }
+    .agent-snippet {
+      padding: 0.54rem;
+    }
+    .agent-dialog p {
+      font-size: 0.98rem;
+    }
+
     .agent-dialog__tools .agent-name {
       flex-direction: column;
       font-size: var(--text-sm);

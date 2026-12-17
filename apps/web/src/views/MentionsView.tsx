@@ -179,10 +179,13 @@ export function MentionsView() {
 
   return (
     <>
-      <PageHeading icon="quote" lead={t.t('ui.mentions.lead')}>
+      <PageHeading illustration="mentions" lead={t.t('ui.mentions.lead')}>
         {t.t('ui.mentions.title')}
       </PageHeading>
-      <p class="callout">{t.t('mentions.limit.scope')}</p>
+      <p class="callout callout--note">
+        <Icon name="info" />
+        <span>{t.t('mentions.limit.scope')}</span>
+      </p>
       {storageFailed ? (
         <p class="alert" role="alert">
           {t.t('ui.mentions.storage-error')}
@@ -190,7 +193,7 @@ export function MentionsView() {
       ) : null}
 
       <form
-        class="panel form"
+        class="panel form mention-form"
         noValidate
         aria-labelledby={`${id}-form-title`}
         onSubmit={(event) => {

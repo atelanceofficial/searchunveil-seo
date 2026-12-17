@@ -39,7 +39,7 @@ export function AnalysisPanel(props: { readonly report: PageReport }) {
     <section class="analysis-panel" aria-labelledby={`${id}-title`}>
       <div class="analysis-panel__intro">
         <h3 id={`${id}-title`}>
-          <Icon name="spark" />
+          <Icon name="assistant" />
           {t.t('ui.analyst.title')}
         </h3>
         <p class="lead">{t.t('ui.analyst.lead')}</p>

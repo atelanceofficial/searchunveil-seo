@@ -66,10 +66,11 @@ export function Galaxy({ reduced }: { readonly reduced: boolean }) {
               <circle key={i} cx={x} cy={y} r={size} opacity={brightness} fill={hue} />
             ))}
             {layer === 0 ? null : (
-              <path
-                fill="#e2f1ff"
-                d="M262 104l1.6 12.4 12.4 1.6-12.4 1.6L262 132l-1.6-12.4-12.4-1.6 12.4-1.6zM885 458l1.2 9.8 9.8 1.2-9.8 1.2L885 480l-1.2-9.8-9.8-1.2 9.8-1.2zM370 532l1 8 8 1-8 1-1 8-1-8-8-1 8-1z"
-              />
+              <g class="galaxy__star" fill="#ebf6ff">
+                <circle cx="262" cy="118" r="2.1" />
+                <circle cx="885" cy="469" r="2.4" />
+                <circle cx="370" cy="541" r="1.9" />
+              </g>
             )}
           </svg>
         ))}

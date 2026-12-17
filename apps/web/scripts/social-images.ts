@@ -1,7 +1,6 @@
 /**
  * Draws the picture that link previews show for each language's page (Open Graph and X cards):
- * the overview's own cover in that language, 1200 × 630, from the app running on Vite's
- * development server, styled as a card by social-card.css.
+ * the overview's own cover in that language, 1200 × 630, from the offline build, styled as a card by social-card.css.
  *
  *   npm run social --workspace @searchunveil/web
  *
@@ -9,25 +8,16 @@
  * public/social/, which the builds publish at /social/searchunveil-<language>.jpg.
  */
 import { mkdir, readFile } from 'node:fs/promises';
-import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { LOCALES } from '@searchunveil/core';
-import { createServer } from 'vite';
 
 const web = fileURLToPath(new URL('..', import.meta.url));
 const out = path.join(web, 'public', 'social');
 const card = await readFile(path.join(web, 'scripts', 'social-card.css'), 'utf8');
 
-const vite = await createServer({
-  root: web,
-  configFile: path.join(web, 'vite.config.ts'),
-  logLevel: 'warn',
-  server: { port: 0, host: '127.0.0.1', hmr: false },
-});
-await vite.listen();
-const { port } = vite.httpServer?.address() as AddressInfo;
+const standalone = new URL('../dist-standalone/searchunveil.html', import.meta.url);
 const browser = await chromium.launch();
 
 try {
@@ -42,9 +32,14 @@ try {
   const page = await context.newPage();
   await mkdir(out, { recursive: true });
   for (const locale of LOCALES) {
-    await page.goto(`http://127.0.0.1:${String(port)}/?lang=${locale}`);
+    standalone.searchParams.set('lang', locale);
+    await page.goto(standalone.href);
     await page.locator('.hero__title').waitFor();
-    await page.addStyleTag({ content: card });
+    await page.evaluate((styles) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(styles);
+      document.adoptedStyleSheets = [sheet];
+    }, card);
     await page.evaluate(() => document.fonts.ready);
     // A failed map load must not silently produce a card with an empty night sky.
     await page.locator('canvas.globe[data-ready="true"]').waitFor();
@@ -59,5 +54,4 @@ try {
   }
 } finally {
   await browser.close();
-  await vite.close();
 }

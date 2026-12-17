@@ -6,6 +6,22 @@ import { Icon } from './Icon.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { Value } from './Value.tsx';
 
+export function Evidence({ finding }: { readonly finding: Finding }) {
+  const { t } = useI18n();
+  return finding.evidence.length === 0 ? null : (
+    <dl class="evidence" aria-label={t.t('ui.finding.evidence')}>
+      {finding.evidence.map((item, i) => (
+        <div key={i} class="evidence__item">
+          <dt>{t.message(item.label)}</dt>
+          <dd>
+            <Value value={item.value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /**
  * One finding: the answer first, then its evidence, then what to do. Limitations and sources
  * are one click away (progressive disclosure) but never hidden from assistive technology.
@@ -19,27 +35,18 @@ export function FindingCard(props: { readonly finding: Finding }) {
 
   return (
     <article class="finding" data-status={finding.status} aria-labelledby={id}>
-      <div class="finding__head">
-        <StatusBadge status={finding.status} />
-        <h3 id={id} class="finding__title">
-          {title}
-        </h3>
+      <div class="finding__overview">
+        <div class="finding__head">
+          <StatusBadge status={finding.status} />
+          <h3 id={id} class="finding__title">
+            {title}
+          </h3>
+        </div>
+        {finding.summary === undefined ? null : (
+          <p class="finding__summary">{t.message(finding.summary)}</p>
+        )}
+        <Evidence finding={finding} />
       </div>
-      {finding.summary === undefined ? null : (
-        <p class="finding__summary">{t.message(finding.summary)}</p>
-      )}
-      {finding.evidence.length === 0 ? null : (
-        <dl class="evidence" aria-label={t.t('ui.finding.evidence')}>
-          {finding.evidence.map((item, i) => (
-            <div key={i} class="evidence__item">
-              <dt>{t.message(item.label)}</dt>
-              <dd>
-                <Value value={item.value} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
       {finding.table === undefined ? null : (
         <DataTable
           caption={title}

@@ -166,7 +166,7 @@ export function links(
     c.strokeStyle = 'rgba(255,160,60,.13)';
     c.lineWidth = 2.05;
     c.stroke(path);
-    c.strokeStyle = 'rgba(255,210,130,.69)';
+    c.strokeStyle = 'rgba(255,216,154,.68)';
     c.lineWidth = 0.63;
     c.stroke(path);
     const index = Math.floor(head),
@@ -193,9 +193,9 @@ export function links(
     const [x, y, z] = project(hub);
     if (z <= 0) return;
     c.globalAlpha = Math.min(1, z * 7);
-    const light = (Math.cos(time * 1.75 + i * 3.8) + 1) * 0.5;
+    const light = (Math.cos(time * 1.38 + i * 3.8) + 1) * 0.5;
     const size = (i === 1 ? 2.4 : 1.5) + 0.35 * light;
-    shine(c, x, y, 14 + 10 * light, 0.65);
+    shine(c, x, y, 12 + 8 * light, 0.55);
     shine(c, x, y, 6, 1);
     c.fillStyle = '#fff9eb';
     c.beginPath();
@@ -208,7 +208,7 @@ export function links(
     c.stroke();
     if (i % 3 === 1) {
       const pulse = (time * 0.37 + i * 0.73) % 1;
-      c.strokeStyle = `rgba(255,198,115,${0.65 * (1 - pulse)})`;
+      c.strokeStyle = `rgba(255,198,115,${0.52 * (1 - pulse)})`;
       c.beginPath();
       c.arc(x, y, 5 + 13 * pulse, 0, cycle);
       c.stroke();

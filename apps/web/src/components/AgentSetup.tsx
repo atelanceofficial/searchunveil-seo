@@ -61,9 +61,25 @@ function CopySnippet(props: {
   };
 
   return (
-    <div class="agent-snippet">
+    <div class="agent-snippet" data-command={props.command}>
       <code ref={source} dir={props.command ? 'ltr' : 'auto'}>
-        {props.text}
+        {props.command
+          ? props.text.split(/(\/|--project|--agent)/).map((token, i) => {
+              if (token === '/')
+                return (
+                  <span key={i}>
+                    /<wbr />
+                  </span>
+                );
+              if (token === '--project' || token === '--agent')
+                return (
+                  <span key={i} class="agent-snippet__option">
+                    {token}
+                  </span>
+                );
+              return token;
+            })
+          : props.text}
       </code>
       <button
         type="button"
@@ -80,7 +96,9 @@ function CopySnippet(props: {
           </svg>
         )}
       </button>
-      <span role="status">{notice && words[notice]}</span>
+      <span role="status" data-result={notice}>
+        {notice && words[notice]}
+      </span>
     </div>
   );
 }

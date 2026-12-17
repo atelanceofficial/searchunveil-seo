@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon.tsx';
 import {
   dateTime,
   DEFAULT_PRICING,
@@ -296,12 +297,19 @@ export function VisibilityView() {
 
   return (
     <>
-      <PageHeading icon="spark" lead={t.t('ui.visibility.lead')} note={t.t('ui.visibility.note')}>
+      <PageHeading
+        illustration="visibility"
+        lead={t.t('ui.visibility.lead')}
+        note={t.t('ui.visibility.note')}
+      >
         {t.t('ui.nav.visibility')}
       </PageHeading>
 
       {!SERVER_BUILD ? (
-        <p class="callout">{t.t('ui.visibility.no-server')}</p>
+        <p class="callout callout--note">
+          <Icon name="info" />
+          <span>{t.t('ui.visibility.no-server')}</span>
+        </p>
       ) : key === null ? (
         <form
           class="panel form"

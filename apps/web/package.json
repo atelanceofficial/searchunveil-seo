@@ -11,7 +11,7 @@
     "build:standalone": "npm run build --workspace @searchunveil/skill && vite build --mode standalone",
     "build:server": "npm run build --workspace @searchunveil/skill && vite build --mode server && node scripts/prerender.ts dist-server --server",
     "preview": "vite preview",
-    "social": "node scripts/social-images.ts",
+    "social": "npm run build:standalone && node scripts/social-images.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

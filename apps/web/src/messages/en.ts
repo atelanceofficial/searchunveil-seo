@@ -132,7 +132,7 @@ const messages = {
   'ui.nav.privacy': 'Your data',
   'ui.language': 'Language',
   'ui.theme': 'Theme',
-  'ui.theme.system': 'Match device',
+  'ui.theme.system': 'System',
   'ui.theme.light': 'Light',
   'ui.theme.dark': 'Dark',
   'ui.footer.built-by': 'SearchUnveil · Built by Atelance',
@@ -142,6 +142,9 @@ const messages = {
     'No cookies and no analytics. A web page is downloaded only when you ask to review it, and the review runs on your device.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.routes': 'Illustrative routes on Earth',
+  'ui.home.report': 'Open full report',
+  'ui.home.explore': 'Explore the tools',
   'ui.home.rotate': 'Rotate Earth',
   'ui.home.drag': 'Drag to rotate',
   'ui.home.tools': 'Tools',
@@ -155,7 +158,7 @@ const messages = {
   'ui.home.plans': 'Explore plans',
   'ui.home.title': 'See how your website gets *found*',
   'ui.home.lead':
-    'Find what changed in Google Search, fix page issues and track where AI assistants mention your brand.',
+    'See what changed in Google Search, fix page issues and track mentions of your brand in AI answers.',
   'ui.home.gsc.title': 'How is my website doing in Google Search?',
   'ui.home.gsc.text':
     'See how often your site appeared on Google and how many clicks it received. Select a date on the chart to see that day’s numbers.',
@@ -231,6 +234,7 @@ const messages = {
   'ui.gsc.report': 'Your Search Console data',
   'ui.gsc.lead':
     'See how often your site appeared in Google, how many clicks it got, and what changed.',
+  'ui.gsc.instructions': 'Export your performance data',
   'ui.gsc.step.report': 'Open the Performance report in Google Search Console.',
   'ui.gsc.step.dates': 'Leave the dates at the last 3 months.',
   'ui.gsc.step.export': 'Select Export, then Download CSV. A ZIP file is downloaded.',
@@ -239,6 +243,8 @@ const messages = {
   'ui.gsc.choose.hint': 'The ZIP file from Search Console, or the CSV files in it.',
   'ui.gsc.sample': 'Try sample data',
   'ui.gsc.sample.note': 'No file? See how it works with a made-up site’s data.',
+  'ui.gsc.sample.title': 'Sample Search Console report',
+  'ui.gsc.sample.own': 'Open my own files',
   'ui.gsc.sample.badge': 'Sample data',
   'ui.gsc.reading': 'Reading your files…',
   'ui.gsc.ready': 'Analysis ready.',

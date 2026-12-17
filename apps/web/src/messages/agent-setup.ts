@@ -28,9 +28,9 @@ export const agentSetupText: Record<Locale, typeof english> = {
     agent: 'Kod asistanı',
     download: 'Skill’i indir (ZIP)',
     setup:
-      'ZIP’i açın. searchunveil klasörünün bulunduğu dizinde, ../my-site yerine projenizin yolunu yazarak bu komutu çalıştırın.',
+      'ZIP’i açın. Komutu searchunveil klasörünün bulunduğu dizinde çalıştırın. ../my-site yerine projenizin yolunu yazın.',
     copyInstall: 'Kurulum komutunu kopyala',
-    tryIt: 'Projenizde yeni bir sohbet açın. index.html yerine kendi dosyanızın adını yazın.',
+    tryIt: 'Projenizde yeni bir sohbet açın. Örnekteki index.html yerine kendi dosyanızı yazın.',
     prompt: 'index.html dosyasını SEO açısından incele. İlk düzeltmeyi kanıtıyla açıkla.',
     copyPrompt: 'İstemi kopyala',
     copied: 'Kopyalandı',

@@ -5,14 +5,13 @@ import {
 } from '@searchunveil/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Wordmark } from '../components/BrandMark.tsx';
-import { FindingCard } from '../components/FindingCard.tsx';
+import { Evidence } from '../components/FindingCard.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
 import { AgentSetup } from '../components/AgentSetup.tsx';
 import { Galaxy } from '../components/Galaxy.tsx';
 import { Globe, Sky } from '../components/Globe.tsx';
 import { Signal } from '../components/Signal.tsx';
-import { TrendChart } from '../components/TrendChart.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { useReducedMotion, useArtPaused } from '../lib/motion.ts';
 import { ToolLibrary } from '../components/ToolLibrary.tsx';
@@ -49,7 +48,7 @@ function useSampleReport(today: string): SearchConsoleReport | null {
 
 /**
  * A title with the word it turns on marked between asterisks, as each language's message marks it:
- * that word is set apart, in brass italics where the script has them.
+ * that word is set apart, in a warmer colour.
  */
 function emphasized(text: string) {
   return text
@@ -97,6 +96,7 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
 
   const reducedMotion = useReducedMotion();
   const [paused, setPaused] = useArtPaused('globe');
+  const [connections, setConnections] = useState(true);
   const [signalPaused, setSignalPaused] = useArtPaused('signal');
   const signalLabel = t.t(signalPaused ? 'ui.home.signal.play' : 'ui.home.signal.pause');
   return (
@@ -106,7 +106,7 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
         <div class="hero__inner">
           <div class="hero__copy">
             <p class="hero__label">
-              <Icon name="spark" />
+              <Icon name="orbit" />
               {t.t('ui.home.eyebrow')}
             </p>
             <h1 id="home-title" class="hero__title" tabIndex={-1} data-page-heading>
@@ -130,21 +130,53 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
           </div>
           <div class="hero__art">
             <div class="hero__globe">
-              <Globe mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'} />
+              <Globe
+                connections={connections}
+                mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'}
+              />
             </div>
-            {reducedMotion ? null : (
+            <div class="earth-controls">
+              {' '}
+              <span class="globe-help" aria-hidden="true">
+                <svg
+                  viewBox="0 0 30 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.25"
+                >
+                  <circle cx="15" cy="10" r="8.25" />
+                  <path d="M7 6C-3 8 1 14 15 14S33 8 23 6M12 11l3 3-3 3" />
+                </svg>
+                {t.t('ui.home.drag')}
+              </span>
               <button
+                class="routes-toggle"
                 type="button"
-                class="motion-toggle"
-                aria-label={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
-                title={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
+                aria-pressed={connections}
+                aria-label={t.t('ui.home.routes')}
+                title={t.t('ui.home.routes')}
                 onClick={() => {
-                  setPaused(!paused);
+                  setConnections(!connections);
                 }}
               >
-                <Icon name={paused ? 'play' : 'pause'} />
+                <Icon name="routes" />
               </button>
-            )}
+              {reducedMotion ? null : (
+                <button
+                  type="button"
+                  class="motion-toggle"
+                  aria-label={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
+                  title={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
+                  onClick={() => {
+                    setPaused(!paused);
+                  }}
+                >
+                  <Icon name={paused ? 'play' : 'pause'} />
+                </button>
+              )}
+            </div>
           </div>
           <AgentSetup />
         </div>
@@ -187,15 +219,15 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
                 )}
               </div>
             </div>
-            <div class="showcase__grid">
-              <div class="headline">
-                <FindingCard finding={report.headline} />
-              </div>
-              <MetricTiles report={report} />
+            <div class="showcase__summary">
+              <h3>{t.message(report.headline.title)}</h3>
+              <Evidence finding={report.headline} />
             </div>
-            {report.series.length > 1 ? (
-              <TrendChart points={report.series} comparison={report.comparison} />
-            ) : null}
+            <MetricTiles report={report} />
+            <a class="button showcase__open" href={href('sample')}>
+              <Icon name="chart" />
+              {t.t('ui.home.report')}
+            </a>
           </div>
         </section>
       )}
@@ -224,7 +256,13 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
       {/* Plain answers to what people ask about SearchUnveil, the same words as the page's
           structured data. */}
       <section class="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">{t.t('ui.faq.title')}</h2>
+        <div class="faq__intro">
+          <h2 id="faq-title">{t.t('ui.faq.title')}</h2>
+          <a class="button faq__tools" href={href('tools')}>
+            <Icon name="tools" />
+            {t.t('ui.home.explore')}
+          </a>
+        </div>
         <div class="faq__list">
           {FAQ.map(([question, answer]) => (
             <details key={question} class="faq__item">

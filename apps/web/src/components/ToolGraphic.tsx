@@ -8,7 +8,6 @@ import '../styles/tool-graphic.css';
 
 const gold = '#ffd38b';
 const mist = '#9bd6ed';
-const flare = 'M-10 0Q-.9 -.9 0 -10Q.9 -.9 10 0Q.9 .9 0 10Q-.9 .9 -10 0Z';
 const plane = 'matrix(.99 -.236 .79 .64 0 -17)';
 const screen = { x: -120, y: -66, width: 240, height: 132, rx: 11 } as const;
 const frame =
@@ -58,10 +57,16 @@ function useDrawing(kind: GraphicKind, paused: boolean, reduced: boolean) {
   return ref;
 }
 
-export function ToolGraphic({ kind }: { readonly kind: GraphicKind }) {
+export function ToolGraphic({
+  kind,
+  poster = false,
+}: {
+  readonly kind: GraphicKind;
+  readonly poster?: boolean;
+}) {
   const { t } = useI18n();
   const [paused, setPaused] = useArtPaused('tool');
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion() || poster;
   const ref = useDrawing(kind, paused, reduced);
   const label = t.t(paused ? 'ui.home.tool.play' : 'ui.home.tool.pause');
   const id = useId();
@@ -72,7 +77,7 @@ export function ToolGraphic({ kind }: { readonly kind: GraphicKind }) {
       <g transform={`translate(${x} ${y}) scale(${scale})`}>
         <circle r="30" fill={paint(warm ? 'amber' : 'ice')} />
         <circle r="9" fill={paint(warm ? 'amber' : 'ice')} />
-        <path fill={warm ? '#fff1d1' : '#e7fcff'} d={flare} />
+        <ellipse rx="10" ry="1.1" fill={warm ? '#fff1d1' : '#e7fcff'} opacity=".66" />
         <circle r="2" fill="white" />
       </g>
     );
