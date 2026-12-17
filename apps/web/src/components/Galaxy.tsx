@@ -53,7 +53,7 @@ export function Galaxy({ reduced }: { readonly reduced: boolean }) {
     <figure ref={art} class="galaxy" data-moving={active && !paused && !reduced ? 'yes' : 'no'}>
       <div class="galaxy__field" aria-hidden="true">
         <div class="galaxy__scene">
-          <img src={ngc1300} width="2260" height="1290" decoding="async" alt="" />
+          <img src={ngc1300} width="2260" height="1290" loading="lazy" decoding="async" alt="" />
         </div>
         {depths.map((stars, layer) => (
           <svg

@@ -1327,6 +1327,12 @@ test.describe('search engines and AI assistants', () => {
       await page.locator('.faq summary').first().click();
       await expect(page.locator('.faq__item').first().locator('p')).toBeVisible();
       await expect(page.locator('.noscript')).toBeVisible();
+      const galaxy = page.locator('.galaxy img');
+      await expect(galaxy).toHaveAttribute('src', /^\.\.\/assets\/ngc1300-[\w-]+\.webp$/);
+      await galaxy.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => galaxy.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBe(2260);
     });
   });
 

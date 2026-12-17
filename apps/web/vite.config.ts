@@ -173,6 +173,8 @@ export default defineConfig(({ mode }) => {
       : {
           target: 'es2022',
           ...(server ? { outDir: 'dist-server' } : {}),
+          // Prerendered images use the same hashed URLs as the browser bundle.
+          manifest: 'prerender-assets.json',
           // Keep the build self-contained: no inlined data: scripts, every asset a real file.
           assetsInlineLimit: 0,
         },

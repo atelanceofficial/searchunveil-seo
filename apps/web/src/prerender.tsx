@@ -60,7 +60,11 @@ function translator(locale: Locale, catalogs: Catalogs): AppTranslator {
  * choice marked, and no inline styles, which the page's security policy only allows the running
  * app to set.
  */
-export function overviewMarkup(locale: Locale, catalogs: Catalogs): string {
+export function overviewMarkup(
+  locale: Locale,
+  catalogs: Catalogs,
+  assets: ReadonlyMap<string, string>,
+): string {
   const root = document.createElement('div');
   render(
     <I18nProvider locale={locale} catalogs={catalogs}>
@@ -75,6 +79,14 @@ export function overviewMarkup(locale: Locale, catalogs: Catalogs): string {
       for (const option of select.options) option.toggleAttribute('selected', option.selected);
     }
     for (const styled of root.querySelectorAll('[style]')) styled.removeAttribute('style');
+    // Vite's SSR loader returns source paths. Resolve these before the browser sees the page,
+    // including pages served from a subfolder and visits with JavaScript disabled.
+    for (const image of root.querySelectorAll<HTMLImageElement>('img[src^="/src/"]')) {
+      const source = image.getAttribute('src') ?? '';
+      const file = assets.get(source);
+      if (!file) throw new Error(`Missing production image for ${source}`);
+      image.setAttribute('src', (locale === ROOT_LOCALE ? './' : '../') + file);
+    }
     return root.innerHTML;
   } finally {
     render(null, root);
@@ -82,6 +94,8 @@ export function overviewMarkup(locale: Locale, catalogs: Catalogs): string {
 }
 
 export interface SiteOptions {
+  /** Development image paths mapped to their production files, relative to the site root. */
+  readonly assets: ReadonlyMap<string, string>;
   /** The site's address, without a trailing slash. */
   readonly site: string;
   /** The built index.html. */
@@ -110,7 +124,7 @@ export async function buildSite(options: SiteOptions): Promise<readonly SiteFile
         locale,
         root: locale === ROOT_LOCALE,
         head: headTags(site, locale, pageWords(t), updated),
-        body: overviewMarkup(locale, catalogs),
+        body: overviewMarkup(locale, catalogs, options.assets),
         noscript: t.t('ui.noscript'),
       }),
     });
