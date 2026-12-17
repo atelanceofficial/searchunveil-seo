@@ -846,7 +846,6 @@
     }
     @keyframes disclose-menu {
       from {
-        opacity: 0;
         transform: translateY(-0.45rem);
       }
     }
@@ -1312,7 +1311,6 @@
     }
     @keyframes answer-in {
       from {
-        opacity: 0;
         translate: 0 -0.3rem;
       }
     }
