@@ -474,38 +474,19 @@
   }
 
   .site-footer {
+    /* Reserve room for the complete signature below the sticky bar in landscape. */
+    --art-space: max(
+      12rem,
+      100svh - var(--header-block-size, 4.875rem) - 1.5rem - env(safe-area-inset-bottom, 0px)
+    );
     position: relative;
     isolation: isolate;
-    overflow: hidden;
-    background: var(--color-band);
+    /* Clip the outer rings without creating a scroll container for the view timeline. */
+    overflow: clip;
+    background: linear-gradient(167deg, #091320, #050914 44%, #020610 78%, #02050b);
+    border-block-start: 1px solid #bed2e52b;
     color: var(--color-text-muted);
     font-size: var(--text-sm);
-  }
-
-  /* A distant horizon draws the page back to the light behind the Earth. */
-  .site-footer {
-    background:
-      radial-gradient(ellipse 72% 60% at 49% 112%, #26466a80, transparent),
-      linear-gradient(168deg, #0a121d, #050a13 65%);
-    border-block-start: 1px solid #bed2e52b;
-  }
-  .site-footer::before {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    inset-inline: -14%;
-    inset-block-start: calc(100% - clamp(2.9rem, 6.5vw, 7.3rem));
-    block-size: max(21rem, 44vw);
-    border-radius: 50%;
-    border-block-start: 1px solid #d9edff6e;
-    background:
-      radial-gradient(ellipse 10% 2% at 38% 1.5%, #ffdf8d73, transparent),
-      radial-gradient(ellipse 24% 6% at 38% 0%, #ee9b334a, transparent), #07101c;
-    box-shadow:
-      0 -1px 2px #acceff7a,
-      0 -8px 32px #639edd42,
-      inset 0 8px 30px #6196c540;
-    z-index: -1;
   }
 
   .site-footer__inner {
@@ -565,13 +546,16 @@
     max-inline-size: var(--page);
     margin: var(--space-4) auto 0;
     padding-inline: var(--gutter);
-    padding-block-end: clamp(3.5rem, 8.1vw, 8.875rem);
+    position: relative;
+    z-index: 1;
     color: var(--color-text-muted);
     font-family: var(--font-display);
     font-size: min(
       (100vw - 2 * var(--gutter)) / var(--wordmark-ems),
-      (var(--page) - 2 * var(--gutter)) / var(--wordmark-ems)
+      (var(--page) - 2 * var(--gutter)) / var(--wordmark-ems),
+      var(--art-space) * 0.34
     );
+    text-align: center;
     font-weight: 650;
     font-stretch: 94%;
     letter-spacing: -0.02em;
@@ -3040,8 +3024,7 @@ body:lang(ar) {
     --color-border: var(--color-border-strong);
   }
 
-  .hero::after,
-  .site-footer::before {
+  .hero::after {
     display: none;
   }
 
@@ -3087,8 +3070,7 @@ body:lang(ar) {
     display: none;
   }
 
-  .hero::after,
-  .site-footer::before {
+  .hero::after {
     display: none;
   }
 

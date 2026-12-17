@@ -17,6 +17,7 @@ export const SECTION_HEADINGS = {
   'tools/visibility': 'preview-visibility',
   showcase: 'showcase-title',
   galaxy: 'principles-title',
+  saturn: 'saturn',
 } as const;
 
 export type HomeSection = keyof typeof SECTION_HEADINGS;

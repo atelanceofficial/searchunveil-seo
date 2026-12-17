@@ -78,6 +78,11 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
       const heading = document.getElementById(SECTION_HEADINGS[section]);
       if (!heading) return;
       heading.focus({ preventScroll: true });
+      if (section === 'saturn') {
+        // On short screens the signature and the rings should both be visible.
+        heading.scrollIntoView({ block: 'end' });
+        return;
+      }
       if (section === 'tools/visibility') {
         // The button sits above the preview on phones and beside it on wider screens.
         const control = document.getElementById('choose-visibility');

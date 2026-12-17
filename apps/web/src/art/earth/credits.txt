@@ -42,3 +42,11 @@ NASA Science, Hubble release 2005-01, STScI-01EVT8DP1YM9FYPF0Y33VY7ANB.
 https://science.nasa.gov/asset/hubble/barred-spiral-galaxy-ngc-1300/
 The image was resized and compressed for local use. SearchUnveil adds a moving crop,
 light effects and a simulated foreground star field. The motion is illustrative.
+
+SearchUnveil footer
+In Saturn's Shadow, Cassini, PIA08329.
+NASA/JPL/Space Science Institute
+https://images.nasa.gov/details/PIA08329
+https://images-assets.nasa.gov/image/PIA08329/PIA08329~orig.jpg
+The locally bundled mosaic is tilted, cropped and brightened in the browser.
+The foreground stars, changing sunlight and camera movement are illustrative.

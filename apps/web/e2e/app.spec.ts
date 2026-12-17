@@ -477,6 +477,48 @@ test.describe('the galaxy background', () => {
   });
 });
 
+test.describe('the Saturn footer', () => {
+  test('opens at the full rings, highlights the Sun once and keeps the privacy link usable', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#saturn');
+    const art = page.locator('.saturn');
+    await expect(page.locator('footer')).toBeFocused();
+    await expect(art).toBeInViewport({ ratio: 0.99 });
+    await expect(art).toHaveAttribute('aria-hidden', 'true');
+    const image = art.locator('img');
+    await expect(image).toHaveAttribute('loading', 'lazy');
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2766);
+    const sun = art.locator('.saturn__sun');
+    await expect(sun).toHaveCSS('animation-name', 'saturn-light');
+    await expect(sun).toHaveCSS('animation-iteration-count', '1');
+    await page.locator('.site-footer__privacy').click();
+    await expect(page).toHaveURL(/#privacy$/);
+    await expect(page.locator('main h1')).toBeFocused();
+  });
+
+  test('fits below the header in landscape and stays still with reduced motion', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#saturn');
+    const art = page.locator('.saturn');
+    await expect(page.locator('footer')).toBeFocused();
+    await expect(art).toBeInViewport({ ratio: 0.99 });
+    await expect(art.locator('img')).toBeVisible();
+    expect(await art.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
+    const headerBottom = await page
+      .locator('.site-header')
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    const wordmarkTop = await page
+      .locator('.site-footer__wordmark')
+      .evaluate((el) => el.getBoundingClientRect().top);
+    expect(wordmarkTop).toBeGreaterThan(headerBottom);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(844);
+  });
+});
+
 test.describe('Search Console export', () => {
   test('links the daily chart to the selected metric, table and real file import', async ({
     page,
@@ -1333,6 +1375,12 @@ test.describe('search engines and AI assistants', () => {
       await expect
         .poll(() => galaxy.evaluate((img: HTMLImageElement) => img.naturalWidth))
         .toBe(2260);
+      const saturn = page.locator('.saturn img');
+      await expect(saturn).toHaveAttribute('src', /^\.\.\/assets\/saturn-[\w-]+\.jpg$/);
+      await saturn.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => saturn.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBe(2766);
     });
   });
 

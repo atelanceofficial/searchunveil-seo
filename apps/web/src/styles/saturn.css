@@ -1,0 +1,162 @@
+@layer components {
+  .saturn {
+    position: relative;
+    isolation: isolate;
+    pointer-events: none;
+    inline-size: min(100%, max(34rem, 62vw), 52rem);
+    max-inline-size: calc(var(--art-space) * 1.37);
+    aspect-ratio: 1.84;
+    margin-inline: auto;
+    margin-block-end: env(safe-area-inset-bottom, 0);
+  }
+
+  /* Sparse points of light in the negative space outside the ring plane. */
+  .saturn__sky {
+    position: absolute;
+    top: -8%;
+    left: 50%;
+    transform: translateX(-50%);
+    inline-size: min(100vw, 240%);
+    max-inline-size: none;
+    block-size: 108%;
+    background: radial-gradient(ellipse 52% 70% at 44% 61%, #182d54a6, transparent);
+    mask-image: radial-gradient(ellipse 65% 60% at 50% 56%, black 64%, transparent);
+  }
+
+  .saturn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(1.2px at 11% 35%, #fff5e4 0%, #ffeabe 28%, transparent),
+      radial-gradient(8px at 11% 35%, #ffdd8166, #ffdd8119 32%, transparent),
+      radial-gradient(1.15px at 82% 68%, #f6fbff 0%, #a6d6ffdd 20%, transparent),
+      radial-gradient(9px at 82% 68%, #87c2f670, #87c2f61f 30%, transparent),
+      radial-gradient(0.9px at 25% 24%, #c9e5ff 0%, transparent),
+      radial-gradient(1.35px at 64% 84%, #ffe9bf 0%, transparent),
+      radial-gradient(0.95px at 91% 17%, #ffe6bb 0%, transparent),
+      radial-gradient(0.75px at 31% 86%, #d7e8ff 0%, transparent);
+  }
+
+  .saturn__camera {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The full frame includes the faint E ring. The bright rings span 39% of the photo. */
+  .saturn__portrait {
+    position: absolute;
+    width: 224%;
+    aspect-ratio: 2766 / 1364;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg);
+  }
+
+  .saturn__portrait img {
+    display: block;
+    max-inline-size: none;
+    inline-size: 100%;
+    block-size: auto;
+    filter: brightness(1.43) saturate(1.24);
+    mask-image: radial-gradient(ellipse 48% 45%, black 35%, #0008 52%, transparent 80%);
+  }
+
+  /* Preserve the dark hemisphere between the cool E ring and reflected sunlight. */
+  .saturn__portrait::after {
+    content: '';
+    position: absolute;
+    inset: 20%;
+    background:
+      radial-gradient(ellipse 27% 28% at 57% 30%, #19335952, transparent 90%),
+      radial-gradient(ellipse 43% 17% at 55% 23%, #3277b82e, transparent),
+      radial-gradient(ellipse 22% 12% at 42% 73%, #ffd48434, transparent),
+      radial-gradient(ellipse 38% 32% at 53% 65%, #3c66e11f, transparent);
+    mix-blend-mode: screen;
+  }
+
+  /* Keep the bloom at the Sun's position in the source mosaic at every viewport size. */
+  .saturn__sun {
+    position: absolute;
+    top: 63.6%;
+    left: 47%;
+    width: 19%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(
+      closest-side,
+      #fffef7 0%,
+      #fff7cd 0.4%,
+      #ffda8fd0 2%,
+      #f6ab4679 7%,
+      #e3893438 20%,
+      #db791215 40%,
+      transparent 80%
+    );
+    mix-blend-mode: screen;
+  }
+  .saturn:not([data-arrived]) .saturn__sun {
+    opacity: 0;
+  }
+  .saturn__sun::before {
+    content: '';
+    position: absolute;
+    inset: 48.7% 3%;
+    background: radial-gradient(closest-side, #ffffff 0%, #fff0c8b8 6%, #f4af5e4d 30%, transparent);
+    transform: rotate(12deg);
+  }
+
+  @media (min-width: 52rem), (orientation: landscape) {
+    .saturn {
+      aspect-ratio: 2.12;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .saturn[data-arrived] .saturn__sun {
+      animation: saturn-light 3.9s ease-in-out;
+    }
+    @supports (animation-timeline: view()) {
+      .saturn {
+        view-timeline-name: --saturn-entry;
+      }
+      .saturn__camera {
+        animation: saturn-rise linear both;
+        animation-timeline: --saturn-entry;
+        animation-range: entry 0% entry 98%;
+      }
+    }
+  }
+
+  @keyframes saturn-rise {
+    from {
+      transform: translateY(12%) scale(0.94);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes saturn-light {
+    0% {
+      opacity: 0;
+      transform: scale(0.65);
+    }
+    52% {
+      opacity: 1;
+      transform: scale(1.55);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .saturn {
+      display: none;
+    }
+    .site-footer__wordmark {
+      padding-block-end: 2rem;
+    }
+  }
+}

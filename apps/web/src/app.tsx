@@ -2,6 +2,7 @@ import { LOCALE_INFO, LOCALES, isLocale, text } from '@searchunveil/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Wordmark } from './components/BrandMark.tsx';
 import { Icon, type IconName } from './components/Icon.tsx';
+import { Saturn } from './components/Saturn.tsx';
 import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
 import { href, isHomeSection, ROUTES, useRoute, type Route } from './lib/router.ts';
@@ -45,6 +46,7 @@ function View(props: { readonly route: Route }) {
     case 'tools/visibility':
     case 'showcase':
     case 'galaxy':
+    case 'saturn':
       return <Home section={props.route} />;
     case 'sample':
     case 'search-console':
@@ -287,7 +289,7 @@ export function App() {
       <main id="main" class="site-main" tabIndex={-1}>
         <View route={destination} />
       </main>
-      <footer class="site-footer tone-dark">
+      <footer class="site-footer tone-dark" id="saturn" tabIndex={-1}>
         <div class="site-footer__inner">
           <p class="site-footer__brand">
             <strong>{t.t('ui.footer.built-by')}</strong>
@@ -304,6 +306,7 @@ export function App() {
         <p class="site-footer__wordmark" dir="ltr" aria-hidden="true">
           <Wordmark />
         </p>
+        <Saturn />
       </footer>
     </>
   );
