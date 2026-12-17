@@ -36,7 +36,9 @@ export function Saturn() {
       { threshold: sunlightThreshold },
     );
     // Wait for the planet first so the light never shines over an empty sky.
-    const watch = () => observer.observe(node);
+    const watch = () => {
+      observer.observe(node);
+    };
     if (image.complete && image.naturalWidth > 0) watch();
     else image.addEventListener('load', watch, { once: true });
     return () => {
