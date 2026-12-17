@@ -25,23 +25,23 @@ export function Saturn() {
     const node = frame.current;
     const image = node?.querySelector('img');
     if (!node || !image || !('IntersectionObserver' in window)) return;
-    // On a slow connection, never show a detached point of sunlight before the planet.
-    const illuminate = () => {
-      if (image.naturalWidth > 0) node.dataset['arrived'] = 'true';
-    };
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry || entry.intersectionRatio < sunlightThreshold) return;
+      (entries) => {
+        // A direct link can deliver the initial and final scroll positions in one batch.
+        const latest = entries.at(-1);
+        if (!latest || latest.intersectionRatio < sunlightThreshold) return;
         observer.disconnect();
-        if (image.complete) illuminate();
-        else image.addEventListener('load', illuminate, { once: true });
+        node.dataset['arrived'] = 'true';
       },
       { threshold: sunlightThreshold },
     );
-    observer.observe(node);
+    // Wait for the planet first so the light never shines over an empty sky.
+    const watch = () => observer.observe(node);
+    if (image.complete && image.naturalWidth > 0) watch();
+    else image.addEventListener('load', watch, { once: true });
     return () => {
       observer.disconnect();
-      image.removeEventListener('load', illuminate);
+      image.removeEventListener('load', watch);
     };
   }, []);
 
