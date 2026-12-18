@@ -464,7 +464,7 @@ export const uiFr: UiCatalog = {
   'ui.mentions.edit-title': 'Modifier la mention',
   'ui.mentions.observedOn': 'Date de l’observation',
   'ui.mentions.assistant': 'Assistant IA',
-  'ui.mentions.assistant.hint': 'Par exemple ChatGPT, Gemini ou Perplexity.',
+  'ui.mentions.assistant.hint': 'Ou saisir un nom',
   'ui.mentions.kind': 'Type',
   'ui.mentions.citedUrl': 'Page de votre site citée',
   'ui.mentions.citedUrl.hint': 'Obligatoire si la réponse renvoyait vers votre site.',

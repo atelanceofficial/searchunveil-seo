@@ -173,9 +173,9 @@ export const uiTr: UiCatalog = {
   'ui.home.page.text':
     'Sayfanızın HTML kodunu veya sitenizin ZIP dosyasını inceleyin. Her önerinin hangi bulguya dayandığını görün.',
   'ui.home.page.action': 'Sayfa incele',
-  'ui.home.mentions.title': 'Yapay zekâ sitemden nerede bahsetti?',
+  'ui.home.mentions.title': 'Markam hangi yanıtlarda geçiyor?',
   'ui.home.mentions.text':
-    'Markanızdan bahseden yanıtları ve kaynak bağlantılarını kaydedin. Kayıtları asistana ve aya göre karşılaştırın.',
+    'Yanıtları ve kaynak bağlantılarını kaydedin. Hangi asistanın markanızdan ne zaman söz ettiğini görün.',
   'ui.home.mentions.action': 'Günlüğü aç',
   'ui.home.principles': '*SearchUnveil* nasıl çalışır?',
   'ui.home.principle.local': 'İnceleme tarayıcınızda yapılır. Dosyalarınız cihazınızda kalır.',
@@ -444,12 +444,12 @@ export const uiTr: UiCatalog = {
 
   'ui.mentions.title': 'Marka kayıtları',
   'ui.mentions.lead':
-    'Markanızın geçtiği yanıtları ve kaynak bağlantılarını kaydedin. Kayıtlarınız bu tarayıcıda saklanır.',
+    'Markanızın geçtiği yanıtları ve kaynakları ay ay karşılaştırın. Kayıtlar yalnızca bu tarayıcıda saklanır.',
   'ui.mentions.add': 'Yeni kayıt ekle',
   'ui.mentions.edit-title': 'Kaydı düzenle',
   'ui.mentions.observedOn': 'Görüldüğü tarih',
   'ui.mentions.assistant': 'Yapay zekâ asistanı',
-  'ui.mentions.assistant.hint': 'Örneğin ChatGPT, Gemini veya Perplexity.',
+  'ui.mentions.assistant.hint': 'Veya asistanın adını yazın',
   'ui.mentions.kind': 'Tür',
   'ui.mentions.citedUrl': 'Sitenizde kaynak gösterilen sayfa',
   'ui.mentions.citedUrl.hint': 'Yanıt sitenize bağlantı verdiyse zorunludur.',

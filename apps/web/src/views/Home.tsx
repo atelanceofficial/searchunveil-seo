@@ -67,7 +67,10 @@ function emphasized(text: string) {
 export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   const { t } = useI18n();
   const report = useSampleReport(useLocalToday());
-  const initialTool = section === 'tools/visibility' ? 'visibility' : 'search-console';
+  const initialTool =
+    (['page-review', 'visibility', 'mentions'] as const).find(
+      (tool) => section === `tools/${tool}`,
+    ) ?? 'search-console';
   // Wait for the sample to render before following a section link.
   const ready = report !== null;
   useEffect(() => {
@@ -83,9 +86,9 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
         heading.scrollIntoView({ block: 'end' });
         return;
       }
-      if (section === 'tools/visibility') {
+      if (initialTool !== 'search-console') {
         // The button sits above the preview on phones and beside it on wider screens.
-        const control = document.getElementById('choose-visibility');
+        const control = document.getElementById('choose-' + initialTool);
         const previewTop = heading.getBoundingClientRect().top;
         const top = Math.min(previewTop, control?.getBoundingClientRect().top ?? previewTop);
         const header = document.querySelector('.site-header');
@@ -97,7 +100,7 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
     return () => {
       active = false;
     };
-  }, [section, ready]);
+  }, [section, ready, initialTool]);
 
   const reducedMotion = useReducedMotion();
   const [paused, setPaused] = useArtPaused('globe');

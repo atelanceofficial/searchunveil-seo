@@ -449,7 +449,7 @@ export const uiAr: UiCatalog = {
   'ui.mentions.edit-title': 'تعديل الإشارة',
   'ui.mentions.observedOn': 'تاريخ المشاهدة',
   'ui.mentions.assistant': 'مساعد الذكاء الاصطناعي',
-  'ui.mentions.assistant.hint': 'مثل ChatGPT أو Gemini أو Perplexity.',
+  'ui.mentions.assistant.hint': 'أو اكتب اسم المساعد',
   'ui.mentions.kind': 'النوع',
   'ui.mentions.citedUrl': 'الصفحة المستشهَد بها من موقعك',
   'ui.mentions.citedUrl.hint': 'مطلوبة إذا تضمّنت الإجابة رابطًا إلى موقعك.',

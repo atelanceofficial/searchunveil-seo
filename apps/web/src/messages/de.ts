@@ -463,7 +463,7 @@ export const uiDe: UiCatalog = {
   'ui.mentions.edit-title': 'Erwähnung bearbeiten',
   'ui.mentions.observedOn': 'Gesehen am',
   'ui.mentions.assistant': 'KI-Assistent',
-  'ui.mentions.assistant.hint': 'Zum Beispiel ChatGPT, Gemini oder Perplexity.',
+  'ui.mentions.assistant.hint': 'Oder Namen eingeben',
   'ui.mentions.kind': 'Art',
   'ui.mentions.citedUrl': 'Zitierte Seite Ihrer Website',
   'ui.mentions.citedUrl.hint': 'Erforderlich, wenn die Antwort auf Ihre Website verlinkt hat.',

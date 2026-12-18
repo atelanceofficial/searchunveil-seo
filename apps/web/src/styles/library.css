@@ -279,9 +279,6 @@
     .tool-option:first-of-type[aria-expanded='true'] {
       border-color: transparent;
     }
-    .tool-detail__figure:has(.tool-graphic) {
-      block-size: clamp(10.75rem, 43vw, 14.5rem);
-    }
     .tool-detail__content {
       padding: 1.25rem;
     }

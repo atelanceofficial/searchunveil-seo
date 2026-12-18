@@ -51,28 +51,16 @@ function review(svg: SVGSVGElement) {
 }
 
 function mentions(svg: SVGSVGElement) {
-  const messages = svg.querySelectorAll('[data-message]');
-  const flights = Array.from(svg.querySelectorAll<SVGPathElement>('[data-route]'), (route) => ({
-    route,
-    spark: route.nextElementSibling,
-    length: route.getTotalLength(),
-  }));
-  const quote = svg.querySelector('[data-quote]');
+  const windowLight = svg.querySelector('[data-sunbeam]');
+  const nib = svg.querySelector('[data-nib]');
   return (time: number) => {
-    messages.forEach((node, i) => {
-      const phase = time * 0.92 + 2.3 * i;
-      node.setAttribute('transform', move(2 * sin(phase * 0.56), (i === 2 ? 3 : 5) * sin(phase)));
-    });
-    // The two replies travel in alternation. Each fades into the central quotation.
-    let arrival = 0;
-    flights.forEach(({ route, length, spark }, i) => {
-      const distance = (0.22 + i * 0.5 + time / 7.2) % 1;
-      const p = route.getPointAtLength(length * distance);
-      spark?.setAttribute('transform', move(p.x, p.y));
-      spark?.setAttribute('opacity', String(Math.min(1, 4 * sin(distance * PI) ** 2)));
-      arrival += Math.exp(-(((distance - 0.85) * 11) ** 2));
-    });
-    quote?.setAttribute('transform', `scale(${1 + arrival * 0.05})`);
+    // Soft shadows follow the diagonal of the existing light on the desk.
+    // The polished edge reflects a narrow highlight as the gap passes the nib.
+    const offset = 58 * sin((turn * time) / 23) + 9 * sin((turn * time) / 9.7);
+    const reflection = Math.exp(-(((offset - 41) / 32) ** 2));
+    windowLight?.setAttribute('transform', move(offset, 0));
+    nib?.setAttribute('transform', move(offset * 0.092, 0));
+    nib?.setAttribute('opacity', (0.12 + 0.71 * reflection).toFixed(3));
   };
 }
 

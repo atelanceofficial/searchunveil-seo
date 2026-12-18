@@ -422,7 +422,7 @@ export const uiZhCN: UiCatalog = {
   'ui.mentions.edit-title': '编辑提及',
   'ui.mentions.observedOn': '看到的日期',
   'ui.mentions.assistant': 'AI 助手',
-  'ui.mentions.assistant.hint': '例如 ChatGPT、Gemini 或 Perplexity。',
+  'ui.mentions.assistant.hint': '或输入助手名称',
   'ui.mentions.kind': '类型',
   'ui.mentions.citedUrl': '被引用的本站网页',
   'ui.mentions.citedUrl.hint': '如果回答中附有指向您网站的链接，则为必填项。',

@@ -134,7 +134,78 @@ test.describe('overview', () => {
   });
 });
 
+// A real, deferred request also exercises the browser cache and native lazy loading.
+async function holdImage(page: Page, pattern: string) {
+  let release: () => void = () => undefined;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(pattern, async (route) => {
+    await wait;
+    await route.fallback();
+  });
+  return release;
+}
+
 test.describe('tool previews', () => {
+  test('reveals the journal and its light together after a slow download', async ({ page }) => {
+    const release = await holdImage(page, '**/assets/mention-journal-*.webp');
+    const panel = page.locator('#preview-mentions');
+    const art = panel.locator('.tool-graphic');
+    const size = () => art.evaluate((el) => [el.clientWidth, el.clientHeight]);
+    let reserved;
+    try {
+      await page.goto('/tr/#tools/mentions', { waitUntil: 'domcontentloaded' });
+      await expect(panel).toBeFocused();
+      await expect(art.locator('image')).toHaveCount(1);
+      await expect(art).toHaveAttribute('data-art', 'waiting');
+      await expect(art).toHaveCSS('opacity', '0');
+      await expect(panel.locator('.motion-toggle')).toHaveCount(0);
+      reserved = await size();
+    } finally {
+      release();
+    }
+    await expect(art).toHaveAttribute('data-art', 'ready');
+    await expect(art).toHaveCSS('opacity', '1');
+    await expect(art.locator('image')).toBeVisible();
+    await expect(art.locator('[data-sunbeam]')).toHaveAttribute('transform', /^translate/);
+    expect(await size()).toEqual(reserved);
+    await panel.locator('a').click();
+    await expect(page.locator('.page-heading [data-art="ready"] image')).toBeVisible();
+  });
+
+  test('switches tools while a previous scene is still decoding', async ({ page }) => {
+    const release = await holdImage(page, '**/assets/assistant-sources-*.webp');
+    const art = page.locator('.tool-shelf .tool-graphic');
+    try {
+      await page.goto('/#tools/visibility', { waitUntil: 'domcontentloaded' });
+      await expect(art).toHaveAttribute('data-art', 'waiting');
+      await page.locator('#choose-page-review').click();
+      await expect(art).toHaveAttribute('data-kind', 'review');
+      await expect(art).toHaveAttribute('data-art', 'ready');
+    } finally {
+      release();
+    }
+    await expect(art.locator('[data-beam]')).toBeVisible();
+    await page.locator('#choose-visibility').click();
+    await expect(art).toHaveAttribute('data-art', 'ready');
+    await expect(art.locator('[data-assistant]')).toHaveCount(4);
+    await expect(art.locator('[data-beam]')).toHaveCount(0);
+  });
+
+  test('keeps the tool action available if the illustration cannot be decoded', async ({
+    page,
+  }) => {
+    await page.route('**/assets/page-inspection-*.webp', (route) =>
+      route.fulfill({ contentType: 'image/webp', body: 'incomplete image' }),
+    );
+    await page.goto('/#tools/page-review');
+    const panel = page.locator('#preview-page-review');
+    await expect(panel.locator('[data-art="fallback"] .icon')).toBeVisible();
+    await expect(panel.locator('[data-beam], .motion-toggle')).toHaveCount(0);
+    await expect(panel.locator('a')).toHaveAttribute('href', '#page-review');
+  });
+
   test('opens the four connected assistants directly and keeps Search Console as the default', async ({
     page,
   }) => {
@@ -238,7 +309,7 @@ test.describe('tool previews', () => {
     for (const [name, selector] of [
       ['page-review', '[data-beam]'],
       ['visibility', '[data-thought-dot]'],
-      ['mentions', '[data-message]'],
+      ['mentions', '[data-sunbeam]'],
     ] as const) {
       await page.locator('#choose-' + name).click();
       await shelf.locator('.tool-graphic').scrollIntoViewIfNeeded();
@@ -257,9 +328,9 @@ test.describe('tool previews', () => {
     });
     await expect(shelf.locator('.tool-graphic')).not.toBeInViewport();
     await page.waitForTimeout(120);
-    const hidden = await part('[data-message]');
+    const hidden = await part('[data-sunbeam]');
     await page.waitForTimeout(180);
-    expect(await part('[data-message]')).toBe(hidden);
+    expect(await part('[data-sunbeam]')).toBe(hidden);
   });
 
   test('keeps illustrations static and chart controls usable with reduced motion', async ({
@@ -507,6 +578,23 @@ test.describe('the galaxy background', () => {
       .toBeGreaterThan(100);
   }
 
+  test('keeps foreground stars with the galaxy until the image is ready', async ({ page }) => {
+    const release = await holdImage(page, '**/assets/ngc1300-*.webp');
+    const art = page.locator('.galaxy');
+    try {
+      await page.goto('/#galaxy', { waitUntil: 'domcontentloaded' });
+      await expect(art).toBeInViewport();
+      await expect(art).toHaveAttribute('data-art', 'waiting');
+      await expect(art.locator('.galaxy__field')).toHaveCSS('opacity', '0');
+      await expect(art.locator('.motion-toggle')).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(art).toHaveAttribute('data-art', 'ready');
+    await expect(art.locator('.galaxy__field')).toHaveCSS('opacity', '1');
+    await expect(art.locator('.motion-toggle')).toBeVisible();
+  });
+
   test('loads the telescope image and responds to pause and play', async ({ page }) => {
     await viewGalaxy(page);
     const scene = page.locator('.galaxy__scene');
@@ -543,6 +631,24 @@ test.describe('the Saturn footer', () => {
     await expect(clouds).toHaveAttribute('loading', 'lazy');
     await expect(backlight).toHaveJSProperty('naturalWidth', 2766);
     await expect(clouds).toHaveJSProperty('naturalWidth', 2560);
+    // Only the daylight photograph should fade. Masking the whole disc exposes
+    // a second, brighter outline from the backlit photograph underneath.
+    const globe = art.locator('.saturn__globe');
+    await expect(globe).toHaveCSS('mask-image', 'none');
+    await expect(globe).toHaveCSS('clip-path', /^ellipse\(/);
+    const glintRadius = await globe.evaluate((node) => {
+      const glint = node.parentElement?.querySelector('.saturn__sun');
+      if (!glint) throw new Error('Missing Saturn glint');
+      const disc = getComputedStyle(node);
+      const sun = getComputedStyle(glint);
+      const dx = Number.parseFloat(sun.left) - Number.parseFloat(disc.left);
+      const dy = Number.parseFloat(sun.top) - Number.parseFloat(disc.top);
+      return Math.hypot(
+        (2 * dx) / Number.parseFloat(disc.width),
+        (2 * dy) / Number.parseFloat(disc.height),
+      );
+    });
+    expect(Math.abs(glintRadius - 1)).toBeLessThan(0.01);
     const sun = art.locator('.saturn__sun');
     await expect(sun).toHaveCSS('animation-name', 'saturn-light');
     await expect(sun).toHaveCSS('animation-iteration-count', '1');
@@ -588,6 +694,24 @@ test.describe('the Saturn footer', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(stage.locator('.motion-toggle')).toHaveCount(0);
     await expect(stage.locator('canvas:visible')).toHaveCount(0);
+  });
+
+  test('reserves the final frame while the cloud photo is still loading', async ({ page }) => {
+    const release = await holdImage(page, '**/assets/hubble-saturn-*.jpg');
+    const art = page.locator('.saturn');
+    try {
+      await page.goto('/#saturn', { waitUntil: 'domcontentloaded' });
+      await expect(art).toBeInViewport();
+      await expect(art.locator('.saturn__rings')).toHaveJSProperty('naturalWidth', 2766);
+      await expect(art).toHaveAttribute('data-exposure', 'waiting');
+      await expect(art).toHaveCSS('opacity', '0');
+      await expect(art).toHaveAttribute('data-moving', 'no');
+    } finally {
+      release();
+    }
+    await expect(art).toHaveAttribute('data-exposure', 'day');
+    await expect(art).toHaveCSS('opacity', '1');
+    await expect(art.locator('.saturn__globe img')).toHaveJSProperty('naturalWidth', 2560);
   });
 
   test('retains the original Cassini scene if the daylight image cannot be decoded', async ({
@@ -1393,6 +1517,22 @@ test.describe('AI visibility on the server', () => {
 });
 
 test.describe('AI mention log', () => {
+  test('selects an assistant in one tap and keeps custom names editable', async ({ page }) => {
+    await page.goto('/#mentions');
+    const assistant = page.getByLabel('AI assistant');
+    const shortcuts = page.locator('.mention-choices');
+    for (const name of ['ChatGPT', 'Claude', 'Gemini', 'Perplexity']) {
+      const button = shortcuts.getByRole('button', { name, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(shortcuts.locator('[aria-pressed="true"]')).toHaveCount(1);
+      await expect(assistant).toHaveValue(name);
+    }
+    await assistant.fill('Other source');
+    await expect(shortcuts.locator('[aria-pressed="true"]')).toHaveCount(0);
+    await expect(assistant).toHaveValue('Other source');
+  });
+
   test('validates, saves, exports and deletes a mention', async ({ page }) => {
     await page.goto('/#/mentions');
     await page.getByRole('button', { name: 'Save mention' }).click();
@@ -1487,6 +1627,8 @@ test.describe('search engines and AI assistants', () => {
     );
     expect(html).toMatch(/<h1 [^>]*>Web sitenizin nasıl <em>bulunduğunu<\/em> görün<\/h1>/);
     expect(html).toContain('<summary>SearchUnveil nedir?</summary>');
+    expect(html).toContain('class="saturn" data-exposure="waiting"');
+    expect(html).toContain('class="galaxy" data-art="waiting"');
     expect(html).not.toContain('language.js');
 
     const json = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)?.[1];

@@ -1,6 +1,9 @@
 import type { SearchConsoleReport } from '@searchunveil/core';
 import { Fragment, type ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import thought from '../art/assistant-sources.webp';
+import journal from '../art/mention-journal.webp';
+import inspection from '../art/page-inspection.webp';
 import { SERVER_BUILD } from '../lib/server-api.ts';
 import { href } from '../lib/router.ts';
 import { useI18n } from '../lib/i18n.tsx';
@@ -50,9 +53,35 @@ export function ToolLibrary(props: {
   readonly report: SearchConsoleReport | null;
 }) {
   const { t } = useI18n();
+  const shelf = useRef<HTMLElement>(null);
+  // The hidden panels are unmounted. Warm their local images only as the
+  // reader approaches the shelf, keeping requests out of the initial cover.
+  useEffect(() => {
+    const node = shelf.current;
+    if (!node || !('IntersectionObserver' in window)) return;
+    const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
+    if (connection?.saveData) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        for (const url of [inspection, thought, journal]) {
+          const image = new Image();
+          image.fetchPriority = 'low';
+          image.decoding = 'async';
+          image.src = url;
+        }
+      },
+      { rootMargin: '320px' },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
   const [selected, select] = useState(props.initialTool);
   return (
-    <section id="tools" class="tool-shelf tone-dark" aria-labelledby="library-heading">
+    <section ref={shelf} id="tools" class="tool-shelf tone-dark" aria-labelledby="library-heading">
       <div class="tool-browser">
         <div class="tool-heading">
           <p class="hero__label">

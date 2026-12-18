@@ -14,7 +14,9 @@ export const ROUTES = [
 
 export const SECTION_HEADINGS = {
   tools: 'library-heading',
+  'tools/page-review': 'preview-page-review',
   'tools/visibility': 'preview-visibility',
+  'tools/mentions': 'preview-mentions',
   showcase: 'showcase-title',
   galaxy: 'principles-title',
   saturn: 'saturn',

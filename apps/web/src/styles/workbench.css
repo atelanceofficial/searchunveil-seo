@@ -172,7 +172,7 @@
     background-color: color-mix(in srgb, var(--color-accent) 6%, transparent);
     font-weight: 560;
   }
-  .site-main > .callout--note {
+  .site-main .callout--note {
     display: flex;
     align-items: flex-start;
     gap: 0.82rem;
@@ -423,7 +423,7 @@
       margin-block: 1.25rem;
       row-gap: 1.25rem;
     }
-    .site-main > .callout--note {
+    .site-main .callout--note {
       padding: 0.98rem;
       font-size: 0.95rem;
       gap: 0.65rem;
@@ -603,12 +603,9 @@
     .mention-form .form-grid > .field:not(.choice) {
       align-content: start;
     }
-    .mention-form .form-grid > .field:not(.choice):is(:first-child, :nth-child(8)) {
+    .mention-form .form-grid > .field:has(select) {
       grid-template-rows: min-content 1fr;
       align-content: stretch;
-    }
-    .mention-form .form-grid > .field:has(> input[type='date']) {
-      align-self: stretch;
     }
     .mention-form .form-grid > .choice + .field--wide {
       grid-column: auto;

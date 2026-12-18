@@ -456,7 +456,7 @@ const messages = {
   'ui.mentions.edit-title': 'Edit mention',
   'ui.mentions.observedOn': 'Date seen',
   'ui.mentions.assistant': 'AI assistant',
-  'ui.mentions.assistant.hint': 'For example ChatGPT, Gemini or Perplexity.',
+  'ui.mentions.assistant.hint': 'Or type an assistant name',
   'ui.mentions.kind': 'Type',
   'ui.mentions.citedUrl': 'Cited page on your site',
   'ui.mentions.citedUrl.hint': 'Required when the answer linked to your site.',

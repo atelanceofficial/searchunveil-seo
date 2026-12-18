@@ -443,7 +443,7 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .citation-art .tool-graphic:not([data-paused='true']) .citation-streak {
+    .citation-art .tool-graphic[data-art='ready']:not([data-paused='true']) .citation-streak {
       stroke-dasharray: 0.26 1.2;
       animation: lit-link 1.24s ease-out both;
     }

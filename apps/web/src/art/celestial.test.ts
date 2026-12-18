@@ -15,6 +15,25 @@ describe('Saturn in the photographic frame', () => {
     expect(ringRay(544, 0)?.weight).toBeCloseTo(0);
   });
 
+  it('keeps reflected ice light off both shoulders of the enlarged disc', () => {
+    expect(ringRay(232, -50)).toBeNull();
+    expect(ringRay(-229, -66)).toBeNull();
+    expect(ringRay(242, -50)?.weight).toBeGreaterThan(0);
+    expect(ringRay(232, 50)?.weight).toBeGreaterThan(0);
+  });
+
+  it('follows the ring arc and lets clouds drift in the southern crescent', () => {
+    // Across one scan line the centre is hidden while both sides are visible.
+    expect(cloudRay(0, 0.68)).toBeNull();
+    expect(cloudRay(-0.61, 0.68)?.weight).toBeGreaterThan(0);
+    expect(cloudRay(0.61, 0.68)?.weight).toBeGreaterThan(0);
+    const south = cloudRay(0, 0.81);
+    expect(south?.weight).toBeGreaterThan(0);
+    expect(south?.weight).toBeLessThan(0.5);
+    expect(south?.row).toBeGreaterThan(0);
+    expect(cloudRay(0, 1)).toBeNull();
+  });
+
   it('uses one speed per orbit even when viewed nearly edge on', () => {
     const sameOrbit = 0.8;
     expect(ringRay(544 * sameOrbit, 0)?.period).toBeCloseTo(

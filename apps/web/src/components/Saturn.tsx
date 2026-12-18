@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { saturnLight } from '../art/saturn.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { useArtPaused, useReducedMotion } from '../lib/motion.ts';
+import { useSceneImages } from '../lib/scene-images.ts';
 import { Icon } from './Icon.tsx';
 import daylight from '../art/hubble-saturn.jpg';
 import rings from '../art/saturn.jpg';
@@ -25,6 +26,9 @@ const sunlightThreshold = 0.72;
 /** Hubble's 2019 cloud belts inside Cassini's backlit rings. The light brightens once. */
 export function Saturn() {
   const frame = useRef<HTMLDivElement>(null);
+  const photos = useSceneImages(frame);
+  // Cassini alone is a complete, backlit planet if the daylight photo failed.
+  const exposure = !photos ? 'waiting' : !photos[0] ? 'missing' : photos[1] ? 'day' : 'night';
   const surface = useRef<HTMLCanvasElement>(null);
   const iceLight = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
@@ -38,12 +42,10 @@ export function Saturn() {
 
   useEffect(() => {
     const node = frame.current;
-    if (!node || !('IntersectionObserver' in window)) return;
-    const [backlight, clouds] = node.querySelectorAll('img');
-    if (!backlight || !clouds) return;
+    if (!node || exposure !== 'day' || !('IntersectionObserver' in window)) return;
     let visible = false;
     const update = () => {
-      setActive(visible && !document.hidden && node.dataset['exposure'] === 'day');
+      setActive(visible && !document.hidden);
     };
     document.addEventListener('visibilitychange', update);
     const observer = new IntersectionObserver(
@@ -57,29 +59,12 @@ export function Saturn() {
       },
       { threshold: [0.02, sunlightThreshold] },
     );
-    // Reveal the two exposures together. Cassini alone is still a complete scene.
-    const photos = [backlight, clouds];
-    const compose = () => {
-      if (!photos.every((photo) => photo.complete)) return;
-      if (!backlight.naturalWidth) return;
-      node.dataset['exposure'] = clouds.naturalWidth ? 'day' : 'night';
-      observer.observe(node);
-    };
-    node.dataset['exposure'] = 'waiting';
-    for (const photo of photos) {
-      photo.addEventListener('load', compose);
-      photo.addEventListener('error', compose);
-    }
-    compose();
+    observer.observe(node);
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', update);
-      for (const photo of photos) {
-        photo.removeEventListener('load', compose);
-        photo.removeEventListener('error', compose);
-      }
     };
-  }, []);
+  }, [exposure]);
 
   useEffect(() => {
     const atmosphere = surface.current;
@@ -119,7 +104,13 @@ export function Saturn() {
 
   return (
     <div class="saturn-stage">
-      <div ref={frame} class="saturn" aria-hidden="true" data-moving={playing ? 'yes' : 'no'}>
+      <div
+        ref={frame}
+        class="saturn"
+        data-exposure={exposure}
+        aria-hidden="true"
+        data-moving={playing ? 'yes' : 'no'}
+      >
         <svg
           class="saturn__sky"
           viewBox="0 0 1200 340"
@@ -143,14 +134,16 @@ export function Saturn() {
               alt=""
             />
             <div class="saturn__globe">
-              <img
-                loading="lazy"
-                decoding="async"
-                width="2560"
-                height="1828"
-                src={daylight}
-                alt=""
-              />
+              <div class="saturn__belts">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  width="2560"
+                  height="1828"
+                  src={daylight}
+                  alt=""
+                />
+              </div>
               <canvas ref={surface} class="saturn__atmosphere" />
             </div>
             <canvas ref={iceLight} class="saturn__ice" />

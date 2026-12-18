@@ -23,6 +23,8 @@ import {
 } from '@searchunveil/core';
 import type { ComponentChildren } from 'preact';
 import { useId, useMemo, useRef, useState } from 'preact/hooks';
+import { brandMarks } from '../art/brand-marks.ts';
+import { sources } from '../components/AssistantThought.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { DataTable } from '../components/DataTable.tsx';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
@@ -34,6 +36,7 @@ import { downloadText } from '../lib/download.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { newId } from '../lib/ids.ts';
 import { readStored, writeStored } from '../lib/storage.ts';
+import '../styles/journal.css';
 
 interface Form {
   readonly observedOn: string;
@@ -130,6 +133,10 @@ export function MentionsView() {
   const errorFor = (field: MentionField) => errors.find((error) => error.field === field);
   const update = (field: keyof Form) => (value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
+    if (errors.length) {
+      const remaining = validateMention(normalizeDraft({ ...form, [field]: value }), today);
+      setErrors(remaining);
+    }
   };
 
   const submit = () => {
@@ -182,10 +189,6 @@ export function MentionsView() {
       <PageHeading illustration="mentions" lead={t.t('ui.mentions.lead')}>
         {t.t('ui.mentions.title')}
       </PageHeading>
-      <p class="callout callout--note">
-        <Icon name="info" />
-        <span>{t.t('mentions.limit.scope')}</span>
-      </p>
       {storageFailed ? (
         <p class="alert" role="alert">
           {t.t('ui.mentions.storage-error')}
@@ -201,11 +204,11 @@ export function MentionsView() {
           submit();
         }}
       >
-        <h2 id={`${id}-form-title`} ref={formHeading} tabIndex={-1}>
-          {t.t(editing === null ? 'ui.mentions.add' : 'ui.mentions.edit-title')}
-        </h2>
-        {errors.length > 0 ? <p class="alert">{t.t('ui.mentions.fix')}</p> : null}
-        <div class="form-grid">
+        <div class="mention-form__heading">
+          <h2 id={`${id}-form-title`} ref={formHeading} tabIndex={-1}>
+            <Icon name="edit" />
+            {t.t(editing === null ? 'ui.mentions.add' : 'ui.mentions.edit-title')}
+          </h2>
           <Field
             id={fieldId('observedOn')}
             label={t.t('ui.mentions.observedOn')}
@@ -224,33 +227,55 @@ export function MentionsView() {
               />
             )}
           </Field>
-          <Field
-            id={fieldId('assistant')}
-            label={t.t('ui.mentions.assistant')}
-            hint={t.t('ui.mentions.assistant.hint')}
-            error={errorFor('assistant')}
-          >
-            {(props) => (
-              <>
-                <input
-                  {...props}
-                  type="text"
-                  list={`${id}-assistants`}
-                  required
-                  maxLength={80}
-                  value={form.assistant}
-                  onInput={(event) => {
-                    update('assistant')(event.currentTarget.value);
-                  }}
-                />
-                <datalist id={`${id}-assistants`}>
-                  {ASSISTANT_SUGGESTIONS.map((name) => (
-                    <option key={name} value={name} />
-                  ))}
-                </datalist>
-              </>
-            )}
-          </Field>
+        </div>
+        {errors.length > 0 ? <p class="alert">{t.t('ui.mentions.fix')}</p> : null}
+        <Field
+          id={fieldId('assistant')}
+          label={t.t('ui.mentions.assistant')}
+          error={errorFor('assistant')}
+        >
+          {(props) => (
+            <div class="mention-assistants">
+              <div class="mention-choices">
+                {sources.map(({ key, name }) => {
+                  const chosen = form.assistant.trim().toLowerCase() === name.toLowerCase();
+                  return (
+                    <button
+                      type="button"
+                      key={key}
+                      aria-pressed={chosen}
+                      aria-controls={props.id}
+                      onClick={() => {
+                        update('assistant')(chosen ? '' : name);
+                      }}
+                    >
+                      <AssistantMark name={name} />
+                      <bdi>{name}</bdi>
+                    </button>
+                  );
+                })}
+              </div>
+              <input
+                {...props}
+                type="text"
+                list={`${id}-assistants`}
+                required
+                placeholder={t.t('ui.mentions.assistant.hint')}
+                maxLength={80}
+                value={form.assistant}
+                onInput={(event) => {
+                  update('assistant')(event.currentTarget.value);
+                }}
+              />
+              <datalist id={`${id}-assistants`}>
+                {ASSISTANT_SUGGESTIONS.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
+            </div>
+          )}
+        </Field>
+        <div class="form-grid">
           <Choice
             id={fieldId('kind')}
             legend={t.t('ui.mentions.kind')}
@@ -396,6 +421,7 @@ export function MentionsView() {
         </div>
         <div class="actions">
           <button type="submit" class="button button--primary">
+            <Icon name="good" />
             {t.t(editing === null ? 'ui.mentions.save' : 'ui.mentions.update')}
           </button>
           {editing === null ? null : (
@@ -445,6 +471,10 @@ export function MentionsView() {
       {mentions.length === 0 ? null : (
         <section class="section" aria-labelledby={`${id}-summary`}>
           <h2 id={`${id}-summary`}>{t.t('ui.mentions.summary')}</h2>
+          <p class="callout callout--note">
+            <Icon name="info" />
+            <span>{t.t('mentions.limit.scope')}</span>
+          </p>
           <dl class="stats">
             <div>
               <dt>{t.t('ui.mentions.total')}</dt>
@@ -674,6 +704,23 @@ function Choice<T extends string>(props: {
   );
 }
 
+function AssistantMark({ name }: { readonly name: string }) {
+  const source = sources.find((item) => item.name.toLowerCase() === name.trim().toLowerCase());
+  return source ? (
+    <svg
+      class="assistant-mark"
+      data-logo={source.key}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={brandMarks[source.key]} />
+    </svg>
+  ) : (
+    <Icon name="assistant" />
+  );
+}
+
 function MentionEntry(props: {
   readonly mention: AiMention;
   readonly onEdit: () => void;
@@ -694,9 +741,12 @@ function MentionEntry(props: {
     >
       <div class="mention__head">
         <strong>
+          <AssistantMark name={mention.assistant} />
           <bdi>{mention.assistant}</bdi>
         </strong>
-        <span class="muted">{t.value({ kind: 'date', value: mention.observedOn })}</span>
+        <time class="muted" dateTime={mention.observedOn}>
+          {t.value({ kind: 'date', value: mention.observedOn })}
+        </time>
         <span class="tag">{t.t(`mentions.kind.${mention.kind}`)}</span>
         <span class={mention.certainty === 'uncertain' ? 'tag tag--uncertain' : 'tag'}>
           {t.t(`mentions.certainty.${mention.certainty}`)}

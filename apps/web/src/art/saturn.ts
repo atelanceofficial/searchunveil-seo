@@ -14,6 +14,17 @@ const pitch = 0.398;
 const sp = Math.sin(pitch),
   cp = Math.cos(pitch);
 
+// The disc and the two canvases share the source coordinates in saturn.css.
+// The ice canvas follows a slightly tilted ring plane, 9 px below the centre.
+const equatorialRadius = 239.5;
+const polarRadius = 218;
+const ringOffset = 9;
+const tilt = Math.tan((0.4 * Math.PI) / 180);
+const innerRing = 0.53;
+const ringMajor = 544,
+  ringMinor = 142.4;
+const orbitRadius = (x: number, y: number) => Math.hypot(x / ringMajor, y / ringMinor);
+
 /** Periods are compressed for display. The shorter inner orbits obey Kepler's third law. */
 export const ringPeriod = (radius: number) => 318 * radius ** 1.5;
 export const cloudPeriod = (latitude: number) =>
@@ -21,29 +32,34 @@ export const cloudPeriod = (latitude: number) =>
 
 export function cloudRay(x: number, y: number) {
   const depth = 1 - x * x - y * y;
-  if (depth <= 0 || y >= 0.59) return null;
+  if (depth <= 0) return null;
+  // Follow the near arc instead of cutting the moving surface at one height.
+  const u = x * equatorialRadius;
+  const v = y * polarRadius - ringOffset + u * tilt;
+  const radius = v > 0 ? orbitRadius(u, v) : 0;
+  if (radius >= innerRing && radius <= 1) return null;
+  const exposure = radius > 1 ? 0.42 * smooth(12 * (radius - 1)) : smooth(9 * (innerRing - radius));
   const z = Math.sqrt(depth);
   const s = z * sp - y * cp;
   const latitude = Math.asin(Math.max(-1, Math.min(1, s)));
   return {
     angle: Math.atan2(x, z * cp + y * sp),
-    row: (latitude + 0.35) / 1.93,
-    weight: smooth(5 * depth) * smooth(5 * (0.59 - y)) * smooth(4 * (1.57 - latitude)),
+    row: (latitude + Math.PI / 2 - pitch) / (Math.PI - pitch),
+    weight: smooth(5 * depth) * exposure * smooth(4 * (Math.PI / 2 - latitude)),
     period: cloudPeriod(latitude),
   };
 }
 
 /** Pixel positions relative to the ring plane in Cassini's 2766 × 1364 mosaic. */
 export function ringRay(x: number, y: number) {
-  const u = x / 544,
-    v = y / 142.4;
-  const radius = Math.hypot(u, v);
-  if (radius < 0.53 || radius > 1 || (y < 0 && (x / 235) ** 2 + ((y + 8) / 214) ** 2 < 1))
-    return null;
+  const radius = orbitRadius(x, y);
+  if (radius < innerRing || radius > 1) return null;
+  const discY = (y - x * tilt + ringOffset) / polarRadius;
+  if (y < 0 && (x / equatorialRadius) ** 2 + discY ** 2 < 1) return null;
   return {
-    angle: Math.atan2(u, v),
-    row: (radius - 0.53) / 0.47,
-    weight: smooth((radius - 0.53) * 24) * smooth((1 - radius) * 95),
+    angle: Math.atan2(x / ringMajor, y / ringMinor),
+    row: (radius - innerRing) / (1 - innerRing),
+    weight: smooth((radius - innerRing) * 24) * smooth((1 - radius) * 95),
     period: ringPeriod(radius),
   };
 }
@@ -148,7 +164,7 @@ export function saturnLight(surface: HTMLCanvasElement, ice: HTMLCanvasElement) 
   if (!clouds || !rings) return null;
   const density = Math.min(2, window.devicePixelRatio || 1);
   surface.width = Math.min(416, Math.ceil(surface.clientWidth * density));
-  surface.height = Math.round((surface.width * 425) / 468);
+  surface.height = Math.round((surface.width * polarRadius) / equatorialRadius);
   ice.width = Math.min(948, Math.ceil(ice.clientWidth * density));
   ice.height = Math.round((ice.width * 304) / 1128);
   if (!surface.height || !ice.height) return null;

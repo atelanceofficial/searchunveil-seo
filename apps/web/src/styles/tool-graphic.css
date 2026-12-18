@@ -6,20 +6,15 @@
     pointer-events: none;
   }
   .tool-detail__figure:has(.tool-graphic) {
-    background:
-      radial-gradient(ellipse at 41% 51%, #2041646b, transparent 69%),
-      linear-gradient(154deg, #09111b, #0e1926 54%, #091119);
     isolation: isolate;
     overflow: hidden;
-  }
-  .tool-detail__figure:has(.tool-graphic[data-studio]) {
     color: #dfeaf7;
     background:
       radial-gradient(ellipse at 50% 48%, #437ab350, transparent 74%),
       radial-gradient(ellipse at 78% 42%, #36597e26, transparent 57%),
       linear-gradient(165deg, #0a1523, #0b1726 59%, #080f1a);
   }
-  .tool-detail__figure:has(.tool-graphic[data-studio])::before {
+  .tool-detail__figure:has(.tool-graphic)::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -36,28 +31,48 @@
       radial-gradient(ellipse at top, #70b9f11f, transparent 60%);
     mask-image: linear-gradient(black, transparent 88%);
   }
-  .tool-graphic[data-studio] text {
+  .tool-graphic text {
     font-family: inherit;
     direction: ltr;
     unicode-bidi: isolate;
   }
-  .page-heading__art:has(.tool-graphic[data-studio]) {
+  .page-heading__art:has(.tool-graphic) {
     aspect-ratio: 2;
   }
   @media (max-width: 47rem) {
-    .page-heading__art:has(.tool-graphic[data-studio]) {
+    .page-heading__art:has(.tool-graphic) {
       inline-size: min(100%, 23rem);
     }
   }
   @media (max-width: 51.999rem) {
-    .tool-detail__figure:has(.tool-graphic[data-studio]) {
+    .tool-detail__figure:has(.tool-graphic) {
       block-size: clamp(10.625rem, 47.5vw, 16rem);
     }
   }
   @media (min-width: 52rem) {
-    .tool-detail__figure:has(.tool-graphic[data-studio]) {
+    .tool-detail__figure:has(.tool-graphic) {
       min-block-size: clamp(15.5rem, 22.5vw, 22rem);
     }
+  }
+  .tool-detail__figure:has(.tool-graphic[data-kind='mentions']) {
+    flex: none;
+    aspect-ratio: 2;
+    min-block-size: 0;
+    block-size: auto;
+    inline-size: 100%;
+    background: #0e1825;
+  }
+  .tool-detail__figure:has(.tool-graphic[data-kind='mentions']) + .tool-detail__content {
+    flex: auto;
+    align-content: center;
+  }
+  .page-heading__art .tool-graphic[data-kind='mentions'] {
+    border-radius: clamp(1rem, 1.6vw, 1.5rem);
+    box-shadow: 0 12px 32px -18px #02040a8c;
+  }
+  /* Shadowed leather stays dark as the reflected light crosses the paper. */
+  .tool-graphic [data-sunbeam] {
+    mix-blend-mode: overlay;
   }
   .tool-detail__figure .motion-toggle {
     inset-block-end: clamp(0.4rem, 1vw, 0.95rem);
@@ -73,22 +88,37 @@
     inset-block-start: clamp(0.4rem, 1vw, 0.95rem);
     inset-block-end: auto;
   }
+  .tool-detail__figure .tool-graphic[data-kind='mentions'] + .motion-toggle {
+    inset: clamp(0.4rem, 1vw, 0.95rem) clamp(0.4rem, 1vw, 0.95rem) auto auto;
+    background: #0a1220d6;
+    color: #fff2db;
+  }
   .tool-detail__figure .motion-toggle:is(:hover, :focus-visible) {
     opacity: 1;
     color: #ffe3b6;
     border-color: currentColor;
   }
+  .tool-graphic[data-art='waiting'] {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .tool-graphic[data-art='fallback'] {
+    display: grid;
+    place-items: center;
+  }
+  .tool-graphic[data-art='fallback'] .icon {
+    inline-size: 4rem;
+    block-size: 4rem;
+    color: var(--color-accent);
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .tool-graphic {
-      animation: tool-arrive 700ms cubic-bezier(0.19, 0.72, 0.34, 1) backwards;
+    .tool-graphic[data-art='ready'],
+    .tool-graphic[data-art='ready'] + .motion-toggle {
+      animation: tool-reveal 220ms ease-out both;
     }
-    .tool-graphic[data-paused='true'] {
-      animation: none;
-    }
-    @keyframes tool-arrive {
+    @keyframes tool-reveal {
       from {
-        opacity: 0.3;
-        transform: translateY(5px) scale(0.965);
+        opacity: 0;
       }
     }
   }

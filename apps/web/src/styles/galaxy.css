@@ -143,7 +143,21 @@
     inline-size: 2.75rem;
     block-size: 2.75rem;
   }
+  .galaxy[data-art='waiting'] .galaxy__field {
+    opacity: 0;
+  }
+  .galaxy[data-art='fallback'] .galaxy__scene {
+    display: none;
+  }
+  @media (scripting: none) {
+    .galaxy[data-art='waiting'] .galaxy__field {
+      opacity: 1;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
+    .galaxy__field {
+      transition: opacity 260ms ease-out;
+    }
     .galaxy {
       --space-motion: paused;
     }

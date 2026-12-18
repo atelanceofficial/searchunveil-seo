@@ -38,8 +38,8 @@
   /* 1128 by 304 in the source image. Align both sides on the same ring plane. */
   .saturn__ice {
     z-index: 2;
-    left: 50.08%;
-    top: 49.85%;
+    left: var(--saturn-axis);
+    top: var(--ring-plane);
     width: 40.78%;
     height: 22.2874%;
     transform: translate(-50%, -50%) skewY(-0.4deg);
@@ -95,6 +95,8 @@
 
   /* The full frame includes the faint E ring. The bright rings span 39% of the photo. */
   .saturn__portrait {
+    --saturn-axis: 50.08%;
+    --ring-plane: 49.85%;
     position: absolute;
     width: 224%;
     aspect-ratio: 2766 / 1364;
@@ -112,20 +114,39 @@
     mask-image: radial-gradient(ellipse 48% 45%, black 35%, #0008 52%, transparent 80%);
   }
 
-  /* Crop the day side to Cassini's oblate limb. Fade before Hubble's own rings. */
+  /* One continuous limb covers the bright outline in the underlying exposure.
+     The 479 × 436 disc is centred 9 source pixels above the ring plane. */
   .saturn__globe {
     position: absolute;
-    left: 50.08%;
-    top: 49.28%;
-    width: 16.91%;
-    height: 31.18%;
+    left: var(--saturn-axis);
+    top: 49.2%;
+    width: 17.32%;
+    height: 31.95%;
     transform: translate(-50%, -50%);
-    border-radius: 50%;
-    overflow: hidden;
-    mask-image:
-      radial-gradient(ellipse 50% 50%, black 95%, #000e 97.7%, transparent 99.8%),
-      linear-gradient(black 0% 68%, transparent 79%);
-    mask-composite: intersect;
+    clip-path: ellipse(50% 50% at center);
+    /* Extend the cloud belts into the southern crescent behind the rings. */
+    background: radial-gradient(
+      ellipse 75% 46% at 50% 48%,
+      #a97348 57%,
+      #b88c66 78%,
+      #83624f 81%,
+      #916952 84%,
+      #987150 87%,
+      #7d5d4e 88%,
+      #685655 89%,
+      #927357 91.5%,
+      #84654c 95%,
+      #674d42 98%,
+      #4e4140 100%,
+      #69564b 104%,
+      #473b39 110%
+    );
+  }
+  /* Fade Hubble's own rings out of the photo while keeping the disc intact. */
+  .saturn__belts {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(black 66%, transparent 77%);
   }
   .saturn__globe img {
     position: absolute;
@@ -136,30 +157,40 @@
     transform-origin: 50.95% 48.86%;
     transform: translate(-50.95%, -48.86%) rotate(8.5deg);
     max-inline-size: none;
-    filter: brightness(1.07) contrast(1.29) saturate(1.12);
+    filter: brightness(1.057) contrast(1.27) saturate(1.09);
   }
   .saturn__globe::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 50%;
     background:
-      radial-gradient(ellipse 49% 35% at 42% 4%, #092f4c80, transparent 90%),
       radial-gradient(
-        ellipse 52% 54% at 51% 51%,
-        transparent 79%,
-        #42212330 89%,
-        #94bcc588 95%,
-        transparent
+        ellipse closest-side,
+        transparent 88%,
+        #9fc0d212 96%,
+        #c2ddf23c 98.55%,
+        #e2ecfcc8 100%
       ),
+      radial-gradient(ellipse closest-side, transparent 83%, #39213627 94%, #13243c88 100%),
+      radial-gradient(ellipse 59% 43% at 49% -3%, #063352ee, #0d284c4f 48%, transparent 95%),
       radial-gradient(
-        ellipse 80% 71% at 26% 66%,
+        ellipse 82% 73% at 25% 62%,
         transparent 41%,
-        #1c122546 60%,
-        #071324ba 90%,
-        #081128ee
+        #3f1f3246 61%,
+        #071328c6 90%,
+        #081128eb
       ),
-      radial-gradient(ellipse 121% 50% at 50% 100%, #1b0c27dd 44%, transparent 74%);
+      radial-gradient(
+          ellipse 114% 66% at 50% 0%,
+          transparent 44.2%,
+          #3e253682 54%,
+          #150f26e3 66%,
+          #1a1123bb 88%,
+          #1a1325db 101%,
+          #2214267a 113%,
+          transparent 134%
+        )
+        center bottom / 100% 50% no-repeat;
   }
 
   /* The front of the A and B rings passes over the cloud belts. Their measured radii
@@ -168,8 +199,8 @@
     content: '';
     position: absolute;
     z-index: 1;
-    left: 50.08%;
-    top: 49.85%;
+    left: var(--saturn-axis);
+    top: var(--ring-plane);
     width: 23%;
     height: 13.8%;
     transform: translateX(-50%) skewY(-0.4deg);
@@ -210,8 +241,11 @@
         #ffe9b5 98%,
         #fff9db 99.6%,
         #fff 100%,
-        #fff8dbbb 100.8%,
-        #fed29c35 101.7%,
+        #ffeece 100.65%,
+        #af8567 101.45%,
+        #72584b 102.9%,
+        #624654aa 104.2%,
+        #3f344535 106%,
         transparent 108%
       );
     mask-image:
@@ -220,8 +254,16 @@
     mask-composite: intersect;
   }
 
-  .saturn[data-exposure='waiting'] .saturn__portrait {
+  .saturn[data-exposure='waiting'] {
     opacity: 0;
+  }
+  .saturn[data-exposure='missing'] .saturn__portrait {
+    display: none;
+  }
+  @media (scripting: none) {
+    .saturn[data-exposure='waiting'] {
+      opacity: 1;
+    }
   }
   .saturn[data-exposure='night'] .saturn__globe,
   .saturn[data-exposure='night'] .saturn__portrait::before {
@@ -241,11 +283,11 @@
     mix-blend-mode: screen;
   }
 
-  /* Keep the bloom at the Sun's position in the source mosaic at every viewport size. */
+  /* Anchor the glint to the southern limb, including on narrow screens. */
   .saturn__sun {
     position: absolute;
-    top: 63.6%;
-    left: 47%;
+    top: 64.1%;
+    left: 46.935%;
     width: 19%;
     aspect-ratio: 1;
     translate: -50% -50%;
@@ -279,6 +321,9 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .saturn {
+      transition: opacity 260ms ease-out;
+    }
     .saturn[data-arrived] .saturn__sun {
       animation: saturn-light 3.9s ease-in-out;
     }

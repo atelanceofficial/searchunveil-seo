@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import ngc1300 from '../art/ngc1300.webp';
 import { useI18n } from '../lib/i18n.tsx';
 import { useArtPaused } from '../lib/motion.ts';
+import { useSceneImages } from '../lib/scene-images.ts';
 import { Icon } from './Icon.tsx';
 import '../styles/galaxy.css';
 
@@ -29,10 +30,12 @@ export function Galaxy({ reduced }: { readonly reduced: boolean }) {
   const [paused, setPaused] = useArtPaused('galaxy');
   const [active, setActive] = useState(false);
   const art = useRef<HTMLElement>(null);
+  const photos = useSceneImages(art);
+  const state = !photos ? 'waiting' : photos[0] ? 'ready' : 'fallback';
   const label = t.t(paused ? 'ui.home.galaxy.play' : 'ui.home.galaxy.pause');
   useEffect(() => {
     const node = art.current;
-    if (!node || reduced || paused) return;
+    if (!node || state !== 'ready' || reduced || paused) return;
     let visible = false;
     const update = () => {
       setActive(visible && !document.hidden);
@@ -48,9 +51,14 @@ export function Galaxy({ reduced }: { readonly reduced: boolean }) {
       document.removeEventListener('visibilitychange', update);
       setActive(false);
     };
-  }, [paused, reduced]);
+  }, [paused, reduced, state]);
   return (
-    <figure ref={art} class="galaxy" data-moving={active && !paused && !reduced ? 'yes' : 'no'}>
+    <figure
+      ref={art}
+      class="galaxy"
+      data-art={state}
+      data-moving={active && !paused && !reduced ? 'yes' : 'no'}
+    >
       <div class="galaxy__field" aria-hidden="true">
         <div class="galaxy__scene">
           <img src={ngc1300} width="2260" height="1290" loading="lazy" decoding="async" alt="" />
@@ -85,7 +93,7 @@ export function Galaxy({ reduced }: { readonly reduced: boolean }) {
             NASA/Hubble · NGC 1300 <Icon name="external" />
           </a>
         </div>
-        {reduced ? null : (
+        {reduced || state !== 'ready' ? null : (
           <button
             class="motion-toggle"
             type="button"

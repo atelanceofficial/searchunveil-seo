@@ -43,6 +43,8 @@ function View(props: { readonly route: Route }) {
   switch (props.route) {
     case 'home':
     case 'tools':
+    case 'tools/page-review':
+    case 'tools/mentions':
     case 'tools/visibility':
     case 'showcase':
     case 'galaxy':
