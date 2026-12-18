@@ -8,11 +8,12 @@
  *
  * Usage: node scripts/package.ts (after `vite build`)
  */
-import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { readZip } from '@searchunveil/core';
+import { BUNDLE_FILES } from '../src/install.ts';
 import { hasInvisible } from './invisible.ts';
 
 export const PACKAGE_LIMITS = Object.freeze({
@@ -26,16 +27,6 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SOURCE = join(ROOT, 'skill');
 const OUT = join(ROOT, 'dist', 'searchunveil');
 const ZIP = join(ROOT, 'dist', 'searchunveil-skill.zip');
-
-async function filesIn(folder: string, prefix = ''): Promise<string[]> {
-  const found: string[] = [];
-  for (const entry of await readdir(folder, { withFileTypes: true })) {
-    const path = prefix === '' ? entry.name : `${prefix}/${entry.name}`;
-    if (entry.isDirectory()) found.push(...(await filesIn(join(folder, entry.name), path)));
-    else found.push(path);
-  }
-  return found.sort();
-}
 
 /** A ZIP of deflated entries with a fixed date, so the same files always give the same bytes. */
 function zipOf(entries: readonly { name: string; data: Uint8Array }[]): Buffer {
@@ -87,8 +78,12 @@ function zipOf(entries: readonly { name: string; data: Uint8Array }[]): Buffer {
   return Buffer.concat([...parts, ...directory, end]);
 }
 
-await cp(SOURCE, OUT, { recursive: true });
-const paths = await filesIn(OUT);
+// The web app embeds this archive. Never distribute extra files from an earlier build or
+// reports a developer happened to save next to the CLI.
+const paths = [...BUNDLE_FILES].sort();
+for (const path of paths) {
+  if (!path.startsWith('scripts/')) await cp(join(SOURCE, path), join(OUT, path));
+}
 const problems: string[] = [];
 let characters = 0;
 const entries: { name: string; data: Uint8Array }[] = [];

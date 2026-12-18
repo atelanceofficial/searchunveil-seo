@@ -7,7 +7,12 @@
 export type ParamValue =
   | string
   | number
-  | { readonly kind: 'percent'; readonly value: number; readonly signed?: boolean }
+  | {
+      readonly kind: 'percent';
+      readonly value: number;
+      readonly signed?: boolean;
+      readonly maximumFractionDigits?: 0 | 1 | 2;
+    }
   | {
       readonly kind: 'decimal';
       readonly value: number;
@@ -34,8 +39,17 @@ export function message<K extends string>(key: K, params?: MessageParams): Messa
 }
 
 /** A share such as a CTR or a relative change, given as a fraction (0.05 is 5%). */
-export function percent(value: number, signed = false): ParamValue {
-  return signed ? { kind: 'percent', value, signed } : { kind: 'percent', value };
+export function percent(
+  value: number,
+  signed = false,
+  maximumFractionDigits?: 0 | 1 | 2,
+): ParamValue {
+  return {
+    kind: 'percent',
+    value,
+    ...(signed ? { signed } : {}),
+    ...(maximumFractionDigits === undefined ? {} : { maximumFractionDigits }),
+  };
 }
 
 export function decimal(value: number, digits: number, signed = false): ParamValue {

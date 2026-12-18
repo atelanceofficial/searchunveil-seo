@@ -18,15 +18,17 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
-/** Whether the cover's threads are paused, for as long as the page stays open. Nothing is stored. */
-let threadsPaused = false;
+/** Each illustration remembers its own state across navigation for this page visit. */
+const pausedArt = { globe: false, signal: false, galaxy: false, tool: false };
 
-export function useThreadsPaused(): readonly [boolean, (paused: boolean) => void] {
-  const [paused, setPaused] = useState(threadsPaused);
+export function useArtPaused(
+  art: keyof typeof pausedArt,
+): readonly [boolean, (paused: boolean) => void] {
+  const [paused, setPaused] = useState(pausedArt[art]);
   return [
     paused,
     (next: boolean) => {
-      threadsPaused = next;
+      pausedArt[art] = next;
       setPaused(next);
     },
   ];

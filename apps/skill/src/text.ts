@@ -1,6 +1,7 @@
 import {
   createTranslator,
   matchLocale,
+  referenceUrl,
   type CoreMessageKey,
   type Finding,
   type Locale,
@@ -88,7 +89,7 @@ export function findingsMarkdown(findings: readonly Finding[], t: Words, level: 
       );
       list(
         'ui.finding.sources',
-        finding.references.map((r) => `[${t.message(r.title)}](${r.url})`),
+        finding.references.map((r) => `[${t.message(r.title)}](${referenceUrl(r, t.locale)})`),
       );
       return plain(parts.join('\n\n'));
     })

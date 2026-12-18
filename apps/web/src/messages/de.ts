@@ -1,6 +1,133 @@
 import type { UiCatalog } from './en.ts';
 
 export const uiDe: UiCatalog = {
+  // Analysis and evidence
+  'ui.inspect.title': 'Eigene Antworten prüfen',
+  'ui.inspect.intro':
+    'Wählen Sie einen Assistenten und fügen Sie seine Antwort ein. Wechseln Sie den Assistenten, um Antworten auf dieselbe Frage zu vergleichen. Die Texte bleiben auf diesem Gerät.',
+  'ui.inspect.answer': 'Antwort von {name}',
+  'ui.inspect.ready': 'Antwort eingefügt',
+  'ui.inspect.run': 'Antworten auswerten',
+  'ui.inspect.clear': 'Antworten leeren',
+  'ui.inspect.invalid': 'Geben Sie eine gültige Website wie example.com ein.',
+  'ui.inspect.empty': 'Fügen Sie mindestens eine Antwort ein.',
+  'ui.inspect.results': 'Inhalt der Antworten',
+  'ui.inspect.cited': 'Link zu Ihrer Website',
+  'ui.inspect.named': 'Nur Name oder Adresse',
+  'ui.inspect.absent': 'Kein Treffer',
+  'ui.inspect.others': 'Weitere verlinkte Websites',
+  'ui.inspect.note':
+    'Nur ausdrückliche HTTP- oder HTTPS-Links zählen. Prüfen Sie in der Originalantwort, wie der Link verwendet wurde. Entwürfe lassen sich vor dem Speichern prüfen.',
+  'ui.inspect.draft': 'Im Markenprotokoll prüfen',
+  'ui.inspect.limit':
+    'Diese Antwort überschreitet die Prüfgrenzen. Teile des Textes oder Links wurden übersprungen.',
+  'ui.inspect.next':
+    'Prüfen Sie, ob Ihre Seite dieselbe Frage direkt beantwortet und ein überprüfbares Beispiel liefert.',
+  'ui.inspect.open': 'Gespeicherte Berichte öffnen oder vergleichen',
+  'ui.inspect.close': 'Bericht schließen',
+  'ui.gap.title': 'Wann wurden nur andere Websites zitiert?',
+  'ui.gap.detail':
+    '{misses} von {answers} Antworten verlinkten nur auf andere Websites. Am häufigsten war {site} ({count} Antworten).',
+  'ui.drivers.title': 'Wie hat sich die Klickzahl verändert?',
+  'ui.drivers.volume': 'Anteil der Impressionen',
+  'ui.drivers.rate': 'Anteil der Klickrate',
+  'ui.drivers.net': 'Klicks insgesamt hinzu oder verloren',
+  'ui.drivers.bridge':
+    'Bei der bisherigen Klickrate ({rate}) hätten {impressions} Impressionen etwa {expected} Klicks ergeben. Tatsächlich waren es {actual}.',
+  'ui.drivers.method':
+    'Zuerst ändern wir die Impressionen, dann die Klickrate. Die Rechnung allein belegt keine Ursache.',
+  'ui.drivers.sensitive':
+    'Ohne die Tage {before} und {after} entfällt der Klickunterschied oder kehrt sich um.',
+  'ui.drivers.days': 'Größte Unterschiede an gleichen Wochentagen',
+  'ui.drivers.scenario': 'Andere Klickrate testen',
+  'ui.drivers.assumption': 'Angenommene Klickrate',
+  'ui.drivers.simulation':
+    'Bei {impressions} Impressionen ergäbe das {clicks} Klicks ({delta} gegenüber dem Istwert). Dies ist eine Beispielrechnung.',
+  'ui.drivers.reset': 'Vorherige Rate verwenden',
+  'ui.focus.title': 'Wo anfangen?',
+  'ui.focus.scope':
+    'Die Auswahl nutzt den gesamten Export. Die getrennten Tabellen zeigen keine Zuordnung zwischen Suchanfragen und Seiten.',
+  'ui.focus.benchmark':
+    'Klickrate {rate}. Bei den {peers} anderen Zeilen in diesem Positionsbereich liegt der nach Impressionen gewichtete Schnitt bei {typical}. Prüfen Sie, ob Titel und Vorschau zur Suchabsicht passen.',
+  'ui.focus.zero':
+    'Impressionen, aber keine Klicks. Prüfen Sie das Ergebnis vor Änderungen in der Search Console nach Gerät und Land.',
+  'ui.focus.near':
+    'Die durchschnittliche Position ist {position}. Prüfen Sie, ob die Seite die Frage früh beantwortet und von verwandten Seiten verlinkt wird.',
+  'ui.focus.download': 'Analyse herunterladen (.txt)',
+  'ui.focus.check': 'Auf einer Seite suchen',
+  'ui.focus.queued': 'Fügen Sie das HTML der Seite ein, um passende Textstellen zu finden.',
+  'ui.ask.title': 'Belege auf der Seite finden',
+  'ui.ask.hint':
+    'Fragen Sie in der Sprache der Seite. Die passendsten Auszüge erscheinen mit ihren Überschriften, damit Sie die Antwort prüfen können.',
+  'ui.ask.label': 'Frage oder Suchbegriff',
+  'ui.ask.submit': 'Textstellen finden',
+  'ui.ask.empty': 'Nennen Sie ein Thema oder Produkt.',
+  'ui.ask.none':
+    'Keine ausreichend passende Textstelle gefunden. Versuchen Sie Wörter von der Seite oder ergänzen Sie bei Bedarf eine direkte Antwort.',
+  'ui.ask.found': 'Passendste Textstellen',
+  'ui.ask.block': 'Textblock {number}',
+  'ui.ask.match': 'Treffer in Text oder Überschrift',
+  'ui.ask.missing': 'In den geprüften Textstellen nicht gefunden',
+  'ui.ask.more': 'Weitere Textstellen',
+  'ui.ask.cut':
+    'Nur der Anfang der langen Seite wurde durchsucht. Spätere Textstellen können ebenfalls relevant sein.',
+  'ui.ask.verify': 'Mit KI auf dem Gerät prüfen',
+  'ui.ask.verifying': 'Textstellen werden auf diesem Gerät geprüft…',
+  'ui.ask.chosen': 'Die KI auf dem Gerät hat diese Textstelle ausgewählt',
+  'ui.ask.declined': 'Die KI hat in den Textstellen keine direkte Antwort gefunden.',
+  'ui.ask.offline': 'Die Zusatzprüfung war nicht verfügbar. Die Originalauszüge bleiben sichtbar.',
+  'ui.pair.input':
+    'Öffnen Sie einen SearchUnveil-Sichtbarkeitsbericht oder wählen Sie zwei JSON-Dateien zum Vergleich aus. Bis zu 8 MB pro Datei. Die Dateien bleiben in diesem Tab.',
+  'ui.pair.title': 'Gleiche Fragen und Modelle',
+  'ui.pair.answers': 'Antworten · {count}',
+  'ui.pair.read': 'Originalantworten vergleichen',
+  'ui.pair.unchanged': 'Die gemessenen Anteile blieben für jedes Paar gleich.',
+  'ui.pair.basis':
+    'Jede der {pairs} gemeinsamen Frage-Modell-Kombinationen zählt gleich viel. Nur neue, erfolgreiche Antworten zählen. Bei wenigen Antworten sind starke Schwankungen möglich.',
+  'ui.pair.scope':
+    'Wählen Sie Berichte mit gleicher Website, gleichem Land, gleicher Sprache, gleichem Anbieter und gleicher Prüfstufe.',
+  'ui.pair.same': 'Beide Berichte haben dieselbe Startzeit. Wählen Sie unterschiedliche Prüfungen.',
+  'ui.pair.empty':
+    'Keine gemeinsame Frage hat in beiden Berichten eine neue Antwort desselben Modells.',
+  'ui.pair.movers': 'Größte Änderungen bei den Antworten',
+  'ui.pair.select': 'Bericht auswählen',
+  'ui.pair.change': '{value} Prozentpunkte',
+  'ui.inspect.start': 'Eigene Antworten analysieren',
+  'ui.inspect.export': 'Vergleich herunterladen',
+  'ui.inspect.privacy':
+    'Eingefügte KI-Antworten und importierte Berichte bleiben in diesem Tab. Auf Wunsch kann ein lokales Modell eine Textstelle auswählen. Es erhält nur die Frage und bis zu drei Auszüge mit Überschriften.',
+  'ui.gap.proof': 'Antwort und Quelle ansehen',
+  'ui.rev.start': 'Mit der nächsten Änderung vergleichen',
+  'ui.rev.hint':
+    'Die erste Prüfung bleibt in diesem Tab. Ändern Sie das HTML oder wählen Sie die neue Datei und prüfen Sie sie erneut mit derselben Adresse.',
+  'ui.rev.stop': 'Vergleich beenden',
+  'ui.rev.title': 'Was hat sich im HTML geändert?',
+  'ui.rev.scope':
+    'Nutzen Sie für beide Versionen dieselbe Adresse oder lassen Sie beide Adressen leer.',
+  'ui.rev.note':
+    'Verglichen werden nur HTML-Prüfungen. Eine Warnung kann mit einem entfernten Element entfallen. Prüfen Sie die veröffentlichte Seite.',
+  'ui.rev.added': 'Neue Warnungen',
+  'ui.rev.gone': 'Nicht mehr erkannt',
+  'ui.rev.remaining': 'Weiterhin vorhanden',
+  'ui.rev.stable':
+    'Keine neuen oder entfallenen Warnungen. Bei bestehenden Warnungen kann sich die Anzahl der Elemente geändert haben.',
+  'ui.pair.try': 'Zwei Beispielberichte vergleichen',
+  'ui.pair.heading': 'KI-Sichtbarkeit im Zeitverlauf',
+  'ui.pair.intro':
+    'Prüfen Sie anhand der Originalantworten, wie sich Erwähnungen und Links verändert haben.',
+  'ui.pair.returns': 'Wie lange kann ich einen Artikel zurückgeben?',
+  'ui.pair.shipping': 'Wo finde ich das kostenlose Rücksendeetikett?',
+  'ui.pair.returnsOwn':
+    'Bei Example Outdoor sind Rückgaben innerhalb von 14 Tagen nach Lieferung möglich.',
+  'ui.pair.returnsElse':
+    'Die Frist hängt vom Händler ab. Prüfen Sie die Rückgabebedingungen des Geschäfts.',
+  'ui.pair.shippingOwn':
+    'Öffnen Sie bei Example Outdoor Ihre Bestellung. Über „Rückgabe starten“ erhalten Sie das kostenlose Etikett.',
+  'ui.pair.shippingElse': 'Öffnen Sie den Bereich für Rücksendungen in Ihrer Bestellübersicht.',
+  'ui.rev.loading': '{file} wird gelesen…',
+  'ui.rev.loaded': 'Bereit zur Prüfung · {file}',
+  'ui.rev.failed':
+    '{file} konnte nicht geladen werden. Wählen Sie eine andere HTML-Datei oder bearbeiten Sie den Code vor der Prüfung.',
   'ui.app.tagline': 'Verstehen Sie, wie Ihre Website gefunden wird.',
   'ui.app.preview': 'Frühe Vorschau',
   'ui.app.local': 'Ihre Dateien bleiben auf diesem Gerät.',
@@ -14,6 +141,19 @@ export const uiDe: UiCatalog = {
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'Seitenprüfung',
   'ui.nav.visibility': 'KI-Sichtbarkeit',
+  'ui.visibility.example.title': 'KI-*Sichtbarkeit*',
+  'ui.visibility.example.open': 'Beispielbericht ansehen',
+  'ui.visibility.example.demo': 'Beispielbericht',
+  'ui.visibility.example.select': 'Assistenten wählen',
+  'ui.visibility.example.answers': '{count} Beispielantworten',
+  'ui.visibility.metric.visible': 'Antworten mit Bezug zur Marke',
+  'ui.visibility.metric.citations': 'Antworten mit Link zur Website',
+  'ui.visibility.metric.page': 'Am häufigsten zitierte Seite',
+  'ui.visibility.example.compare': 'Alle vier Assistenten vergleichen',
+  'ui.visibility.example.brand': 'Sichtbarkeit',
+  'ui.visibility.example.links': 'Links',
+  'ui.visibility.example.simulated':
+    'Beispieldaten. Es wurden keine Fragen an KI-Assistenten gesendet.',
   'ui.visibility.lead':
     'Sehen Sie, ob KI-Assistenten Ihre Website als Quelle nennen oder erwähnen, wenn man ihnen Ihre Fragen stellt.',
   'ui.visibility.note': 'Läuft auf dem Server von SearchUnveil. Nur Ihre Fragen gehen an die KIs.',
@@ -128,7 +268,7 @@ export const uiDe: UiCatalog = {
   'ui.nav.privacy': 'Ihre Daten',
   'ui.language': 'Sprache',
   'ui.theme': 'Design',
-  'ui.theme.system': 'Wie Gerät',
+  'ui.theme.system': 'System',
   'ui.theme.light': 'Hell',
   'ui.theme.dark': 'Dunkel',
   'ui.footer.built-by': 'SearchUnveil · Entwickelt von Atelance',
@@ -139,22 +279,36 @@ export const uiDe: UiCatalog = {
     'Keine Cookies und kein Tracking. Eine Webseite wird nur geladen, wenn Sie sie prüfen lassen, und die Prüfung läuft auf Ihrem Gerät.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.routes': 'Beispielverbindungen auf dem Globus',
+  'ui.home.report': 'Vollständigen Bericht öffnen',
+  'ui.home.explore': 'Alle Werkzeuge ansehen',
+  'ui.home.rotate': 'Erde drehen',
+  'ui.home.drag': 'Zum Drehen ziehen',
+  'ui.home.tools': 'Werkzeuge',
+  'ui.home.choose': 'Was möchten Sie *untersuchen?*',
+  'ui.home.visibility.title': 'Zitieren KI-Assistenten meine Website?',
+  'ui.home.eyebrow': 'SEO & KI-Sichtbarkeit',
+  'ui.home.audit': 'Seite prüfen',
+  'ui.home.demo': 'Beispielbericht ansehen',
+  'ui.home.visibility':
+    'Vergleichen Sie Erwähnungen und Quellen in vier KI-Assistenten. Entdecken Sie die geplanten Abos.',
+  'ui.home.plans': 'Tarife ansehen',
   'ui.home.title': 'Sehen Sie, wie Ihre Website *gefunden* wird',
   'ui.home.lead':
-    'Beginnen Sie mit Ihren Daten aus der Google-Suche, einer Ihrer Seiten oder den KI-Antworten, die Sie erwähnen. Jedes Ergebnis sagt, was es bedeutet und was als Nächstes zu tun ist.',
+    'Veränderungen in der Google-Suche verstehen, Seitenprobleme beheben und Erwähnungen Ihrer Marke in KI-Antworten verfolgen.',
   'ui.home.gsc.title': 'Wie schneidet meine Website in der Google-Suche ab?',
   'ui.home.gsc.text':
-    'Öffnen Sie die Datei, die Sie aus der Google Search Console herunterladen, und sehen Sie in klarer Sprache, wie sich Ihre Klicks und Einblendungen bei Google verändert haben.',
+    'Wie oft erschien Ihre Website bei Google und wie viele Klicks erhielt sie? Wählen Sie ein Datum im Diagramm, um die Tageswerte zu sehen.',
   'ui.home.gsc.action': 'Export analysieren',
   'ui.home.page.title': 'Ist meine Seite leicht zu finden?',
   'ui.home.page.text':
-    'Geben Sie eine Adresse ein, um zu sehen, was eine Seite in der Suche schwer auffindbar oder schwer nutzbar macht.',
+    'Prüfen Sie das HTML einer Seite oder Ihre gesamte Website als ZIP-Datei. Sehen Sie die Belege für jede Empfehlung.',
   'ui.home.page.action': 'Seite prüfen',
   'ui.home.mentions.title': 'Wo hat KI meine Website erwähnt?',
   'ui.home.mentions.text':
     'Wenn ein KI-Assistent Ihre Website nennt oder auf sie verlinkt, notieren Sie es hier und sehen Sie Ihre Notizen nach Assistent und Monat zusammengefasst.',
   'ui.home.mentions.action': 'Protokoll öffnen',
-  'ui.home.principles': 'So funktioniert SearchUnveil',
+  'ui.home.principles': 'So funktioniert *SearchUnveil*',
   'ui.home.principle.local':
     'Jede Prüfung läuft in Ihrem Browser, und die Dateien, die Sie auswählen, werden nie hochgeladen.',
   'ui.home.principle.evidence': 'Jedes Ergebnis zeigt die Belege, auf denen es beruht.',
@@ -191,16 +345,22 @@ export const uiDe: UiCatalog = {
   'ui.home.fact.uploads': 'hochgeladene Dateien',
   'ui.home.fact.trackers': 'Cookies oder Tracker',
   'ui.home.fact.device': 'der Datei- und Seitenprüfungen laufen auf Ihrem Gerät',
-  'ui.home.showcase.title': 'Was der Beispielexport zeigt',
+  'ui.home.showcase.title': 'Was der Beispielexport *zeigt*',
   'ui.home.showcase.text':
     'Eine fiktive Website, example.com, in Ihrem Browser analysiert. Die Daten gehen mit dem Kalender mit: Wie bei einem echten Export endet der letzte Zeitraum ein paar Tage vor heute.',
   'ui.meta.title': 'SearchUnveil: So wird Ihre Website in Suche und KI gefunden',
   'ui.meta.description':
     'Verstehen Sie Ihre Search-Console-Daten in klarer Sprache, prüfen Sie Seiten auf Suche und Barrierefreiheit, und sehen Sie, ob KI Ihre Website nennt.',
   'ui.meta.image-alt':
-    'SearchUnveil: Sehen Sie, wie Ihre Website gefunden wird; daneben Bänder aus feinen Goldfäden auf Nachtblau.',
-  'ui.home.motion.pause': 'Bewegung der Fäden anhalten',
-  'ui.home.motion.play': 'Bewegung der Fäden starten',
+    'SearchUnveil — Sehen Sie, wie Ihre Website gefunden wird. Goldene Linien verbinden Städte auf der blauen Erde.',
+  'ui.home.motion.pause': 'Globus anhalten',
+  'ui.home.motion.play': 'Globus starten',
+  'ui.home.galaxy.play': 'Galaxieanimation abspielen',
+  'ui.home.galaxy.pause': 'Galaxieanimation pausieren',
+  'ui.home.tool.pause': 'Werkzeuganimation anhalten',
+  'ui.home.tool.play': 'Werkzeuganimation starten',
+  'ui.home.signal.pause': 'Vergleichsanimation anhalten',
+  'ui.home.signal.play': 'Vergleichsanimation abspielen',
 
   'ui.file.choose-one': 'Datei auswählen',
   'ui.file.drop': 'oder Dateien hierher ziehen',
@@ -211,6 +371,7 @@ export const uiDe: UiCatalog = {
   'ui.gsc.report': 'Ihre Search Console-Daten',
   'ui.gsc.lead':
     'Sehen Sie, wie oft Ihre Website in Google erschienen ist, wie viele Klicks sie bekommen hat und was sich geändert hat.',
+  'ui.gsc.instructions': 'Leistungsdaten exportieren',
   'ui.gsc.step.report': 'Öffnen Sie in der Google Search Console den Leistungsbericht.',
   'ui.gsc.step.dates': 'Behalten Sie den Zeitraum „Letzte 3 Monate“ bei.',
   'ui.gsc.step.export':
@@ -221,6 +382,8 @@ export const uiDe: UiCatalog = {
   'ui.gsc.sample': 'Beispieldaten ausprobieren',
   'ui.gsc.sample.note':
     'Keine Datei zur Hand? Sehen Sie mit den erfundenen Daten einer Beispielwebsite, wie es funktioniert.',
+  'ui.gsc.sample.title': 'Search Console-Beispielbericht',
+  'ui.gsc.sample.own': 'Eigene Dateien öffnen',
   'ui.gsc.sample.badge': 'Beispieldaten',
   'ui.gsc.reading': 'Ihre Dateien werden gelesen …',
   'ui.gsc.ready': 'Analyse fertig.',
@@ -245,8 +408,12 @@ export const uiDe: UiCatalog = {
   'ui.chart.description':
     '{metric} für jeden Tag vom {start} bis zum {end}. Die dickere Linie zeigt den 7-Tage-Durchschnitt.',
   'ui.chart.metric': 'Anzeigen',
+  'ui.chart.daily.impressions': 'Tägliche Impressionen',
+  'ui.chart.daily.clicks': 'Tägliche Klicks',
+  'ui.chart.comparison': 'Summe der letzten {days} Tage im Vergleich zu den {days} Tagen davor',
   'ui.chart.average': '7-Tage-Durchschnitt',
-  'ui.chart.daily': 'Jeder Tag',
+  'ui.chart.daily.ctr': 'Tägliche Klickrate',
+  'ui.chart.daily.position': 'Mittlere Position pro Tag',
   'ui.chart.lower-better': 'Eine kleinere Zahl ist besser',
   'ui.chart.incomplete': 'Möglicherweise unvollständig',
   'ui.chart.table': 'Zahlen als Tabelle anzeigen',
@@ -414,14 +581,17 @@ export const uiDe: UiCatalog = {
   'ui.site.skipped': 'Seiten, die nicht geprüft werden konnten',
   'ui.site.again': 'Eine andere Website prüfen',
 
+  'ui.mentions.sample': 'Beispiel',
+  'ui.mentions.source': 'Quelle',
+  'ui.mentions.local': 'Einträge bleiben in diesem Browser.',
   'ui.mentions.title': 'Protokoll der KI-Erwähnungen',
   'ui.mentions.lead':
-    'Halten Sie fest, wenn ein KI-Assistent Ihre Website erwähnt oder zitiert. Einträge werden nur in diesem Browser gespeichert.',
+    'Speichern Sie eine KI-Antwort, die Ihre Marke erwähnt. Verlinkt sie auf Ihre Website, fügen Sie die Adresse der verlinkten Seite hinzu.',
   'ui.mentions.add': 'Erwähnung hinzufügen',
   'ui.mentions.edit-title': 'Erwähnung bearbeiten',
   'ui.mentions.observedOn': 'Gesehen am',
   'ui.mentions.assistant': 'KI-Assistent',
-  'ui.mentions.assistant.hint': 'Zum Beispiel ChatGPT, Gemini oder Perplexity.',
+  'ui.mentions.assistant.hint': 'Oder Namen eingeben',
   'ui.mentions.kind': 'Art',
   'ui.mentions.citedUrl': 'Zitierte Seite Ihrer Website',
   'ui.mentions.citedUrl.hint': 'Erforderlich, wenn die Antwort auf Ihre Website verlinkt hat.',

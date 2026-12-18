@@ -11,6 +11,7 @@ import {
   type SearchConsoleReport,
 } from '@searchunveil/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { ClickAnalysis } from '../components/ClickAnalysis.tsx';
 import { DataTable } from '../components/DataTable.tsx';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
 import { FileDrop } from '../components/FileDrop.tsx';
@@ -18,7 +19,6 @@ import { FindingCard, FindingList } from '../components/FindingCard.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
 import { PageHeading } from '../components/PageHeading.tsx';
-import { TrendChart } from '../components/TrendChart.tsx';
 import { Value } from '../components/Value.tsx';
 import { useAnnounce } from '../lib/announce.tsx';
 import { handOff } from '../lib/handoff.ts';
@@ -44,7 +44,7 @@ type State =
       readonly sample: boolean;
     };
 
-export function SearchConsoleView() {
+export function SearchConsoleView({ sample = false }: { readonly sample?: boolean }) {
   const { t, locale } = useI18n();
   const announce = useAnnounce();
   const [state, setState] = useState<State>({ kind: 'idle' });
@@ -81,6 +81,10 @@ export function SearchConsoleView() {
     }
   };
 
+  useEffect(() => {
+    if (sample) void analyze(sampleSearchConsoleFiles(), true);
+  }, [sample]);
+
   // Files are read in parts as the analysis needs them, never loaded whole: any size works.
   const readFiles = async (files: readonly File[]) => {
     chosen.current = files;
@@ -94,29 +98,47 @@ export function SearchConsoleView() {
 
   return (
     <>
-      <PageHeading lead={t.t('ui.gsc.lead')}>{t.t('ui.gsc.title')}</PageHeading>
+      <PageHeading
+        illustration="search"
+        lead={state.kind === 'ready' ? undefined : t.t('ui.gsc.lead')}
+      >
+        {t.t(
+          state.kind !== 'ready'
+            ? 'ui.gsc.title'
+            : state.sample
+              ? 'ui.gsc.sample.title'
+              : 'ui.gsc.report',
+        )}
+      </PageHeading>
 
       {state.kind === 'ready' || state.kind === 'failed' ? null : (
-        <section class="panel" aria-busy={state.kind === 'reading'}>
+        <section
+          class="panel import-panel"
+          aria-labelledby="export-steps"
+          aria-busy={state.kind === 'reading'}
+        >
           {/* What to do, in order: two steps in Search Console, then the file here. */}
-          <ol class="steps" role="list">
-            <li>
-              <span>
-                <a href={SEARCH_CONSOLE_PERFORMANCE} target="_blank" rel="noopener noreferrer">
-                  {t.t('ui.gsc.step.report')}
-                  <Icon name="external" class="icon--inline" />
-                  <span class="visually-hidden"> {t.t('ui.finding.new-tab')}</span>
-                </a>{' '}
-                {t.t('ui.gsc.step.dates')}
-              </span>
-            </li>
-            <li>
-              <span>{t.t('ui.gsc.step.export')}</span>
-            </li>
-            <li>
-              <span>{t.t('ui.gsc.step.open')}</span>
-            </li>
-          </ol>
+          <div class="import-panel__instructions">
+            <h2 id="export-steps">{t.t('ui.gsc.instructions')}</h2>
+            <ol class="steps" role="list">
+              <li>
+                <span>
+                  <a href={SEARCH_CONSOLE_PERFORMANCE} target="_blank" rel="noopener noreferrer">
+                    {t.t('ui.gsc.step.report')}
+                    <Icon name="external" class="icon--inline" />
+                    <span class="visually-hidden"> {t.t('ui.finding.new-tab')}</span>
+                  </a>{' '}
+                  {t.t('ui.gsc.step.dates')}
+                </span>
+              </li>
+              <li>
+                <span>{t.t('ui.gsc.step.export')}</span>
+              </li>
+              <li>
+                <span>{t.t('ui.gsc.step.open')}</span>
+              </li>
+            </ol>
+          </div>
           <FileDrop
             label={t.t('ui.gsc.choose')}
             dropText={t.t('ui.file.drop')}
@@ -134,6 +156,7 @@ export function SearchConsoleView() {
               disabled={state.kind === 'reading'}
               onClick={() => void analyze(sampleSearchConsoleFiles(), true)}
             >
+              <Icon name="demo" />
               {t.t('ui.gsc.sample')}
             </button>
             <p class="hint">{t.t('ui.gsc.sample.note')}</p>
@@ -179,6 +202,7 @@ export function SearchConsoleView() {
           sample={state.sample}
           headingRef={resultsHeading}
           onReset={() => {
+            if (sample) window.location.hash = href('search-console');
             setState({ kind: 'idle' });
           }}
         />
@@ -219,7 +243,15 @@ function Results(props: {
           <h2 id="gsc-what" ref={props.headingRef} tabIndex={-1}>
             {t.t('ui.gsc.what-happened')}
           </h2>
-          {props.sample ? <span class="tag tag--sample">{t.t('ui.gsc.sample.badge')}</span> : null}
+          {props.sample ? (
+            <>
+              <span class="tag tag--sample">{t.t('ui.gsc.sample.badge')}</span>
+              <button class="button report-own" type="button" onClick={props.onReset}>
+                <Icon name="upload" />
+                {t.t('ui.gsc.sample.own')}
+              </button>
+            </>
+          ) : null}
         </div>
         {report.headline === null ? null : (
           <div class="headline tone-dark">
@@ -238,11 +270,10 @@ function Results(props: {
             </p>
           )}
           <MetricTiles report={report} />
-          {report.series.length > 1 ? (
-            <TrendChart points={report.series} comparison={report.comparison} />
-          ) : null}
         </section>
       )}
+
+      <ClickAnalysis report={report} sample={props.sample} />
 
       <section class="section" aria-labelledby="gsc-findings">
         <h2 id="gsc-findings">{t.t('ui.gsc.findings')}</h2>

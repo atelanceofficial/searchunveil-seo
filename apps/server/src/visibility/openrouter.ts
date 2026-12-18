@@ -1,3 +1,4 @@
+import { citedUrls, referencedResults } from './citations.ts';
 import type {
   Answer,
   AnswerEngine,
@@ -200,7 +201,7 @@ export interface OpenRouterAnswer {
 
 /**
  * Reads a Chat Completions response: the answer's text, and its sources in the order the answer
- * cites them (its `url_citation` annotations), else Perplexity's numbered citations, else its
+ * cites them (its `url_citation` annotations), else Perplexity's numbered citations, else referenced
  * search results. `null` when there is no answer.
  */
 export function readOpenRouterResponse(value: unknown): OpenRouterAnswer | null {
@@ -218,20 +219,13 @@ export function readOpenRouterResponse(value: unknown): OpenRouterAnswer | null 
           .join('\n\n');
   if (text.trim() === '') return null;
 
-  let urls = objects(message['annotations'])
-    .map((annotation) => {
-      const citation = annotation['url_citation'];
-      return isObject(citation) ? citation['url'] : annotation['url'];
-    })
-    .filter(isText);
-  if (urls.length === 0) {
+  let urls = citedUrls([
+    ...objects(message['annotations']),
+    ...objects(content).flatMap((part) => objects(part['annotations'])),
+  ]);
+  if (urls.length === 0)
     urls = (Array.isArray(value['citations']) ? value['citations'] : []).filter(isText);
-  }
-  if (urls.length === 0) {
-    urls = objects(value['search_results'])
-      .map((result) => result['url'])
-      .filter(isText);
-  }
+  if (urls.length === 0) urls = referencedResults(text, objects(value['search_results']));
 
   const usage = value['usage'];
   const cost = isObject(usage) ? usage['cost'] : undefined;
@@ -343,7 +337,7 @@ export class OpenRouterProvider implements AnswerProvider {
     return {
       ok: true,
       text: read.text,
-      sources: read.sources,
+      sources: request.level === 'basic' ? [] : read.sources,
       ...(read.cost === null ? {} : { cost: read.cost }),
     };
   }

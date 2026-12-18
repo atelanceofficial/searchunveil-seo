@@ -98,8 +98,9 @@ describe('the head', () => {
       [{ kind: 'code', value: '<link rel="canonical" href="https://example.com/">' }],
       [{ kind: 'code', value: '<meta name="robots" content="noindex">' }],
     ]);
-    // Tags outside the head are ignored, so the misplaced noindex does not count as one.
-    expect(titleKey(report, 'page.robots.noindex')).toBeUndefined();
+    // Google also respects a robots meta tag in the body, unlike a canonical link.
+    expect(titleKey(report, 'page.robots.noindex')).toBe('page.robots.noindex');
+    expect(titleKey(report, 'page.robots.indexable')).toBeUndefined();
     expect(titleKey(report, 'page.canonical')).toBe('page.canonical.missing');
   });
 
@@ -235,6 +236,23 @@ describe('indexing rules', () => {
     expect(titleKey(report, 'page.robots.nofollow')).toBe('page.robots.nofollow');
     expect(titleKey(report, 'page.robots.limited')).toBe('page.robots.limited');
     expect(titleKey(report, 'page.robots.indexable')).toBe('page.robots.indexable');
+  });
+
+  it('respects a Googlebot restriction in the body even when the head allows indexing', () => {
+    const report = review(
+      page(
+        GOOD_HEAD + '<meta name="robots" content="index, follow">',
+        '<h1>Shoes</h1><meta name="Googlebot" content="NONE">',
+      ),
+    );
+    expect(titleKey(report, 'page.robots.indexable')).toBeUndefined();
+    expect(titleKey(report, 'page.robots.nofollow')).toBe('page.robots.nofollow');
+    expect(byRule(report, 'page.robots.noindex')[0]).toMatchObject({
+      status: 'attention',
+      evidence: [
+        { label: { params: { text: 'googlebot' } }, value: { kind: 'code', value: 'NONE' } },
+      ],
+    });
   });
 
   it('checks canonical links against the page address', () => {
@@ -480,7 +498,7 @@ describe('page facts', () => {
     expect(result.value.http?.status).toBe(200);
     expect(result.value.findings[0]?.rule).toBe('http.x-robots-tag');
     const indexable = result.value.findings.find((f) => f.rule === 'page.robots.indexable');
-    expect(indexable?.summary).toBeUndefined();
+    expect(indexable).toBeUndefined();
     expect(result.value.limitations.map((m) => m.key)).toEqual([
       'page.limit.fetched',
       'page.limit.scope.fetched',

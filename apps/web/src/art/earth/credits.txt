@@ -1,0 +1,74 @@
+SearchUnveil globe
+
+The illustration combines satellite data from different years with simulated lighting and motion.
+It does not show current conditions. NASA does not endorse this product.
+
+Daylight texture adapted from Blue Marble Next Generation, August 2004,
+with topography and bathymetry. Reto Stöckli, NASA Earth Observatory.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/
+
+Night lights adapted from Black Marble 2016, NASA Earth Observatory, Suomi NPP VIIRS.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+
+The cloud layer uses the opacity map of earth_clouds_1024.png from the three.js examples.
+https://github.com/mrdoob/three.js/blob/aa2ecf73461006a2745cd462e881ca41f0028c6e/examples/textures/planets/earth_clouds_1024.png
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+SearchUnveil galaxy background
+Barred spiral galaxy NGC 1300, imaged with the Hubble Space Telescope.
+NASA, ESA, and The Hubble Heritage Team (STScI/AURA)
+NASA Science, Hubble release 2005-01, STScI-01EVT8DP1YM9FYPF0Y33VY7ANB.
+https://science.nasa.gov/asset/hubble/barred-spiral-galaxy-ngc-1300/
+The image was resized and compressed for local use. SearchUnveil adds a moving crop,
+light effects and a simulated foreground star field. The motion is illustrative.
+
+SearchUnveil footer
+Rings and backlight: In Saturn's Shadow, Cassini, PIA08329.
+NASA/JPL/Space Science Institute
+https://images.nasa.gov/details/PIA08329
+https://images-assets.nasa.gov/image/PIA08329/PIA08329~orig.jpg
+
+Clouds: Saturn 2019, Hubble Space Telescope (WFC3/UVIS).
+NASA, ESA, A. Simon (GSFC), M.H. Wong (University of California, Berkeley),
+and the OPAL Team
+https://science.nasa.gov/asset/hubble/saturn-2019/
+https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2019/09/STScI-01EVSV8C626ZM3EHGH96SVQPN0.tif?w=2560&h=1828&fit=clip
+
+SearchUnveil combines two observations in an illustrative composition. The browser
+aligns, masks and lights the photographs and draws the near arc of the rings.
+The foreground stars, changing sunlight, cloud drift, ring motion and camera
+movement are illustrative. Orbital periods are compressed for display.
+
+Decorative engraving
+
+The acanthus artwork was generated with OpenAI image tools for SearchUnveil.
+The browser renders its etched edges from a single local texture.
+
+Page inspection and AI visibility
+
+The browser frame, citation capsule and assistant mounts are original 3D renders
+made in Blender for SearchUnveil. The browser miniature shows the project's
+cover. The fine type, scan, logo marks and moving light are drawn separately.
+Assistant marks use Simple Icons paths (CC0 1.0, see art/brand-marks.ts).
+The names and marks identify the respective services. The example is fictional.

@@ -149,6 +149,7 @@ export const zhCN: CoreCatalog = {
 
   'gsc.note.no-dates': '此导出文件没有按日数据，因此无法显示趋势。',
   'gsc.note.short-range': '此导出文件涵盖 {days} 天，太短，无法比较两个时段。',
+  'gsc.note.unreliable': '请先检查每日数据再比较时段。部分日期缺失或数值不一致。',
   'gsc.note.missing-days': '有 {count} 天没有数据',
   'gsc.note.missing-days.summary': '没有对应行的日子通常没有任何展示。我们将其计为零。',
   'gsc.note.incomplete-days': '{count, plural, other {最后 # 天的数据似乎不完整}}',
@@ -177,7 +178,7 @@ export const zhCN: CoreCatalog = {
   'page.head.ok': '重要标记都在正确的位置：网页代码的开头',
   'page.head.broken': '有 {count} 个重要标记位于网页代码的错误部分',
   'page.head.broken.summary':
-    '网页代码的开头，也就是 <head> 部分，存放给搜索引擎看的标记。在{count, plural, other {这些标记}}之前出现了属于可见网页的内容，浏览器因此提前结束了 <head>，搜索引擎也会忽略这些标记。',
+    '浏览器在 <head> 中遇到了可见内容，因此提前关闭了该部分。搜索引擎可能会跳过后面的某些标记。Google 也会读取 <body> 中的 robots 标记。',
   'page.head.noscript': '有 {count} 个标记可能因为一个 noscript 区块而被忽略',
   'page.head.noscript.summary':
     '<head> 部分的一个 noscript 区块（给不运行程序的浏览器看的内容）里有图片或类似元素。不运行 JavaScript 的工具读到那里就不再读取 <head>。普通浏览器不受影响。',
@@ -185,17 +186,17 @@ export const zhCN: CoreCatalog = {
   'page.check.noscript': '把 noscript 区块移到 <head> 部分的末尾，放在重要标记之后。',
   'page.robots.noindex': '此网页要求搜索引擎不要在结果中显示它',
   'page.robots.noindex.summary':
-    '带 noindex 标记的网页永远不会出现在搜索结果中。这对私密或重复的网页是对的，用在其他地方则是代价很高的错误。',
+    '标记中指定的抓取工具读到此规则后，应将该网页从搜索结果中移除。robots 标记适用于所有支持该标记的抓取工具。',
   'page.check.robots':
-    '如果这个网页应该出现在搜索中，请删除 <head> 部分 robots 标记中的 noindex，或在网站设置中关闭“对搜索引擎隐藏”。',
+    '如果希望网页出现在搜索结果中，请检查此处列出的标记是否包含 noindex 或 none。请同时检查 <head> 和 <body>。',
   'page.robots.nofollow': '此网页要求搜索引擎不要跟踪其中的链接',
   'page.robots.nofollow.summary': '搜索引擎不会通过这个网页上的链接去寻找您的其他网页。',
   'page.robots.limited': '此网页限制了搜索引擎展示它的方式',
   'page.robots.limited.summary':
     'nosnippet 或 max-snippet 这样的规则，会改变网页在搜索结果中显示多少内容。',
-  'page.robots.indexable': '网页代码中没有任何内容把它从搜索中隐藏',
+  'page.robots.indexable': 'HTML 中没有要求从搜索结果中排除此网页的 robots 标记',
   'page.robots.indexable.summary':
-    '我们没有找到 noindex 标记。这类指令也可能来自服务器设置或 robots.txt 文件，网页代码中看不到。',
+    '服务器仍可能通过 X-Robots-Tag 响应头发送 noindex。robots.txt 文件单独控制抓取权限。',
   'page.title.why': '标题是人们在搜索结果中点击的蓝色链接，也是网页在浏览器标签上的名字。',
   'page.check.title':
     '写一个简短的标题，说明网页提供什么，最重要的词放在前面。给每个网页一个自己的标题。',
@@ -354,10 +355,10 @@ export const zhCN: CoreCatalog = {
     '1. 在菜单、链接、网站地图和网页的主地址标记（canonical）中使用最终地址：{url}\n2. 让每个旧地址一步直接跳到这里。',
   'analyst.do.noindex': '允许搜索引擎显示这个网页',
   'analyst.do.noindex.how':
-    '1. 在网页代码开头的 `<head>` 部分找到 robots 标记，或在网站设置中找到“对搜索引擎隐藏”选项。\n2. 把标记改成 {snippet}，或关闭这个选项。',
+    '1. 确认该网页应出现在搜索结果中。\n2. 从相关标记中移除 `noindex`。如有 `none`，请将其改为 `nofollow` 以保留对链接的限制，或移除 `none` 以解除这两项限制。',
   'analyst.do.nofollow': '决定搜索引擎是否应跟踪这个网页上的链接',
   'analyst.do.nofollow.how':
-    '如果您希望搜索引擎跟踪这个网页上的链接，请从网页代码开头 `<head>` 部分的 robots 标记中删除 nofollow。',
+    '如需允许抓取工具跟踪链接，请从相关标记中移除 `nofollow`。如果网页仍应排除在搜索结果之外，请将 `none` 改为 `noindex`。',
   'analyst.do.head': '把重要标记移回网页代码的开头',
   'analyst.do.head.how':
     '1. 找到下方依据中提到的元素。\n2. 把它移出 `<head>`，放到可见网页（`<body>`）中，位于 title、meta 和 link 标记之后。',

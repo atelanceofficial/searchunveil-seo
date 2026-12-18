@@ -1,4 +1,5 @@
 import type { Reference } from './findings.ts';
+import type { Locale } from './i18n/locales.ts';
 import { message } from './i18n/message.ts';
 
 /**
@@ -97,3 +98,12 @@ export const REFERENCES = {
     url: 'https://web.dev/articles/why-https-matters',
   },
 } as const satisfies Record<string, Reference>;
+
+/** Google's help center otherwise picks the browser language, which may differ
+ * from the selected report language, especially in a shared or exported report. */
+export function referenceUrl(reference: Reference, locale: Locale): string {
+  const url = reference.url;
+  if (url === REFERENCES.gscMetrics.url || url === REFERENCES.gscPerformance.url)
+    return `${url}?hl=${locale}`;
+  return url;
+}

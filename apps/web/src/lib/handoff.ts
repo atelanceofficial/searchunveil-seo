@@ -14,3 +14,27 @@ export function takeHandOff(): readonly File[] | null {
   pending = null;
   return files;
 }
+
+// A topic from a visibility report or Search Console query is never put into a URL.
+// The user still chooses the page and starts the review.
+let pendingPage: string | null = null;
+export function openPage(url: string): void {
+  pendingPage = url;
+  window.location.hash = '#page-review';
+}
+export function takePage(): string | null {
+  const page = pendingPage;
+  pendingPage = null;
+  return page;
+}
+
+let pendingQuestion: string | null = null;
+export function openQuestion(question: string): void {
+  pendingQuestion = question;
+  window.location.hash = '#page-review';
+}
+export function takeQuestion(): string | null {
+  const question = pendingQuestion;
+  pendingQuestion = null;
+  return question;
+}

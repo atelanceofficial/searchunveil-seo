@@ -173,6 +173,8 @@ export const tr: CoreCatalog = {
   'gsc.note.no-dates': 'Bu dışa aktarımda günlük veri yok, bu yüzden eğilimler gösterilemiyor.',
   'gsc.note.short-range':
     'Bu dışa aktarım {days, plural, one {# günü} other {# günü}} kapsıyor: iki dönemi karşılaştırmak için çok kısa.',
+  'gsc.note.unreliable':
+    'Dönemleri karşılaştırmak için günlük verileri kontrol edin. Bazı tarihler eksik veya sayılar tutarsız.',
   'gsc.note.missing-days': '{count, plural, one {# günde veri yok} other {# günde veri yok}}',
   'gsc.note.missing-days.summary':
     'Satırı olmayan günlerde genellikle hiç gösterim olmamıştır. Bu günleri sıfır olarak saydık.',
@@ -206,7 +208,7 @@ export const tr: CoreCatalog = {
   'page.head.broken':
     '{count, plural, one {# önemli etiket} other {# önemli etiket}} sayfa kodunun yanlış bölümünde',
   'page.head.broken.summary':
-    'Sayfa kodunun başındaki <head> bölümü, arama motorlarına yönelik etiketleri taşır. Görünen sayfaya ait bir şey {count, plural, one {bu etiketten} other {bu etiketlerden}} önce geldiği için tarayıcılar <head> bölümünü erken bitiriyor; arama motorları da {count, plural, one {bu etiketi} other {bu etiketleri}} yok sayıyor.',
+    'Tarayıcı, görünür içerikle karşılaştığı için <head> bölümünü erken kapattı. Arama motorları bundan sonraki bazı etiketleri atlayabilir. Google, <body> içindeki robots etiketlerini de okur.',
   'page.head.noscript':
     '{count, plural, one {# etiket} other {# etiket}} bir noscript bloğu yüzünden yok sayılabilir',
   'page.head.noscript.summary':
@@ -217,18 +219,18 @@ export const tr: CoreCatalog = {
     'noscript bloğunu <head> bölümünün sonuna, önemli etiketlerin ardına taşıyın.',
   'page.robots.noindex': 'Sayfa, arama motorlarından kendisini sonuçlarda göstermemelerini istiyor',
   'page.robots.noindex.summary':
-    'noindex etiketi taşıyan sayfalar arama sonuçlarında hiç görünmez. Bu, özel ya da kopya sayfalar için doğrudur; başka her yerde pahalı bir hatadır.',
+    'Etikette adı geçen tarayıcı, bu kuralı okuduğunda sayfayı sonuçlarından çıkarır. robots adıyla yazılan kural, onu destekleyen tüm tarayıcılar için geçerlidir.',
   'page.check.robots':
-    'Bu sayfa aramada görünmeliyse <head> bölümündeki robots etiketinden noindex’i kaldırın ya da sitenizin ayarlarındaki “arama motorlarından gizle” seçeneğini kapatın.',
+    'Sayfanın aramada görünmesini istiyorsanız burada gösterilen etiketlerde noindex veya none ifadelerini arayın. Hem <head> hem de <body> bölümünü kontrol edin.',
   'page.robots.nofollow': 'Sayfa, arama motorlarından bağlantılarını izlememelerini istiyor',
   'page.robots.nofollow.summary':
     'Arama motorları bu sayfadaki bağlantıları diğer sayfalarınızı bulmak için kullanmaz.',
   'page.robots.limited': 'Sayfa, arama motorlarının kendisini nasıl gösterebileceğini sınırlıyor',
   'page.robots.limited.summary':
     'nosnippet ya da max-snippet gibi kurallar, sayfanın arama sonuçlarında ne kadarının görüneceğini değiştirir.',
-  'page.robots.indexable': 'Sayfa kodundaki hiçbir şey onu aramadan gizlemiyor',
+  'page.robots.indexable': 'HTML’de sayfayı aramadan gizleyen bir robots etiketi bulunamadı',
   'page.robots.indexable.summary':
-    'noindex etiketi bulmadık. Böyle bir talimat sunucunuzun ayarlarından ya da robots.txt dosyanızdan da gelebilir; bunlar sayfa kodunda görünmez.',
+    'Sunucu, X-Robots-Tag başlığında noindex gönderebilir. robots.txt dosyası ise sayfanın taranıp taranamayacağını belirler.',
   'page.title.why':
     'Sayfa başlığı, arama sonuçlarında insanların tıkladığı mavi bağlantı ve tarayıcı sekmesindeki sayfa adıdır.',
   'page.check.title':
@@ -419,11 +421,11 @@ export const tr: CoreCatalog = {
     '1. Menülerinizde, bağlantılarınızda, site haritanızda ve sayfanın asıl adres etiketinde (canonical) son adresi kullanın: {url}\n2. Her eski adres tek adımda, doğrudan oraya gitsin.',
   'analyst.do.noindex': 'Arama motorlarının sayfayı göstermesine izin verin',
   'analyst.do.noindex.how':
-    '1. Sayfa kodunun başındaki `<head>` bölümünde robots etiketini ya da sitenizin ayarlarındaki “arama motorlarından gizle” seçeneğini bulun.\n2. Etiketi {snippet} olarak değiştirin ya da seçeneği kapatın.',
+    '1. Sayfanın arama sonuçlarında görünmesi gerektiğinden emin olun.\n2. İlgili etiketlerden `noindex` ifadesini kaldırın. Etikette `none` yazıyorsa bağlantı kısıtlamasını korumak için yerine `nofollow` yazın. İki kısıtlamayı da kaldırmak için `none` ifadesini silin.',
   'analyst.do.nofollow':
     'Arama motorlarının bu sayfadaki bağlantıları izleyip izlemeyeceğine karar verin',
   'analyst.do.nofollow.how':
-    'Arama motorlarının bu sayfadaki bağlantıları izlemesini istiyorsanız sayfa kodunun başındaki `<head>` bölümündeki robots etiketinden nofollow’u kaldırın.',
+    'Bağlantıların izlenmesine izin vermek için ilgili etiketlerden `nofollow` ifadesini kaldırın. Sayfanın aramada gizli kalması gerekiyorsa `none` yerine `noindex` yazın.',
   'analyst.do.head': 'Önemli etiketleri sayfa kodunun başına geri taşıyın',
   'analyst.do.head.how':
     '1. Aşağıdaki dayanakta adı geçen öğeyi bulun.\n2. Onu `<head>` bölümünden çıkarıp görünen sayfaya (`<body>`), title, meta ve link etiketlerinin altına taşıyın.',
@@ -551,22 +553,22 @@ export const tr: CoreCatalog = {
   'analyst.summary.done':
     'Acil bir şey kalmadı. Metni güncel tutun ve değiştirdikten sonra sayfayı yeniden inceleyin.',
 
-  'mentions.kind.citation': 'Bağlantıyla kaynak gösterildi',
-  'mentions.kind.mention': 'Bağlantısız olarak adı geçti',
+  'mentions.kind.citation': 'Siteme bağlantı verdi',
+  'mentions.kind.mention': 'Yalnızca markamın adını yazdı',
   'mentions.method.own-check': 'Asistana kendim sordum',
-  'mentions.method.shared-with-me': 'Biri benimle paylaştı',
-  'mentions.method.screenshot': 'Bir ekran görüntüsünden',
-  'mentions.method.other': 'Başka bir yolla',
-  'mentions.certainty.confirmed': 'Doğrulandı',
-  'mentions.certainty.uncertain': 'Belirsiz',
+  'mentions.method.shared-with-me': 'Sohbeti biri benimle paylaştı',
+  'mentions.method.screenshot': 'Ekran görüntüsünde gördüm',
+  'mentions.method.other': 'Diğer',
+  'mentions.certainty.confirmed': 'Doğruladım',
+  'mentions.certainty.uncertain': 'Henüz doğrulamadım',
   'mentions.error.required': 'Bu alan zorunludur.',
   'mentions.error.too-long': 'En fazla {max} karakter kullanın.',
   'mentions.error.invalid-url': 'https:// veya http:// ile başlayan tam bir web adresi girin.',
   'mentions.error.invalid-date': 'Geçerli bir tarih girin.',
-  'mentions.error.future-date': 'Tarih gelecekte olamaz.',
+  'mentions.error.future-date': 'Bugünü veya geçmiş bir tarihi seçin.',
   'mentions.error.invalid-choice': 'Seçeneklerden birini seçin.',
   'mentions.limit.scope':
-    'Bunlar sizin kaydettiğiniz bahsetmeler. Yapay zekâ asistanlarının sitenizden genel olarak ne sıklıkla bahsettiğini değil, sitenizi nerede gördüğünüzü gösterir.',
+    'Bu özet yalnızca kaydettiğiniz yanıtları kapsar. Diğer yapay zekâ yanıtlarında markanızın ne sıklıkla geçtiğini göstermez.',
 
   // AI visibility check
   'visibility.approximate': 'Yaklaşık görünürlük',
@@ -766,15 +768,15 @@ export const tr: CoreCatalog = {
   'diagnostic.gsc.empty-key': 'Bu satırın ilk sütunu boş, bu yüzden satırı atladık.',
   'diagnostic.gsc.empty-table': 'Bu tabloda kullanabileceğimiz satır yok.',
 
-  'diagnostic.mentions.invalid-json':
-    'Bu dosyayı okuyamıyoruz. SearchUnveil’den kaydettiğiniz bir bahsetme günlüğü seçin.',
-  'diagnostic.mentions.invalid-format': 'Bu dosya bir SearchUnveil bahsetme günlüğü değil.',
+  'diagnostic.mentions.invalid-json': 'Dosya okunamadı. Marka kayıtlarınızın JSON yedeğini seçin.',
+  'diagnostic.mentions.invalid-format':
+    'Bu dosya SearchUnveil marka kayıtlarının yedeğiyle eşleşmiyor.',
   'diagnostic.mentions.unsupported-version':
-    'Bu bahsetme günlüğü SearchUnveil’in daha yeni bir sürümüyle oluşturulmuş (biçim {version}).',
-  'diagnostic.mentions.too-many':
-    'Bu günlükte, okuyabildiğimiz en fazla sayı olan {limit} bahsetmeden fazlası var.',
-  'diagnostic.mentions.invalid-field': '{index}. kayıt: “{field}” eksik veya geçersiz.',
-  'diagnostic.mentions.duplicate-id': '{index}. kayıt önceki bir kaydı tekrarlıyor. İlkini tuttuk.',
+    'Bu yedek SearchUnveil’in daha yeni bir sürümünde oluşturulmuş (dosya biçimi {version}).',
+  'diagnostic.mentions.too-many': 'Bir dosyadan en fazla {limit} marka kaydı içe aktarabilirsiniz.',
+  'diagnostic.mentions.invalid-field': '{index}. kayıtta “{field}” alanı eksik veya geçersiz.',
+  'diagnostic.mentions.duplicate-id':
+    '{index}. kayıt tekrarlandığı için yalnızca ilk kopyası eklendi.',
 
   // Diagnostics: saved AI visibility checks
   'diagnostic.visibility.invalid-json':

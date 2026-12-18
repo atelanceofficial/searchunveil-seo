@@ -1,5 +1,6 @@
 import { siteAddress } from '../audit/review.ts';
 import { fold } from '../text/fold.ts';
+import { normalizedHost, readLinks } from './links.ts';
 import type { Brand } from './plan.ts';
 
 /**
@@ -15,7 +16,7 @@ import type { Brand } from './plan.ts';
 export function siteKey(input: string): string | null {
   const address = siteAddress(input);
   if (address === null) return null;
-  return new URL(address).hostname.replace(/\.$/, '').replace(/^www\./, '');
+  return normalizedHost(new URL(address));
 }
 
 /** Whether `host` is the site `key` itself or one of its subdomains. */
@@ -78,7 +79,7 @@ function hasForm(folded: string, forms: readonly string[]): boolean {
  * Chinese, the name is found anywhere.
  */
 export function mentionsName(text: string, name: string): boolean {
-  return hasForm(words(text), nameForms(name));
+  return hasForm(words(readLinks(text, () => undefined)), nameForms(name));
 }
 
 /** Whether `text` writes the site's address, such as "example.com" or "www.example.com/shop". */
@@ -88,13 +89,11 @@ export function mentionsSite(text: string, site: string): boolean {
 }
 
 function writesSite(text: string, key: string): boolean {
-  for (const token of text.normalize('NFC').split(/[^\p{L}\p{M}\p{N}.-]+/u)) {
-    const candidate = token.replace(/^[.-]+|[.-]+$/g, '');
-    if (!candidate.includes('.')) continue;
-    const host = siteKey(candidate);
-    if (host !== null && onSite(host, key)) return true;
-  }
-  return false;
+  let found = false;
+  readLinks(text, ({ url }) => {
+    if (onSite(normalizedHost(url), key)) found = true;
+  });
+  return found;
 }
 
 /**
@@ -127,9 +126,13 @@ export function brandMatcher(brand: Brand): (answer: AnswerContent) => BrandMatc
   return (answer) => {
     const position = key === null ? null : positionOf(answer.sources, key);
     if (position !== null) return { presence: 'cited', position };
+    const written: string[] = [];
+    const prose = readLinks(answer.text, ({ url }) => {
+      written.push(normalizedHost(url));
+    });
     const named =
-      (forms.length > 0 && hasForm(words(answer.text), forms)) ||
-      (key !== null && writesSite(answer.text, key));
+      (key !== null && written.some((host) => onSite(host, key))) ||
+      (forms.length > 0 && hasForm(words(prose), forms));
     return { presence: named ? 'named' : 'absent', position: null };
   };
 }

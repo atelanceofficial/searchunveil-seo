@@ -307,7 +307,7 @@ export function createTranslator<K extends string>(
     switch (input.kind) {
       case 'percent': {
         const magnitude = Math.abs(input.value);
-        const digits = magnitude !== 0 && magnitude < 0.1 ? 1 : 0;
+        const digits = input.maximumFractionDigits ?? (magnitude !== 0 && magnitude < 0.1 ? 1 : 0);
         return numberFormat({
           style: 'percent',
           maximumFractionDigits: digits,

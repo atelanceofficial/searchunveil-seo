@@ -36,6 +36,9 @@ function hostedPolicy(server: boolean): string {
   ].join('; ');
 }
 
+// Keep imagery credits and the cloud texture license in hosted and offline distributions.
+const CREDITS = readFileSync(new URL('./src/art/earth/credits.txt', import.meta.url), 'utf8');
+
 const CHARSET = '<meta charset="utf-8" />';
 
 /**
@@ -48,7 +51,7 @@ function withPolicy(html: string, policy: string): string {
     throw new Error(`index.html must contain ${CHARSET} for the security policy to be added.`);
   }
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}" />`;
-  return html.replace(CHARSET, `${CHARSET}\n    ${meta}`);
+  return html.replace(CHARSET, `${CHARSET}\n    ${meta}\n    <!--\n${CREDITS}\n    -->`);
 }
 
 function contentSecurityPolicy(server: boolean): Plugin {
@@ -170,6 +173,8 @@ export default defineConfig(({ mode }) => {
       : {
           target: 'es2022',
           ...(server ? { outDir: 'dist-server' } : {}),
+          // Prerendered images use the same hashed URLs as the browser bundle.
+          manifest: 'prerender-assets.json',
           // Keep the build self-contained: no inlined data: scripts, every asset a real file.
           assetsInlineLimit: 0,
         },

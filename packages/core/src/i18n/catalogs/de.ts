@@ -179,6 +179,8 @@ export const de: CoreCatalog = {
     'Dieser Export enthält keine Tagesdaten, daher können keine Trends gezeigt werden.',
   'gsc.note.short-range':
     'Dieser Export umfasst {days, plural, one {# Tag} other {# Tage}}: zu kurz, um zwei Zeiträume zu vergleichen.',
+  'gsc.note.unreliable':
+    'Prüfen Sie vor dem Vergleich die Tageswerte. Es fehlen Tage oder die Zahlen sind widersprüchlich.',
   'gsc.note.missing-days':
     '{count, plural, one {Für # Tag fehlen Daten} other {Für # Tage fehlen Daten}}',
   'gsc.note.missing-days.summary':
@@ -212,7 +214,7 @@ export const de: CoreCatalog = {
   'page.head.broken':
     '{count, plural, one {# wichtiges Tag steht} other {# wichtige Tags stehen}} im falschen Teil des Seitencodes',
   'page.head.broken.summary':
-    'Der Anfang des Seitencodes, der <head>-Bereich, enthält die Tags für Suchmaschinen. Vor {count, plural, one {diesem Tag} other {diesen Tags}} steht dort etwas, das zur sichtbaren Seite gehört. Browser beenden den <head> deshalb zu früh, und Suchmaschinen ignorieren {count, plural, one {es} other {sie}}.',
+    'Der Browser hat den <head> wegen sichtbarer Inhalte vorzeitig geschlossen. Suchmaschinen können nachfolgende Tags übergehen. Google liest robots-Tags auch im <body>.',
   'page.head.noscript':
     '{count, plural, one {# Tag wird} other {# Tags werden}} wegen eines noscript-Blocks womöglich ignoriert',
   'page.head.noscript.summary':
@@ -223,18 +225,18 @@ export const de: CoreCatalog = {
     'Verschieben Sie den noscript-Block ans Ende des <head>-Bereichs, hinter die wichtigen Tags.',
   'page.robots.noindex': 'Die Seite bittet Suchmaschinen, sie nicht in den Ergebnissen zu zeigen',
   'page.robots.noindex.summary':
-    'Seiten mit einem noindex-Tag erscheinen nie in Suchergebnissen. Für private oder doppelte Seiten ist das richtig, überall sonst ein teurer Fehler.',
+    'Sobald der im Tag genannte Crawler die Regel liest, soll er die Seite aus seinen Ergebnissen entfernen. Ein robots-Tag gilt für alle Crawler, die es unterstützen.',
   'page.check.robots':
-    'Soll diese Seite in der Suche erscheinen, entfernen Sie noindex aus dem robots-Tag im <head>-Bereich, oder schalten Sie „Vor Suchmaschinen verbergen“ in den Einstellungen Ihrer Website aus.',
+    'Soll die Seite in der Suche erscheinen, prüfen Sie die hier gezeigten Tags im <head> und im <body> auf noindex oder none.',
   'page.robots.nofollow': 'Die Seite bittet Suchmaschinen, ihren Links nicht zu folgen',
   'page.robots.nofollow.summary':
     'Suchmaschinen nutzen die Links dieser Seite nicht, um Ihre anderen Seiten zu finden.',
   'page.robots.limited': 'Die Seite schränkt ein, wie Suchmaschinen sie zeigen dürfen',
   'page.robots.limited.summary':
     'Regeln wie nosnippet oder max-snippet bestimmen, wie viel von der Seite in Suchergebnissen erscheint.',
-  'page.robots.indexable': 'Nichts im Code der Seite versteckt sie vor der Suche',
+  'page.robots.indexable': 'Kein robots-Tag im HTML schließt die Seite von der Suche aus',
   'page.robots.indexable.summary':
-    'Wir haben kein noindex-Tag gefunden. Eine solche Anweisung kann auch aus den Einstellungen Ihres Servers oder aus Ihrer robots.txt kommen; die zeigt der Seitencode nicht.',
+    'Der Server kann noindex im Header X-Robots-Tag senden. Die Datei robots.txt regelt den Zugriff beim Crawlen separat.',
   'page.title.why':
     'Der Titel ist der blaue Link, den Menschen in Suchergebnissen anklicken, und der Name der Seite im Browser-Tab.',
   'page.check.title':
@@ -431,10 +433,10 @@ export const de: CoreCatalog = {
     '1. Verwenden Sie in Menüs, Links, Sitemap und im Hauptadressen-Tag der Seite (canonical) die endgültige Adresse: {url}\n2. Lassen Sie jede alte Adresse in einem Schritt direkt dorthin führen.',
   'analyst.do.noindex': 'Lassen Sie Suchmaschinen die Seite anzeigen',
   'analyst.do.noindex.how':
-    '1. Suchen Sie das robots-Tag im `<head>`-Bereich ganz oben im Code der Seite oder die Option „Vor Suchmaschinen verbergen“ in den Einstellungen Ihrer Website.\n2. Ändern Sie das Tag in {snippet}, oder schalten Sie die Option aus.',
+    '1. Prüfen Sie, ob die Seite in der Suche erscheinen soll.\n2. Entfernen Sie `noindex` aus den betroffenen Tags. Ersetzen Sie `none` durch `nofollow`, um die Einschränkung für Links beizubehalten, oder entfernen Sie `none`, um beide Einschränkungen aufzuheben.',
   'analyst.do.nofollow': 'Entscheiden Sie, ob Suchmaschinen den Links dieser Seite folgen sollen',
   'analyst.do.nofollow.how':
-    'Sollen Suchmaschinen den Links dieser Seite folgen, entfernen Sie nofollow aus dem robots-Tag im `<head>`-Bereich ganz oben im Code der Seite.',
+    'Damit Crawler Links folgen können, entfernen Sie `nofollow` aus den betroffenen Tags. Ersetzen Sie `none` durch `noindex`, wenn die Seite weiterhin von der Suche ausgeschlossen bleiben soll.',
   'analyst.do.head': 'Holen Sie die wichtigen Tags zurück an den Anfang des Codes',
   'analyst.do.head.how':
     '1. Suchen Sie das Element, das unten als Beleg genannt ist.\n2. Verschieben Sie es aus dem `<head>` in die sichtbare Seite (den `<body>`), unter die title-, meta- und link-Tags.',

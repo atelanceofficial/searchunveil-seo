@@ -183,6 +183,8 @@ export const fr: CoreCatalog = {
     'Cette exportation ne contient pas de données quotidiennes\u202F; les tendances ne peuvent donc pas être affichées.',
   'gsc.note.short-range':
     'Cette exportation couvre {days, plural, one {# jour} other {# jours}}\u00A0: trop peu pour comparer deux périodes.',
+  'gsc.note.unreliable':
+    'Vérifiez les données quotidiennes avant de comparer les périodes. Certaines dates manquent ou les chiffres sont incohérents.',
   'gsc.note.missing-days':
     '{count, plural, one {# jour n’a pas de données} other {# jours n’ont pas de données}}',
   'gsc.note.missing-days.summary':
@@ -217,7 +219,7 @@ export const fr: CoreCatalog = {
   'page.head.broken':
     '{count, plural, one {# balise importante est} other {# balises importantes sont}} dans la mauvaise partie du code de la page',
   'page.head.broken.summary':
-    'Le début du code de la page, la section <head>, contient les balises destinées aux moteurs de recherche. Un élément de la page visible y apparaît avant {count, plural, one {cette balise} other {ces balises}}\u00A0: les navigateurs ferment donc le <head> trop tôt, et les moteurs de recherche {count, plural, one {l’ignorent} other {les ignorent}}.',
+    'Le navigateur a fermé le <head> trop tôt en rencontrant du contenu visible. Les moteurs de recherche peuvent ignorer certaines balises qui suivent. Google lit aussi les balises robots dans le <body>.',
   'page.head.noscript':
     '{count, plural, one {# balise risque d’être ignorée} other {# balises risquent d’être ignorées}} à cause d’un bloc noscript',
   'page.head.noscript.summary':
@@ -229,18 +231,19 @@ export const fr: CoreCatalog = {
   'page.robots.noindex':
     'La page demande aux moteurs de recherche de ne pas l’afficher dans les résultats',
   'page.robots.noindex.summary':
-    'Les pages portant une balise noindex n’apparaissent jamais dans les résultats de recherche. C’est voulu pour les pages privées ou en double, et une erreur coûteuse partout ailleurs.',
+    'Le robot désigné doit retirer cette page de ses résultats dès qu’il lit la règle. Une balise robots s’applique à tous les robots qui la prennent en charge.',
   'page.check.robots':
-    'Si cette page doit apparaître dans les recherches, retirez noindex de la balise robots dans sa section <head>, ou désactivez «\u202Fmasquer aux moteurs de recherche\u202F» dans les réglages de votre site.',
+    'Pour que la page apparaisse dans les résultats, recherchez noindex ou none dans les balises indiquées. Vérifiez le <head> et le <body>.',
   'page.robots.nofollow': 'La page demande aux moteurs de recherche de ne pas suivre ses liens',
   'page.robots.nofollow.summary':
     'Les moteurs de recherche n’utiliseront pas les liens de cette page pour trouver vos autres pages.',
   'page.robots.limited': 'La page limite la façon dont les moteurs de recherche peuvent l’afficher',
   'page.robots.limited.summary':
     'Des règles comme nosnippet ou max-snippet changent la part de la page qui apparaît dans les résultats de recherche.',
-  'page.robots.indexable': 'Rien dans le code de la page ne la cache aux moteurs de recherche',
+  'page.robots.indexable':
+    'Aucune balise robots du code HTML ne demande d’exclure la page des résultats',
   'page.robots.indexable.summary':
-    'Nous n’avons trouvé aucune balise noindex. Une telle consigne peut aussi venir des réglages de votre serveur ou de votre fichier robots.txt, que le code de la page ne montre pas.',
+    'Le serveur peut encore envoyer noindex dans l’en-tête X-Robots-Tag. Le fichier robots.txt régit séparément l’exploration.',
   'page.title.why':
     'Le titre est le lien bleu sur lequel on clique dans les résultats de recherche, et le nom de la page dans l’onglet du navigateur.',
   'page.check.title':
@@ -440,11 +443,11 @@ export const fr: CoreCatalog = {
     '1. Dans vos menus, vos liens, votre plan du site et la balise d’adresse principale de la page (canonical), utilisez l’adresse finale\u00A0: {url}\n2. Faites aller chaque ancienne adresse directement vers elle, en une seule étape.',
   'analyst.do.noindex': 'Laissez les moteurs de recherche afficher la page',
   'analyst.do.noindex.how':
-    '1. Trouvez la balise robots dans la section `<head>`, au début du code de la page, ou l’option «\u202Fmasquer aux moteurs de recherche\u202F» dans les réglages de votre site.\n2. Remplacez la balise par {snippet}, ou désactivez l’option.',
+    '1. Vérifiez que la page doit apparaître dans les résultats.\n2. Supprimez `noindex` des balises concernées. Remplacez `none` par `nofollow` pour conserver la restriction sur les liens, ou supprimez `none` pour lever les deux restrictions.',
   'analyst.do.nofollow':
     'Décidez si les moteurs de recherche doivent suivre les liens de cette page',
   'analyst.do.nofollow.how':
-    'Si vous voulez que les moteurs de recherche suivent les liens de cette page, retirez nofollow de la balise robots dans la section `<head>`, au début du code de la page.',
+    'Pour permettre aux robots de suivre les liens, supprimez `nofollow` des balises concernées. Remplacez `none` par `noindex` si la page doit rester exclue des résultats.',
   'analyst.do.head': 'Remettez les balises importantes au début du code de la page',
   'analyst.do.head.how':
     '1. Trouvez l’élément cité plus bas comme preuve.\n2. Sortez-le du `<head>` et placez-le dans la page visible (le `<body>`), sous les balises title, meta et link.',

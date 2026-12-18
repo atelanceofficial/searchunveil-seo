@@ -1,5 +1,7 @@
 import {
   decodeText,
+  DEFAULT_LIMITS,
+  diagnostic,
   legacyEncodingFor,
   reviewHtml,
   siteAddress,
@@ -12,10 +14,14 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { AnalysisPanel } from '../components/AnalysisPanel.tsx';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
 import { FindingList } from '../components/FindingCard.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { PageHeading } from '../components/PageHeading.tsx';
+import { PageChanges } from '../components/PageChanges.tsx';
+import type { Baseline } from '../lib/page-changes.ts';
 import { PageOverview } from '../components/PageOverview.tsx';
 import { SiteReview } from '../components/SiteReview.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
+import { takeQuestion, takePage } from '../lib/handoff.ts';
 import { useAnnounce } from '../lib/announce.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { parseInertHtml } from '../lib/inert-html.ts';
@@ -30,6 +36,10 @@ import {
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from '../samples/page.ts';
 
 type Mode = 'address' | 'html';
+interface FileStatus {
+  readonly kind: 'loading' | 'loaded' | 'failed';
+  readonly file: string;
+}
 
 type State =
   | { readonly kind: 'editing'; readonly diagnostics: readonly Diagnostic[] }
@@ -61,16 +71,36 @@ export function PageReviewView() {
   const { t, locale } = useI18n();
   const announce = useAnnounce();
   const id = useId();
-  const [mode, setMode] = useState<Mode>('address');
-  const [address, setAddress] = useState('');
+  const [question] = useState(() => takeQuestion() ?? '');
+  const [suggestion] = useState(() => takePage() ?? '');
+  const [mode, setMode] = useState<Mode>(question || suggestion ? 'html' : 'address');
+  const [address, setAddress] = useState(suggestion);
   const [addressInvalid, setAddressInvalid] = useState(false);
   const [html, setHtml] = useState('');
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(suggestion);
   const [state, setState] = useState<State>({ kind: 'editing', diagnostics: [] });
+  const [fileStatus, setFileStatus] = useState<FileStatus | null>(null);
+  const blocked = fileStatus !== null && fileStatus.kind !== 'loaded';
   const [reviewCount, setReviewCount] = useState(0);
+  const [before, setBefore] = useState<Baseline | null>(null);
+  const endComparison = () => {
+    setBefore(null);
+    requestAnimationFrame(() => {
+      (resultsHeading.current ?? htmlField.current)?.focus();
+    });
+  };
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const htmlField = useRef<HTMLTextAreaElement>(null);
   const fetching = useRef<AbortController | null>(null);
+  // Only the last chosen source can update the editor or the report.
+  const sourceVersion = useRef(0);
+  const changeSource = () => {
+    ++sourceVersion.current;
+    fetching.current?.abort();
+    fetching.current = null;
+    setFileStatus(null);
+    setState({ kind: 'editing', diagnostics: [] });
+  };
 
   useEffect(() => {
     if (state.kind === 'ready') resultsHeading.current?.focus();
@@ -78,6 +108,7 @@ export function PageReviewView() {
 
   useEffect(
     () => () => {
+      ++sourceVersion.current;
       fetching.current?.abort();
     },
     [],
@@ -101,7 +132,9 @@ export function PageReviewView() {
     const normalized = siteAddress(value);
     setAddressInvalid(normalized === null);
     if (normalized === null) return;
+    const request = ++sourceVersion.current;
     const health = await serverHealth();
+    if (request !== sourceVersion.current) return;
     if (health?.fetch !== true) {
       setState({ kind: 'no-server', address: normalized });
       return;
@@ -141,12 +174,43 @@ export function PageReviewView() {
 
   const readFile = async (file: File | undefined) => {
     if (file === undefined) return;
-    const decoded = decodeText(new Uint8Array(await file.arrayBuffer()), {
-      file: file.name,
-      legacyEncoding: legacyEncodingFor(locale),
-    });
-    if (decoded.ok) setHtml(decoded.value.text);
-    else setState({ kind: 'editing', diagnostics: decoded.diagnostics });
+    changeSource();
+    const request = sourceVersion.current;
+    const name = file.name;
+    setFileStatus({ kind: 'loading', file: name });
+    const fail = (diagnostics: readonly Diagnostic[] = []) => {
+      setState({ kind: 'editing', diagnostics });
+      setFileStatus({ kind: 'failed', file: name });
+    };
+    const limit = DEFAULT_LIMITS.maxHtmlLength;
+    // UTF-8 and UTF-16 need at most four bytes per character, plus a BOM.
+    const tooLarge = () => {
+      fail([diagnostic('page.too-large', 'error', { limit })]);
+    };
+    if (file.size > 4 * limit + 4) {
+      tooLarge();
+      return;
+    }
+    try {
+      const bytes = await file.arrayBuffer();
+      if (request !== sourceVersion.current) return;
+      const decoded = decodeText(new Uint8Array(bytes), {
+        file: name,
+        legacyEncoding: legacyEncodingFor(locale),
+      });
+      if (!decoded.ok) {
+        fail(decoded.diagnostics);
+        return;
+      }
+      if (decoded.value.text.length > limit) {
+        tooLarge();
+        return;
+      }
+      setHtml(decoded.value.text);
+      setFileStatus({ kind: 'loaded', file: name });
+    } catch {
+      if (request === sourceVersion.current) fail();
+    }
   };
 
   const switchToHtml = (pageAddress: string) => {
@@ -166,17 +230,40 @@ export function PageReviewView() {
 
   return (
     <>
-      <PageHeading lead={t.t('ui.page.lead')}>{t.t('ui.page.title')}</PageHeading>
+      <PageHeading illustration="review" lead={t.t('ui.page.lead')}>
+        {t.t('ui.page.title')}
+      </PageHeading>
 
+      {question && state.kind !== 'ready' && (
+        <p class="callout">
+          <Icon name="review" />
+          <span>
+            <strong>
+              <bdi>{question}</bdi>
+            </strong>{' '}
+            · {t.t('ui.focus.queued')}
+          </span>
+        </p>
+      )}
       <form
         class="panel form page-form"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
           if (mode === 'address') void reviewAddress();
-          else review(html, url);
+          else if (!blocked) review(html, url);
         }}
       >
+        {before && state.kind !== 'ready' && (
+          <div class="revision-note">
+            <p>
+              <bdi>{before.title ?? before.url}</bdi> {t.t('ui.rev.hint')}
+            </p>
+            <button type="button" class="button button--small" onClick={endComparison}>
+              {t.t('ui.rev.stop')}
+            </button>
+          </div>
+        )}
         <fieldset class="segmented page-form__mode">
           <legend class="visually-hidden">{t.t('ui.page.mode')}</legend>
           {(['address', 'html'] as const).map((option) => (
@@ -187,10 +274,11 @@ export function PageReviewView() {
                 value={option}
                 checked={mode === option}
                 onChange={() => {
+                  changeSource();
                   setMode(option);
-                  if (state.kind !== 'ready') setState({ kind: 'editing', diagnostics: [] });
                 }}
               />
+              <Icon name={option === 'address' ? 'globe' : 'code'} />
               <span>
                 {t.t(option === 'address' ? 'ui.page.mode.address' : 'ui.page.mode.html')}
               </span>
@@ -224,11 +312,13 @@ export function PageReviewView() {
                 aria-invalid={addressInvalid}
                 aria-describedby={`${id}-address-hint${addressInvalid ? ` ${id}-address-error` : ''}`}
                 onInput={(event) => {
+                  changeSource();
                   setAddress(event.currentTarget.value);
                   setAddressInvalid(false);
                 }}
               />
               <button type="submit" class="button button--primary" disabled={busy}>
+                <Icon name="scan" />
                 {t.t('ui.page.submit')}
               </button>
             </div>
@@ -256,6 +346,7 @@ export function PageReviewView() {
                 aria-describedby={`${id}-html-hint${hasErrors ? ` ${errorId}` : ''}`}
                 aria-invalid={hasErrors}
                 onInput={(event) => {
+                  changeSource();
                   setHtml(event.currentTarget.value);
                 }}
               />
@@ -289,6 +380,7 @@ export function PageReviewView() {
                 value={url}
                 aria-describedby={`${id}-url-hint`}
                 onInput={(event) => {
+                  setState({ kind: 'editing', diagnostics: [] });
                   setUrl(event.currentTarget.value);
                 }}
               />
@@ -303,6 +395,12 @@ export function PageReviewView() {
         ) : null}
 
         <div role="status" class="page-form__status">
+          {mode === 'html' && fileStatus && (
+            <p class={fileStatus.kind === 'failed' ? 'field-error' : 'hint'}>
+              {t.t(`ui.rev.${fileStatus.kind}`, { file: fileStatus.file })}
+            </p>
+          )}
+
           {state.kind === 'fetching' ? (
             <p class="progress">
               {t.t('ui.page.fetching', { address: state.address })}{' '}
@@ -359,7 +457,8 @@ export function PageReviewView() {
 
         <div class="actions">
           {mode === 'html' ? (
-            <button type="submit" class="button button--primary">
+            <button type="submit" class="button button--primary" disabled={blocked}>
+              <Icon name="scan" />
               {t.t('ui.page.submit')}
             </button>
           ) : null}
@@ -367,12 +466,15 @@ export function PageReviewView() {
             type="button"
             class="button"
             onClick={() => {
+              changeSource();
+              setBefore(null);
               setMode('html');
               setHtml(SAMPLE_PAGE_HTML);
               setUrl(SAMPLE_PAGE_URL);
               review(SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL);
             }}
           >
+            <Icon name="demo" />
             {t.t('ui.page.sample')}
           </button>
         </div>
@@ -388,6 +490,14 @@ export function PageReviewView() {
               ? t.t('ui.page.reviewed-pasted')
               : t.t('ui.page.reviewed', { url: state.report.url })}
           </p>
+          {before && (
+            <PageChanges
+              key={`revision-${reviewCount}`}
+              before={before}
+              after={state.report}
+              end={endComparison}
+            />
+          )}
           <PageOverview report={state.report} />
           <ul class="counts" role="list">
             {STATUS_ORDER.map((status) => (
@@ -397,6 +507,25 @@ export function PageReviewView() {
               </li>
             ))}
           </ul>
+          {!before && (
+            <button
+              type="button"
+              class="button revision-start"
+              onClick={() => {
+                const { title, url, findings } = state.report;
+                setBefore({ title, url, findings });
+                setMode('html');
+                setUrl(url ?? '');
+                setState({ kind: 'editing', diagnostics: [] });
+                requestAnimationFrame(() => {
+                  htmlField.current?.focus();
+                });
+              }}
+            >
+              <Icon name="routes" />
+              {t.t('ui.rev.start')}
+            </button>
+          )}
           <div class="callout">
             <ul>
               {state.report.limitations.map((limitation) => (
@@ -405,7 +534,7 @@ export function PageReviewView() {
             </ul>
           </div>
           <FindingList findings={state.report.findings} />
-          <AnalysisPanel key={reviewCount} report={state.report} />
+          <AnalysisPanel key={reviewCount} report={state.report} question={question} />
         </section>
       ) : null}
 

@@ -1,6 +1,6 @@
 # AI visibility check: files and an example
 
-The check uses three files in the person's working folder. Write them as JSON, in UTF-8.
+Use a private directory for each check. Write the files as UTF-8. The provider details and prices below are illustrative. Confirm current prices with the connected tools before a live check.
 
 ## plan.json: what to ask
 

@@ -104,49 +104,58 @@ function segmentsCross(
   return side(c, d, a) * side(c, d, b) < 0 && side(a, b, c) * side(a, b, d) < 0;
 }
 
-/**
- * Where a ribbon's band crosses itself: pairs of points far apart along it at which its edges or
- * its middle strand cross.
- */
-function selfCrossings(strands: readonly Strand[]): [number, number][] {
-  const lines = [strands[0], strands[Math.floor(strands.length / 2)], strands.at(-1)];
+/** Group the sampled edges for a single step along a ribbon. Compute their bounds once. */
+function spans(strands: readonly Strand[], includeMiddle = false) {
+  const lines = [strands[0], strands.at(-1)];
+  if (includeMiddle) lines.push(strands[Math.floor(strands.length / 2)]);
+  const count = strands[0]?.x.length ?? 0;
   const at = (strand: Strand | undefined, i: number) =>
     [strand?.x[i] ?? 0, strand?.y[i] ?? 0] as const;
-  const count = strands[0]?.x.length ?? 0;
+  return Array.from({ length: Math.max(0, count - 1) }, (_, i) => {
+    const edges = lines.map((line) => [at(line, i), at(line, i + 1)] as const);
+    const xs = edges.flatMap(([a, b]) => [a[0], b[0]]);
+    const ys = edges.flatMap(([a, b]) => [a[1], b[1]]);
+    return {
+      edges,
+      left: Math.min(...xs),
+      right: Math.max(...xs),
+      top: Math.min(...ys),
+      bottom: Math.max(...ys),
+    };
+  });
+}
+
+/** Disjoint boxes cannot cross. Use the original segment test for every other pair. */
+function crossingPairs(
+  one: ReturnType<typeof spans>,
+  other: ReturnType<typeof spans>,
+  separation: number,
+) {
   const pairs: [number, number][] = [];
-  for (let i = 0; i < count - 1; i++) {
-    for (let j = i + 12; j < count - 1; j++) {
-      const crossing = lines.some((one) =>
-        lines.some((other) =>
-          segmentsCross(at(one, i), at(one, i + 1), at(other, j), at(other, j + 1)),
-        ),
-      );
-      if (crossing) pairs.push([i, j]);
+  for (const [i, a] of one.entries()) {
+    for (let j = separation ? i + separation : 0; j < other.length; j++) {
+      const b = other[j];
+      if (!b || a.left > b.right || a.right < b.left || a.top > b.bottom || a.bottom < b.top)
+        continue;
+      if (a.edges.some(([p, q]) => b.edges.some(([r, s]) => segmentsCross(p, q, r, s)))) {
+        pairs.push([i, j]);
+      }
     }
   }
   return pairs;
 }
 
-/**
- * Where two ribbons cross: each place their edges cross, as shares of the first ribbon's length
- * and of the second's.
- */
+/** Sample both edges and the middle, ignoring immediate neighbours along the same strand. */
+function selfCrossings(strands: readonly Strand[]): [number, number][] {
+  const ribbon = spans(strands, true);
+  return crossingPairs(ribbon, ribbon, 12);
+}
+
+/** Where the two ribbons' edges cross, as shares of each ribbon's length. */
 function crossings(one: readonly Strand[], other: readonly Strand[]): [number, number][] {
-  const edges = (strands: readonly Strand[]) => [strands[0], strands.at(-1)];
-  const at = (strand: Strand | undefined, i: number) =>
-    [strand?.x[i] ?? 0, strand?.y[i] ?? 0] as const;
-  const last = (one[0]?.x.length ?? 0) - 1;
-  const otherLast = (other[0]?.x.length ?? 0) - 1;
-  const found: [number, number][] = [];
-  for (let i = 0; i < last; i++) {
-    for (let j = 0; j < otherLast; j++) {
-      const crossing = edges(one).some((a) =>
-        edges(other).some((b) => segmentsCross(at(a, i), at(a, i + 1), at(b, j), at(b, j + 1))),
-      );
-      if (crossing) found.push([i / last, j / otherLast]);
-    }
-  }
-  return found;
+  const a = spans(one);
+  const b = spans(other);
+  return crossingPairs(a, b, 0).map(([i, j]) => [i / a.length, j / b.length]);
 }
 
 describe('the cover’s threads', () => {
@@ -165,13 +174,23 @@ describe('the cover’s threads', () => {
   it('stay smooth and near the drawing, however long they move', () => {
     for (const motion of [0, 3.7, 11, 29.5, 64, 250]) {
       const strands = threadsAt({ time: DRAWN, motion });
+      // Check every coordinate without constructing five matchers per vertex.
+      // NaN propagates through min/max and fails the bounds check, as do infinities.
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
       for (const [x, y] of points(strands)) {
-        expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
-        expect(x).toBeGreaterThan(-ART_WIDTH * 0.3);
-        expect(x).toBeLessThan(ART_WIDTH * 1.3);
-        expect(y).toBeGreaterThan(-ART_HEIGHT * 0.4);
-        expect(y).toBeLessThan(ART_HEIGHT * 1.4);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
       }
+      expect(left).toBeLessThanOrEqual(right);
+      expect(left).toBeGreaterThan(-ART_WIDTH * 0.3);
+      expect(right).toBeLessThan(ART_WIDTH * 1.3);
+      expect(top).toBeGreaterThan(-ART_HEIGHT * 0.4);
+      expect(bottom).toBeLessThan(ART_HEIGHT * 1.4);
       // No strand folds back or kinks, even on the inside of the curl.
       expect(sharpestTurn(strands), `at ${motion} s`).toBeLessThan(30);
     }

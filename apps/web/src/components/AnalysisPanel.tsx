@@ -11,6 +11,7 @@ import {
 import type { JSX } from 'preact';
 import { useId, useMemo } from 'preact/hooks';
 import { useI18n } from '../lib/i18n.tsx';
+import { PageEvidence } from './PageEvidence.tsx';
 import { Icon } from './Icon.tsx';
 
 type Level = 4 | 5;
@@ -27,7 +28,7 @@ function pageLanguage(report: PageReport): string | undefined {
  * The analysis of one page review, written by SearchUnveil Analyst, the app's own engine: at once,
  * on the person's device, with nothing sent anywhere and no key or account.
  */
-export function AnalysisPanel(props: { readonly report: PageReport }) {
+export function AnalysisPanel(props: { readonly report: PageReport; readonly question?: string }) {
   const { t } = useI18n();
   const id = useId();
   const builtIn = useMemo(
@@ -39,11 +40,16 @@ export function AnalysisPanel(props: { readonly report: PageReport }) {
     <section class="analysis-panel" aria-labelledby={`${id}-title`}>
       <div class="analysis-panel__intro">
         <h3 id={`${id}-title`}>
-          <Icon name="spark" />
+          <Icon name="assistant" />
           {t.t('ui.analyst.title')}
         </h3>
         <p class="lead">{t.t('ui.analyst.lead')}</p>
       </div>
+      <PageEvidence
+        report={props.report}
+        initial={props.question ?? ''}
+        lang={pageLanguage(props.report)}
+      />
       <AnalysisResult
         analysis={builtIn}
         level={4}

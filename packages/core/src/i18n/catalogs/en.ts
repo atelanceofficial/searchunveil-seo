@@ -192,6 +192,8 @@ const messages = {
   'gsc.note.no-dates': 'This export has no daily data, so trends can’t be shown.',
   'gsc.note.short-range':
     'This export covers {days, plural, one {# day} other {# days}}: too short to compare two periods.',
+  'gsc.note.unreliable':
+    'Check the daily rows before comparing periods. Some dates are missing or the counts are inconsistent.',
   'gsc.note.missing-days': '{count, plural, one {# day has no data} other {# days have no data}}',
   'gsc.note.missing-days.summary':
     'Days without a row usually had no impressions. We counted them as zero.',
@@ -225,7 +227,7 @@ const messages = {
   'page.head.broken':
     '{count, plural, one {# important tag is} other {# important tags are}} in the wrong part of the page’s code',
   'page.head.broken.summary':
-    'The top of the page’s code, the <head> section, holds the tags meant for search engines. Something that belongs to the visible page appears there before {count, plural, one {this tag} other {these tags}}, so browsers end the <head> early, and search engines ignore {count, plural, one {it} other {them}}.',
+    'The browser closed the <head> early because it found visible content there. Search engines may skip some tags that follow. Google still reads robots tags in the <body>.',
   'page.head.noscript':
     '{count, plural, one {# tag may be ignored} other {# tags may be ignored}} because of a noscript block',
   'page.head.noscript.summary':
@@ -236,18 +238,18 @@ const messages = {
     'Move the noscript block to the end of the <head> section, after the important tags.',
   'page.robots.noindex': 'The page asks search engines not to show it in results',
   'page.robots.noindex.summary':
-    'Pages with a noindex tag never appear in search results. That’s right for private or duplicate pages, and a costly mistake anywhere else.',
+    'The crawler named in the tag should leave the page out of its results once it reads the rule. A robots tag applies to all crawlers that support it.',
   'page.check.robots':
-    'If this page should appear in search, remove noindex from the robots tag in its <head> section, or turn off “hide from search engines” in your site’s settings.',
+    'If you want this page listed, check the tags shown here for noindex or none. Look in both the <head> and the <body>.',
   'page.robots.nofollow': 'The page asks search engines not to follow its links',
   'page.robots.nofollow.summary':
     'Search engines won’t use the links on this page to find your other pages.',
   'page.robots.limited': 'The page limits how search engines may show it',
   'page.robots.limited.summary':
     'Rules such as nosnippet or max-snippet change how much of the page appears in search results.',
-  'page.robots.indexable': 'Nothing in the page’s code hides it from search',
+  'page.robots.indexable': 'No robots tag in the HTML requests exclusion from search',
   'page.robots.indexable.summary':
-    'We found no noindex tag. Such an instruction can also come from your server’s settings or your robots.txt file, which the page’s code doesn’t show.',
+    'A server can still send noindex in the X-Robots-Tag header. The robots.txt file controls crawling separately.',
   'page.title.why':
     'The title is the blue link people click in search results, and the page’s name on the browser tab.',
   'page.check.title':
@@ -436,10 +438,10 @@ const messages = {
     '1. In your menus, links, sitemap and the page’s main-address tag (canonical), use the final address: {url}\n2. Make each old address go straight to it, in one step.',
   'analyst.do.noindex': 'Let search engines show the page',
   'analyst.do.noindex.how':
-    '1. Find the robots tag in the `<head>` section at the top of the page’s code, or the option “hide from search engines” in your site’s settings.\n2. Change the tag to {snippet}, or turn the option off.',
+    '1. Check that the page should appear in search.\n2. Remove `noindex` from the affected tags. If a tag says `none`, replace it with `nofollow` to keep the link restriction, or remove `none` to lift both restrictions.',
   'analyst.do.nofollow': 'Decide whether search engines should follow this page’s links',
   'analyst.do.nofollow.how':
-    'If you want search engines to follow this page’s links, remove nofollow from the robots tag in the `<head>` section at the top of the page’s code.',
+    'To let crawlers follow links, remove `nofollow` from the affected tags. Replace `none` with `noindex` if the page should still stay out of search.',
   'analyst.do.head': 'Move the key tags back to the top of the page’s code',
   'analyst.do.head.how':
     '1. Find the element named in the evidence below.\n2. Move it out of the `<head>` and into the visible page (the `<body>`), below the title, meta and link tags.',

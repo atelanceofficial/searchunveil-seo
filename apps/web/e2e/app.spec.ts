@@ -91,6 +91,310 @@ test.describe('overview', () => {
     ).toBeFocused();
     await expect(page).toHaveTitle('Search Console · SearchUnveil');
   });
+
+  test('opens the galaxy, sample overview and tools directly and returns to the cover', async ({
+    page,
+  }) => {
+    await page.goto('/#galaxy');
+    await expect(page.locator('#principles-title')).toBeFocused();
+    await expect(page.locator('.galaxy img')).toBeInViewport();
+    await page.goto('/#showcase');
+    await expect(page.locator('#showcase-title')).toBeFocused();
+    await expect(page.locator('.showcase canvas.signal')).toBeInViewport();
+    await page.goto('/#tools');
+    await expect(page.locator('#library-heading')).toBeFocused();
+    await expect(page.locator('.tool-option').first()).toBeInViewport();
+    await page.locator('header a.brand').click();
+    await expect(page.locator('#home-title')).toBeInViewport();
+  });
+
+  test('switches the preview and action together when choosing a tool', async ({ page }) => {
+    await page.goto('/');
+    const shelf = page.locator('.tool-shelf');
+    const search = shelf.getByRole('button', { name: 'Search Console', exact: true });
+    const review = shelf.getByRole('button', { name: 'Page review', exact: true });
+    const analyze = shelf.locator('a[href="#search-console"]');
+    const audit = shelf.locator('a[href="#page-review"]');
+
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
+    await expect(analyze).toBeVisible();
+    await expect(audit).toBeHidden();
+    await review.click();
+    await expect(review).toHaveAttribute('aria-expanded', 'true');
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+    await expect(audit).toBeVisible();
+    await expect(analyze).toBeHidden();
+    await expectAccessible(page);
+
+    await search.press('Enter');
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
+    await expect(review).toHaveAttribute('aria-expanded', 'false');
+    await expect(analyze).toBeVisible();
+    await expect(audit).toBeHidden();
+  });
+
+  test('closes and reopens every tool from its minus and plus signs', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/tr/#tools');
+    await expect(page.locator('#library-heading')).toBeFocused();
+    const visible = page.locator('.tool-detail:visible');
+    for (const id of ['search-console', 'page-review', 'visibility', 'mentions']) {
+      const button = page.locator('#choose-' + id);
+      const mark = button.locator('.tool-option__mark');
+      const activate = () => (isMobile ? mark.tap() : mark.click());
+      if (id !== 'search-console') await button.click();
+      await expect(button).toBeEnabled();
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+      await expect(visible).toHaveId('preview-' + id);
+      await activate();
+      await expect(button).toHaveAttribute('aria-expanded', 'false');
+      await expect(visible).toHaveCount(0);
+      await expect(page.locator('.tool-detail__inside')).toHaveCount(0);
+      await expect(button).toBeInViewport();
+      await activate();
+      await expect(visible).toHaveId('preview-' + id);
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+    }
+  });
+
+  test('can close a linked tool and reopen it from the keyboard', async ({ page }) => {
+    await page.goto('/#tools/mentions');
+    const panel = page.locator('#preview-mentions');
+    const button = page.locator('#choose-mentions');
+    await expect(panel).toBeFocused();
+    await button.press('Space');
+    await expect(panel).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(page.locator('.tool-option[aria-expanded="false"]')).toHaveCount(4);
+    await expectAccessible(page);
+    await button.press('Enter');
+    await expect(panel).toBeVisible();
+    await expect(button).toBeFocused();
+  });
+});
+
+// A real, deferred request also exercises the browser cache and native lazy loading.
+async function holdImage(page: Page, pattern: string) {
+  let release: () => void = () => undefined;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(pattern, async (route) => {
+    await wait;
+    await route.fallback();
+  });
+  return release;
+}
+
+test.describe('tool previews', () => {
+  test('reveals the sample citation and its light together after a slow download', async ({
+    page,
+  }) => {
+    const release = await holdImage(page, '**/assets/mention-cards-*.webp');
+    const panel = page.locator('#preview-mentions');
+    const art = panel.locator('.tool-graphic');
+    const size = () => art.evaluate((el) => [el.clientWidth, el.clientHeight]);
+    let reserved;
+    try {
+      await page.goto('/tr/#tools/mentions', { waitUntil: 'domcontentloaded' });
+      await expect(panel).toBeFocused();
+      await expect(art.locator('image')).toHaveCount(1);
+      await expect(art).toHaveAttribute('data-art', 'waiting');
+      await expect(art).toHaveCSS('opacity', '0');
+      await expect(panel.locator('.motion-toggle')).toHaveCount(0);
+      reserved = await size();
+    } finally {
+      release();
+    }
+    await expect(art).toHaveAttribute('data-art', 'ready');
+    await expect(art).toHaveCSS('opacity', '1');
+    await expect(art.locator('image')).toBeVisible();
+    await expect(art).toHaveAccessibleName(
+      'Örnek kayıt · ChatGPT · Marka SearchUnveil · Kaynak github.com',
+    );
+    await expect(art.locator('[data-penlight]')).toHaveAttribute('transform', /^translate/);
+    expect(await size()).toEqual(reserved);
+    await panel.locator('a').click();
+    await expect(page.locator('.page-heading [data-art="ready"] image')).toBeVisible();
+  });
+
+  test('switches tools while a previous scene is still decoding', async ({ page }) => {
+    const release = await holdImage(page, '**/assets/assistant-sources-*.webp');
+    const art = page.locator('.tool-shelf .tool-graphic');
+    try {
+      await page.goto('/#tools/visibility', { waitUntil: 'domcontentloaded' });
+      await expect(art).toHaveAttribute('data-art', 'waiting');
+      await page.locator('#choose-page-review').click();
+      await expect(art).toHaveAttribute('data-kind', 'review');
+      await expect(art).toHaveAttribute('data-art', 'ready');
+    } finally {
+      release();
+    }
+    await expect(art.locator('[data-beam]')).toBeVisible();
+    await page.locator('#choose-visibility').click();
+    await expect(art).toHaveAttribute('data-art', 'ready');
+    await expect(art.locator('[data-assistant]')).toHaveCount(4);
+    await expect(art.locator('[data-beam]')).toHaveCount(0);
+  });
+
+  test('keeps the tool action available if the illustration cannot be decoded', async ({
+    page,
+  }) => {
+    await page.route('**/assets/page-inspection-*.webp', (route) =>
+      route.fulfill({ contentType: 'image/webp', body: 'incomplete image' }),
+    );
+    await page.goto('/#tools/page-review');
+    const panel = page.locator('#preview-page-review');
+    await expect(panel.locator('[data-art="fallback"] .icon')).toBeVisible();
+    await expect(panel.locator('[data-beam], .motion-toggle')).toHaveCount(0);
+    await expect(panel.locator('a')).toHaveAttribute('href', '#page-review');
+  });
+
+  test('opens the four connected assistants directly and keeps Search Console as the default', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#tools/visibility');
+    const preview = page.locator('#preview-visibility');
+    const art = preview.getByRole('img', { name: 'ChatGPT, Claude, Gemini, Perplexity' });
+    await expect(preview).toBeFocused();
+    await expect(page.locator('#choose-visibility')).toBeInViewport();
+    await expect(art).toBeInViewport();
+    for (const mark of ['openai', 'claude', 'gemini', 'perplexity']) {
+      const source = art.locator(`[data-source="${mark}"]`);
+      await expect(source.locator('[data-assistant] path')).toBeVisible();
+      await expect(source.locator('[data-link]')).toBeVisible();
+    }
+    await expect(art.locator('[data-thought-dot]')).toHaveCount(3);
+    await expect(preview.locator('a')).toHaveAttribute('href', '#visibility');
+    await page.goto('/tr/#tools');
+    await expect(page.locator('#choose-search-console')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('loads the page and assistant artwork from the site, including inside tool pages', async ({
+    page,
+  }) => {
+    const illustration = async () => {
+      const asset = page.locator('.tool-graphic image');
+      await expect(asset).toBeVisible();
+      const dimensions = await asset.evaluate(async (element: SVGImageElement) => {
+        const url = new URL(element.href.baseVal, document.baseURI);
+        const image = new Image();
+        image.src = url.href;
+        await image.decode();
+        return {
+          local: url.origin === location.origin,
+          width: image.naturalWidth,
+          height: image.naturalHeight,
+        };
+      });
+      expect(dimensions.local).toBe(true);
+      expect(dimensions.width).toBeGreaterThanOrEqual(1200);
+      expect(dimensions.height * 2).toBe(dimensions.width);
+    };
+    await page.goto('/tr/#tools');
+    await page.locator('#choose-page-review').click();
+    await illustration();
+    await expect(page.locator('.tool-graphic [data-field]')).toHaveCount(3);
+    await page.locator('#preview-page-review a').click();
+    await expect(page.locator('.page-heading')).toBeVisible();
+    await illustration();
+    await page.goto('/tr/#tools/visibility');
+    await expect(page.locator('#preview-visibility')).toBeVisible();
+    await illustration();
+    await page.locator('#preview-visibility a').click();
+    await expect(page.locator('.citation-demo')).toBeVisible();
+    await illustration();
+  });
+
+  test('names each daily series and lets readers inspect the day and rolling mean', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/tr/#tools');
+    const chart = page.locator('.library-chart');
+    const legend = chart.locator('.library-chart__legend');
+    await expect(legend).toContainText('Günlük gösterim sayısı');
+    await expect(legend).toContainText('7 günlük ortalama');
+    await expect(chart.locator('.library-chart__summary')).toContainText('28 gün');
+    const plot = chart.locator('.library-chart__pane');
+    const slider = chart.getByRole('slider');
+    await expect(slider).toHaveAttribute('max', '55');
+    if (isMobile) await plot.tap();
+    else await plot.click();
+    const readings = chart.locator('.library-chart__dates b');
+    await expect(readings).toHaveCount(3);
+    await expect(slider).toHaveAttribute(
+      'aria-valuetext',
+      /Günlük gösterim sayısı.+7 günlük ortalama/,
+    );
+    await slider.press('Home');
+    await expect(slider).toHaveValue('0');
+    const first = await readings.first().innerText();
+    await slider.press('ArrowRight');
+    await expect(readings.first()).not.toHaveText(first);
+    await slider.press('End');
+    await expect(slider).toHaveValue('55');
+    await slider.press('Escape');
+    await expect(readings).toHaveCount(0);
+    await chart.getByRole('button', { name: 'Tıklamalar' }).click();
+    await expect(legend).toContainText('Günlük tıklama sayısı');
+    await expect(slider).toHaveAccessibleName('Günlük tıklama sayısı');
+    await expect(page.locator('.showcase .legend--daily')).toHaveText('Günlük tıklama sayısı');
+  });
+
+  test('animates each drawing only in view and preserves the pause choice across tools', async ({
+    page,
+  }) => {
+    await page.goto('/#tools');
+    const shelf = page.locator('.tool-shelf');
+    const pause = shelf.getByRole('button', { name: 'Pause tool animation' });
+    const play = shelf.getByRole('button', { name: 'Play tool animation' });
+    const part = (selector: string) => shelf.locator(selector).first().getAttribute('transform');
+    for (const [name, selector] of [
+      ['page-review', '[data-beam]'],
+      ['visibility', '[data-thought-dot]'],
+      ['mentions', '[data-penlight]'],
+    ] as const) {
+      await page.locator('#choose-' + name).click();
+      await shelf.locator('.tool-graphic').scrollIntoViewIfNeeded();
+      if (name !== 'page-review') await play.click();
+      const first = await part(selector);
+      await expect.poll(() => part(selector)).not.toBe(first);
+      await pause.click();
+      await expect(play).toBeVisible();
+      const frozen = await part(selector);
+      await page.waitForTimeout(160);
+      expect(await part(selector)).toBe(frozen);
+    }
+    await play.click();
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    await expect(shelf.locator('.tool-graphic')).not.toBeInViewport();
+    await page.waitForTimeout(120);
+    const hidden = await part('[data-penlight]');
+    await page.waitForTimeout(180);
+    expect(await part('[data-penlight]')).toBe(hidden);
+  });
+
+  test('keeps illustrations static and chart controls usable with reduced motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#tools');
+    const chart = page.locator('.library-chart');
+    await chart.getByRole('button', { name: 'Clicks', exact: true }).click();
+    await expect(chart.locator('.library-chart__series')).toHaveCSS('animation-name', 'none');
+    await page.locator('#choose-visibility').click();
+    await expect(page.locator('.tool-graphic')).toBeVisible();
+    await expect(page.locator('.tool-shelf .motion-toggle')).toHaveCount(0);
+    const dot = page.locator('.tool-graphic [data-thought-dot]').first();
+    const fixed = await dot.getAttribute('transform');
+    await page.waitForTimeout(180);
+    expect(await dot.getAttribute('transform')).toBe(fixed);
+  });
 });
 
 test.describe('sample export on the overview', () => {
@@ -118,10 +422,10 @@ test.describe('sample export on the overview', () => {
   });
 });
 
-test.describe('the cover’s threads', () => {
+test.describe('the cover’s globe', () => {
   /** How much of the cover's canvas is lit, and a fingerprint of what it shows. */
   const picture = (page: Page) =>
-    page.locator('.hero canvas').evaluate((canvas: HTMLCanvasElement) => {
+    page.locator('.hero canvas.globe').evaluate((canvas: HTMLCanvasElement) => {
       const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
       let lit = 0;
       let print = 0;
@@ -133,18 +437,18 @@ test.describe('the cover’s threads', () => {
       return { lit, print };
     });
 
-  test('are drawn in, move slowly, and stop at a press', async ({ page }) => {
+  test('appears, moves slowly and stops at a press', async ({ page }) => {
     await page.clock.install();
     await page.goto('/');
-    await expect(page.locator('.hero canvas')).toBeVisible();
+    await expect(page.locator('.hero canvas.globe')).toBeVisible();
     await page.clock.runFor(4000);
     await expect.poll(async () => (await picture(page)).lit).toBeGreaterThan(10_000);
     const drawn = await picture(page);
     await page.clock.runFor(1500);
     expect((await picture(page)).print).not.toBe(drawn.print);
 
-    await page.getByRole('button', { name: 'Pause the threads’ motion' }).click();
-    const play = page.getByRole('button', { name: 'Play the threads’ motion' });
+    await page.getByRole('button', { name: 'Pause globe animation' }).click();
+    const play = page.getByRole('button', { name: 'Play globe animation' });
     await expect(play).toBeVisible();
     await page.clock.runFor(100);
     const paused = await picture(page);
@@ -153,7 +457,7 @@ test.describe('the cover’s threads', () => {
     await expectAccessible(page);
 
     await play.click();
-    await expect(page.getByRole('button', { name: 'Pause the threads’ motion' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Pause globe animation' })).toBeVisible();
     await page.clock.runFor(1000);
     expect((await picture(page)).print).not.toBe(paused.print);
   });
@@ -164,16 +468,388 @@ test.describe('the cover’s threads', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install();
     await page.goto('/');
-    await expect(page.locator('.hero canvas')).toBeVisible();
+    await expect(page.locator('.hero canvas.globe')).toBeVisible();
     await expect.poll(async () => (await picture(page)).lit).toBeGreaterThan(10_000);
     const still = await picture(page);
     await page.clock.runFor(3000);
     expect((await picture(page)).print).toBe(still.print);
-    await expect(page.getByRole('button', { name: /threads’ motion/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /globe animation/ })).toHaveCount(0);
+  });
+
+  test('can hide just the illustrative routes on a still Earth', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('.globe[data-ready=true]')).toBeVisible();
+    const toggle = page.getByRole('button', { name: 'Illustrative routes on Earth' });
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    const mapped = await picture(page);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => (await picture(page)).print).not.toBe(mapped.print);
+    await toggle.press('Space');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await picture(page)).print).toBe(mapped.print);
+    await expect(page.getByRole('button', { name: /globe animation/ })).toHaveCount(0);
+  });
+
+  test('turns the globe and updates its slider on horizontal drag', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('.globe[data-ready=true]')).toBeVisible();
+    const surface = page.locator('.globe-drag');
+    await surface.scrollIntoViewIfNeeded();
+    const bounds = await surface.boundingBox();
+    if (!bounds) throw new Error('Missing globe drag surface');
+    const slider = page.locator('.globe-turn');
+    await expect(slider).toHaveValue('0');
+    const start = await picture(page);
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + bounds.width / 4, y, { steps: 6 });
+    await page.mouse.up();
+    expect(Number(await slider.inputValue())).toBeGreaterThan(0);
+    await expect.poll(async () => (await picture(page)).print).not.toBe(start.print);
+  });
+
+  test('turns by keyboard without starting motion when less motion is requested', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install();
+    await page.goto('/');
+    await expect(page.locator('.hero canvas.globe')).toHaveAttribute('data-ready', 'true');
+    const turn = page.getByRole('slider', { name: 'Rotate Earth', exact: true });
+    await expect(turn).toHaveValue('0');
+    const start = await picture(page);
+    await turn.press('ArrowRight');
+    await expect(turn).not.toHaveValue('0');
+    await expect.poll(async () => (await picture(page)).print).not.toBe(start.print);
+    const turned = await picture(page);
+    await page.clock.runFor(1000);
+    expect(await picture(page)).toEqual(turned);
+
+    await turn.press('ArrowLeft');
+    await expect(turn).toHaveValue('0');
+    await expect.poll(() => picture(page)).toEqual(start);
+  });
+});
+
+// Read a thumbnail, so checking for movement stays cheap on high-density screens.
+const canvasFingerprint = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((canvas: HTMLCanvasElement) => {
+    const thumbnail = document.createElement('canvas');
+    thumbnail.width = 96;
+    thumbnail.height = 40;
+    const context = thumbnail.getContext('2d');
+    if (!context || !canvas.width || !canvas.height) return 0;
+    context.drawImage(canvas, 0, 0, thumbnail.width, thumbnail.height);
+    const pixels = context.getImageData(0, 0, thumbnail.width, thumbnail.height).data;
+    let hash = 0;
+    for (const channel of pixels) hash = (Math.imul(hash, 31) + channel) >>> 0;
+    return hash;
+  });
+
+test.describe('the sample report’s comparison', () => {
+  const fingerprint = (page: Page) => canvasFingerprint(page, '.showcase canvas.signal');
+
+  async function viewComparison(page: Page) {
+    await page.clock.install();
+    await page.goto('/');
+    const comparison = page.locator('.showcase canvas.signal');
+    await comparison.evaluate((el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    await expect(comparison).toBeInViewport();
+    await expect.poll(() => fingerprint(page)).not.toBe(0);
+  }
+
+  test('presents the same changes as the sample report in text', async ({ page }) => {
+    await page.goto('/tr/#showcase');
+    const summary = page.locator('.signal-readings');
+    await expect(summary.locator('dt')).toHaveText(['Gösterimler', 'Tıklamalar']);
+    for (const item of await summary.locator('div').all()) {
+      const label = await item.locator('dt').innerText();
+      const tile = page.locator('.showcase .tile').filter({ hasText: label });
+      const number = await item.locator('dd').innerText();
+      await expect(tile.locator('.tile__change')).toContainText(number);
+    }
+  });
+
+  test('moves in view and responds to its own pause and play controls', async ({ page }) => {
+    await viewComparison(page);
+    const sample = page.locator('.showcase');
+    const drawn = await fingerprint(page);
+    await expect.poll(() => fingerprint(page)).not.toBe(drawn);
+    await sample.getByRole('button', { name: 'Pause comparison animation' }).click();
+    const play = sample.getByRole('button', { name: 'Play comparison animation' });
+    await expect(play).toBeVisible();
+    await page.clock.runFor(100);
+    const paused = await fingerprint(page);
+    expect(paused).not.toBe(0);
+    await page.clock.runFor(500);
+    expect(await fingerprint(page)).toBe(paused);
+    await play.click();
+    await expect.poll(() => fingerprint(page)).not.toBe(paused);
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    await expect(sample.locator('canvas.signal')).not.toBeInViewport();
+    await page.clock.runFor(100);
+    const hidden = await fingerprint(page);
+    await page.clock.runFor(500);
+    expect(await fingerprint(page)).toBe(hidden);
+  });
+
+  test('stays visible and still when less motion is requested', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await viewComparison(page);
+    await expect(page.locator('.showcase .motion-toggle')).toHaveCount(0);
+    const still = await fingerprint(page);
+    await page.clock.runFor(500);
+    expect(await fingerprint(page)).toBe(still);
+  });
+});
+
+test.describe('the galaxy background', () => {
+  async function viewGalaxy(page: Page) {
+    await page.goto('/');
+    await expect(page.locator('.showcase')).toBeVisible();
+    const image = page.locator('.galaxy img');
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toBeInViewport();
+    await expect
+      .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(100);
+  }
+
+  test('keeps foreground stars with the galaxy until the image is ready', async ({ page }) => {
+    const release = await holdImage(page, '**/assets/ngc1300-*.webp');
+    const art = page.locator('.galaxy');
+    try {
+      await page.goto('/#galaxy', { waitUntil: 'domcontentloaded' });
+      await expect(art).toBeInViewport();
+      await expect(art).toHaveAttribute('data-art', 'waiting');
+      await expect(art.locator('.galaxy__field')).toHaveCSS('opacity', '0');
+      await expect(art.locator('.motion-toggle')).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(art).toHaveAttribute('data-art', 'ready');
+    await expect(art.locator('.galaxy__field')).toHaveCSS('opacity', '1');
+    await expect(art.locator('.motion-toggle')).toBeVisible();
+  });
+
+  test('loads the telescope image and responds to pause and play', async ({ page }) => {
+    await viewGalaxy(page);
+    const scene = page.locator('.galaxy__scene');
+    await expect(scene).not.toHaveCSS('animation-name', 'none');
+    await expect(scene).toHaveCSS('animation-play-state', 'running');
+    await page.getByRole('button', { name: 'Pause galaxy animation' }).click();
+    await expect(scene).toHaveCSS('animation-play-state', 'paused');
+    await page.getByRole('button', { name: 'Play galaxy animation' }).click();
+    await expect(scene).toHaveCSS('animation-play-state', 'running');
+  });
+
+  test('keeps the photograph without motion controls when less motion is requested', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await viewGalaxy(page);
+    await expect(page.getByRole('button', { name: /galaxy animation/ })).toHaveCount(0);
+  });
+});
+
+test.describe('the Saturn footer', () => {
+  test('opens at the full rings, highlights the Sun once and keeps the privacy link usable', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#saturn');
+    const art = page.locator('.saturn');
+    await expect(page.locator('footer')).toBeFocused();
+    await expect(art).toBeInViewport({ ratio: 0.99 });
+    await expect(art).toHaveAttribute('aria-hidden', 'true');
+    await expect(art).toHaveAttribute('data-exposure', 'day');
+    const backlight = art.locator('.saturn__rings');
+    const clouds = art.locator('.saturn__globe img');
+    await expect(backlight).toHaveAttribute('loading', 'lazy');
+    await expect(clouds).toHaveAttribute('loading', 'lazy');
+    await expect(backlight).toHaveJSProperty('naturalWidth', 2766);
+    await expect(clouds).toHaveJSProperty('naturalWidth', 2560);
+    // Only the daylight photograph should fade. Masking the whole disc exposes
+    // a second, brighter outline from the backlit photograph underneath.
+    const globe = art.locator('.saturn__globe');
+    await expect(globe).toHaveCSS('mask-image', 'none');
+    await expect(globe).toHaveCSS('clip-path', /^ellipse\(/);
+    const glintRadius = await globe.evaluate((node) => {
+      const glint = node.parentElement?.querySelector('.saturn__sun');
+      if (!glint) throw new Error('Missing Saturn glint');
+      const disc = getComputedStyle(node);
+      const sun = getComputedStyle(glint);
+      const dx = Number.parseFloat(sun.left) - Number.parseFloat(disc.left);
+      const dy = Number.parseFloat(sun.top) - Number.parseFloat(disc.top);
+      return Math.hypot(
+        (2 * dx) / Number.parseFloat(disc.width),
+        (2 * dy) / Number.parseFloat(disc.height),
+      );
+    });
+    expect(Math.abs(glintRadius - 1)).toBeLessThan(0.01);
+    const sun = art.locator('.saturn__sun');
+    await expect(sun).toHaveCSS('animation-name', 'saturn-light');
+    await expect(sun).toHaveCSS('animation-iteration-count', '1');
+    await page.locator('.site-footer__privacy').click();
+    await expect(page).toHaveURL(/#privacy$/);
+    await expect(page.locator('main h1')).toBeFocused();
+  });
+
+  test('moves the clouds and rings without a footer control and suspends them off screen', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto('/#saturn');
+    const art = page.locator('.saturn');
+    const controls = page.locator('footer .motion-toggle');
+    const clouds = () => canvasFingerprint(page, '.saturn__atmosphere');
+    const ice = () => canvasFingerprint(page, '.saturn__ice');
+    await expect(art).toHaveAttribute('data-moving', 'yes');
+    await expect.poll(clouds).not.toBe(0);
+    await expect.poll(ice).not.toBe(0);
+    const sky = await clouds(),
+      band = await ice();
+    await expect.poll(clouds).not.toBe(sky);
+    await expect.poll(ice).not.toBe(band);
+    await expect(controls).toHaveCount(0);
+    await page.evaluate(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    await expect(art).not.toBeInViewport();
+    await expect(art).toHaveAttribute('data-moving', 'no');
+    await page.clock.runFor(150);
+    const stillSky = await clouds(),
+      stillBand = await ice();
+    await page.clock.runFor(750);
+    expect(await clouds()).toBe(stillSky);
+    expect(await ice()).toBe(stillBand);
+    await art.scrollIntoViewIfNeeded();
+    await expect(art).toHaveAttribute('data-moving', 'yes');
+    await expect.poll(clouds).not.toBe(stillSky);
+    await expect.poll(ice).not.toBe(stillBand);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(art).toHaveAttribute('data-moving', 'no');
+    await expect(art.locator('canvas:visible')).toHaveCount(0);
+    await expect(controls).toHaveCount(0);
+  });
+
+  test('reserves the final frame while the cloud photo is still loading', async ({ page }) => {
+    const release = await holdImage(page, '**/assets/hubble-saturn-*.jpg');
+    const art = page.locator('.saturn');
+    try {
+      await page.goto('/#saturn', { waitUntil: 'domcontentloaded' });
+      await expect(art).toBeInViewport();
+      await expect(art.locator('.saturn__rings')).toHaveJSProperty('naturalWidth', 2766);
+      await expect(art).toHaveAttribute('data-exposure', 'waiting');
+      await expect(art).toHaveCSS('opacity', '0');
+      await expect(art).toHaveAttribute('data-moving', 'no');
+    } finally {
+      release();
+    }
+    await expect(art).toHaveAttribute('data-exposure', 'day');
+    await expect(art).toHaveCSS('opacity', '1');
+    await expect(art.locator('.saturn__globe img')).toHaveJSProperty('naturalWidth', 2560);
+  });
+
+  test('retains the original Cassini scene if the daylight image cannot be decoded', async ({
+    page,
+  }) => {
+    await page.route('**/assets/hubble-saturn-*.jpg', (route) =>
+      route.fulfill({ contentType: 'image/jpeg', body: 'incomplete image' }),
+    );
+    await page.goto('/#saturn');
+    const art = page.locator('.saturn');
+    await expect(art).toHaveAttribute('data-exposure', 'night');
+    await expect(art.locator('.saturn__rings')).toHaveJSProperty('naturalWidth', 2766);
+    await expect(art.locator('.saturn__globe')).toBeHidden();
+    await expect(page.locator('footer .motion-toggle')).toHaveCount(0);
+    await expect(art.locator('.saturn__portrait')).toHaveCSS('opacity', '1');
+  });
+
+  test('fits below the header in landscape and stays still with reduced motion', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#saturn');
+    const art = page.locator('.saturn');
+    await expect(page.locator('footer')).toBeFocused();
+    await expect(art).toBeInViewport({ ratio: 0.99 });
+    await expect(art).toHaveAttribute('data-exposure', 'day');
+    await expect(art.locator('.saturn__globe img')).toBeVisible();
+    // Check the built CSS. A missing horizontal translation shifts the arc by half its width.
+    const offset = await art.locator('.saturn__portrait').evaluate((portrait) => {
+      const ring = getComputedStyle(portrait, '::before');
+      const center =
+        Number.parseFloat(ring.left) +
+        Number.parseFloat(ring.width) / 2 +
+        new DOMMatrixReadOnly(ring.transform).e;
+      const globe = portrait.querySelector('.saturn__globe');
+      if (!globe) throw new Error('Missing Saturn globe');
+      return Math.abs(center - Number.parseFloat(getComputedStyle(globe).left));
+    });
+    expect(offset).toBeLessThan(1);
+    expect(await art.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
+    const headerBottom = await page
+      .locator('.site-header')
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    const wordmarkTop = await page
+      .locator('.site-footer__wordmark')
+      .evaluate((el) => el.getBoundingClientRect().top);
+    expect(wordmarkTop).toBeGreaterThan(headerBottom);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(844);
   });
 });
 
 test.describe('Search Console export', () => {
+  test('links the daily chart to the selected metric, table and real file import', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/#sample');
+    await expect(page.getByRole('heading', { name: 'Sample Search Console report' })).toBeVisible();
+    const chart = page.locator('.results .chart');
+    const slider = chart.getByRole('slider');
+    const day = chart.locator('time');
+    await expect(slider).toHaveAccessibleName('Daily clicks');
+    await expect(slider).toHaveValue('89');
+    const last = await day.innerText();
+    if (isMobile) await slider.tap();
+    else await slider.click();
+    await expect(day).not.toHaveText(last);
+    await slider.press('Home');
+    await expect(slider).toHaveValue('0');
+    const first = await day.innerText();
+    await slider.press('ArrowRight');
+    await expect(slider).toHaveValue('1');
+    await expect(day).not.toHaveText(first);
+    await slider.press('End');
+    await expect(day).toHaveText(last);
+    const impressions = page.getByRole('radio', { name: 'Impressions' });
+    await impressions.check();
+    await expect(impressions).toBeChecked();
+    await expect(slider).toHaveAccessibleName('Daily impressions');
+    await expect(slider).toHaveAttribute('aria-valuetext', /Daily impressions.+7-day average/);
+    await slider.press('End');
+    const values = await chart.locator('.chart__readings bdi').allInnerTexts();
+    await chart.locator('summary').click();
+    const rows = chart.locator('tbody tr');
+    await expect(rows).toHaveCount(90);
+    await expect(rows.last().locator('td')).toHaveText([last, ...values]);
+    await page.getByRole('button', { name: 'Open my own files' }).click();
+    await expect(page).toHaveURL(/#search-console$/);
+    await expect(page.locator('.import-panel')).toBeVisible();
+    await expect(chart).toHaveCount(0);
+  });
+
   test('says what to do, in order, before anything is chosen', async ({ page }) => {
     await page.goto('/#/search-console');
     const steps = page.locator('.steps > li');
@@ -392,7 +1068,7 @@ test.describe('server version', () => {
     await page.goto('/#/page-review');
     await page.getByLabel('Website address').fill('example.com');
     await page.getByRole('button', { name: 'Review page' }).click();
-    await expect(page.getByText('The website didn’t answer.')).toBeVisible();
+    await expect(page.getByRole('main').getByText('The website didn’t answer.')).toBeVisible();
   });
 
   test('connects only to its own server', async ({ page }) => {
@@ -608,6 +1284,40 @@ async function askTwoQuestions(page: Page): Promise<void> {
 }
 
 test.describe('AI visibility', () => {
+  test('switches assistants and compares the example without sending any questions', async ({
+    page,
+  }) => {
+    const api: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/visibility/')) api.push(request.url());
+    });
+    await page.goto('/tr/#visibility');
+    const demo = page.locator('.citation-demo');
+    const tab = (name: string) => demo.getByRole('tab', { name, exact: true });
+    const panel = demo.getByRole('tabpanel');
+    await expect(tab('ChatGPT')).toHaveAttribute('aria-selected', 'true');
+    await expect(panel).toHaveAccessibleName('ChatGPT');
+    await expect(panel.locator('[data-metric="visible"] .is-filled')).toHaveCount(8);
+    await expect(panel.locator('[data-metric="citations"] .is-filled')).toHaveCount(5);
+    await tab('Claude').click();
+    await expect(panel).toContainText('example.com/about');
+    await tab('Claude').press('ArrowRight');
+    await expect(tab('Gemini')).toBeFocused();
+    await expect(panel).toContainText('example.com/blog');
+    await tab('Gemini').press('End');
+    await expect(panel).toHaveAccessibleName('Perplexity');
+    await expect(panel.locator('[data-metric="citations"] .is-filled')).toHaveCount(7);
+    await tab('Perplexity').press('ArrowRight');
+    await expect(tab('ChatGPT')).toBeFocused();
+    await demo.locator('summary').click();
+    await expect(demo.getByRole('table').locator('tbody tr')).toHaveCount(4);
+    await expect(demo).toContainText('Veriler temsilidir');
+    await expectAccessible(page);
+    await demo.getByRole('button', { name: 'Planları incele' }).click();
+    await expect(page.locator('.visibility-plans h2')).toBeFocused();
+    expect(api).toEqual([]);
+  });
+
   test('explains that the check needs the server, and shows the plans', async ({ page }) => {
     await page.goto('/#/visibility');
     await expect(page.getByRole('heading', { level: 1, name: 'AI visibility' })).toBeVisible();
@@ -656,6 +1366,11 @@ test.describe('AI visibility on the server', () => {
     await expect(page.locator('.visibility-headline')).toContainText(
       'appeared in 50% of the answers.',
     );
+    const summary = page.locator('.visibility-report .citation-summary');
+    await expect(summary.locator('[data-metric="visible"] .is-filled')).toHaveCount(2);
+    await expect(summary.locator('[data-metric="citations"] .is-filled')).toHaveCount(1);
+    await expect(summary.locator('.citation-result__page bdi')).toHaveText('ornekspor.com/shoes');
+    await expect(page.locator('.citation-demo')).toHaveCount(0);
     await expect(page.getByText(/Results are approximate/)).toBeVisible();
     const check = api.calls.find((call) => call.path === 'check');
     expect(check?.authorization).toBe(`Bearer ${LICENSE_KEY}`);
@@ -847,6 +1562,88 @@ test.describe('AI visibility on the server', () => {
 });
 
 test.describe('AI mention log', () => {
+  test('keeps the date picker inside its row when the label wraps or shares the row', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#mentions');
+    const input = page.getByLabel('Yanıt tarihi');
+    await input.fill('2025-12-18');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+    for (const width of [320, 394, 1280]) {
+      await page.setViewportSize({ width, height: 852 });
+      await input.blur();
+      const restingWidth = await input.evaluate((el) => el.getBoundingClientRect().width);
+      // Exercise native controls that add their padding outside the declared width.
+      for (const sizing of ['', 'content-box']) {
+        await input.evaluate((el, value) => {
+          el.style.boxSizing = value;
+        }, sizing);
+        for (const editing of [false, true]) {
+          if (editing) await input.focus();
+          else await input.blur();
+          const edges = await input.evaluate((el, initialWidth) => {
+            const field = el.getBoundingClientRect();
+            const slot = el.closest('.mention-date')?.getBoundingClientRect();
+            const row = el.closest('.mention-form__heading')?.getBoundingClientRect();
+            if (!slot || !row) throw new Error('Missing date row');
+            return [
+              field.left - slot.left,
+              field.right - slot.right,
+              field.right - row.right,
+              field.width - initialWidth,
+            ];
+          }, restingWidth);
+          for (const offset of edges) expect(Math.abs(offset)).toBeLessThan(1);
+        }
+      }
+    }
+  });
+
+  test('keeps the Turkish example separate from a saved answer and its two links', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#mentions');
+    await expect(page.locator('.mention-list .mention')).toHaveCount(0);
+    await expect(page.getByText('Henüz bir yanıt kaydetmediniz.')).toBeVisible();
+    const date = page.getByLabel('Yanıt tarihi');
+    await date.fill('2025-12-18');
+    await date.blur();
+    await expect(page.locator('.mention-date time')).toHaveText('18 Ara 2025');
+    await page.locator('.mention-choices').getByRole('button', { name: 'Claude' }).click();
+    const source = 'https://example.com/kamp';
+    const conversation = 'https://example.org/sohbet';
+    await page.getByLabel('Kaynak gösterilen sayfanın adresi').fill(source);
+    await page.getByLabel('Sohbetin paylaşım bağlantısı').fill(conversation);
+    await page.getByRole('button', { name: 'Kaydet', exact: true }).click();
+    const entry = page.locator('.mention-list .mention');
+    await expect(entry).toHaveCount(1);
+    await expect(entry.locator('time')).toHaveAttribute('datetime', '2025-12-18');
+    await expect(entry.locator('strong')).toHaveText('Claude');
+    await expect(entry.getByRole('link', { name: source })).toHaveAttribute('href', source);
+    await expect(entry.getByRole('link', { name: conversation })).toHaveAttribute(
+      'href',
+      conversation,
+    );
+    await expect(entry).not.toContainText('ChatGPT');
+  });
+
+  test('selects an assistant in one tap and keeps custom names editable', async ({ page }) => {
+    await page.goto('/#mentions');
+    const assistant = page.getByLabel('AI assistant');
+    const shortcuts = page.locator('.mention-choices');
+    for (const name of ['ChatGPT', 'Claude', 'Gemini', 'Perplexity']) {
+      const button = shortcuts.getByRole('button', { name, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(shortcuts.locator('[aria-pressed="true"]')).toHaveCount(1);
+      await expect(assistant).toHaveValue(name);
+    }
+    await assistant.fill('Other source');
+    await expect(shortcuts.locator('[aria-pressed="true"]')).toHaveCount(0);
+    await expect(assistant).toHaveValue('Other source');
+  });
+
   test('validates, saves, exports and deletes a mention', async ({ page }) => {
     await page.goto('/#/mentions');
     await page.getByRole('button', { name: 'Save mention' }).click();
@@ -941,6 +1738,8 @@ test.describe('search engines and AI assistants', () => {
     );
     expect(html).toMatch(/<h1 [^>]*>Web sitenizin nasıl <em>bulunduğunu<\/em> görün<\/h1>/);
     expect(html).toContain('<summary>SearchUnveil nedir?</summary>');
+    expect(html).toContain('class="saturn" data-exposure="waiting"');
+    expect(html).toContain('class="galaxy" data-art="waiting"');
     expect(html).not.toContain('language.js');
 
     const json = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)?.[1];
@@ -983,6 +1782,19 @@ test.describe('search engines and AI assistants', () => {
       await page.locator('.faq summary').first().click();
       await expect(page.locator('.faq__item').first().locator('p')).toBeVisible();
       await expect(page.locator('.noscript')).toBeVisible();
+      const galaxy = page.locator('.galaxy img');
+      await expect(galaxy).toHaveAttribute('src', /^\.\.\/assets\/ngc1300-[\w-]+\.webp$/);
+      await galaxy.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => galaxy.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBe(2260);
+      const saturn = page.locator('.saturn__rings');
+      await expect(saturn).toHaveAttribute('src', /^\.\.\/assets\/saturn-[\w-]+\.jpg$/);
+      await saturn.scrollIntoViewIfNeeded();
+      await expect(saturn).toHaveJSProperty('naturalWidth', 2766);
+      const clouds = page.locator('.saturn__globe img');
+      await expect(clouds).toHaveAttribute('src', /^\.\.\/assets\/hubble-saturn-[\w-]+\.jpg$/);
+      await expect(clouds).toHaveJSProperty('naturalWidth', 2560);
     });
   });
 
@@ -1053,6 +1865,34 @@ test.describe('the header', () => {
 });
 
 test.describe('the mark', () => {
+  test('uses one gold S, gold Search and solid white Unveil at every size', async ({ page }) => {
+    await page.goto('/');
+    const brand = page.locator('.site-header .brand');
+    await expect(brand).toHaveAccessibleName('SearchUnveil Built by Atelance');
+    for (const host of ['.site-header', '.principles', '.site-footer__wordmark']) {
+      const name = page.locator(host).locator('.brand__name');
+      // The footer repeats the attribution immediately above it and is decorative.
+      if (host === '.site-footer__wordmark') await expect(name).toHaveAccessibleName('');
+      else await expect(name).toHaveAccessibleName('SearchUnveil');
+      await expect(name.locator('svg.brand-mark')).toHaveCount(1);
+      await expect(name.locator('.brand-mark__threads')).toHaveCSS('stroke', 'rgb(243, 211, 154)');
+      await expect(name).toHaveCSS('color', 'rgb(243, 211, 154)');
+      const unveil = name.locator('.brand__accent');
+      await expect(unveil).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await expect(unveil).toHaveCSS('background-image', 'none');
+      await expect(unveil).toHaveCSS('-webkit-text-fill-color', 'rgb(255, 255, 255)');
+      await expect(name.locator('.visually-hidden')).toHaveCSS('clip-path', 'inset(50%)');
+    }
+  });
+
+  test('keeps Unveil solid white when higher contrast is requested', async ({ page }) => {
+    await page.emulateMedia({ contrast: 'more' });
+    await page.goto('/');
+    const word = page.locator('.site-header .brand__accent');
+    await expect(word).toHaveCSS('background-image', 'none');
+    await expect(word).toHaveCSS('-webkit-text-fill-color', 'rgb(255, 255, 255)');
+  });
+
   test('plays when the pointer comes to it, and comes back to rest', async ({ page }) => {
     await page.clock.install();
     await page.goto('/#privacy');
@@ -1065,9 +1905,15 @@ test.describe('the mark', () => {
 
     await brand.hover();
     await page.clock.runFor(900);
-    expect(await thread.getAttribute('d')).not.toBe(rest);
+    expect(await thread.getAttribute('d')).toBe(rest);
+    const light = brand.locator('[data-light]');
+    await expect(light).toHaveAttribute('opacity', '1.000');
+    const before = await light.getAttribute('cx');
+    await page.clock.runFor(160);
+    expect(await light.getAttribute('cx')).not.toBe(before);
     await expect(brand).toHaveAttribute('data-playing', '');
     await page.clock.runFor(1500);
+    await expect(light).toHaveAttribute('opacity', '0');
     expect(await thread.getAttribute('d')).toBe(rest);
     await expect(brand).not.toHaveAttribute('data-playing');
   });
@@ -1156,13 +2002,13 @@ test.describe('inside a host page', () => {
     );
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await expect(page.locator('.tool__title').first()).toBeVisible();
+    await expect(page.locator('.tool-option, .tool-detail h3').first()).toBeVisible();
 
     const black = 'rgb(0, 0, 0)';
     await expect(page.locator('body')).not.toHaveCSS('color', black);
     await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
-    for (const title of await page.locator('.tool__title').all()) {
+    for (const title of await page.locator('.tool-option, .tool-detail h3').all()) {
       await expect(title).not.toHaveCSS('color', black);
     }
     await expectAccessible(page);
@@ -1226,6 +2072,28 @@ test.describe('privacy and resilience', () => {
 test.describe('standalone file', () => {
   const file = new URL('../dist-standalone/searchunveil.html', import.meta.url);
 
+  test('embeds the engraving once and keeps it out of the two skies and sample', async ({
+    page,
+  }) => {
+    test.skip(!existsSync(file), 'Run `npm run build:standalone` first.');
+    const image = await readFile(new URL('../src/art/acanthus.webp', import.meta.url), 'base64');
+    const html = await readFile(file, 'utf8');
+    expect(html.split(image).length - 1).toBe(1);
+    await page.goto(file.href);
+    await expect(page.locator('.signal-readings')).toBeAttached();
+    const surfaces = await page.evaluate(() => {
+      const nodes = document.querySelectorAll(
+        '.hero, .tool-shelf, .showcase, .principles, .faq, .site-footer',
+      );
+      return Array.from(nodes, (node) =>
+        ['::before', '::after'].some((part) =>
+          getComputedStyle(node, part).backgroundImage.includes('data:image/webp'),
+        ),
+      );
+    });
+    expect(surfaces).toEqual([false, true, false, true, true, false]);
+  });
+
   test('opens from disk, without a server, under the same strict policy', async ({ page }) => {
     test.skip(!existsSync(file), 'Run `npm run build:standalone` first.');
     await page.goto(file.href);
@@ -1246,9 +2114,422 @@ test.describe('standalone file', () => {
       'Your pages appeared in search more often, but clicks stayed about the same.',
     );
     await chooseLanguage(page, 'tr');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Search Console verilerinizi açın',
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Örnek Search Console raporu');
+    await expectAccessible(page);
+  });
+});
+
+test.describe('first visit', () => {
+  test('opens the actual sample with one click and returns to a fresh import', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'View sample report' }).click();
+    await expect(page).toHaveURL(/#sample$/);
+    await expect(page.locator('.headline')).toContainText(
+      'Your pages appeared in search more often',
     );
+    await expect(page.locator('.tag--sample')).toHaveText('Sample data');
+    await page.getByRole('button', { name: 'Analyze other files' }).click();
+    await expect(page).toHaveURL(/#search-console$/);
+    await expect(page.getByRole('button', { name: 'Try sample data' })).toBeVisible();
+  });
+
+  for (const hosted of [true, false]) {
+    test(`provides an installable skill in the ${hosted ? 'hosted' : 'offline'} app`, async ({
+      page,
+    }) => {
+      const file = new URL('../dist-standalone/searchunveil.html', import.meta.url);
+      await page.goto(hosted ? '/tr/' : file.href);
+      const opener = page.locator('.agent-setup__tools button').last();
+      await opener.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('code').first()).toContainText('--agent codex');
+      await expect(dialog.locator('code').last()).toContainText('$searchunveil');
+      await dialog.getByRole('button', { name: 'Cursor' }).click();
+      await expect(dialog.locator('code').first()).toContainText('--agent cursor');
+      await expect(dialog.locator('code').last()).toContainText('/searchunveil');
+      await dialog.getByRole('button', { name: 'Claude Code' }).click();
+      await expect(dialog.locator('code').first()).toContainText('--agent claude');
+      await expectAccessible(page);
+      const downloadPromise = page.waitForEvent('download');
+      await dialog.locator('a[download]').click();
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toBe('searchunveil-skill.zip');
+      const expected = await readFile(
+        new URL('../../skill/dist/searchunveil-skill.zip', import.meta.url),
+      );
+      expect((await readFile(await download.path())).equals(expected)).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
+      await expect(opener).toBeFocused();
+    });
+  }
+});
+
+test('matches proposed plans without sending a request or starting a trial', async ({ page }) => {
+  await page.goto('/#visibility');
+  const finder = page.locator('.plan-finder');
+  const answer = finder.getByRole('status');
+  await expect(answer).toContainText('Starter');
+  await finder.getByRole('checkbox').first().check();
+  await expect(answer).toContainText('Pro');
+  await finder.getByRole('checkbox').last().check();
+  await expect(answer).toContainText('Agency');
+  await finder.getByRole('spinbutton').last().fill('101');
+  await expect(answer).toContainText('No plan covers that peak');
+  await expect(finder).toContainText('Subscriptions are not yet on sale');
+});
+
+test.describe('Evidence and local decisions', () => {
+  test('reconciles the sample, keeps the scenario separate and takes one query to a local page', async ({
+    page,
+  }) => {
+    await page.goto('/#sample');
+    const insights = page.locator('.click-analysis');
+    await expect(insights.locator('.driver-ledger dd')).toHaveCount(3);
+    const deltas = (await insights.locator('.driver-ledger dd').allTextContents()).map((s) =>
+      Number(s.replace('−', '-').replaceAll(',', '')),
+    );
+    // Weekends move as the sample rolls forward. Verify the identity on every date.
+    const [volume = NaN, rate = NaN, net = NaN] = deltas;
+    expect(volume).toBeGreaterThan(0);
+    expect(rate).toBeLessThan(0);
+    expect(volume + rate).toBe(net);
+    const original = await insights.locator('.driver-ledger dd').last().innerText();
+    await insights.locator('.click-days summary').click();
+    await expect(insights.locator('.click-days li')).toHaveCount(3);
+    await insights.locator('.click-scenario summary').click();
+    const slider = insights.getByRole('slider');
+    await slider.press('Home');
+    await expect(slider).toHaveValue('0');
+    await expect(insights.locator('.click-scenario p')).toContainText('0 clicks');
+    await expect(insights.locator('.driver-ledger dd').last()).toHaveText(original);
+    const download = page.waitForEvent('download');
+    await insights.getByRole('button', { name: 'Download analysis (.txt)' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('SearchUnveil-sample.txt');
+    const saved = await readFile(await file.path(), 'utf8');
+    expect(saved).toContain('Sample Search Console report');
+    expect(saved).toContain('best hiking socks');
+    expect(saved).not.toContain('hypothetical scenario');
+    await insights.locator('.click-scenario button').click();
+    await expect(slider).not.toHaveValue('0');
+    await expectAccessible(page);
+    await insights.getByRole('button', { name: 'Look for this on a page' }).click();
+    await expect(page).toHaveURL(/\/#page-review$/);
+    await page
+      .locator('textarea.code-input')
+      .fill(
+        '<main lang="en"><h1>Socks</h1><p>Choose the best hiking socks for your climate.</p></main>',
+      );
+    await page.locator('.page-form button[type="submit"]').click();
+    const evidence = page.locator('.page-evidence');
+    await expect(evidence.getByRole('textbox')).toHaveValue('best hiking socks');
+    await expect(evidence.locator('blockquote').first()).toHaveText(
+      'Choose the best hiking socks for your climate.',
+    );
+    await evidence.getByRole('textbox').fill('Telescope magnification');
+    await expect(evidence.locator('blockquote')).toHaveCount(0);
+    await evidence.getByRole('button', { name: 'Find passages' }).click();
+    await expect(evidence).toContainText('No passage matched closely enough');
+    await expectAccessible(page);
+  });
+
+  test('checks four replies without a network call or saving a draft in storage', async ({
+    page,
+  }) => {
+    const traffic: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/') || request.url().includes('ornekspor.com'))
+        traffic.push(request.url());
+    });
+    await page.goto('/#visibility');
+    await page.getByRole('button', { name: 'Analyze my own replies' }).click();
+    await expect(page.locator('#inspect-replies')).toBeFocused();
+    const form = page.locator('.answer-inspector');
+    await form.getByRole('button', { name: 'Analyze replies' }).click();
+    await expect(form.getByRole('alert')).toContainText('valid site');
+    await form.getByLabel('Your site', { exact: true }).fill('ornekspor.com');
+    await form.getByLabel(/Your brand’s name/).fill('Örnek Spor');
+    for (const [assistant, reply] of [
+      ['ChatGPT', 'Reference [guide](https://ornekspor.com/returns?private=1#detail)'],
+      ['Claude', 'Try OrnekSpor.'],
+      ['Gemini', 'https://other.example/?site=https://ornekspor.com'],
+      ['Perplexity', 'https://shop.ornekspor.com/'],
+    ] as const) {
+      await form.getByRole('button', { name: assistant, exact: true }).click();
+      await form.locator('textarea').fill(reply);
+    }
+    await form.getByRole('button', { name: 'Analyze replies' }).click();
+    const cards = form.locator('.reply-card');
+    await expect(cards).toHaveCount(4);
+    await expect(cards.locator('.badge')).toHaveText([
+      'Links to your site',
+      'Name or address only',
+      'No match found',
+      'Links to your site',
+    ]);
+    await expect(cards.first()).not.toContainText('private');
+    await cards.nth(2).locator('summary').click();
+    await expect(cards.nth(2)).toContainText('other.example');
+    await expectAccessible(page);
+    const download = page.waitForEvent('download');
+    await form.getByRole('button', { name: 'Download the comparison' }).click();
+    const saved = await readFile(await (await download).path(), 'utf8');
+    expect(saved).toContain('https://ornekspor.com/returns');
+    expect(saved).not.toMatch(/private|Reference/);
+    await cards.first().getByRole('button').click();
+    await expect(page).toHaveURL(/\/#mentions$/);
+    await expect(page.getByLabel('Cited page on your site')).toHaveValue(
+      'https://ornekspor.com/returns',
+    );
+    await expect(page.locator('.mention-form input[value="uncertain"]')).toBeChecked();
+    await expect(page.locator('.mention-choices button').first()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(await page.evaluate(() => localStorage.getItem('searchunveil:v1:mentions'))).toBeNull();
+    expect(traffic).toEqual([]);
+    await page.reload();
+    await expect(page.getByLabel('Cited page on your site')).toHaveValue('');
+  });
+
+  test('opens an exported check locally, rejects damaged files and counts only qualifying gaps', async ({
+    page,
+  }) => {
+    await page.goto('/#visibility');
+    const reader = page.locator('.report-reader');
+    await reader.locator('summary').click();
+    const file = reader.locator('input[type=file]');
+    const upload = (value: string) =>
+      file.setInputFiles({
+        name: 'saved.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(value),
+      });
+    await upload('{');
+    await expect(reader.getByRole('alert')).toBeVisible();
+    await upload(JSON.stringify(visibilityRecord()));
+    await expect(reader.getByRole('alert')).toHaveCount(0);
+    const report = page.locator('.visibility-report');
+    await expect(report.locator('h2')).toBeFocused();
+    await expect(report.locator('.gap-list')).toContainText('running shoes for beginners');
+    await expect(report.locator('.gap-list')).toContainText('1 of 2');
+    await expect(report.locator('.gap-list')).toContainText('shop.example');
+    await report.locator('.gap-proof summary').first().click();
+    await expect(report.locator('.gap-proof blockquote').first()).toContainText('See a store.');
+    await expect(report.locator('.gap-proof a')).toHaveCount(0);
+    await expect(report.locator('.gap-list')).not.toContainText('best running shoes');
+    expect(
+      await page.evaluate(() => localStorage.getItem('searchunveil:v1:visibility-records')),
+    ).toBeNull();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Close report' }).click();
+    await expect(report).toHaveCount(0);
+    await upload(JSON.stringify({ ...visibilityRecord(), level: 'basic' }));
+    await expect(report).toBeVisible();
+    await expect(report.locator('.gap-list')).toHaveCount(0);
+  });
+
+  test('compares shared successful questions and models across two private reports', async ({
+    page,
+  }) => {
+    await page.goto('/#visibility');
+    await page.locator('.report-reader summary').click();
+    const reader = page.locator('.report-reader input[type=file]');
+    const old = visibilityRecord({ startedAt: '2026-11-01T10:00:00.000Z' });
+    const updated = visibilityRecord();
+    const recent = {
+      ...updated,
+      answers: updated.answers.map((a) => ({
+        ...a,
+        answer: { ok: true, text: 'Other brands only.', sources: ['https://other.example/'] },
+      })),
+    };
+    const files = (values: unknown[]) =>
+      values.map((v, i) => ({
+        name: `report-${i}.json`,
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(v)),
+      }));
+    await reader.setInputFiles(files([old, recent]));
+    const pair = page.locator('.paired-visibility');
+    await expect(pair.locator('h2')).toBeFocused();
+    await expect(pair.locator('.pair-cell').first()).toContainText('50%');
+    await expect(pair.locator('.pair-cell').last()).toContainText('25%');
+    await expect(pair).toContainText('best running shoes');
+    const changed = pair.locator('.changed-answer').first();
+    await expect(changed.locator('blockquote')).toHaveCount(0);
+    await changed.locator('summary').click();
+    await expect(changed.locator('blockquote')).toHaveText(['Try these.', 'Other brands only.']);
+    await expect(changed.locator('.original-replies a')).toHaveCount(0);
+    await expect(changed.locator('.original-replies')).toHaveCount(2);
+    await expect(changed).toContainText('https://www.ornekspor.com/shoes');
+    const pending = page.waitForEvent('download');
+    await pair.getByRole('button').click();
+    const summary = await readFile(await (await pending).path(), 'utf8');
+    expect(summary).toContain('best running shoes');
+    expect(summary).not.toMatch(/Try these|Other brands only|shoes\//);
+    await expect(page.locator('.visibility-headline')).toContainText('0%');
+    await page.getByLabel('Report to view').selectOption('1');
+    await expect(page.locator('.visibility-headline')).toContainText('50%');
+    await expectAccessible(page);
+    await reader.setInputFiles(files([old, { ...recent, level: 'basic' }]));
+    await expect(pair).toContainText('same site, country');
+    await expect(pair.locator('.pair-cell')).toHaveCount(0);
+    await reader.setInputFiles(files([old, old, recent]));
+    await expect(page.locator('.report-reader [role=alert]')).toBeVisible();
+    await expect(pair).toHaveCount(0);
+  });
+
+  test('runs an explicitly fictional comparison locally, including its plain-text export', async ({
+    page,
+  }) => {
+    const calls: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('/api/')) calls.push(r.url());
+    });
+    await page.goto('/tr/#visibility');
+    await page.getByRole('link', { name: 'İki örnek raporu karşılaştır' }).click();
+    await expect(page).toHaveURL(/#compare$/);
+    const panel = page.locator('.paired-visibility');
+    await expect(panel.locator('.pair-example')).toContainText('Veriler temsilidir');
+    const links = panel.locator('.pair-cell').last();
+    await expect(links).toContainText('%12,5');
+    await expect(links).toContainText('%37,5');
+    await panel.locator('summary').first().click();
+    await expect(panel.locator('blockquote').last()).toContainText('14 gün');
+    const download = page.waitForEvent('download');
+    await panel.getByRole('button').click();
+    const saved = await readFile(await (await download).path(), 'utf8');
+    expect(saved).toContain('Veriler temsilidir');
+    expect(saved).toContain('%37,5');
+    expect(saved).not.toContain('14 gün');
+    await expectAccessible(page);
+    expect(calls).toEqual([]);
+    expect(
+      await page.evaluate(() => localStorage.getItem('searchunveil:v1:visibility-records')),
+    ).toBeNull();
+    await page.locator('.report-picker button').click();
+    await expect(page.locator('.paired-visibility')).toHaveCount(0);
+    await expect(page.locator('.report-reader input')).toBeFocused();
+  });
+  test('reviews only the latest HTML selection when reads finish out of order or fail', async ({
+    page,
+  }) => {
+    await page.goto('/#page-review');
+    await page.locator('.page-form__mode input[value="html"]').check({ force: true });
+    const upload = page.locator('.page-form input[type=file]');
+    const editor = page.locator('textarea.code-input');
+    const review = page.locator('.page-form button[type=submit]');
+    await editor.fill('<p>first text</p>');
+    const simulate = (mode: 'delayed' | 'missing') =>
+      upload.evaluate((el: HTMLInputElement, kind) => {
+        class Sample extends File {
+          override async arrayBuffer() {
+            if (kind === 'missing') throw new Error('File moved');
+            await new Promise<void>((resolve) => {
+              window.addEventListener(
+                'finishRead',
+                () => {
+                  resolve();
+                },
+                { once: true },
+              );
+            });
+            return super.arrayBuffer();
+          }
+        }
+        const data = new DataTransfer();
+        data.items.add(
+          new Sample(['<p>late selection</p>'], kind + '.html', { type: 'text/html' }),
+        );
+        el.files = data.files;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }, mode);
+    await simulate('delayed');
+    await expect(review).toBeDisabled();
+    await upload.setInputFiles({
+      name: 'current.html',
+      mimeType: 'text/html',
+      buffer: Buffer.from('<p>current text</p>'),
+    });
+    await expect(editor).toHaveValue('<p>current text</p>');
+    await expect(review).toBeEnabled();
+    await page.evaluate(() => window.dispatchEvent(new Event('finishRead')));
+    await expect(page.locator('.page-form__status')).toContainText('current.html');
+    await expect(editor).toHaveValue('<p>current text</p>');
+    await review.click();
+    await expect(page.locator('#page-results')).toBeVisible();
+    await simulate('missing');
+    await expect(page.locator('.page-form__status')).toContainText(
+      /Could not load .*missing\.html/,
+    );
+    await expect(page.locator('#page-results')).toHaveCount(0);
+    await expect(review).toBeDisabled();
+    await editor.fill('<p>typed after failure</p>');
+    await expect(review).toBeEnabled();
+    await expect(page.locator('.page-form__status')).not.toContainText('missing.html');
+  });
+  test('compares edited HTML without claiming that server warnings were fixed', async ({
+    page,
+  }) => {
+    await page.goto('/#page-review');
+    await page.locator('.page-form__mode input[value="html"]').check({ force: true });
+    const field = page.locator('textarea.code-input');
+    const review = page.locator('.page-form button[type=submit]');
+    await field.fill('<html lang="en"><body><h1>Store</h1><img src="shoe.jpg"></body></html>');
+    await review.click();
+    await page.getByRole('button', { name: 'Compare with my next edit' }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(/shoe.jpg/);
+    await field.fill(
+      '<html lang="en"><head><title>Shop the latest trail running shoes</title><meta name="robots" content="noindex"></head><body><h1>Store</h1><img src="shoe.jpg" alt="Red shoe"></body></html>',
+    );
+    await review.click();
+    const changes = page.locator('.page-changes');
+    await expect(changes.locator('[data-change=added]')).toContainText(
+      'The page asks search engines not to show it',
+    );
+    await expect(changes.locator('[data-change=gone]')).toContainText('The page has no title');
+    await expect(changes.locator('[data-change=gone] summary b')).toHaveText('2');
+    await changes.locator('[data-change=remaining] summary').click();
+    await expectAccessible(page);
+    await changes.getByRole('button', { name: 'End comparison' }).click();
+    await expect(changes).toHaveCount(0);
+    await expect(page.locator('#page-results')).toBeFocused();
+    await expect(page.locator('.revision-start')).toBeVisible();
+  });
+
+  test('a local model can select an excerpt without adding generated prose', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'LanguageModel', {
+        configurable: true,
+        value: {
+          availability: () => Promise.resolve('available'),
+          create: () =>
+            Promise.resolve({ prompt: () => Promise.resolve('2'), destroy: () => undefined }),
+        },
+      });
+    });
+    await page.goto('/tr/#page-review');
+    await page.locator('.page-form__mode input[value="html"]').check({ force: true });
+    await page
+      .locator('textarea.code-input')
+      .fill(
+        '<html lang="tr"><body><main><h1>Koşullar</h1><p>Ürün iade süresi 14 gündür.</p><p>İade formu e-posta ile gelir.</p><p hidden>İade süresi 90 gündür.</p></main></body></html>',
+      );
+    await page.locator('.page-form button[type="submit"]').click();
+    const evidence = page.locator('.page-evidence');
+    await evidence.getByRole('textbox').fill('İade süresi');
+    await evidence.getByRole('button', { name: 'İlgili bölümleri bul' }).click();
+    await expect(evidence.locator('blockquote').first()).toHaveText('Ürün iade süresi 14 gündür.');
+    await evidence.getByRole('button', { name: 'Cihazdaki yapay zekâya kontrol ettir' }).click();
+    await expect(evidence.locator('blockquote').first()).toHaveText(
+      'İade formu e-posta ile gelir.',
+    );
+    await expect(evidence.locator('.device-choice')).toBeVisible();
+    await expect(evidence).not.toContainText('90 gün');
     await expectAccessible(page);
   });
 });
