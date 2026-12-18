@@ -41,6 +41,9 @@
   }
   .mention-date {
     flex: 1 1 11.5rem;
+    /* Keep the preferred width stable when the localized date gives way to the picker. */
+    inline-size: 15rem;
+    max-inline-size: 100%;
     min-inline-size: min(100%, 11.5rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -81,6 +84,11 @@
   }
   .mention-form__heading .field-error {
     flex-basis: 100%;
+  }
+  /* A long option can extend the scrollable page beyond the form in WebKit. */
+  .mention-form select {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .mention-assistants {
     display: grid;

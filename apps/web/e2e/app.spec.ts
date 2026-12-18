@@ -1570,8 +1570,10 @@ test.describe('AI mention log', () => {
     await input.fill('2025-12-18');
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
 
-    for (const width of [320, 394]) {
+    for (const width of [320, 394, 1280]) {
       await page.setViewportSize({ width, height: 852 });
+      await input.blur();
+      const restingWidth = await input.evaluate((el) => el.getBoundingClientRect().width);
       // Exercise native controls that add their padding outside the declared width.
       for (const sizing of ['', 'content-box']) {
         await input.evaluate((el, value) => {
@@ -1580,13 +1582,18 @@ test.describe('AI mention log', () => {
         for (const editing of [false, true]) {
           if (editing) await input.focus();
           else await input.blur();
-          const edges = await input.evaluate((el) => {
+          const edges = await input.evaluate((el, initialWidth) => {
             const field = el.getBoundingClientRect();
             const slot = el.closest('.mention-date')?.getBoundingClientRect();
             const row = el.closest('.mention-form__heading')?.getBoundingClientRect();
             if (!slot || !row) throw new Error('Missing date row');
-            return [field.left - slot.left, field.right - slot.right, field.right - row.right];
-          });
+            return [
+              field.left - slot.left,
+              field.right - slot.right,
+              field.right - row.right,
+              field.width - initialWidth,
+            ];
+          }, restingWidth);
           for (const offset of edges) expect(Math.abs(offset)).toBeLessThan(1);
         }
       }
