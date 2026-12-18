@@ -88,6 +88,7 @@ export {
   SEARCH_CONSOLE_THRESHOLDS,
   type Overview,
   type SearchConsoleReport,
+  type SearchPriority,
 } from './gsc/analyze.ts';
 export { importSearchConsole, type SearchConsoleImportOptions } from './gsc/import.ts';
 export {
@@ -109,6 +110,12 @@ export type {
   PeriodComparison,
   PeriodTotals,
 } from './analysis/compare.ts';
+export {
+  clickDrivers,
+  clicksAtRate,
+  type ClickDrivers,
+  type MatchedDay,
+} from './analysis/drivers.ts';
 export type { DailyPoint } from './analysis/series.ts';
 
 // Page review
@@ -126,7 +133,14 @@ export {
   type PageReport,
   type PageReviewOptions,
 } from './audit/review.ts';
-export { extractSnapshot, TEXT_SAMPLE_LENGTH, type PageSnapshot } from './audit/snapshot.ts';
+export { comparePageReports, type PageChanges } from './audit/revisions.ts';
+export {
+  extractSnapshot,
+  TEXT_SAMPLE_LENGTH,
+  EVIDENCE_LIMIT,
+  type PageSnapshot,
+  type PageContent,
+} from './audit/snapshot.ts';
 export { reviewHttp, robotsAddress, type HttpFacts } from './audit/http.ts';
 export {
   parseRobots,
@@ -163,6 +177,7 @@ export {
   type AnalystReport,
   type PageAnalysis,
 } from './analyst/analyst.ts';
+export { answerPage, QUESTION_LENGTH, type PageAnswer, type Passage } from './analyst/evidence.ts';
 export { detectLanguage, type DetectedLanguage } from './analyst/language.ts';
 
 // AI mention log
@@ -208,6 +223,7 @@ export {
   type BrandMatch,
   type Presence,
 } from './visibility/match.ts';
+export { inspectAnswer, type AnswerInspection } from './visibility/inspect.ts';
 export {
   ANSWER_FAILURES,
   callCount,
@@ -265,6 +281,7 @@ export {
   presenceRate,
   visibilityReport,
   type CallSummary,
+  type CitationGap,
   type CellStatus,
   type ReportBrand,
   type SourceCount,
@@ -272,6 +289,12 @@ export {
   type VisibilityReport,
 } from './visibility/report.ts';
 export { visibilityTrend, type BrandTrend, type VisibilityTrend } from './visibility/trend.ts';
+export {
+  pairedVisibility,
+  type PairedVisibility,
+  type MatchedReplies,
+  type MeasuredVisibility,
+} from './visibility/paired.ts';
 export {
   actualCostNotice,
   AI_PRODUCTS,

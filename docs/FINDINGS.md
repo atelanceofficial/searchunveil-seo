@@ -12,13 +12,31 @@ Each finding names its rule, so anyone can trace a statement back to this page.
 
 | Step | What happens | Why |
 | :--- | :--- | :--- |
-| Daily series | The daily table becomes one point per calendar day. Days without a row are counted as zero and reported. | Days without a row usually had no impressions. |
+| Daily series | The daily table becomes one point per calendar day. The chart gives absent dates a flagged zero placeholder. A missing day inside either comparison window suppresses the comparison. | A missing row cannot establish that a page had no impressions. |
 | Incomplete days | The last one or two days are left out when their impressions are below 50% of the median of the two weeks before them (only when that median is at least 20). | Recent data can still be processing; a half-counted day would look like a drop. |
 | Period length | 28 days when 56 complete days exist; otherwise the most whole weeks that fit twice. Fewer than 14 days: no comparison. | Whole weeks line up each day with the same weekday, so weekend dips cannot pose as change. |
 | Totals | Clicks and impressions are summed. CTR is total clicks ÷ total impressions. Position is weighted by impressions. | Averaging daily CTRs or positions would give quiet days the same weight as busy ones. |
 | Direction | A metric is "up" or "down" when it moved at least 5%; otherwise "about the same". Clicks need at least 30 across both periods; impressions, CTR and position need at least 300 impressions. | Small numbers move a lot by chance. |
 | Position | Changes smaller than 0.3, or 5% of the previous value, count as "about the same". A lower number is better. | Position is an average over many searches. |
 | Day by day | For clicks and impressions, matching days are compared. An exact two-sided sign test below 0.05 makes the change "steady"; otherwise it is called "uneven". | It answers, in plain words, whether most days moved together or a few days explain the change. |
+
+### How the change in clicks is explained
+
+Both windows must be complete. Daily and total counts must be safe whole numbers, with clicks between zero and impressions. We need at least 100 impressions in each window, 300 impressions overall and 30 clicks in total.
+
+1. Apply the previous click rate to the new impressions, rounding the result once to the nearest click. For example, 400 clicks on 10,000 impressions gives 500 clicks on 12,500 impressions at the old rate.
+2. Subtract the previous count from that estimate to get the contribution from impressions (+100).
+3. Subtract the estimate from the actual new count to get the contribution from rate (−100 if clicks stayed at 400).
+
+The contributions add up exactly to the observed difference. Changing the order can change the split. This calculation cannot determine why the rate changed. The slider holds recent impressions fixed and shows a hypothetical count. Its values stay out of exported observations.
+
+The report shows up to three weekday pairs with the largest absolute changes. For a material rise or fall, it checks every pair separately. If leaving out one pair would cancel or reverse the net difference, the report names the largest such pair.
+
+### Which row to inspect first
+
+The short list considers queries and pages separately. Each table gets at most one suggestion. Among rows flagged for low click rate, compare the upper Wilson bound for the row with the lower bound for the other results in its position group (`z = 1.96`). Rank positive gaps by gap times impressions. If none qualify, take the highest-impression eligible row with zero clicks or a position just outside the top ten. Thresholds are given below.
+
+The bounds are a conservative ranking aid. Search impressions can be correlated. A gap cannot establish a traffic gain or identify which query led to a page. The row tables describe the exported range, which can differ from the daily comparison windows.
 
 ### Rules
 
@@ -41,6 +59,7 @@ Lists show at most ten rows.
 | :--- | :--- |
 | `gsc.note.no-dates` | The export has no daily table, so no trend can be shown. |
 | `gsc.note.short-range` | The daily table is too short to compare two periods. |
+| `gsc.note.unreliable` | At least one of the two comparison windows includes missing, incomplete or inconsistent counts. Both the period comparison and the click breakdown are withheld. |
 | `gsc.note.missing-days` | Days inside the range had no row. |
 | `gsc.note.incomplete-days` | Final days were left out as incomplete. |
 | `gsc.note.anonymized-queries` | The Queries table holds less than 99% of the daily table's clicks. Search Console hides rare queries and exports at most 1,000 rows. |
@@ -79,6 +98,10 @@ A **site review** applies exactly these rules to every web page in a ZIP of the 
 | `page.charset` | A declared character encoding, preferably UTF-8. | Missing: worth a look. Legacy: good to know. |
 | `page.social` | `og:title`, `og:description` and `og:image` for link previews. Stated plainly: they do not affect rankings. | Good to know |
 
+### Comparing two HTML versions
+
+Use **Compare with my next edit** on a single review, or `review revised.html --before original.html`. Both reviews must use the same address or both omit it. A comparison groups warnings by rule and condition. The same warning with a different count stays in the remaining group. Server responses are excluded because editing HTML alone cannot establish a change to headers or robots.txt. A disappearing warning may mean the element was removed. Inspect the edit before calling it a fix.
+
 ### Server response
 
 These rules run only when the [optional server](adr/0005-optional-server-for-addresses-and-ai.md) fetched the page by its address. The robots.txt check uses the first 500 KiB and combines all [groups for Googlebot](https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt), falling back to `*` when none match. A sitemap or an unsupported field between crawler names leaves them in the same group. The longest matching path wins, with `Allow` winning a tie. Patterns support `*` and a final `$`, and an encoded `%2A` matches a literal asterisk ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309)).
@@ -97,9 +120,15 @@ These rules run only when the [optional server](adr/0005-optional-server-for-add
 
 The analyst turns a finished review into a ranked plan, on the device ([ADR 0006](adr/0006-built-in-analyst.md)). Thresholds live in code as `ANALYST_THRESHOLDS`.
 
+**Finding an answer on the page.** For a single page, ask a question of up to 300 characters in the page’s language. SearchUnveil ranks passages from up to 80,000 characters of HTML text. Navigation, forms, scripts and explicitly hidden sections are excluded. The text reflects the supplied HTML. Client-side changes and CSS visibility are outside this check.
+
+The local search combines BM25 term weights, coverage, word order and nearby headings. Some English and Turkish word endings are recognized. A candidate needs at least half the retained terms. The report shows up to three original excerpts, each up to 440 characters, and points out missing terms. A match establishes relevance only. A question about refunds may match a policy that never states a deadline.
+
+If the browser reports an already available on-device model, a separate button lets the user request a second reading. The input contains the question and the candidate passages with their headings. Only a valid candidate number or a choice of none is accepted. An unavailable model, timeout or invalid response leaves the original excerpts intact. This step requires no download, account or remote service.
+
 **Reading the page.** The text's language is told from its writing system (Arabic, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew, Thai, Devanagari) or, for Latin letters, from the share of each language's most common words (English, Turkish, German, Spanish, French, Italian, Portuguese, Dutch). Words and sentences are divided by `Intl.Segmenter`; Turkish endings after an apostrophe and French elisions are set aside. Key phrases are counted with weights (title, main heading and link-preview title 3 or 2, section headings 2, description 2, text 1); phrases of two or three words count 1.6 and 2 times as much as their words, and must appear twice unless a title or heading uses them.
 
-**Actions.** Each finding that needs attention or a closer look becomes an action with an impact and an effort. Actions are ranked by impact, then by lower effort; at most seven are shown. The analyst adds its own:
+**Actions.** Each finding that needs attention or a closer look becomes an action with an impact and an effort. Indexing blocks come first. Actions are then ranked by impact and lower effort. At most seven are shown. The analyst adds its own:
 
 | Action | When | Impact · effort |
 | :--- | :--- | :--- |

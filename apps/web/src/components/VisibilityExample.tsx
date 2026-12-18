@@ -1,4 +1,5 @@
 import { useId, useState } from 'preact/hooks';
+import { href } from '../lib/router.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { sources, type SourceKey } from './AssistantThought.tsx';
 import { Icon } from './Icon.tsx';
@@ -111,6 +112,24 @@ export function VisibilityExample({ plansId }: { readonly plansId: string }) {
           {tail}
         </h1>
         <p class="lead">{t.t('ui.visibility.lead')}</p>
+        <div class="actions local-choices">
+          <button
+            type="button"
+            class="button inspect-start"
+            onClick={() => {
+              const heading = document.getElementById('inspect-replies');
+              heading?.focus({ preventScroll: true });
+              heading?.scrollIntoView({ block: 'start' });
+            }}
+          >
+            <Icon name="review" />
+            {t.t('ui.inspect.start')}
+          </button>
+          <a class="button" href={href('compare')}>
+            <Icon name="routes" />
+            {t.t('ui.pair.try')}
+          </a>
+        </div>
       </div>
       <section class="citation-demo tone-dark" aria-labelledby={title}>
         <div class="citation-demo__stage">

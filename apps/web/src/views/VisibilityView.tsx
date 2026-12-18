@@ -1,3 +1,5 @@
+import { AnswerInspector } from '../components/AnswerInspector.tsx';
+import { SavedVisibility } from '../components/SavedVisibility.tsx';
 import { Icon } from '../components/Icon.tsx';
 import {
   dateTime,
@@ -309,6 +311,19 @@ export function VisibilityView() {
       ) : (
         <VisibilityExample plansId={id + '-plans'} />
       )}
+
+      {!SERVER_BUILD ? (
+        <>
+          <AnswerInspector />
+          <SavedVisibility />
+        </>
+      ) : key === null ? (
+        <details class="panel local-tools">
+          <summary>{t.t('ui.inspect.title')}</summary>
+          <AnswerInspector />
+          <SavedVisibility />
+        </details>
+      ) : null}
 
       {!SERVER_BUILD ? (
         <p class="callout callout--note">

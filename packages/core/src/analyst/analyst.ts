@@ -57,7 +57,7 @@ export interface PageAnalysis {
 }
 
 export const ANALYST_NAME = 'SearchUnveil Analyst';
-export const ANALYST_VERSION = '1.0';
+export const ANALYST_VERSION = '2.0';
 
 export interface AnalystAction {
   /** The kind of change, such as `title` or `https`. */
@@ -196,8 +196,12 @@ export function analyzePage(report: PageReport): AnalystReport {
   for (const action of analystActions(context, declared, sureDetection, h1)) {
     if (!actions.has(action.id)) actions.set(action.id, action);
   }
+  // A blocked page needs to be reachable before its search snippet can help.
+  const blocker = (action: AnalystAction) =>
+    Number(action.rule !== null && BLOCKING.has(action.rule));
   const ranked = [...actions.values()].sort(
     (a, b) =>
+      blocker(b) - blocker(a) ||
       LEVEL[b.impact] - LEVEL[a.impact] ||
       LEVEL[a.effort] - LEVEL[b.effort] ||
       Number(b.rule !== null) - Number(a.rule !== null),
@@ -263,12 +267,22 @@ function tableCount(finding: Finding): number {
   return typeof count === 'number' ? count : (finding.table?.rows.length ?? 0);
 }
 
+// The page is untrusted. Escaping keeps suggested tags valid when pasted into HTML.
+function htmlText(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\u0060', '&#96;');
+}
+
 function titleSnippet(context: Context): string {
-  return `<title>${context.titleIdeas[0] ?? '…'}</title>`;
+  return `<title>${htmlText(context.titleIdeas[0] ?? '…')}</title>`;
 }
 
 function descriptionSnippet(context: Context): string {
-  return `<meta name="description" content="${context.descriptionIdeas[0] ?? '…'}">`;
+  return `<meta name="description" content="${htmlText(context.descriptionIdeas[0] ?? '…')}">`;
 }
 
 const FROM_FINDINGS: Readonly<Record<string, Build>> = {
@@ -423,7 +437,7 @@ const FROM_FINDINGS: Readonly<Record<string, Build>> = {
           f,
           message('analyst.do.canonical'),
           message('analyst.do.canonical.how', {
-            snippet: snippet(`<link rel="canonical" href="${c.address ?? 'https://…'}">`),
+            snippet: snippet(`<link rel="canonical" href="${htmlText(c.address ?? 'https://…')}">`),
           }),
           f.status === 'attention' ? 'high' : 'medium',
           'low',
@@ -435,7 +449,9 @@ const FROM_FINDINGS: Readonly<Record<string, Build>> = {
           'h1',
           f,
           message('analyst.do.h1'),
-          message('analyst.do.h1.how', { snippet: snippet(`<h1>${c.subject ?? '…'}</h1>`) }),
+          message('analyst.do.h1.how', {
+            snippet: snippet(`<h1>${htmlText(c.subject ?? '…')}</h1>`),
+          }),
           'medium',
           'low',
         ),
@@ -523,8 +539,8 @@ const FROM_FINDINGS: Readonly<Record<string, Build>> = {
       message('analyst.do.social.how', {
         snippet: snippet(
           [
-            `<meta property="og:title" content="${c.facts.title ?? c.titleIdeas[0] ?? '…'}">`,
-            `<meta property="og:description" content="${c.facts.description ?? c.descriptionIdeas[0] ?? '…'}">`,
+            `<meta property="og:title" content="${htmlText(c.facts.title ?? c.titleIdeas[0] ?? '…')}">`,
+            `<meta property="og:description" content="${htmlText(c.facts.description ?? c.descriptionIdeas[0] ?? '…')}">`,
             '<meta property="og:image" content="https://…/preview.jpg">',
           ].join('\n'),
         ),
@@ -575,7 +591,7 @@ function analystActions(
         message('analyst.do.generic-heading'),
         message('analyst.do.generic-heading.how', {
           heading: text(h1.trim()),
-          snippet: snippet(`<h1>${context.subject ?? '…'}</h1>`),
+          snippet: snippet(`<h1>${htmlText(context.subject ?? '…')}</h1>`),
         }),
         'medium',
         'low',

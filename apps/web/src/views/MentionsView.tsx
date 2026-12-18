@@ -23,7 +23,8 @@ import {
 } from '@searchunveil/core';
 import type { ComponentChildren } from 'preact';
 import { useId, useMemo, useRef, useState } from 'preact/hooks';
-import { brandMarks } from '../art/brand-marks.ts';
+import { AssistantMark } from '../components/AssistantMark.tsx';
+import { takeDraft } from '../lib/mention-draft.ts';
 import { sources } from '../components/AssistantThought.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { DataTable } from '../components/DataTable.tsx';
@@ -113,7 +114,7 @@ export function MentionsView() {
   const id = useId();
   const today = localToday();
   const [mentions, setMentions] = useState<AiMention[]>(() => loadMentions(today).sort(byNewest));
-  const [form, setForm] = useState<Form>(() => emptyForm(today));
+  const [form, setForm] = useState<Form>(() => ({ ...emptyForm(today), ...takeDraft() }));
   const [editing, setEditing] = useState<string | null>(null);
   const [errors, setErrors] = useState<readonly FieldError[]>([]);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -709,23 +710,6 @@ function Choice<T extends string>(props: {
         </label>
       ))}
     </fieldset>
-  );
-}
-
-function AssistantMark({ name }: { readonly name: string }) {
-  const source = sources.find((item) => item.name.toLowerCase() === name.trim().toLowerCase());
-  return source ? (
-    <svg
-      class="assistant-mark"
-      data-logo={source.key}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d={brandMarks[source.key]} />
-    </svg>
-  ) : (
-    <Icon name="assistant" />
   );
 }
 

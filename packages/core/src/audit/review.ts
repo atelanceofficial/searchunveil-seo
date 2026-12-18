@@ -12,7 +12,13 @@ import { code, list, message } from '../i18n/message.ts';
 import { resolveLimits, type InputLimits } from '../limits.ts';
 import { REFERENCES } from '../references.ts';
 import { reviewHttp, type HttpFacts } from './http.ts';
-import { extractSnapshot, type Heading, type PageSnapshot } from './snapshot.ts';
+import {
+  extractPageContent,
+  extractSnapshot,
+  type PageContent,
+  type Heading,
+  type PageSnapshot,
+} from './snapshot.ts';
 
 /**
  * Reviews one page's HTML for common search and accessibility issues.
@@ -34,6 +40,8 @@ export const PAGE_THRESHOLDS = Object.freeze({
 });
 
 export interface PageReviewOptions {
+  /** Keep excerpts for questions about a single page. Disabled for batch reviews. */
+  readonly includeContent?: boolean;
   /** The page's address. Optional; it enables checks that compare links with the page. */
   readonly url?: string;
   /** How the server answered, when the page was fetched by its address. */
@@ -91,6 +99,7 @@ export interface PageFacts {
 export const FACT_HEADINGS = 60;
 
 export interface PageReport {
+  readonly content?: PageContent;
   readonly url: string | null;
   /** The page's title as written, for telling pages apart; `null` when it has none. */
   readonly title: string | null;
@@ -126,7 +135,12 @@ export function reviewHtml(
     if (url === null)
       diagnostics.push(diagnostic('page.invalid-url', 'warning', { value: options.url }));
   }
-  return success(reviewSnapshot(extractSnapshot(parse(html), url), options.http), diagnostics);
+  const doc = parse(html);
+  const review = reviewSnapshot(extractSnapshot(doc, url), options.http);
+  return success(
+    options.includeContent === false ? review : { ...review, content: extractPageContent(doc) },
+    diagnostics,
+  );
 }
 
 export function reviewSnapshot(snapshot: PageSnapshot, http?: HttpFacts): PageReport {

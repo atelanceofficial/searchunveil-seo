@@ -183,6 +183,8 @@ export const fr: CoreCatalog = {
     'Cette exportation ne contient pas de données quotidiennes\u202F; les tendances ne peuvent donc pas être affichées.',
   'gsc.note.short-range':
     'Cette exportation couvre {days, plural, one {# jour} other {# jours}}\u00A0: trop peu pour comparer deux périodes.',
+  'gsc.note.unreliable':
+    'Vérifiez les données quotidiennes avant de comparer les périodes. Certaines dates manquent ou les chiffres sont incohérents.',
   'gsc.note.missing-days':
     '{count, plural, one {# jour n’a pas de données} other {# jours n’ont pas de données}}',
   'gsc.note.missing-days.summary':

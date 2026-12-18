@@ -7,12 +7,10 @@
   <a href="#deneyin">Uygulamayı çalıştırın</a> · <a href="#kurulum">Skill’i kurun</a> · <a href="docs/FINDINGS.md">Bulgular nasıl hesaplanıyor?</a>
 </p>
 
-**SearchUnveil**, insanların sitenizi nasıl bulduğunu ve önce hangi SEO sorununu çözmeniz gerektiğini gösterir. Google Search Console dosyanızı veya bir sayfanın HTML kodunu açın. Her önerinin dayandığı sayıları ya da kodu görün. Yapay zekâ yanıtlarında markanızın nerede geçtiğini ve hangi sayfalarınızın kaynak gösterildiğini de kaydedebilirsiniz.
+**SearchUnveil**, Google Search Console verilerinizi, sayfalarınızı ve yapay zekâ yanıtlarını inceler. Önce hangi sayfaya bakmanız gerektiğini görün. Müşterinizin sorusunu yanıtlayan cümleyi bulun. Düzenlediğiniz sayfayı yayımlamadan önce eski sürümüyle karşılaştırın. Tarayıcıda, Claude Code, Cursor ve Codex’te çalışır.
 
-> **Gösterimler artarken tıklamalar neden aynı kaldı?**<br>
-> Örnek raporda sayfalarınız yaklaşık dörtte bir oranında daha sık görünüyor. **Gösterimler** kutusunu seçin. Bir günün değerini yedi günlük ortalamayla karşılaştırın. Sonra gösterimleri artan sorgulara bakın. Sayfa başlıklarınız bu sorguları yanıtlıyor mu?
->
-> Örnek veriler example.com için üretilir. Tarihler ve değerler her gün güncellenir.
+> **Gösterimler %25 arttı. Tıklamalar neden aynı kaldı?**<br>
+> Örneğin 10.000 gösterim ve %4 tıklama oranı **400 tıklama** getirir. Gösterim 12.500’e çıkıp oran %3,2’ye düşünce sonuç yine **400** olur. Eski oran korunsaydı **100 tıklama** daha gelirdi. SearchUnveil, iki değişimin birbirini nasıl dengelediğini ve hangi sorguları inceleyebileceğinizi gösterir.
 
 ## Deneyin
 
@@ -25,11 +23,14 @@ npm run dev
 
 Terminaldeki bağlantıyı açıp **Örnek raporu gör** seçeneğine basın. Kendi verilerinize geçmek için **Kendi dosyalarımı aç** düğmesini kullanın. Yerel analiz cihazınızda çalışır. Hesap veya API anahtarı gerekmez.
 
+**Yapay zekâ görünürlüğü → İki örnek raporu karşılaştır** yoluyla hangi yanıtların değiştiğini görebilirsiniz. Örnek veriler kurgusaldır.
+
 | Başlangıç noktası | Neler görebilirsiniz? |
 | --- | --- |
-| Search Console ZIP veya CSV dosyası | Veri yeterliyse iki ayrı 28 günlük dönemin tıklamalarını, gösterimlerini, tıklama oranlarını ve ortalama konumlarını karşılaştırın. |
-| Bir sayfa veya sitenizin ZIP dosyası | Dizine eklenmeyi engelleyen kuralları, belirsiz başlıkları ve eksik görsel açıklamalarını öncelik sırasıyla inceleyin. |
-| Gördüğünüz yapay zekâ yanıtları | Marka adınızı ve bağlantılarınızı içeren yanıtları kaydedin. Asistana, aya ve sayfaya göre inceleyin. |
+| Search Console ZIP veya CSV dosyası | Gösterimlerin ve tıklama oranının etkisini ayrı ayrı görün. Eğilimi değiştiren günleri ve incelemeye değer sayfaları bulun. |
+| Bir sayfa veya sitenizin ZIP dosyası | Dizine eklenmeyi engelleyen kuralları ve eksikleri bulun. Tek sayfada bir soru sorun, ilgili bölümü sayfanın kendi ifadeleriyle okuyun. |
+| Bir sayfanın iki HTML sürümü | Yeni çıkan, kaybolan ve devam eden uyarıları karşılaştırın. |
+| Asistan yanıtları veya kayıtlı raporlar | Dört asistanda marka adınızı ve sitenize verilen bağlantıları inceleyin. İki raporda aynı sorulara aynı modellerin verdiği yanıtları karşılaştırın. |
 
 ## Kurulum
 
@@ -52,7 +53,9 @@ npm run skill:install -- --project "../my-site" --agent all
 
 Yerel incelemeler tarayıcınızda veya terminalde çalışır. Kod asistanınız, rapor metni dahil sohbet bağlamını kendi sağlayıcısına iletebilir. Bir web adresini incelemek istediğinizde sunucu veya komut satırı aracı sayfayı ve robots.txt dosyasını indirir. İnceleme, sayfanın JavaScript kodunu çalıştırmadan sunucunun gönderdiği HTML üzerinden yapılır.
 
-**Yapay zekâ görünürlüğü** bölümünde ChatGPT, Claude, Gemini veya Perplexity logosunu seçin. [Örnek raporda](docs/AI-VISIBILITY.md#the-screen) markanın kaç yanıtta göründüğünü ve en sık hangi sayfanın kaynak gösterildiğini inceleyin. Örnek cihazınızda çalışır. Gerçek sorgular için yapılandırılmış bir sunucu gerekir. Fiyatlar taslaktır ve abonelikler henüz satışa açılmadı.
+**Sayfaya sorulan sorular** cihazınızda, sayfanın metninde aranır. Tarayıcınızda uyumlu bir model zaten yüklüyse ilgili bölümü seçmesini isteyebilirsiniz. Her durumda sayfadaki özgün metni görürsünüz.
+
+**Yapay zekâ görünürlüğü** bölümünde [örnek raporu](docs/AI-VISIBILITY.md#the-screen) inceleyebilir, yanıtları yapıştırabilir veya kayıtlı raporları cihazınızda açabilirsiniz. Bir bağlantının metinde yer alması, asistanın o kaynağı kullandığını tek başına kanıtlamaz. Canlı sorgular için yapılandırılmış bir sunucu gerekir. Fiyatlar taslaktır ve abonelikler henüz satışa açılmadı.
 
 <details>
 <summary><strong>Derleme ve belgeler</strong></summary>

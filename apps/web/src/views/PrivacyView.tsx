@@ -29,6 +29,10 @@ export function PrivacyView() {
             <Icon name="lock" />
             {t.t('ui.privacy.files')}
           </li>
+          <li>
+            <Icon name="assistant" />
+            {t.t('ui.inspect.privacy')}
+          </li>
           {mode === 'server' ? (
             <li>
               <Icon name="globe" />

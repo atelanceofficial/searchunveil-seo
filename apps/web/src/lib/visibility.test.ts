@@ -1,5 +1,6 @@
 import {
   createVisibilityRecord,
+  createTranslator,
   LOCALES,
   serializeVisibilityRecord,
   type AnswerEngine,
@@ -29,6 +30,8 @@ import {
   readQuestions,
   recordToCsv,
 } from './visibility-form.ts';
+import { loadCatalogs } from './i18n.tsx';
+import { pairedInsights, visibilityRate } from './paired-insights.ts';
 import { forgetChecks, HISTORY_LIMIT, keepCheck, loadChecks } from './visibility-history.ts';
 
 const ENGINES: AnswerEngine[] = [
@@ -114,6 +117,29 @@ function sample(startedAt = '2026-11-28T09:00:00.000Z', site = PLAN.brand.site):
   });
 }
 
+describe('shared visibility', () => {
+  it('shows fractional rates, signed percentage points and evidence from fresh replies only', async () => {
+    const { core, ui } = await loadCatalogs('tr');
+    const t = createTranslator('tr', { ...core, ...ui });
+    expect(visibilityRate(1 / 8, t)).toBe('%12,5');
+    const newRecord = sample('2026-12-10T09:00:00.000Z');
+    const changed = {
+      ...newRecord,
+      answers: newRecord.answers.map((a) => ({ ...a, answer: text('Other.') })),
+    };
+    const result = pairedInsights(changed, sample(), t);
+    if (result.error !== null) throw new Error(result.error);
+    expect(result.measures[1]).toMatchObject({
+      before: '%33,33',
+      after: '%0',
+    });
+    expect(result.measures[1]?.difference).toContain('-33,33');
+    expect(result.changes[0]?.earlier.evidence.map((e) => e.index)).toEqual([1, 5]);
+    expect(result.changes[0]?.later.evidence.map((e) => e.presence)).toEqual(['absent', 'absent']);
+    expect(JSON.stringify(result)).not.toMatch(/Şunlara bakın|Other\./);
+  });
+});
+
 describe('the most cited page in an AI visibility check', () => {
   it('counts a page once per answer and drops fragments, credentials and query parameters', () => {
     const pages = [
@@ -134,6 +160,12 @@ describe('the most cited page in an AI visibility check', () => {
     }));
     expect(mostCitedPage({ ...sample(), answers })).toBe('shop.ornekspor.com/a');
     expect(mostCitedPage(sample())).toBe('ornekspor.com/kosu');
+  });
+  it('keeps unsupported links and source positions out of a basic export', () => {
+    const output = recordToCsv({ ...sample(), level: 'basic' });
+    expect(output).not.toContain('https://');
+    expect(output).not.toContain(',cited,');
+    expect(output).toContain(',named,');
   });
   it('omits the page for basic checks, failures, and missing or unrelated sources', () => {
     expect(mostCitedPage({ ...sample(), level: 'basic' })).toBeNull();

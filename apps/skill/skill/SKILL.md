@@ -17,14 +17,17 @@ Choose the user's report language with `--lang` and one of `en`, `tr`, `de`, `es
 ### Review a page
 
 ```sh
-node "<skill-dir>/scripts/searchunveil.mjs" review "./index.html" --lang en
+node "<skill-dir>/scripts/searchunveil.mjs" review "./index.html" --question "What is the return window?" --lang en
+node "<skill-dir>/scripts/searchunveil.mjs" review "./revised.html" --before "./original.html" --lang en
 node "<skill-dir>/scripts/searchunveil.mjs" review "./page.html" --url "https://example.com/page" --lang tr
 node "<skill-dir>/scripts/searchunveil.mjs" review "https://example.com/page" --lang en
 ```
 
 Prefer a supplied file for unpublished pages. Giving a saved page its canonical address with `--url` adds context for link checks and keeps the analysis local. A public URL as input fetches the served HTML and robots.txt. The review cannot run page JavaScript.
 
-Lead with the highest-priority finding, quote its evidence and explain how to verify a fix. Distinguish a proposed title or description from the page's current text. If the user asks for code changes, recheck the updated HTML and report which findings remain. Avoid predicting rankings or traffic.
+For content questions, use `--question` with up to 300 characters in the page’s language. Quote the matching text block and heading. Check that it actually answers the question. If the evidence falls short, say exactly what is missing. A match measures relevance and does not establish truth.
+
+Lead with the highest-priority finding, quote its evidence and explain how to verify a fix. Distinguish a proposed title or description from the page's current text. For a revision, compare the new HTML against the previous local file using `--before`. Check new warnings first, especially indexing blocks. A warning disappearing can mean an element was deleted. Confirm the intended change in the page before describing it as a fix. Avoid predicting rankings or traffic.
 
 ### Read a Search Console export
 
@@ -33,7 +36,15 @@ node "<skill-dir>/scripts/searchunveil.mjs" search-console "./export.zip" --lang
 node "<skill-dir>/scripts/searchunveil.mjs" search-console "./Queries.csv" "./Pages.csv" "./Dates.csv" --lang tr
 ```
 
-Lead with the headline and the dates covered. Report the relevant figures, what changed and a concrete next check. If the data is incomplete, explain which comparison is missing. Keep proposed explanations separate from observed changes.
+Lead with the headline and the dates covered. Report the relevant figures, what changed and a concrete next check. If the data is incomplete, explain which comparison is missing. Keep proposed explanations separate from observed changes. When a breakdown is available, reconcile the two signed components to the observed click change. The calculation changes impressions first and holds the previous click rate constant for that step. Flag any sensitivity to a single pair of weekdays. Query and page tables are independent. Do not pair the two recommendations without a matching filtered export.
+
+### Inspect one existing reply
+
+```sh
+node "<skill-dir>/scripts/searchunveil.mjs" visibility inspect --site "example.com" --brand "Example Outdoor" --answers "./reply.txt" --lang en
+```
+
+Use the original text with explicit HTTP or HTTPS links. This works locally and makes no paid calls. Distinguish a visible link, an unlinked mention and no match. Check the original answer before calling a link a source. Do not infer that the assistant read every search result.
 
 ## Data and accuracy
 
@@ -52,5 +63,5 @@ See [references/visibility-check.md](references/visibility-check.md) for formats
 3. Run `visibility estimate --plan plan.json --provider provider.json`. Show the engines, models, prices, unavailable assistants and full cost notice. State any unknown charges. Fees for connected tools may be separate from a subscription or trial.
 4. **Wait for the person's explicit agreement before any paid call.** If the scope or price changes, recompute the estimate and ask again.
 5. Only after approval, run `visibility calls --plan plan.json --provider provider.json --agreed`. This prints JSON lines. Make each listed call once through its designated tool and append the response, sources and reported cost to `answers.jsonl`. Record failures and ask before retrying.
-6. Run `visibility report --plan plan.json --provider provider.json --answers answers.jsonl --save checks`. Report costs, failures, linked citations and unlinked mentions. Results reflect this sample and may differ from consumer apps.
-7. For saved reports, use `visibility trend checks/*.json` with the individual file paths if the shell cannot expand the glob. Compare only the common questions and engines.
+6. Run `visibility report --plan plan.json --provider provider.json --answers answers.jsonl --save checks`. Report costs, failures, linked citations and unlinked mentions. If only other sites were cited on a question, compare the most frequently cited source with the user’s page using `review --question` when the user provided that page. Results reflect this sample and may differ from consumer apps.
+7. For saved reports, use `visibility trend checks/*.json` with the individual file paths if the shell cannot expand the glob. For two files, lead with fresh answers to the same questions on the same models. Explain the pair count and any excluded checks. For longer series, compare only common questions and engines. Never treat an unanswered question as a loss.

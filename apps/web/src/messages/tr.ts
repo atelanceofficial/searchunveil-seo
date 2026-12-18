@@ -1,6 +1,129 @@
 import type { UiCatalog } from './en.ts';
 
 export const uiTr: UiCatalog = {
+  // Analysis and evidence
+  'ui.inspect.title': 'Kendi yanıtlarınızı inceleyin',
+  'ui.inspect.intro':
+    'Asistanı seçip yanıtını yapıştırın. Aynı soruya verilen yanıtları karşılaştırmak için asistan değiştirin. Metinler bu cihazda kalır.',
+  'ui.inspect.answer': '{name} yanıtı',
+  'ui.inspect.ready': 'Yanıt eklendi',
+  'ui.inspect.run': 'Yanıtları incele',
+  'ui.inspect.clear': 'Yanıtları temizle',
+  'ui.inspect.invalid': 'Geçerli bir site adresi girin. Örneğin example.com.',
+  'ui.inspect.empty': 'En az bir yanıt yapıştırın.',
+  'ui.inspect.results': 'Yanıtlarda ne var?',
+  'ui.inspect.cited': 'Sitenize bağlantı var',
+  'ui.inspect.named': 'Yalnızca adı veya adresi geçiyor',
+  'ui.inspect.absent': 'Eşleşme bulunamadı',
+  'ui.inspect.others': 'Bağlantı verilen diğer siteler',
+  'ui.inspect.note':
+    'Yalnızca http veya https ile başlayan bağlantılar sayılır. Bağlantının kaynak olarak kullanıldığını özgün yanıttan doğrulayın. Taslağı kaydetmeden önce inceleyebilirsiniz.',
+  'ui.inspect.draft': 'Marka kayıtlarında incele',
+  'ui.inspect.limit': 'Yanıt inceleme sınırını aştı. Bazı metinler veya bağlantılar atlandı.',
+  'ui.inspect.next':
+    'Sayfanızın aynı soruyu doğrudan yanıtlayıp yanıtlamadığını ve doğrulanabilir bir örnek içerip içermediğini kontrol edin.',
+  'ui.inspect.open': 'Kayıtlı raporları aç veya karşılaştır',
+  'ui.inspect.close': 'Raporu kapat',
+  'ui.gap.title': 'Hangi sorularda yalnızca başka siteler kaynak gösterildi?',
+  'ui.gap.detail':
+    '{answers} yanıtın {misses} tanesinde yalnızca başka sitelere bağlantı verildi. Bu yanıtlarda en sık {site} kullanıldı ({count} yanıt).',
+  'ui.drivers.title': 'Tıklama farkı nasıl oluştu?',
+  'ui.drivers.volume': 'Gösterim farkının payı',
+  'ui.drivers.rate': 'Tıklama oranının payı',
+  'ui.drivers.net': 'Net tıklama farkı',
+  'ui.drivers.bridge':
+    'Önceki tıklama oranı ({rate}) korunsaydı {impressions} gösterimden yaklaşık {expected} tıklama gelirdi. Gerçekte {actual} tıklama geldi.',
+  'ui.drivers.method':
+    'Hesapta önce gösterim sayısını, sonra tıklama oranını değiştiriyoruz. Bu dağılım tek başına değişimin nedenini kanıtlamaz.',
+  'ui.drivers.sensitive':
+    '{before} ve {after} günleri çıkarıldığında tıklama farkı sıfırlanıyor veya yön değiştiriyor.',
+  'ui.drivers.days': 'Haftanın aynı günleri arasındaki en büyük farklar',
+  'ui.drivers.scenario': 'Farklı bir tıklama oranı dene',
+  'ui.drivers.assumption': 'Deneme için tıklama oranı',
+  'ui.drivers.simulation':
+    '{impressions} gösterimde bu oran {clicks} tıklamaya karşılık gelir. Gerçek sonuçla farkı {delta}. Bu hesap yalnızca bir senaryodur.',
+  'ui.drivers.reset': 'Önceki oranı kullan',
+  'ui.focus.title': 'Nereden başlamalı?',
+  'ui.focus.scope':
+    'Seçimler dışa aktarımın tamamına dayanır. Ayrı tablolardan hangi sorgunun hangi sayfaya yönlendirdiği anlaşılamaz.',
+  'ui.focus.benchmark':
+    'Tıklama oranı {rate}. Benzer konumdaki diğer {peers} satırın gösterim ağırlıklı ortalaması {typical}. Başlık ve açıklamanın arama amacına uyup uymadığını kontrol edin.',
+  'ui.focus.zero':
+    'Gösterim var, tıklama yok. Sayfayı değiştirmeden önce sonucu Search Console’da cihaz ve ülke bazında inceleyin.',
+  'ui.focus.near':
+    'Ortalama konum {position}. Sayfanın soruyu başta yanıtlayıp yanıtlamadığını ve ilgili sayfalardan bağlantı alıp almadığını inceleyin.',
+  'ui.focus.download': 'Analizi indir (.txt)',
+  'ui.focus.check': 'Bunu sayfada ara',
+  'ui.focus.queued': 'Bu konuyla ilgili bölümleri bulmak için sayfanın HTML kodunu ekleyin.',
+  'ui.ask.title': 'Sayfada kanıt ara',
+  'ui.ask.hint':
+    'Sorunuzu sayfanın dilinde yazın. Yanıtı kontrol edebilmeniz için en ilgili alıntıları, varsa başlıklarıyla birlikte gösteririz.',
+  'ui.ask.label': 'Soru veya arama ifadesi',
+  'ui.ask.submit': 'İlgili bölümleri bul',
+  'ui.ask.empty': 'Belirli bir konu veya ürün adı yazın.',
+  'ui.ask.none':
+    'Yeterince yakın bir bölüm bulunamadı. Sayfadaki sözcüklerle tekrar deneyin. Konu bu sayfayla ilgiliyse doğrudan bir yanıt eklemeyi düşünün.',
+  'ui.ask.found': 'En ilgili bölümler',
+  'ui.ask.block': 'Metin bloğu {number}',
+  'ui.ask.match': 'Bölümde veya başlıkta eşleşenler',
+  'ui.ask.missing': 'İncelenen bölümlerde bulunamayanlar',
+  'ui.ask.more': 'Diğer bölümler',
+  'ui.ask.cut':
+    'Bu uzun sayfanın yalnızca başı tarandı. İlgili bilgiler sayfanın devamında da olabilir.',
+  'ui.ask.verify': 'Cihazdaki yapay zekâya kontrol ettir',
+  'ui.ask.verifying': 'Bölümler bu cihazda kontrol ediliyor…',
+  'ui.ask.chosen': 'Cihazdaki yapay zekâ bu bölümü seçti',
+  'ui.ask.declined': 'Cihazdaki yapay zekâ bu bölümlerde doğrudan bir yanıt bulamadı.',
+  'ui.ask.offline': 'Ek kontrol yapılamadı. Özgün alıntıları inceleyebilirsiniz.',
+  'ui.pair.input':
+    'Bir SearchUnveil görünürlük raporu açın veya karşılaştırmak için iki JSON dosyasını birlikte seçin. Her dosya en fazla 8 MB olabilir. Dosyalar bu sekmede kalır.',
+  'ui.pair.title': 'Aynı sorular, aynı modeller',
+  'ui.pair.answers': '{count} yanıt',
+  'ui.pair.read': 'İki rapordaki yanıtları oku',
+  'ui.pair.unchanged': 'Ortak soru ve modellerde ölçülen oranlar değişmedi.',
+  'ui.pair.basis':
+    'Her iki raporda da yanıtlanan {pairs} soru ve model çiftine eşit ağırlık verdik. Yalnızca yeni ve başarılı yanıtlar sayıldı. Az sayıda yanıtla oranlar çok değişebilir.',
+  'ui.pair.scope': 'Aynı site, ülke, dil, sağlayıcı ve kontrol düzeyine ait raporları seçin.',
+  'ui.pair.same': 'Raporların başlangıç zamanı aynı. Farklı tarihlerde yapılan iki kontrol seçin.',
+  'ui.pair.empty': 'İki raporda da aynı modelden yeni yanıt alan ortak bir soru bulunamadı.',
+  'ui.pair.movers': 'En çok değişen yanıtlar',
+  'ui.pair.select': 'Gösterilecek rapor',
+  'ui.pair.change': '{value} yüzde puan',
+  'ui.inspect.start': 'Kendi yanıtlarımı incele',
+  'ui.inspect.export': 'Karşılaştırmayı indir',
+  'ui.inspect.privacy':
+    'Yapıştırdığınız yanıtlar ve içe aktardığınız görünürlük raporları bu sekmede kalır. İsterseniz cihazdaki model bir alıntı seçer. Yalnızca soruyu ve başlıklarıyla birlikte en fazla üç alıntıyı görür.',
+  'ui.gap.proof': 'Yanıtı ve kaynağını gör',
+  'ui.rev.start': 'Sonraki sürümle karşılaştır',
+  'ui.rev.hint':
+    'İlk inceleme bu sekmede tutuluyor. HTML kodunu düzenleyin veya güncel dosyayı seçin. Aynı sayfa adresiyle tekrar inceleyin.',
+  'ui.rev.stop': 'Karşılaştırmayı bitir',
+  'ui.rev.title': 'HTML’de ne değişti?',
+  'ui.rev.scope': 'İki sürümde de aynı sayfa adresini kullanın veya ikisini de boş bırakın.',
+  'ui.rev.note':
+    'Yalnızca HTML kontrolleri karşılaştırıldı. Bir öğe silinince uyarı da kaybolabilir. Sonucu yayındaki sayfada doğrulayın.',
+  'ui.rev.added': 'Yeni uyarılar',
+  'ui.rev.gone': 'Artık görülmeyenler',
+  'ui.rev.remaining': 'Devam edenler',
+  'ui.rev.stable':
+    'Yeni veya kaybolan uyarı yok. Devam eden uyarılarda etkilenen öğe sayısı değişmiş olabilir.',
+  'ui.pair.try': 'İki örnek raporu karşılaştır',
+  'ui.pair.heading': 'Yapay zekâ görünürlüğü nasıl değişti?',
+  'ui.pair.intro':
+    'Markanızın geçtiği yanıtları ve sitenize verilen bağlantıları iki tarih arasında karşılaştırın.',
+  'ui.pair.returns': 'İade süresi kaç gün?',
+  'ui.pair.shipping': 'Ücretsiz iade kodunu nereden alırım?',
+  'ui.pair.returnsOwn':
+    'Example Outdoor, teslim tarihinden itibaren 14 gün içinde iade kabul ediyor.',
+  'ui.pair.returnsElse':
+    'İade süresi mağazaya göre değişebilir. Mağazanın iade koşullarını kontrol edin.',
+  'ui.pair.shippingOwn':
+    'Example Outdoor’da siparişinizi açın. Ücretsiz kod için “İade et” seçeneğine dokunun.',
+  'ui.pair.shippingElse': 'Sipariş geçmişinizdeki iade bölümüne bakın.',
+  'ui.rev.loading': '{file} okunuyor…',
+  'ui.rev.loaded': 'İncelemeye hazır · {file}',
+  'ui.rev.failed':
+    '{file} yüklenemedi. İncelemek için başka bir HTML dosyası seçin veya kodu düzenleyin.',
   'ui.app.tagline': 'Web sitenizin nasıl bulunduğunu anlayın.',
   'ui.app.preview': 'Erken önizleme',
   'ui.app.local': 'Dosyalarınız bu cihazda kalır.',

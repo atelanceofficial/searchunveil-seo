@@ -4,6 +4,7 @@ import {
   type MetricChange,
   type PeriodComparison,
 } from '../analysis/compare.ts';
+import { clickDrivers, comparableDays, type ClickDrivers } from '../analysis/drivers.ts';
 import { buildDailySeries, type DailyPoint } from '../analysis/series.ts';
 import { median, sum, weightedMean } from '../analysis/stats.ts';
 import {
@@ -81,7 +82,18 @@ export interface Overview {
   readonly source: MetricTable['kind'];
 }
 
+export interface SearchPriority {
+  readonly kind: 'page' | 'query';
+  readonly row: MetricRow;
+  readonly reason: 'benchmark' | 'zero' | 'near';
+  readonly peerRate: number | null;
+  readonly peers: number;
+}
+
 export interface SearchConsoleReport {
+  readonly drivers: ClickDrivers | null;
+  /** One concrete lead per table. A GSC export does not join pages to queries. */
+  readonly priorities: readonly SearchPriority[];
   readonly overview: Overview | null;
   readonly comparison: PeriodComparison | null;
   readonly series: readonly DailyPoint[];
@@ -102,24 +114,36 @@ export function analyzeSearchConsole(data: SearchConsoleExport): SearchConsoleRe
   const queries = findTable(data, 'query');
   const pages = findTable(data, 'page');
   const series = dates === undefined ? [] : buildDailySeries(dates, T);
-  const comparison = series.length > 0 ? comparePeriods(series, T) : null;
+  const windows = comparePeriods(series, T);
+  const unreliable = windows !== null && !comparableDays(series, windows);
+  const comparison = unreliable ? null : windows;
+  const priorities: SearchPriority[] = [];
   const overview = buildOverview(series, data);
 
   const findings: Finding[] = [];
   if (comparison !== null) findings.push(...changeFindings(comparison));
   for (const table of [queries, pages]) {
     if (table === undefined) continue;
-    findings.push(...lowCtrFindings(table), ...nearTopFindings(table), ...moverFindings(table));
+    const flags = lowCtrRows(table);
+    const priority = searchPriority(table, flags);
+    if (priority) priorities.push(priority);
+    findings.push(
+      ...lowCtrFindings(table, flags),
+      ...nearTopFindings(table),
+      ...moverFindings(table),
+    );
   }
   if (pages !== undefined) findings.push(...zeroClickFindings(pages));
 
   return {
     overview,
     comparison,
+    drivers: clickDrivers(series, comparison),
+    priorities,
     series,
     headline: comparison === null ? null : headlineFinding(comparison),
     findings: sortFindings(findings),
-    notes: noteFindings(data, series, comparison, overview),
+    notes: noteFindings(data, series, comparison, overview, unreliable),
     topQueries: topRows(queries),
     topPages: topRows(pages),
     filters: data.filters,
@@ -359,9 +383,18 @@ function rowLabelColumn(table: MetricTable): FindingTable['columns'][number] {
   return { label: message(table.kind === 'page' ? 'table.page' : 'table.query'), numeric: false };
 }
 
-function lowCtrFindings(table: MetricTable): Finding[] {
+interface LowRate {
+  readonly row: MetricRow;
+  readonly typical: number;
+  readonly missed: number;
+  readonly peers: number;
+  readonly otherImpressions: number;
+  readonly otherClicks: number;
+}
+
+function lowCtrRows(table: MetricTable): LowRate[] {
   if (!table.hasPosition) return [];
-  const flagged: { row: MetricRow; typical: number; missed: number }[] = [];
+  const flagged: LowRate[] = [];
   for (const [low, high] of POSITION_GROUPS) {
     const group = table.rows.filter(
       ({ primary: { position, impressions, clicks } }) =>
@@ -386,10 +419,59 @@ function lowCtrFindings(table: MetricTable): Finding[] {
           row,
           typical,
           missed: row.primary.impressions * typical - row.primary.clicks,
+          peers: group.length - 1,
+          otherImpressions,
+          otherClicks: clicks - row.primary.clicks,
         });
       }
     }
   }
+  return flagged;
+}
+
+// Use Wilson bounds as a conservative filter for the short list. Search impressions
+// can be correlated, so these are not reported as probabilities or traffic forecasts.
+function bound(clicks: number, n: number, side: -1 | 1): number {
+  const z = 1.96,
+    p = clicks / n;
+  return (
+    (p + (z * z) / (2 * n) + side * z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) /
+    (1 + (z * z) / n)
+  );
+}
+
+function searchPriority(table: MetricTable, flags: readonly LowRate[]): SearchPriority | null {
+  const kind = table.kind === 'query' ? 'query' : 'page';
+  let chosen: SearchPriority | null = null;
+  let bestGap = 0;
+  for (const flag of flags) {
+    const { row, otherImpressions, otherClicks } = flag;
+    const { impressions, clicks } = row.primary;
+    if (!Number.isSafeInteger(otherImpressions) || !Number.isSafeInteger(otherClicks)) continue;
+    const gap =
+      impressions * (bound(otherClicks, otherImpressions, -1) - bound(clicks, impressions, 1));
+    if (gap > bestGap) {
+      chosen = { kind, row, reason: 'benchmark', peerRate: flag.typical, peers: flag.peers };
+      bestGap = gap;
+    }
+  }
+  if (chosen) return chosen;
+  for (const row of table.rows) {
+    const { position, clicks, impressions } = row.primary;
+    if (clicks > impressions || (chosen && impressions <= chosen.row.primary.impressions)) continue;
+    const zero = clicks === 0 && impressions >= T.zeroClick.minImpressions;
+    const near =
+      position !== null &&
+      position > T.nearTop.minPosition &&
+      position <= T.nearTop.maxPosition &&
+      impressions >= T.nearTop.minImpressions;
+    if (zero || near)
+      chosen = { kind, row, reason: zero ? 'zero' : 'near', peerRate: null, peers: 0 };
+  }
+  return chosen;
+}
+
+function lowCtrFindings(table: MetricTable, flagged: LowRate[]): Finding[] {
   if (flagged.length === 0) return [];
   const listed = flagged.sort((a, b) => b.missed - a.missed).slice(0, T.listSize);
   const kind = table.kind === 'page' ? 'page' : 'query';
@@ -553,6 +635,7 @@ function noteFindings(
   series: readonly DailyPoint[],
   comparison: PeriodComparison | null,
   overview: Overview | null,
+  unreliable: boolean,
 ): Finding[] {
   const notes: Finding[] = [];
   const dates = findTable(data, 'date');
@@ -560,6 +643,14 @@ function noteFindings(
   if (dates === undefined) {
     notes.push(
       finding({ rule: 'gsc.note.no-dates', status: 'info', title: message('gsc.note.no-dates') }),
+    );
+  } else if (unreliable) {
+    notes.push(
+      finding({
+        rule: 'gsc.note.unreliable',
+        status: 'review',
+        title: message('gsc.note.unreliable'),
+      }),
     );
   } else if (comparison === null) {
     notes.push(

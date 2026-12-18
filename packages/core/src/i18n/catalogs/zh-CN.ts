@@ -149,6 +149,7 @@ export const zhCN: CoreCatalog = {
 
   'gsc.note.no-dates': '此导出文件没有按日数据，因此无法显示趋势。',
   'gsc.note.short-range': '此导出文件涵盖 {days} 天，太短，无法比较两个时段。',
+  'gsc.note.unreliable': '请先检查每日数据再比较时段。部分日期缺失或数值不一致。',
   'gsc.note.missing-days': '有 {count} 天没有数据',
   'gsc.note.missing-days.summary': '没有对应行的日子通常没有任何展示。我们将其计为零。',
   'gsc.note.incomplete-days': '{count, plural, other {最后 # 天的数据似乎不完整}}',

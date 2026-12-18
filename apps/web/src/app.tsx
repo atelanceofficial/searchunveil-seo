@@ -7,6 +7,7 @@ import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
 import { href, isHomeSection, ROUTES, useRoute, type Route } from './lib/router.ts';
 import { readTheme, saveTheme, THEMES, type ThemePreference } from './lib/theme.ts';
+import { ComparisonView } from './views/ComparisonView.tsx';
 import { Home } from './views/Home.tsx';
 import { MentionsView } from './views/MentionsView.tsx';
 import { NotFound } from './views/NotFound.tsx';
@@ -55,6 +56,8 @@ function View(props: { readonly route: Route }) {
       return <SearchConsoleView key={props.route} sample={props.route === 'sample'} />;
     case 'page-review':
       return <PageReviewView />;
+    case 'compare':
+      return <ComparisonView />;
     case 'visibility':
       return <VisibilityView />;
     case 'mentions':
@@ -76,8 +79,14 @@ export function App() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
 
-  const active = route === 'sample' ? 'search-console' : route;
-  const pageName = t.t(active === 'not-found' ? 'ui.not-found.title' : NAV_LABELS[active]);
+  const active = route === 'sample' ? 'search-console' : route === 'compare' ? 'visibility' : route;
+  const pageName = t.t(
+    route === 'compare'
+      ? 'ui.pair.heading'
+      : active === 'not-found'
+        ? 'ui.not-found.title'
+        : NAV_LABELS[active],
+  );
 
   useEffect(() => {
     // The overview's title is the one search results show for it (see src/seo/head.ts).

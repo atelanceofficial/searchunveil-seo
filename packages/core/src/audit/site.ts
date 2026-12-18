@@ -148,7 +148,11 @@ async function reviewOne(
   });
   if (!decoded.ok) return failure(decoded.diagnostics);
   const url = base === null ? null : pageAddress(base, item.path);
-  return reviewHtml(decoded.value.text, parse, url === null ? { limits } : { url, limits });
+  return reviewHtml(decoded.value.text, parse, {
+    limits,
+    includeContent: false,
+    ...(url === null ? {} : { url }),
+  });
 }
 
 function summarize(pages: SitePage[], skipped: SkippedPage[], otherFiles: number): SiteReport {

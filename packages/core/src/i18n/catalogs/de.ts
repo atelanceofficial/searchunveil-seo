@@ -179,6 +179,8 @@ export const de: CoreCatalog = {
     'Dieser Export enthält keine Tagesdaten, daher können keine Trends gezeigt werden.',
   'gsc.note.short-range':
     'Dieser Export umfasst {days, plural, one {# Tag} other {# Tage}}: zu kurz, um zwei Zeiträume zu vergleichen.',
+  'gsc.note.unreliable':
+    'Prüfen Sie vor dem Vergleich die Tageswerte. Es fehlen Tage oder die Zahlen sind widersprüchlich.',
   'gsc.note.missing-days':
     '{count, plural, one {Für # Tag fehlen Daten} other {Für # Tage fehlen Daten}}',
   'gsc.note.missing-days.summary':

@@ -100,6 +100,75 @@ describe('the command line', () => {
     expect(output()).not.toMatch(/[\u2068\u2069]/);
   });
 
+  it('quotes passages for a page question and declines missing evidence', async () => {
+    await write(
+      'store.html',
+      '<html lang="tr"><body><main><h1>Mağaza</h1><p>Ürün iade süresi 14 gündür.</p><p hidden>İade süresi 60 gündür.</p></main></body></html>',
+    );
+    await run(
+      ['review', path('store.html'), '--lang', 'tr', '--question', 'İade süresi kaç gün?'],
+      io,
+    );
+    expect(output()).toContain('Metin bloğu 2');
+    expect(output()).toContain('    "Ürün iade süresi 14 gündür."');
+    expect(output()).not.toContain('    "İade süresi 60 gündür."');
+    await run(['review', path('store.html'), '--question', 'Shipping price?'], io);
+    expect(output()).toContain('No passage matched closely enough');
+    await expect(
+      run(['review', path('store.html'), '--question', 'x'.repeat(301)], io),
+    ).rejects.toThrow(InputError);
+  });
+
+  it('inspects an existing reply without a provider, a bill or leaking the raw text', async () => {
+    await write(
+      'reply.txt',
+      'My private question. [citation](https://ornekspor.com/urun?token=private). https://other.example/secret',
+    );
+    const command = [
+      'visibility',
+      'inspect',
+      '--site',
+      'ornekspor.com',
+      '--brand',
+      'Örnek Spor',
+      '--answers',
+      path('reply.txt'),
+    ];
+    await run(command, io);
+    expect(output()).toContain('Links to your site');
+    expect(output()).toContain('https://ornekspor.com/urun');
+    expect(output()).toContain('other.example');
+    expect(output()).not.toMatch(/private|secret|token/);
+    await write('reply.txt', 'Örnek Spor in text only');
+    await run(command, io);
+    expect(output()).toContain('Name or address only');
+    await write('reply.txt', '  ');
+    await expect(run(command, io)).rejects.toThrow('Paste at least one reply');
+    await expect(
+      run(['visibility', 'inspect', '--site', 'bad', '--answers', path('reply.txt')], io),
+    ).rejects.toThrow(InputError);
+    await expect(
+      run(['visibility', 'inspect', '--site', 'example.com', '--answers', path('missing.txt')], io),
+    ).rejects.toThrow(InputError);
+  });
+
+  it('compares a local edit against a baseline and surfaces regressions', async () => {
+    await write('before.html', '<html><body><h1>Store</h1></body></html>');
+    await write(
+      'after.html',
+      '<html><head><title>Store</title><meta name="robots" content="noindex"></head><body><h1>Store</h1></body></html>',
+    );
+    await run(['review', path('after.html'), '--before', path('before.html')], io);
+    expect(output()).toContain('What changed in the HTML?');
+    expect(output()).toContain('New warnings (2)');
+    expect(output()).toContain('The page asks search engines not to show it');
+    expect(output()).toContain('The title is very short');
+    expect(output()).toContain('No longer detected (1)');
+    await expect(
+      run(['review', path('after.html'), '--before', path('absent.html')], io),
+    ).rejects.toThrow(InputError);
+  });
+
   it('refuses what it cannot review', async () => {
     await expect(run(['review', path('missing.html')], io)).rejects.toThrow(InputError);
     await expect(run(['review', 'localhost'], io)).rejects.toThrow('No such file or address');
@@ -120,6 +189,8 @@ describe('the command line', () => {
     await run(['search-console', path(dates.name), path(queries.name)], io);
     expect(output()).toContain('## Your Search Console data');
     expect(output()).toContain('### Overview');
+    expect(output()).toContain('What changed the click total?');
+    expect(output()).toContain('Net clicks gained or lost');
     expect(output()).toMatch(/^- Clicks: [\d,]+$/m);
     expect(output()).toContain('### Findings');
     await expect(run(['search-console'], io)).rejects.toThrow('CSV files or its ZIP');

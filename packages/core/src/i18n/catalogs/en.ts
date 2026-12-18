@@ -192,6 +192,8 @@ const messages = {
   'gsc.note.no-dates': 'This export has no daily data, so trends can’t be shown.',
   'gsc.note.short-range':
     'This export covers {days, plural, one {# day} other {# days}}: too short to compare two periods.',
+  'gsc.note.unreliable':
+    'Check the daily rows before comparing periods. Some dates are missing or the counts are inconsistent.',
   'gsc.note.missing-days': '{count, plural, one {# day has no data} other {# days have no data}}',
   'gsc.note.missing-days.summary':
     'Days without a row usually had no impressions. We counted them as zero.',

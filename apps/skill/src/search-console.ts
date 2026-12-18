@@ -10,6 +10,7 @@ import {
   type SearchConsoleReport,
 } from '@searchunveil/core';
 import { InputError } from './errors.ts';
+import { searchInsightText } from '../../web/src/lib/search-insights.ts';
 import { findingsMarkdown, plain, type MessageKey, type Words } from './text.ts';
 
 /**
@@ -75,6 +76,8 @@ export function searchConsoleMarkdown(result: SearchConsoleResult, t: Words): st
     parts.push(lines.join('\n'));
   }
   if (report.headline !== null) parts.push(findingsMarkdown([report.headline], t, 3));
+  const insights = searchInsightText(report, t);
+  if (insights) parts.push(`### ${insights}`);
   parts.push(`### ${t.t('ui.gsc.findings')}`);
   parts.push(
     report.findings.length === 0

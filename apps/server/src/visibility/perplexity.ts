@@ -1,3 +1,4 @@
+import { citedUrls, referencedResults } from './citations.ts';
 import type {
   Answer,
   AnswerEngine,
@@ -78,7 +79,7 @@ export interface PerplexityAnswer {
 
 /**
  * Reads a response: the answer's text, and its sources in the numbered order the answer cites
- * them, which is the order of the search results. When a response has no search results, the
+ * them. Unreferenced search results are excluded. Without numbered matches, the
  * citations in the text are used, then the older top-level lists. `null` when there is no answer.
  */
 export function readPerplexityResponse(value: unknown): PerplexityAnswer | null {
@@ -97,23 +98,11 @@ export function readPerplexityResponse(value: unknown): PerplexityAnswer | null 
   const results = output
     .filter((item) => item['type'] === 'search_results')
     .flatMap((item) => objects(item['results']));
-  const numbered = [...results].sort((a, b) => {
-    const left = a['id'];
-    const right = b['id'];
-    return typeof left === 'number' && typeof right === 'number' ? left - right : 0;
-  });
-  let urls = numbered.map((result) => result['url']).filter(isText);
-  if (urls.length === 0) {
-    urls = parts
-      .flatMap((part) => objects(part['annotations']).map((a) => a['url']))
-      .filter(isText);
-  }
-  if (urls.length === 0)
+  let urls = referencedResults(text, results);
+  if (!urls.length) urls = citedUrls(parts.flatMap((part) => objects(part['annotations'])));
+  if (!urls.length)
     urls = (Array.isArray(value['citations']) ? value['citations'] : []).filter(isText);
-  if (urls.length === 0)
-    urls = objects(value['search_results'])
-      .map((r) => r['url'])
-      .filter(isText);
+  if (!urls.length) urls = referencedResults(text, objects(value['search_results']));
 
   const usage = value['usage'];
   const costs = isObject(usage) ? usage['cost'] : undefined;

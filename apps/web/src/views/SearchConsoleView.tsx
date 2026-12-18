@@ -11,6 +11,7 @@ import {
   type SearchConsoleReport,
 } from '@searchunveil/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { ClickAnalysis } from '../components/ClickAnalysis.tsx';
 import { DataTable } from '../components/DataTable.tsx';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
 import { FileDrop } from '../components/FileDrop.tsx';
@@ -271,6 +272,8 @@ function Results(props: {
           <MetricTiles report={report} />
         </section>
       )}
+
+      <ClickAnalysis report={report} sample={props.sample} />
 
       <section class="section" aria-labelledby="gsc-findings">
         <h2 id="gsc-findings">{t.t('ui.gsc.findings')}</h2>

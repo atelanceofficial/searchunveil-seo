@@ -1,6 +1,128 @@
 import type { UiCatalog } from './en.ts';
 
 export const uiEs: UiCatalog = {
+  // Analysis and evidence
+  'ui.inspect.title': 'Analiza tus respuestas',
+  'ui.inspect.intro':
+    'Elige un asistente y pega su respuesta. Cambia de asistente para comparar las respuestas a la misma pregunta. El texto se queda en este dispositivo.',
+  'ui.inspect.answer': 'Respuesta de {name}',
+  'ui.inspect.ready': 'Respuesta añadida',
+  'ui.inspect.run': 'Analizar respuestas',
+  'ui.inspect.clear': 'Borrar respuestas',
+  'ui.inspect.invalid': 'Introduce una dirección válida como example.com.',
+  'ui.inspect.empty': 'Pega al menos una respuesta.',
+  'ui.inspect.results': 'Qué incluyen las respuestas',
+  'ui.inspect.cited': 'Enlaza a tu sitio',
+  'ui.inspect.named': 'Solo el nombre o la dirección',
+  'ui.inspect.absent': 'Sin coincidencias',
+  'ui.inspect.others': 'Otros sitios enlazados',
+  'ui.inspect.note':
+    'Solo se cuentan enlaces HTTP o HTTPS explícitos. Verifica el uso del enlace en la respuesta original. Puedes revisar el borrador antes de guardarlo.',
+  'ui.inspect.draft': 'Revisar en el registro de marca',
+  'ui.inspect.limit': 'La respuesta supera los límites de análisis. Se omitieron texto o enlaces.',
+  'ui.inspect.next':
+    'Comprueba si tu página responde a esa pregunta de forma directa y aporta un ejemplo verificable.',
+  'ui.inspect.open': 'Abrir o comparar informes guardados',
+  'ui.inspect.close': 'Cerrar informe',
+  'ui.gap.title': '¿En qué preguntas se citaron solo otros sitios?',
+  'ui.gap.detail':
+    'En {misses} de {answers} respuestas solo se enlazaron otros sitios. El más frecuente fue {site} ({count} respuestas).',
+  'ui.drivers.title': '¿Cómo cambió el total de clics?',
+  'ui.drivers.volume': 'Efecto de las impresiones',
+  'ui.drivers.rate': 'Efecto del porcentaje de clics',
+  'ui.drivers.net': 'Variación neta de clics',
+  'ui.drivers.bridge':
+    'Con el porcentaje de clics anterior ({rate}), {impressions} impresiones habrían dado unos {expected} clics. Recibiste {actual}.',
+  'ui.drivers.method':
+    'Primero cambiamos las impresiones y luego el porcentaje de clics. El cálculo por sí solo no demuestra la causa.',
+  'ui.drivers.sensitive':
+    'Al excluir el {before} y el {after}, la diferencia de clics desaparece o se invierte.',
+  'ui.drivers.days': 'Mayores cambios en los mismos días de la semana',
+  'ui.drivers.scenario': 'Prueba otro porcentaje de clics',
+  'ui.drivers.assumption': 'Porcentaje de clics supuesto',
+  'ui.drivers.simulation':
+    'Con {impressions} impresiones serían {clicks} clics ({delta} respecto al valor real). Es una simulación.',
+  'ui.drivers.reset': 'Usar el porcentaje anterior',
+  'ui.focus.title': 'Por dónde empezar',
+  'ui.focus.scope':
+    'La selección usa toda la exportación. Las tablas separadas no indican qué consulta llevó a cada página.',
+  'ui.focus.benchmark':
+    'El porcentaje de clics es {rate}. La media de las otras {peers} filas en posiciones similares, ponderada por impresiones, es {typical}. Revisa si el título y el fragmento responden a la búsqueda.',
+  'ui.focus.zero':
+    'Hubo impresiones sin clics. Revisa el resultado por dispositivo y país en Search Console antes de editar la página.',
+  'ui.focus.near':
+    'La posición media es {position}. Comprueba si la página responde al principio y recibe enlaces de páginas relacionadas.',
+  'ui.focus.download': 'Descargar análisis (.txt)',
+  'ui.focus.check': 'Buscar en una página',
+  'ui.focus.queued': 'Añade el HTML de la página para buscar fragmentos sobre este tema.',
+  'ui.ask.title': 'Buscar pruebas en la página',
+  'ui.ask.hint':
+    'Pregunta en el idioma de la página. Verás los fragmentos más relacionados con sus títulos para comprobar la respuesta.',
+  'ui.ask.label': 'Pregunta o término de búsqueda',
+  'ui.ask.submit': 'Buscar fragmentos',
+  'ui.ask.empty': 'Escribe un tema o producto concreto.',
+  'ui.ask.none':
+    'No se encontró un fragmento suficientemente cercano. Prueba con palabras de la página o añade una respuesta directa si corresponde.',
+  'ui.ask.found': 'Fragmentos más relevantes',
+  'ui.ask.block': 'Bloque de texto {number}',
+  'ui.ask.match': 'Coincidencias en el texto o el título',
+  'ui.ask.missing': 'Sin coincidencias en los fragmentos analizados',
+  'ui.ask.more': 'Más fragmentos',
+  'ui.ask.cut':
+    'Solo se buscó al principio de esta página extensa. Puede haber información relevante más adelante.',
+  'ui.ask.verify': 'Verificar con IA en el dispositivo',
+  'ui.ask.verifying': 'Verificando los fragmentos en el dispositivo…',
+  'ui.ask.chosen': 'La IA del dispositivo eligió este fragmento',
+  'ui.ask.declined': 'La IA del dispositivo no encontró una respuesta directa en estos fragmentos.',
+  'ui.ask.offline':
+    'La verificación adicional no está disponible. Puedes revisar los fragmentos originales.',
+  'ui.pair.input':
+    'Abre un informe de visibilidad de SearchUnveil o selecciona dos archivos JSON juntos para compararlos. Hasta 8 MB por archivo. Los archivos se quedan en esta pestaña.',
+  'ui.pair.title': 'Mismas preguntas y modelos',
+  'ui.pair.answers': 'Respuestas · {count}',
+  'ui.pair.read': 'Comparar las respuestas originales',
+  'ui.pair.unchanged': 'Las tasas medidas no cambiaron en ningún par.',
+  'ui.pair.basis':
+    'Las {pairs} combinaciones comunes de pregunta y modelo pesan lo mismo. Solo se cuentan respuestas nuevas y válidas. Con pocas respuestas los porcentajes pueden variar mucho.',
+  'ui.pair.scope':
+    'Selecciona informes del mismo sitio, país, idioma, proveedor y nivel de comprobación.',
+  'ui.pair.same': 'Los informes empiezan a la misma hora. Elige dos comprobaciones diferentes.',
+  'ui.pair.empty': 'Ninguna pregunta tiene una respuesta nueva del mismo modelo en ambos informes.',
+  'ui.pair.movers': 'Mayores cambios en las respuestas',
+  'ui.pair.select': 'Informe que se mostrará',
+  'ui.pair.change': '{value} puntos porcentuales',
+  'ui.inspect.start': 'Analizar mis respuestas',
+  'ui.inspect.export': 'Descargar comparación',
+  'ui.inspect.privacy':
+    'Las respuestas pegadas y los informes importados se quedan en esta pestaña. Si lo pides, un modelo local puede elegir un fragmento. Solo recibe la pregunta y hasta tres fragmentos con sus títulos.',
+  'ui.gap.proof': 'Ver una respuesta y su fuente',
+  'ui.rev.start': 'Comparar con mi próxima edición',
+  'ui.rev.hint':
+    'La primera revisión se conserva en esta pestaña. Edita el HTML o carga el archivo actualizado y vuelve a revisarlo con la misma dirección.',
+  'ui.rev.stop': 'Finalizar comparación',
+  'ui.rev.title': '¿Qué cambió en el HTML?',
+  'ui.rev.scope': 'Usa la misma dirección en ambas versiones o deja ambas en blanco.',
+  'ui.rev.note':
+    'Solo se comparan las comprobaciones del HTML. Una advertencia puede desaparecer al borrar un elemento. Verifica la página publicada.',
+  'ui.rev.added': 'Advertencias nuevas',
+  'ui.rev.gone': 'Ya no se detectan',
+  'ui.rev.remaining': 'Siguen presentes',
+  'ui.rev.stable':
+    'No hay advertencias nuevas ni eliminadas. Puede cambiar el número de elementos afectados.',
+  'ui.pair.try': 'Comparar dos informes de ejemplo',
+  'ui.pair.heading': 'Evolución de la visibilidad en IA',
+  'ui.pair.intro': 'Compara las menciones de tu marca y los enlaces a tu web en dos fechas.',
+  'ui.pair.returns': '¿Cuántos días tengo para devolver un producto?',
+  'ui.pair.shipping': '¿Dónde está mi etiqueta de devolución gratuita?',
+  'ui.pair.returnsOwn': 'Example Outdoor acepta devoluciones hasta 14 días después de la entrega.',
+  'ui.pair.returnsElse': 'El plazo varía según la tienda. Consulta sus condiciones de devolución.',
+  'ui.pair.shippingOwn':
+    'En Example Outdoor, abre tu pedido y selecciona «Iniciar devolución» para obtener la etiqueta gratuita.',
+  'ui.pair.shippingElse': 'Busca la sección de devoluciones en el historial de pedidos.',
+  'ui.rev.loading': 'Leyendo {file}…',
+  'ui.rev.loaded': 'Listo para revisar · {file}',
+  'ui.rev.failed':
+    'No se pudo leer {file}. Elige otro archivo HTML o edita el código antes de revisarlo.',
   'ui.app.tagline': 'Entiende cómo encuentran tu sitio web.',
   'ui.app.preview': 'Versión preliminar',
   'ui.app.local': 'Tus archivos se quedan en este dispositivo.',

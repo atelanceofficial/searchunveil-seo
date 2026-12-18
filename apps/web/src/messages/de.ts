@@ -1,6 +1,133 @@
 import type { UiCatalog } from './en.ts';
 
 export const uiDe: UiCatalog = {
+  // Analysis and evidence
+  'ui.inspect.title': 'Eigene Antworten prüfen',
+  'ui.inspect.intro':
+    'Wählen Sie einen Assistenten und fügen Sie seine Antwort ein. Wechseln Sie den Assistenten, um Antworten auf dieselbe Frage zu vergleichen. Die Texte bleiben auf diesem Gerät.',
+  'ui.inspect.answer': 'Antwort von {name}',
+  'ui.inspect.ready': 'Antwort eingefügt',
+  'ui.inspect.run': 'Antworten auswerten',
+  'ui.inspect.clear': 'Antworten leeren',
+  'ui.inspect.invalid': 'Geben Sie eine gültige Website wie example.com ein.',
+  'ui.inspect.empty': 'Fügen Sie mindestens eine Antwort ein.',
+  'ui.inspect.results': 'Inhalt der Antworten',
+  'ui.inspect.cited': 'Link zu Ihrer Website',
+  'ui.inspect.named': 'Nur Name oder Adresse',
+  'ui.inspect.absent': 'Kein Treffer',
+  'ui.inspect.others': 'Weitere verlinkte Websites',
+  'ui.inspect.note':
+    'Nur ausdrückliche HTTP- oder HTTPS-Links zählen. Prüfen Sie in der Originalantwort, wie der Link verwendet wurde. Entwürfe lassen sich vor dem Speichern prüfen.',
+  'ui.inspect.draft': 'Im Markenprotokoll prüfen',
+  'ui.inspect.limit':
+    'Diese Antwort überschreitet die Prüfgrenzen. Teile des Textes oder Links wurden übersprungen.',
+  'ui.inspect.next':
+    'Prüfen Sie, ob Ihre Seite dieselbe Frage direkt beantwortet und ein überprüfbares Beispiel liefert.',
+  'ui.inspect.open': 'Gespeicherte Berichte öffnen oder vergleichen',
+  'ui.inspect.close': 'Bericht schließen',
+  'ui.gap.title': 'Wann wurden nur andere Websites zitiert?',
+  'ui.gap.detail':
+    '{misses} von {answers} Antworten verlinkten nur auf andere Websites. Am häufigsten war {site} ({count} Antworten).',
+  'ui.drivers.title': 'Wie hat sich die Klickzahl verändert?',
+  'ui.drivers.volume': 'Anteil der Impressionen',
+  'ui.drivers.rate': 'Anteil der Klickrate',
+  'ui.drivers.net': 'Klicks insgesamt hinzu oder verloren',
+  'ui.drivers.bridge':
+    'Bei der bisherigen Klickrate ({rate}) hätten {impressions} Impressionen etwa {expected} Klicks ergeben. Tatsächlich waren es {actual}.',
+  'ui.drivers.method':
+    'Zuerst ändern wir die Impressionen, dann die Klickrate. Die Rechnung allein belegt keine Ursache.',
+  'ui.drivers.sensitive':
+    'Ohne die Tage {before} und {after} entfällt der Klickunterschied oder kehrt sich um.',
+  'ui.drivers.days': 'Größte Unterschiede an gleichen Wochentagen',
+  'ui.drivers.scenario': 'Andere Klickrate testen',
+  'ui.drivers.assumption': 'Angenommene Klickrate',
+  'ui.drivers.simulation':
+    'Bei {impressions} Impressionen ergäbe das {clicks} Klicks ({delta} gegenüber dem Istwert). Dies ist eine Beispielrechnung.',
+  'ui.drivers.reset': 'Vorherige Rate verwenden',
+  'ui.focus.title': 'Wo anfangen?',
+  'ui.focus.scope':
+    'Die Auswahl nutzt den gesamten Export. Die getrennten Tabellen zeigen keine Zuordnung zwischen Suchanfragen und Seiten.',
+  'ui.focus.benchmark':
+    'Klickrate {rate}. Bei den {peers} anderen Zeilen in diesem Positionsbereich liegt der nach Impressionen gewichtete Schnitt bei {typical}. Prüfen Sie, ob Titel und Vorschau zur Suchabsicht passen.',
+  'ui.focus.zero':
+    'Impressionen, aber keine Klicks. Prüfen Sie das Ergebnis vor Änderungen in der Search Console nach Gerät und Land.',
+  'ui.focus.near':
+    'Die durchschnittliche Position ist {position}. Prüfen Sie, ob die Seite die Frage früh beantwortet und von verwandten Seiten verlinkt wird.',
+  'ui.focus.download': 'Analyse herunterladen (.txt)',
+  'ui.focus.check': 'Auf einer Seite suchen',
+  'ui.focus.queued': 'Fügen Sie das HTML der Seite ein, um passende Textstellen zu finden.',
+  'ui.ask.title': 'Belege auf der Seite finden',
+  'ui.ask.hint':
+    'Fragen Sie in der Sprache der Seite. Die passendsten Auszüge erscheinen mit ihren Überschriften, damit Sie die Antwort prüfen können.',
+  'ui.ask.label': 'Frage oder Suchbegriff',
+  'ui.ask.submit': 'Textstellen finden',
+  'ui.ask.empty': 'Nennen Sie ein Thema oder Produkt.',
+  'ui.ask.none':
+    'Keine ausreichend passende Textstelle gefunden. Versuchen Sie Wörter von der Seite oder ergänzen Sie bei Bedarf eine direkte Antwort.',
+  'ui.ask.found': 'Passendste Textstellen',
+  'ui.ask.block': 'Textblock {number}',
+  'ui.ask.match': 'Treffer in Text oder Überschrift',
+  'ui.ask.missing': 'In den geprüften Textstellen nicht gefunden',
+  'ui.ask.more': 'Weitere Textstellen',
+  'ui.ask.cut':
+    'Nur der Anfang der langen Seite wurde durchsucht. Spätere Textstellen können ebenfalls relevant sein.',
+  'ui.ask.verify': 'Mit KI auf dem Gerät prüfen',
+  'ui.ask.verifying': 'Textstellen werden auf diesem Gerät geprüft…',
+  'ui.ask.chosen': 'Die KI auf dem Gerät hat diese Textstelle ausgewählt',
+  'ui.ask.declined': 'Die KI hat in den Textstellen keine direkte Antwort gefunden.',
+  'ui.ask.offline': 'Die Zusatzprüfung war nicht verfügbar. Die Originalauszüge bleiben sichtbar.',
+  'ui.pair.input':
+    'Öffnen Sie einen SearchUnveil-Sichtbarkeitsbericht oder wählen Sie zwei JSON-Dateien zum Vergleich aus. Bis zu 8 MB pro Datei. Die Dateien bleiben in diesem Tab.',
+  'ui.pair.title': 'Gleiche Fragen und Modelle',
+  'ui.pair.answers': 'Antworten · {count}',
+  'ui.pair.read': 'Originalantworten vergleichen',
+  'ui.pair.unchanged': 'Die gemessenen Anteile blieben für jedes Paar gleich.',
+  'ui.pair.basis':
+    'Jede der {pairs} gemeinsamen Frage-Modell-Kombinationen zählt gleich viel. Nur neue, erfolgreiche Antworten zählen. Bei wenigen Antworten sind starke Schwankungen möglich.',
+  'ui.pair.scope':
+    'Wählen Sie Berichte mit gleicher Website, gleichem Land, gleicher Sprache, gleichem Anbieter und gleicher Prüfstufe.',
+  'ui.pair.same': 'Beide Berichte haben dieselbe Startzeit. Wählen Sie unterschiedliche Prüfungen.',
+  'ui.pair.empty':
+    'Keine gemeinsame Frage hat in beiden Berichten eine neue Antwort desselben Modells.',
+  'ui.pair.movers': 'Größte Änderungen bei den Antworten',
+  'ui.pair.select': 'Bericht auswählen',
+  'ui.pair.change': '{value} Prozentpunkte',
+  'ui.inspect.start': 'Eigene Antworten analysieren',
+  'ui.inspect.export': 'Vergleich herunterladen',
+  'ui.inspect.privacy':
+    'Eingefügte KI-Antworten und importierte Berichte bleiben in diesem Tab. Auf Wunsch kann ein lokales Modell eine Textstelle auswählen. Es erhält nur die Frage und bis zu drei Auszüge mit Überschriften.',
+  'ui.gap.proof': 'Antwort und Quelle ansehen',
+  'ui.rev.start': 'Mit der nächsten Änderung vergleichen',
+  'ui.rev.hint':
+    'Die erste Prüfung bleibt in diesem Tab. Ändern Sie das HTML oder wählen Sie die neue Datei und prüfen Sie sie erneut mit derselben Adresse.',
+  'ui.rev.stop': 'Vergleich beenden',
+  'ui.rev.title': 'Was hat sich im HTML geändert?',
+  'ui.rev.scope':
+    'Nutzen Sie für beide Versionen dieselbe Adresse oder lassen Sie beide Adressen leer.',
+  'ui.rev.note':
+    'Verglichen werden nur HTML-Prüfungen. Eine Warnung kann mit einem entfernten Element entfallen. Prüfen Sie die veröffentlichte Seite.',
+  'ui.rev.added': 'Neue Warnungen',
+  'ui.rev.gone': 'Nicht mehr erkannt',
+  'ui.rev.remaining': 'Weiterhin vorhanden',
+  'ui.rev.stable':
+    'Keine neuen oder entfallenen Warnungen. Bei bestehenden Warnungen kann sich die Anzahl der Elemente geändert haben.',
+  'ui.pair.try': 'Zwei Beispielberichte vergleichen',
+  'ui.pair.heading': 'KI-Sichtbarkeit im Zeitverlauf',
+  'ui.pair.intro':
+    'Prüfen Sie anhand der Originalantworten, wie sich Erwähnungen und Links verändert haben.',
+  'ui.pair.returns': 'Wie lange kann ich einen Artikel zurückgeben?',
+  'ui.pair.shipping': 'Wo finde ich das kostenlose Rücksendeetikett?',
+  'ui.pair.returnsOwn':
+    'Bei Example Outdoor sind Rückgaben innerhalb von 14 Tagen nach Lieferung möglich.',
+  'ui.pair.returnsElse':
+    'Die Frist hängt vom Händler ab. Prüfen Sie die Rückgabebedingungen des Geschäfts.',
+  'ui.pair.shippingOwn':
+    'Öffnen Sie bei Example Outdoor Ihre Bestellung. Über „Rückgabe starten“ erhalten Sie das kostenlose Etikett.',
+  'ui.pair.shippingElse': 'Öffnen Sie den Bereich für Rücksendungen in Ihrer Bestellübersicht.',
+  'ui.rev.loading': '{file} wird gelesen…',
+  'ui.rev.loaded': 'Bereit zur Prüfung · {file}',
+  'ui.rev.failed':
+    '{file} konnte nicht geladen werden. Wählen Sie eine andere HTML-Datei oder bearbeiten Sie den Code vor der Prüfung.',
   'ui.app.tagline': 'Verstehen Sie, wie Ihre Website gefunden wird.',
   'ui.app.preview': 'Frühe Vorschau',
   'ui.app.local': 'Ihre Dateien bleiben auf diesem Gerät.',

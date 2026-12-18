@@ -23,20 +23,20 @@ export const SECTION_HEADINGS = {
 } as const;
 
 export type HomeSection = keyof typeof SECTION_HEADINGS;
-export type Route = HomeSection | (typeof ROUTES)[number] | 'sample' | 'not-found';
+export type Route = HomeSection | (typeof ROUTES)[number] | 'sample' | 'compare' | 'not-found';
 
 export function isHomeSection(path: string): path is HomeSection {
   return Object.hasOwn(SECTION_HEADINGS, path);
 }
 
 /** Plain names (`#mentions`): the form every host passes through intact; `#/mentions` still works. */
-export function href(route: (typeof ROUTES)[number] | 'sample' | HomeSection): string {
+export function href(route: (typeof ROUTES)[number] | 'sample' | 'compare' | HomeSection): string {
   return `#${route}`;
 }
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
-  if (path === 'sample' || isHomeSection(path)) return path;
+  if (path === 'sample' || path === 'compare' || isHomeSection(path)) return path;
   if (path === '') return 'home';
   return (ROUTES as readonly string[]).includes(path) ? (path as Route) : 'not-found';
 }

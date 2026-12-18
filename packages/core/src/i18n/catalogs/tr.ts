@@ -173,6 +173,8 @@ export const tr: CoreCatalog = {
   'gsc.note.no-dates': 'Bu dışa aktarımda günlük veri yok, bu yüzden eğilimler gösterilemiyor.',
   'gsc.note.short-range':
     'Bu dışa aktarım {days, plural, one {# günü} other {# günü}} kapsıyor: iki dönemi karşılaştırmak için çok kısa.',
+  'gsc.note.unreliable':
+    'Dönemleri karşılaştırmak için günlük verileri kontrol edin. Bazı tarihler eksik veya sayılar tutarsız.',
   'gsc.note.missing-days': '{count, plural, one {# günde veri yok} other {# günde veri yok}}',
   'gsc.note.missing-days.summary':
     'Satırı olmayan günlerde genellikle hiç gösterim olmamıştır. Bu günleri sıfır olarak saydık.',

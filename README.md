@@ -7,12 +7,10 @@
   <a href="#try-it">Run the app</a> · <a href="#install-the-skill">Install the skill</a> · <a href="docs/FINDINGS.md">How findings work</a>
 </p>
 
-**SearchUnveil** shows how people find your site and which SEO fixes to make first. Open a Google Search Console export or review a page’s HTML. Each finding points to the numbers or code behind it. You can also keep a record of where AI assistants mention your brand and cite your pages.
+**SearchUnveil** turns Google Search Console exports, HTML and AI answers into a short list of things to check. See which page needs attention, find the exact passage that answers a customer’s question and verify a change before you publish. Run it locally in your browser, Claude Code, Cursor or Codex.
 
-> **Why did impressions rise while clicks stayed flat?**<br>
-> In the sample report, your pages appear in about a quarter more searches. Select **Impressions**, inspect a date and compare it with the seven-day average. Then check which searches brought the extra visibility and whether your page titles answer those searches.
->
-> The example.com data is fictional. The dates and values update with the calendar.
+> **25% more impressions. Why are clicks flat?**<br>
+> Imagine 10,000 impressions at a 4% click rate. That’s **400 clicks**. At 12,500 impressions and a 3.2% rate, it’s still **400**. Holding the old rate fixed, the extra impressions add **100** clicks. The lower rate offsets **100**. SearchUnveil shows both numbers and the queries worth checking.
 
 ## Try it
 
@@ -25,11 +23,14 @@ npm run dev
 
 Open the local link and choose **View sample report**. Select **Open my own files** to switch to your export. Local analysis runs on your device without an account or API key.
 
+Open **AI visibility → Compare two sample reports** to see which answers changed. The demo uses fictional data.
+
 | Start with | What you get |
 | --- | --- |
-| Search Console ZIP or CSV | Compare clicks, impressions, click rate and position across two 28-day periods when the data allows. |
-| A page or a site ZIP | Find indexing issues, unclear titles and missing image descriptions. Review the suggested fixes in order. |
-| AI answers you’ve seen | Keep a browser log of brand mentions and citations by assistant, month and linked page. |
+| Search Console ZIP or CSV | Separate the effects of impressions and click rate. Spot a day that changes the trend and a page worth reviewing. |
+| A page or a site ZIP | Find indexing blocks and missing information. On a single page, ask a question and read the matching passages. |
+| Two HTML versions | See which warnings appeared, disappeared or remain after an edit. |
+| AI answers or saved checks | Compare mentions and links across four assistants. Open two reports to see what changed for the same questions and models. |
 
 ## Install the skill
 
@@ -52,7 +53,9 @@ Replace `../my-site` with an existing project folder. Use `claude`, `cursor` or 
 
 Local checks run in your browser or terminal. Your coding assistant may share its context, including report text, with its provider. For a public URL, the server or CLI requests the page and its robots.txt. Page checks read the delivered HTML without running its JavaScript.
 
-**AI visibility** includes a [sample report](docs/AI-VISIBILITY.md#the-screen) for ChatGPT, Claude, Gemini and Perplexity. Pick a logo to see how often the brand appeared and which page received the most citations. The sample runs locally. Live checks require a configured server. Prices are estimates and subscriptions are not yet on sale.
+**Page questions** use local text search. When a compatible model is already installed in your browser, you can ask it to select a passage. You always see the page’s own words.
+
+**AI visibility** lets you [try fictional examples](docs/AI-VISIBILITY.md#the-screen), paste real answers or open saved checks locally. A link in pasted text alone cannot verify a citation. Live checks require a configured server. Prices are estimates and subscriptions are not yet on sale.
 
 <details>
 <summary><strong>Builds and documentation</strong></summary>

@@ -4,6 +4,126 @@
  * compiler and by tests). Keys start with `ui.` so they can never collide with the engine's.
  */
 const messages = {
+  // Analysis and evidence
+  'ui.inspect.title': 'Check your own answers',
+  'ui.inspect.intro':
+    'Choose an assistant and paste its reply. Switch assistants to compare answers to the same question. Everything stays on this device.',
+  'ui.inspect.answer': '{name} reply',
+  'ui.inspect.ready': 'Reply added',
+  'ui.inspect.run': 'Analyze replies',
+  'ui.inspect.clear': 'Clear replies',
+  'ui.inspect.invalid': 'Enter a valid site, such as example.com.',
+  'ui.inspect.empty': 'Paste at least one reply.',
+  'ui.inspect.results': 'What the replies contain',
+  'ui.inspect.cited': 'Links to your site',
+  'ui.inspect.named': 'Name or address only',
+  'ui.inspect.absent': 'No match found',
+  'ui.inspect.others': 'Other linked sites',
+  'ui.inspect.note':
+    'Only explicit HTTP or HTTPS links count. Open the original reply to verify how a link was used. Drafts open for review before saving.',
+  'ui.inspect.draft': 'Review in brand log',
+  'ui.inspect.limit': 'This reply exceeds the analysis limits. Some text or links were skipped.',
+  'ui.inspect.next':
+    'Check whether your page answers the same question directly and gives a verifiable example.',
+  'ui.inspect.open': 'Open or compare saved reports',
+  'ui.inspect.close': 'Close report',
+  'ui.gap.title': 'When did assistants cite other sites but skip yours?',
+  'ui.gap.detail':
+    '{misses} of {answers} replies linked to other sites only. The most frequent was {site} ({count} replies).',
+  'ui.drivers.title': 'What changed the click total?',
+  'ui.drivers.volume': 'Change from impressions',
+  'ui.drivers.rate': 'Change from click rate',
+  'ui.drivers.net': 'Net clicks gained or lost',
+  'ui.drivers.bridge':
+    'At the previous click rate ({rate}), {impressions} impressions would have brought about {expected} clicks. You received {actual}.',
+  'ui.drivers.method':
+    'We change impressions first, then the click rate. This explains the arithmetic. The data alone cannot establish the cause.',
+  'ui.drivers.sensitive':
+    'If you leave out {before} and {after}, the change in clicks disappears or reverses.',
+  'ui.drivers.days': 'Largest changes on matching weekdays',
+  'ui.drivers.scenario': 'Try a different click rate',
+  'ui.drivers.assumption': 'Assumed click rate',
+  'ui.drivers.simulation':
+    'At {impressions} impressions that would mean {clicks} clicks ({delta} vs. actual). This is a hypothetical scenario.',
+  'ui.drivers.reset': 'Use previous rate',
+  'ui.focus.title': 'Where to start',
+  'ui.focus.scope':
+    'These choices use the full export. The separate tables cannot tell which query led to which page.',
+  'ui.focus.benchmark':
+    'Click rate is {rate}. The {peers} other rows in this position range average {typical}, weighted by impressions. Check the title and snippet against the search intent.',
+  'ui.focus.zero':
+    'There were impressions but no clicks. Check the result in Search Console by device and country before editing the page.',
+  'ui.focus.near':
+    'Average position is {position}. Check whether the page answers the question early and is linked from related pages.',
+  'ui.focus.download': 'Download analysis (.txt)',
+  'ui.focus.check': 'Look for this on a page',
+  'ui.focus.queued': 'Add the page HTML to look for passages about this topic.',
+  'ui.ask.title': 'Find evidence on this page',
+  'ui.ask.hint':
+    'Ask in the page’s language. The closest excerpts appear with their headings so you can verify the answer yourself.',
+  'ui.ask.label': 'Question or search phrase',
+  'ui.ask.submit': 'Find passages',
+  'ui.ask.empty': 'Use a specific topic or product name.',
+  'ui.ask.none':
+    'No passage matched closely enough. Try words from the page or add a direct answer if the topic belongs here.',
+  'ui.ask.found': 'Closest passages',
+  'ui.ask.block': 'Text block {number}',
+  'ui.ask.match': 'Matched in the passage or heading',
+  'ui.ask.missing': 'Not found in the analyzed passages',
+  'ui.ask.more': 'More passages',
+  'ui.ask.cut':
+    'Only the start of this long page was searched. Later passages might also be relevant.',
+  'ui.ask.verify': 'Check with on-device AI',
+  'ui.ask.verifying': 'Checking the passages on this device…',
+  'ui.ask.chosen': 'On-device AI selected this passage',
+  'ui.ask.declined': 'On-device AI found no direct answer in these passages.',
+  'ui.ask.offline': 'The extra check was unavailable. You can still review the original excerpts.',
+  'ui.pair.input':
+    'Open one SearchUnveil visibility report or select two JSON files together to compare them. Up to 8 MB per file. Files stay in this tab.',
+  'ui.pair.title': 'Same questions, same models',
+  'ui.pair.answers': 'Replies · {count}',
+  'ui.pair.read': 'Compare the original replies',
+  'ui.pair.unchanged': 'The measured rates stayed the same for every matched pair.',
+  'ui.pair.basis':
+    'Each of the {pairs} shared question and model pairs has equal weight. Only fresh, successful replies count. A few replies can vary widely.',
+  'ui.pair.scope': 'Choose reports for the same site, country, language, provider and check level.',
+  'ui.pair.same': 'These reports have the same start time. Choose two different checks.',
+  'ui.pair.empty': 'No question has a fresh reply from the same model in both reports.',
+  'ui.pair.movers': 'Largest changes in replies',
+  'ui.pair.select': 'Report to view',
+  'ui.pair.change': '{value} percentage points',
+  'ui.inspect.start': 'Analyze my own replies',
+  'ui.inspect.export': 'Download the comparison',
+  'ui.inspect.privacy':
+    'Pasted AI replies and imported visibility reports stay in this tab. An optional on-device model can select a page excerpt when you ask. It receives just the question and up to three excerpts with their headings.',
+  'ui.gap.proof': 'See a reply and its source',
+  'ui.rev.start': 'Compare with my next edit',
+  'ui.rev.hint':
+    'The first review is held in this tab. Edit the HTML or load the revised file and review it again with the same address.',
+  'ui.rev.stop': 'End comparison',
+  'ui.rev.title': 'What changed in the HTML?',
+  'ui.rev.scope': 'Use the same page address for both versions, or leave it blank for both.',
+  'ui.rev.note':
+    'Only HTML checks are compared. A warning can disappear when an element is removed. Check the result on the live page.',
+  'ui.rev.added': 'New warnings',
+  'ui.rev.gone': 'No longer detected',
+  'ui.rev.remaining': 'Still present',
+  'ui.rev.stable':
+    'No new warnings and none disappeared. Check any remaining issues for changes in count.',
+  'ui.pair.try': 'Compare two sample reports',
+  'ui.pair.heading': 'AI visibility over time',
+  'ui.pair.intro': 'Trace changes in mentions and links back to the original replies.',
+  'ui.pair.returns': 'How long do I have to return an item?',
+  'ui.pair.shipping': 'Where can I find my free return label?',
+  'ui.pair.returnsOwn': 'Example Outdoor accepts returns within 14 days of delivery.',
+  'ui.pair.returnsElse': 'Return windows vary. Check the store’s return policy.',
+  'ui.pair.shippingOwn':
+    'At Example Outdoor, open your order and select “Start a return” to get your free label.',
+  'ui.pair.shippingElse': 'Look in the returns section of your order history.',
+  'ui.rev.loading': 'Reading {file}…',
+  'ui.rev.loaded': 'Ready to review · {file}',
+  'ui.rev.failed':
+    'Could not load {file}. Choose another HTML file or edit the code before reviewing.',
   'ui.app.tagline': 'Understand how your website gets found.',
   'ui.app.preview': 'Early preview',
   'ui.app.local': 'Your files stay on this device.',

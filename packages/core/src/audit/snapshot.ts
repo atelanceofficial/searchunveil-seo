@@ -394,3 +394,67 @@ function findMisplacedHeadElements(document: Document): {
   }
   return { misplaced: misplacedElements.map(startTag), headBreaker };
 }
+
+/** Only a single-page review keeps this longer, separate search index. ZIP scans stay compact. */
+export const EVIDENCE_LIMIT = 80_000;
+
+export interface PageContent {
+  readonly text: string;
+  readonly truncated: boolean;
+}
+
+const OMIT_FROM_EVIDENCE = new Set([
+  ...NOT_READ,
+  'nav',
+  'footer',
+  'aside',
+  'form',
+  'button',
+  'select',
+  'textarea',
+  'dialog',
+  'iframe',
+  'canvas',
+  'object',
+]);
+const SUPPRESSED =
+  /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)/i;
+
+/** Read text only. Keep paragraph boundaries so quotes never splice unrelated blocks. */
+export function extractPageContent(doc: Document): PageContent {
+  const root = doc.body.querySelector('main') ?? doc.body;
+  const walker = doc.createTreeWalker(root, SHOW_TEXT);
+  let last: Element | null = null;
+  let text = '';
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const value = (node.nodeValue ?? '').replace(/\s+/g, ' ').trim();
+    if (!value) continue;
+    let block: Element | null = null;
+    let omit = false;
+    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+      if (
+        OMIT_FROM_EVIDENCE.has(parent.localName) ||
+        parent.hasAttribute('hidden') ||
+        parent.getAttribute('aria-hidden')?.toLowerCase() === 'true' ||
+        SUPPRESSED.test(parent.getAttribute('style') ?? '') ||
+        (parent.localName === 'header' && root === doc.body)
+      ) {
+        omit = true;
+        break;
+      }
+      if (!block && BLOCKS.has(parent.localName)) block = parent;
+      if (parent === doc.body) break;
+    }
+    if (omit) continue;
+    const space = !text ? '' : block === last ? ' ' : '\n';
+    const room = EVIDENCE_LIMIT - text.length - space.length;
+    if (value.length > room) {
+      // A partial final word could change the meaning of a quote.
+      const tail = value.slice(0, Math.max(0, room)).replace(/\S+$/u, '').trimEnd();
+      return { text: tail ? text + space + tail : text, truncated: true };
+    }
+    text += space + value;
+    last = block;
+  }
+  return { text, truncated: false };
+}

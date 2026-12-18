@@ -173,6 +173,8 @@ export const ar: CoreCatalog = {
   'gsc.note.no-dates': 'لا يتضمن هذا الملف المُصدَّر بيانات يومية، لذا لا يمكن عرض الاتجاهات.',
   'gsc.note.short-range':
     'يغطي هذا الملف المُصدَّر {days, plural, one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} فقط، وهي مدة أقصر من أن تسمح بمقارنة فترتين.',
+  'gsc.note.unreliable':
+    'تحقق من البيانات اليومية قبل مقارنة الفترتين. بعض التواريخ مفقودة أو الأعداد غير متسقة.',
   'gsc.note.missing-days':
     '{count, plural, one {يوم واحد بلا بيانات} two {يومان بلا بيانات} few {# أيام بلا بيانات} many {# يومًا بلا بيانات} other {# يوم بلا بيانات}}',
   'gsc.note.missing-days.summary':

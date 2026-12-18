@@ -1,11 +1,19 @@
 import {
   analyzeSearchConsole,
+  createTranslator,
+  LOCALES,
+  pairedVisibility,
+  parseVisibilityRecord,
+  serializeVisibilityRecord,
+  visibilityReport,
   importSearchConsole,
   reviewHtml,
   type SearchConsoleReport,
 } from '@searchunveil/core';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
+import { loadCatalogs } from '../lib/i18n.tsx';
+import { exampleChecks } from './visibility.ts';
 import { addDays } from '../lib/dates.ts';
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from './page.ts';
 import { sampleSearchConsoleFiles } from './search-console.ts';
@@ -61,5 +69,31 @@ describe('sample page', () => {
     });
     if (!result.ok) throw new Error('sample page');
     expect(result.value.counts).toEqual({ attention: 3, review: 4, good: 5, info: 3 });
+  });
+});
+
+describe('sample visibility comparison', () => {
+  it.each(LOCALES)('uses the real report reader and matcher for %s', async (locale) => {
+    const { core, ui } = await loadCatalogs(locale);
+    const t = createTranslator(locale, { ...core, ...ui });
+    const [latest, earlier] = exampleChecks(t, '2028-03-01').map((record) => {
+      const loaded = parseVisibilityRecord(serializeVisibilityRecord(record));
+      if (!loaded.ok) throw new Error(JSON.stringify(loaded.diagnostics));
+      return loaded.value;
+    });
+    if (!latest || !earlier) throw new Error('Missing fixture');
+    expect(latest.startedAt).toContain('2028-02-29');
+    expect(pairedVisibility(latest, earlier)).toMatchObject({
+      kind: 'matched',
+      pairs: 8,
+      earlier: { answers: 8, presence: 0.25, citations: 0.125 },
+      later: { answers: 8, presence: 0.5, citations: 0.375 },
+    });
+    expect(visibilityReport(latest).gaps[0]).toMatchObject({
+      answers: 4,
+      misses: 3,
+      site: 'shop.example',
+      occurrences: 2,
+    });
   });
 });

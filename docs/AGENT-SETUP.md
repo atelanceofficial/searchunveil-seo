@@ -40,6 +40,18 @@ Open the website project and start a new agent chat. Replace the filenames with 
 
 Reports support English, Turkish, German, Spanish, French, Arabic and Simplified Chinese.
 
+## Ask a question or check an edit
+
+From your website project, use the files you already have. These three commands work offline. Replace `.agents` with `.cursor` or `.claude` if needed.
+
+```sh
+node .agents/skills/searchunveil/scripts/searchunveil.mjs review revised.html --before original.html --question "How long do I have to return an item?"
+node .agents/skills/searchunveil/scripts/searchunveil.mjs visibility inspect --site example.com --brand "Example Outdoor" --answers reply.txt
+node .agents/skills/searchunveil/scripts/searchunveil.mjs visibility trend earlier.json later.json
+```
+
+Ask in the page’s language. A matching passage can help you check what the page says. Read it before treating it as an answer. The second command reads one plain-text reply. The last command takes two SearchUnveil visibility records. It compares fresh answers for the same question and model in both files. [See the matching rules](AI-VISIBILITY.md#saving-checks-and-following-them-over-time).
+
 ## Build and install from source
 
 Run these commands from the root of the SearchUnveil repository with Node.js 22.22.2 on the 22.x line or 24.15.0 and later.

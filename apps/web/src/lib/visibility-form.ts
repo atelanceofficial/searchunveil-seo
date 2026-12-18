@@ -180,7 +180,8 @@ export function recordToCsv(record: VisibilityRecord): string {
   ];
   const rows = record.answers.map(({ question, engine: id, attempt, answer }) => {
     const engine = engines.get(id);
-    const found = answer.ok ? matchers.map((match) => match(answer)) : [];
+    const sources = answer.ok && record.level === 'full' ? answer.sources : [];
+    const found = answer.ok ? matchers.map((match) => match({ text: answer.text, sources })) : [];
     return [
       plan.questions[question] ?? '',
       engine?.label ?? id,
@@ -190,7 +191,7 @@ export function recordToCsv(record: VisibilityRecord): string {
       answer.ok ? '' : answer.failure,
       ...brands.map((_, b) => found[b]?.presence ?? ''),
       found[0]?.position ?? '',
-      answer.ok ? answer.sources.join(' ') : '',
+      sources.join(' '),
     ];
   });
   return [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';

@@ -180,6 +180,8 @@ export const es: CoreCatalog = {
     'Esta exportación no tiene datos diarios, así que no se pueden mostrar tendencias.',
   'gsc.note.short-range':
     'Esta exportación abarca {days, plural, one {# día} other {# días}}: demasiado poco para comparar dos periodos.',
+  'gsc.note.unreliable':
+    'Revise los datos diarios antes de comparar los periodos. Faltan fechas o hay cifras incoherentes.',
   'gsc.note.missing-days':
     '{count, plural, one {# día no tiene datos} other {# días no tienen datos}}',
   'gsc.note.missing-days.summary':

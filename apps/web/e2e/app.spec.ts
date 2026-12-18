@@ -2141,3 +2141,357 @@ test('matches proposed plans without sending a request or starting a trial', asy
   await expect(answer).toContainText('No plan covers that peak');
   await expect(finder).toContainText('Subscriptions are not yet on sale');
 });
+
+test.describe('Evidence and local decisions', () => {
+  test('reconciles the sample, keeps the scenario separate and takes one query to a local page', async ({
+    page,
+  }) => {
+    await page.goto('/#sample');
+    const insights = page.locator('.click-analysis');
+    await expect(insights.locator('.driver-ledger dd')).toHaveCount(3);
+    const deltas = (await insights.locator('.driver-ledger dd').allTextContents()).map((s) =>
+      Number(s.replace('−', '-').replaceAll(',', '')),
+    );
+    // Weekends move as the sample rolls forward. Verify the identity on every date.
+    const [volume = NaN, rate = NaN, net = NaN] = deltas;
+    expect(volume).toBeGreaterThan(0);
+    expect(rate).toBeLessThan(0);
+    expect(volume + rate).toBe(net);
+    const original = await insights.locator('.driver-ledger dd').last().innerText();
+    await insights.locator('.click-days summary').click();
+    await expect(insights.locator('.click-days li')).toHaveCount(3);
+    await insights.locator('.click-scenario summary').click();
+    const slider = insights.getByRole('slider');
+    await slider.press('Home');
+    await expect(slider).toHaveValue('0');
+    await expect(insights.locator('.click-scenario p')).toContainText('0 clicks');
+    await expect(insights.locator('.driver-ledger dd').last()).toHaveText(original);
+    const download = page.waitForEvent('download');
+    await insights.getByRole('button', { name: 'Download analysis (.txt)' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('SearchUnveil-sample.txt');
+    const saved = await readFile(await file.path(), 'utf8');
+    expect(saved).toContain('Sample Search Console report');
+    expect(saved).toContain('best hiking socks');
+    expect(saved).not.toContain('hypothetical scenario');
+    await insights.locator('.click-scenario button').click();
+    await expect(slider).not.toHaveValue('0');
+    await expectAccessible(page);
+    await insights.getByRole('button', { name: 'Look for this on a page' }).click();
+    await expect(page).toHaveURL(/\/#page-review$/);
+    await page
+      .locator('textarea.code-input')
+      .fill(
+        '<main lang="en"><h1>Socks</h1><p>Choose the best hiking socks for your climate.</p></main>',
+      );
+    await page.locator('.page-form button[type="submit"]').click();
+    const evidence = page.locator('.page-evidence');
+    await expect(evidence.getByRole('textbox')).toHaveValue('best hiking socks');
+    await expect(evidence.locator('blockquote').first()).toHaveText(
+      'Choose the best hiking socks for your climate.',
+    );
+    await evidence.getByRole('textbox').fill('Telescope magnification');
+    await expect(evidence.locator('blockquote')).toHaveCount(0);
+    await evidence.getByRole('button', { name: 'Find passages' }).click();
+    await expect(evidence).toContainText('No passage matched closely enough');
+    await expectAccessible(page);
+  });
+
+  test('checks four replies without a network call or saving a draft in storage', async ({
+    page,
+  }) => {
+    const traffic: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/') || request.url().includes('ornekspor.com'))
+        traffic.push(request.url());
+    });
+    await page.goto('/#visibility');
+    await page.getByRole('button', { name: 'Analyze my own replies' }).click();
+    await expect(page.locator('#inspect-replies')).toBeFocused();
+    const form = page.locator('.answer-inspector');
+    await form.getByRole('button', { name: 'Analyze replies' }).click();
+    await expect(form.getByRole('alert')).toContainText('valid site');
+    await form.getByLabel('Your site', { exact: true }).fill('ornekspor.com');
+    await form.getByLabel(/Your brand’s name/).fill('Örnek Spor');
+    for (const [assistant, reply] of [
+      ['ChatGPT', 'Reference [guide](https://ornekspor.com/returns?private=1#detail)'],
+      ['Claude', 'Try OrnekSpor.'],
+      ['Gemini', 'https://other.example/?site=https://ornekspor.com'],
+      ['Perplexity', 'https://shop.ornekspor.com/'],
+    ] as const) {
+      await form.getByRole('button', { name: assistant, exact: true }).click();
+      await form.locator('textarea').fill(reply);
+    }
+    await form.getByRole('button', { name: 'Analyze replies' }).click();
+    const cards = form.locator('.reply-card');
+    await expect(cards).toHaveCount(4);
+    await expect(cards.locator('.badge')).toHaveText([
+      'Links to your site',
+      'Name or address only',
+      'No match found',
+      'Links to your site',
+    ]);
+    await expect(cards.first()).not.toContainText('private');
+    await cards.nth(2).locator('summary').click();
+    await expect(cards.nth(2)).toContainText('other.example');
+    await expectAccessible(page);
+    const download = page.waitForEvent('download');
+    await form.getByRole('button', { name: 'Download the comparison' }).click();
+    const saved = await readFile(await (await download).path(), 'utf8');
+    expect(saved).toContain('https://ornekspor.com/returns');
+    expect(saved).not.toMatch(/private|Reference/);
+    await cards.first().getByRole('button').click();
+    await expect(page).toHaveURL(/\/#mentions$/);
+    await expect(page.getByLabel('Cited page on your site')).toHaveValue(
+      'https://ornekspor.com/returns',
+    );
+    await expect(page.locator('.mention-form input[value="uncertain"]')).toBeChecked();
+    await expect(page.locator('.mention-choices button').first()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(await page.evaluate(() => localStorage.getItem('searchunveil:v1:mentions'))).toBeNull();
+    expect(traffic).toEqual([]);
+    await page.reload();
+    await expect(page.getByLabel('Cited page on your site')).toHaveValue('');
+  });
+
+  test('opens an exported check locally, rejects damaged files and counts only qualifying gaps', async ({
+    page,
+  }) => {
+    await page.goto('/#visibility');
+    const reader = page.locator('.report-reader');
+    await reader.locator('summary').click();
+    const file = reader.locator('input[type=file]');
+    const upload = (value: string) =>
+      file.setInputFiles({
+        name: 'saved.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(value),
+      });
+    await upload('{');
+    await expect(reader.getByRole('alert')).toBeVisible();
+    await upload(JSON.stringify(visibilityRecord()));
+    await expect(reader.getByRole('alert')).toHaveCount(0);
+    const report = page.locator('.visibility-report');
+    await expect(report.locator('h2')).toBeFocused();
+    await expect(report.locator('.gap-list')).toContainText('running shoes for beginners');
+    await expect(report.locator('.gap-list')).toContainText('1 of 2');
+    await expect(report.locator('.gap-list')).toContainText('shop.example');
+    await report.locator('.gap-proof summary').first().click();
+    await expect(report.locator('.gap-proof blockquote').first()).toContainText('See a store.');
+    await expect(report.locator('.gap-proof a')).toHaveCount(0);
+    await expect(report.locator('.gap-list')).not.toContainText('best running shoes');
+    expect(
+      await page.evaluate(() => localStorage.getItem('searchunveil:v1:visibility-records')),
+    ).toBeNull();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Close report' }).click();
+    await expect(report).toHaveCount(0);
+    await upload(JSON.stringify({ ...visibilityRecord(), level: 'basic' }));
+    await expect(report).toBeVisible();
+    await expect(report.locator('.gap-list')).toHaveCount(0);
+  });
+
+  test('compares shared successful questions and models across two private reports', async ({
+    page,
+  }) => {
+    await page.goto('/#visibility');
+    await page.locator('.report-reader summary').click();
+    const reader = page.locator('.report-reader input[type=file]');
+    const old = visibilityRecord({ startedAt: '2026-11-01T10:00:00.000Z' });
+    const updated = visibilityRecord();
+    const recent = {
+      ...updated,
+      answers: updated.answers.map((a) => ({
+        ...a,
+        answer: { ok: true, text: 'Other brands only.', sources: ['https://other.example/'] },
+      })),
+    };
+    const files = (values: unknown[]) =>
+      values.map((v, i) => ({
+        name: `report-${i}.json`,
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(v)),
+      }));
+    await reader.setInputFiles(files([old, recent]));
+    const pair = page.locator('.paired-visibility');
+    await expect(pair.locator('h2')).toBeFocused();
+    await expect(pair.locator('.pair-cell').first()).toContainText('50%');
+    await expect(pair.locator('.pair-cell').last()).toContainText('25%');
+    await expect(pair).toContainText('best running shoes');
+    const changed = pair.locator('.changed-answer').first();
+    await expect(changed.locator('blockquote')).toHaveCount(0);
+    await changed.locator('summary').click();
+    await expect(changed.locator('blockquote')).toHaveText(['Try these.', 'Other brands only.']);
+    await expect(changed.locator('.original-replies a')).toHaveCount(0);
+    await expect(changed.locator('.original-replies')).toHaveCount(2);
+    await expect(changed).toContainText('https://www.ornekspor.com/shoes');
+    const pending = page.waitForEvent('download');
+    await pair.getByRole('button').click();
+    const summary = await readFile(await (await pending).path(), 'utf8');
+    expect(summary).toContain('best running shoes');
+    expect(summary).not.toMatch(/Try these|Other brands only|shoes\//);
+    await expect(page.locator('.visibility-headline')).toContainText('0%');
+    await page.getByLabel('Report to view').selectOption('1');
+    await expect(page.locator('.visibility-headline')).toContainText('50%');
+    await expectAccessible(page);
+    await reader.setInputFiles(files([old, { ...recent, level: 'basic' }]));
+    await expect(pair).toContainText('same site, country');
+    await expect(pair.locator('.pair-cell')).toHaveCount(0);
+    await reader.setInputFiles(files([old, old, recent]));
+    await expect(page.locator('.report-reader [role=alert]')).toBeVisible();
+    await expect(pair).toHaveCount(0);
+  });
+
+  test('runs an explicitly fictional comparison locally, including its plain-text export', async ({
+    page,
+  }) => {
+    const calls: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('/api/')) calls.push(r.url());
+    });
+    await page.goto('/tr/#visibility');
+    await page.getByRole('link', { name: 'İki örnek raporu karşılaştır' }).click();
+    await expect(page).toHaveURL(/#compare$/);
+    const panel = page.locator('.paired-visibility');
+    await expect(panel.locator('.pair-example')).toContainText('Veriler temsilidir');
+    const links = panel.locator('.pair-cell').last();
+    await expect(links).toContainText('%12,5');
+    await expect(links).toContainText('%37,5');
+    await panel.locator('summary').first().click();
+    await expect(panel.locator('blockquote').last()).toContainText('14 gün');
+    const download = page.waitForEvent('download');
+    await panel.getByRole('button').click();
+    const saved = await readFile(await (await download).path(), 'utf8');
+    expect(saved).toContain('Veriler temsilidir');
+    expect(saved).toContain('%37,5');
+    expect(saved).not.toContain('14 gün');
+    await expectAccessible(page);
+    expect(calls).toEqual([]);
+    expect(
+      await page.evaluate(() => localStorage.getItem('searchunveil:v1:visibility-records')),
+    ).toBeNull();
+    await page.locator('.report-picker button').click();
+    await expect(page.locator('.paired-visibility')).toHaveCount(0);
+    await expect(page.locator('.report-reader input')).toBeFocused();
+  });
+  test('reviews only the latest HTML selection when reads finish out of order or fail', async ({
+    page,
+  }) => {
+    await page.goto('/#page-review');
+    await page.locator('.page-form__mode input[value="html"]').check({ force: true });
+    const upload = page.locator('.page-form input[type=file]');
+    const editor = page.locator('textarea.code-input');
+    const review = page.locator('.page-form button[type=submit]');
+    await editor.fill('<p>first text</p>');
+    const simulate = (mode: 'delayed' | 'missing') =>
+      upload.evaluate((el: HTMLInputElement, kind) => {
+        class Sample extends File {
+          override async arrayBuffer() {
+            if (kind === 'missing') throw new Error('File moved');
+            await new Promise<void>((resolve) => {
+              window.addEventListener(
+                'finishRead',
+                () => {
+                  resolve();
+                },
+                { once: true },
+              );
+            });
+            return super.arrayBuffer();
+          }
+        }
+        const data = new DataTransfer();
+        data.items.add(
+          new Sample(['<p>late selection</p>'], kind + '.html', { type: 'text/html' }),
+        );
+        el.files = data.files;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }, mode);
+    await simulate('delayed');
+    await expect(review).toBeDisabled();
+    await upload.setInputFiles({
+      name: 'current.html',
+      mimeType: 'text/html',
+      buffer: Buffer.from('<p>current text</p>'),
+    });
+    await expect(editor).toHaveValue('<p>current text</p>');
+    await expect(review).toBeEnabled();
+    await page.evaluate(() => window.dispatchEvent(new Event('finishRead')));
+    await expect(page.locator('.page-form__status')).toContainText('current.html');
+    await expect(editor).toHaveValue('<p>current text</p>');
+    await review.click();
+    await expect(page.locator('#page-results')).toBeVisible();
+    await simulate('missing');
+    await expect(page.locator('.page-form__status')).toContainText(
+      /Could not load .*missing\.html/,
+    );
+    await expect(page.locator('#page-results')).toHaveCount(0);
+    await expect(review).toBeDisabled();
+    await editor.fill('<p>typed after failure</p>');
+    await expect(review).toBeEnabled();
+    await expect(page.locator('.page-form__status')).not.toContainText('missing.html');
+  });
+  test('compares edited HTML without claiming that server warnings were fixed', async ({
+    page,
+  }) => {
+    await page.goto('/#page-review');
+    await page.locator('.page-form__mode input[value="html"]').check({ force: true });
+    const field = page.locator('textarea.code-input');
+    const review = page.locator('.page-form button[type=submit]');
+    await field.fill('<html lang="en"><body><h1>Store</h1><img src="shoe.jpg"></body></html>');
+    await review.click();
+    await page.getByRole('button', { name: 'Compare with my next edit' }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(/shoe.jpg/);
+    await field.fill(
+      '<html lang="en"><head><title>Shop the latest trail running shoes</title><meta name="robots" content="noindex"></head><body><h1>Store</h1><img src="shoe.jpg" alt="Red shoe"></body></html>',
+    );
+    await review.click();
+    const changes = page.locator('.page-changes');
+    await expect(changes.locator('[data-change=added]')).toContainText(
+      'The page asks search engines not to show it',
+    );
+    await expect(changes.locator('[data-change=gone]')).toContainText('The page has no title');
+    await expect(changes.locator('[data-change=gone] summary b')).toHaveText('2');
+    await changes.locator('[data-change=remaining] summary').click();
+    await expectAccessible(page);
+    await changes.getByRole('button', { name: 'End comparison' }).click();
+    await expect(changes).toHaveCount(0);
+    await expect(page.locator('#page-results')).toBeFocused();
+    await expect(page.locator('.revision-start')).toBeVisible();
+  });
+
+  test('a local model can select an excerpt without adding generated prose', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'LanguageModel', {
+        configurable: true,
+        value: {
+          availability: () => Promise.resolve('available'),
+          create: () =>
+            Promise.resolve({ prompt: () => Promise.resolve('2'), destroy: () => undefined }),
+        },
+      });
+    });
+    await page.goto('/tr/#page-review');
+    await page.locator('.page-form__mode input[value="html"]').check({ force: true });
+    await page
+      .locator('textarea.code-input')
+      .fill(
+        '<html lang="tr"><body><main><h1>Koşullar</h1><p>Ürün iade süresi 14 gündür.</p><p>İade formu e-posta ile gelir.</p><p hidden>İade süresi 90 gündür.</p></main></body></html>',
+      );
+    await page.locator('.page-form button[type="submit"]').click();
+    const evidence = page.locator('.page-evidence');
+    await evidence.getByRole('textbox').fill('İade süresi');
+    await evidence.getByRole('button', { name: 'İlgili bölümleri bul' }).click();
+    await expect(evidence.locator('blockquote').first()).toHaveText('Ürün iade süresi 14 gündür.');
+    await evidence.getByRole('button', { name: 'Cihazdaki yapay zekâya kontrol ettir' }).click();
+    await expect(evidence.locator('blockquote').first()).toHaveText(
+      'İade formu e-posta ile gelir.',
+    );
+    await expect(evidence.locator('.device-choice')).toBeVisible();
+    await expect(evidence).not.toContainText('90 gün');
+    await expectAccessible(page);
+  });
+});
