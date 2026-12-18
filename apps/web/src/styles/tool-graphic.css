@@ -54,25 +54,9 @@
       min-block-size: clamp(15.5rem, 22.5vw, 22rem);
     }
   }
-  .tool-detail__figure:has(.tool-graphic[data-kind='mentions']) {
-    flex: none;
-    aspect-ratio: 2;
-    min-block-size: 0;
-    block-size: auto;
-    inline-size: 100%;
-    background: #0e1825;
-  }
-  .tool-detail__figure:has(.tool-graphic[data-kind='mentions']) + .tool-detail__content {
-    flex: auto;
-    align-content: center;
-  }
-  .page-heading__art .tool-graphic[data-kind='mentions'] {
-    border-radius: clamp(1rem, 1.6vw, 1.5rem);
-    box-shadow: 0 12px 32px -18px #02040a8c;
-  }
-  /* Shadowed leather stays dark as the reflected light crosses the paper. */
-  .tool-graphic [data-sunbeam] {
-    mix-blend-mode: overlay;
+  .tool-graphic .mention-card__brand {
+    font-family: var(--font-editorial);
+    letter-spacing: -0.035em;
   }
   .tool-detail__figure .motion-toggle {
     inset-block-end: clamp(0.4rem, 1vw, 0.95rem);

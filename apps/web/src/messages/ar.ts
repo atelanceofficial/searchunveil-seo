@@ -442,9 +442,12 @@ export const uiAr: UiCatalog = {
   'ui.site.skipped': 'صفحات تعذّرت مراجعتها',
   'ui.site.again': 'مراجعة موقع آخر',
 
+  'ui.mentions.sample': 'مثال توضيحي',
+  'ui.mentions.source': 'المصدر',
+  'ui.mentions.local': 'تُحفظ السجلات في هذا المتصفح فقط.',
   'ui.mentions.title': 'سجل إشارات الذكاء الاصطناعي',
   'ui.mentions.lead':
-    'سجِّل متى يذكر مساعد ذكاء اصطناعي موقعك أو يستشهد به. تُحفَظ الإدخالات في هذا المتصفح فقط.',
+    'احفظ إجابة يرد فيها اسم علامتك التجارية. إذا تضمنت رابطًا إلى موقعك، فأضف عنوان الصفحة المشار إليها.',
   'ui.mentions.add': 'إضافة إشارة',
   'ui.mentions.edit-title': 'تعديل الإشارة',
   'ui.mentions.observedOn': 'تاريخ المشاهدة',

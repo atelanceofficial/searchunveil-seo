@@ -102,7 +102,6 @@
   }
   .tool-option[aria-expanded='true'] {
     color: #ffdaa0;
-    cursor: default;
     background:
       radial-gradient(ellipse at 12% 100%, #ffca7917, transparent 72%),
       linear-gradient(110deg, #ffca7911, #ebb66505 60%, transparent);
@@ -225,6 +224,10 @@
       gap: 0 clamp(2rem, 7vw, 7rem);
       align-items: stretch;
     }
+    .tool-browser:not(:has(.tool-option[aria-expanded='true'])) {
+      grid-template-columns: minmax(0, 1fr);
+      max-inline-size: 52rem;
+    }
     .tool-heading {
       grid-column: 1;
       align-self: center;
@@ -232,9 +235,6 @@
     .tool-option {
       grid-column: 1;
       padding-inline: 0.85rem;
-    }
-    .tool-option[aria-expanded='true'] .tool-option__mark {
-      visibility: hidden;
     }
     .tool-option[aria-expanded='true'] {
       border-radius: 0.9rem 0.9rem 0 0;

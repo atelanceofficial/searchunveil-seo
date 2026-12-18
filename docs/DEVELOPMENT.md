@@ -234,9 +234,11 @@ Open `#saturn` to inspect the footer. Two canvas layers in `art/saturn.ts` add c
 
 The acanthus in `styles/engraving.css` uses a one-pixel difference between two instances of one local texture. Check both color schemes and keep text, buttons and the globe, comparison and Saturn scenes clear.
 
-The two local images in `art/page-inspection.webp` and `art/assistant-sources.webp` are orthographic renders in a 600 × 300 coordinate system. Keep them at 2:1. The browser draws the type, logos and highlights as vectors. If the frames move, check the projection in `components/PageInspection.tsx` and the four centers in `components/AssistantThought.tsx` against the buttons in `components/VisibilityExample.tsx`. Test small screens and right-to-left reading order.
+The local images `art/page-inspection.webp`, `art/assistant-sources.webp` and `art/mention-cards.webp` are orthographic renders in a 600 × 300 coordinate system. Keep them at 2:1. The browser draws the type, logos and highlights as vectors. If the frames move, check the projection in `components/PageInspection.tsx` and the four centers in `components/AssistantThought.tsx` against the buttons in `components/VisibilityExample.tsx`. Test small screens and right-to-left reading order.
 
-Open `#tools/mentions` to inspect the journal and `#mentions` to try its assistant shortcuts. The still life in `art/mention-journal.webp` was generated for SearchUnveil. It keeps the pages, lettering, pen and their shadows in one image. Only the light changes. Align the reflection in `components/MentionJournal.tsx` with the gold nib when changing the crop.
+Open `#tools` to test the four preview buttons. Press the current button again to close its preview. No other panel should open. Verify touch and keyboard activation and make sure the button stays clear of the fixed header.
+
+Open `#tools/mentions` or `#mentions` to see the same illustrative entry. The text and the glint follow the front card in `components/MentionCards.tsx`. Keep the sample separate from saved entries. The form shows dates in the selected language and uses the browser’s date control for editing.
 
 `lib/scene-images.ts` waits for the images in each scene to decode. Keep the initial waiting state in the HTML as well as the app. Preserve the final dimensions while waiting, and test with one late image, a broken one and rapid changes between tools.
 

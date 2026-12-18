@@ -4,7 +4,7 @@ import { useArtPaused, useReducedMotion } from '../lib/motion.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { useSceneImages } from '../lib/scene-images.ts';
 import { AssistantThought, type SourceKey } from './AssistantThought.tsx';
-import { MentionJournal } from './MentionJournal.tsx';
+import { MentionCards, mentionExample } from './MentionCards.tsx';
 import { PageInspection } from './PageInspection.tsx';
 import { Icon } from './Icon.tsx';
 import '../styles/tool-graphic.css';
@@ -84,6 +84,17 @@ export function ToolGraphic({
       </div>
     );
   }
+  const description =
+    kind === 'visibility'
+      ? 'ChatGPT, Claude, Gemini, Perplexity'
+      : kind === 'mentions'
+        ? [
+            t.t('ui.mentions.sample'),
+            mentionExample.assistant,
+            t.t('ui.visibility.col.brand') + ' ' + mentionExample.brand,
+            t.t('ui.mentions.source') + ' ' + mentionExample.source,
+          ].join(' · ')
+        : undefined;
   return (
     <>
       <svg
@@ -96,18 +107,18 @@ export function ToolGraphic({
         height="100%"
         viewBox="-300 -150 600 300"
         fill="none"
-        role={kind === 'visibility' ? 'img' : undefined}
-        aria-label={kind === 'visibility' ? 'ChatGPT, Claude, Gemini, Perplexity' : undefined}
-        aria-hidden={kind === 'visibility' ? undefined : true}
+        role={description ? 'img' : undefined}
+        aria-label={description}
+        aria-hidden={description ? undefined : true}
         focusable="false"
       >
-        {kind !== 'mentions' && <Starlight />}
+        <Starlight />
         {kind === 'review' ? (
           <PageInspection />
         ) : kind === 'visibility' ? (
           <AssistantThought selected={selected} />
         ) : (
-          <MentionJournal />
+          <MentionCards />
         )}
       </svg>
       {reduced || poster || state !== 'ready' ? null : (

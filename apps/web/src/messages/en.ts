@@ -179,9 +179,9 @@ const messages = {
   'ui.home.page.text':
     'Check the HTML of a page or review your whole site from a ZIP file. See the evidence behind each fix.',
   'ui.home.page.action': 'Review a page',
-  'ui.home.mentions.title': 'Where has AI mentioned my website?',
+  'ui.home.mentions.title': 'Which AI assistants mention my brand?',
   'ui.home.mentions.text':
-    'When an AI assistant names your site or links to it, note it here, and see your notes summed up by assistant and by month.',
+    'Save answers that mention your brand. Compare your entries by assistant and month.',
   'ui.home.mentions.action': 'Open the log',
   'ui.home.principles': 'How *SearchUnveil* works',
   'ui.home.principle.local':
@@ -449,9 +449,12 @@ const messages = {
   'ui.site.skipped': 'Pages that could not be reviewed',
   'ui.site.again': 'Review another site',
 
+  'ui.mentions.sample': 'Example',
+  'ui.mentions.source': 'Source',
+  'ui.mentions.local': 'Entries are saved only in this browser.',
   'ui.mentions.title': 'AI mention log',
   'ui.mentions.lead':
-    'Record when an AI assistant mentions or cites your site. Entries are stored only in this browser.',
+    'Save an AI answer that mentions your brand. If it links to your site, add the address of the page it cites.',
   'ui.mentions.add': 'Add a mention',
   'ui.mentions.edit-title': 'Edit mention',
   'ui.mentions.observedOn': 'Date seen',

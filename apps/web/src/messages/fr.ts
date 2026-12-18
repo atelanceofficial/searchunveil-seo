@@ -457,9 +457,12 @@ export const uiFr: UiCatalog = {
   'ui.site.skipped': 'Pages qui n’ont pas pu être examinées',
   'ui.site.again': 'Examiner un autre site',
 
+  'ui.mentions.sample': 'Exemple',
+  'ui.mentions.source': 'Source',
+  'ui.mentions.local': 'Les entrées restent dans ce navigateur.',
   'ui.mentions.title': 'Journal des mentions par l’IA',
   'ui.mentions.lead':
-    'Notez quand un assistant IA mentionne ou cite votre site. Les entrées sont enregistrées uniquement dans ce navigateur.',
+    'Enregistrez une réponse qui mentionne votre marque. Si elle contient un lien vers votre site, ajoutez l’adresse de la page citée.',
   'ui.mentions.add': 'Ajouter une mention',
   'ui.mentions.edit-title': 'Modifier la mention',
   'ui.mentions.observedOn': 'Date de l’observation',

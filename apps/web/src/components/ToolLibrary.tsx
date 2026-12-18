@@ -2,7 +2,7 @@ import type { SearchConsoleReport } from '@searchunveil/core';
 import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import thought from '../art/assistant-sources.webp';
-import journal from '../art/mention-journal.webp';
+import cards from '../art/mention-cards.webp';
 import inspection from '../art/page-inspection.webp';
 import { SERVER_BUILD } from '../lib/server-api.ts';
 import { href } from '../lib/router.ts';
@@ -65,7 +65,7 @@ export function ToolLibrary(props: {
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        for (const url of [inspection, thought, journal]) {
+        for (const url of [inspection, thought, cards]) {
           const image = new Image();
           image.fetchPriority = 'low';
           image.decoding = 'async';
@@ -79,7 +79,7 @@ export function ToolLibrary(props: {
       observer.disconnect();
     };
   }, []);
-  const [selected, select] = useState(props.initialTool);
+  const [selected, select] = useState<typeof props.initialTool | null>(props.initialTool);
   return (
     <section ref={shelf} id="tools" class="tool-shelf tone-dark" aria-labelledby="library-heading">
       <div class="tool-browser">
@@ -103,12 +103,11 @@ export function ToolLibrary(props: {
                 id={`choose-${entry.id}`}
                 aria-controls={`preview-${entry.id}`}
                 aria-expanded={opened}
-                aria-disabled={opened}
                 onClick={(event) => {
-                  if (opened) return;
+                  select(opened ? null : entry.id);
                   const source = event.currentTarget;
-                  select(entry.id);
                   requestAnimationFrame(() => {
+                    if (!source.isConnected) return;
                     const header = document.querySelector('.site-header');
                     if (source.getBoundingClientRect().top < (header?.clientHeight ?? 0))
                       source.scrollIntoView({ block: 'start' });

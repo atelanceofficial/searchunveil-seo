@@ -416,8 +416,12 @@ export const uiZhCN: UiCatalog = {
   'ui.site.skipped': '无法检查的网页',
   'ui.site.again': '检查另一个网站',
 
+  'ui.mentions.sample': '示例记录',
+  'ui.mentions.source': '来源',
+  'ui.mentions.local': '记录仅保存在此浏览器中。',
   'ui.mentions.title': 'AI 提及记录',
-  'ui.mentions.lead': '记录 AI 助手提及或引用您网站的情况。记录只保存在这个浏览器中。',
+  'ui.mentions.lead':
+    '保存提及您品牌的 AI 回答。如果回答中包含指向您网站的链接，请一并添加该网页的地址。',
   'ui.mentions.add': '添加提及',
   'ui.mentions.edit-title': '编辑提及',
   'ui.mentions.observedOn': '看到的日期',

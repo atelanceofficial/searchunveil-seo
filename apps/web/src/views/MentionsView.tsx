@@ -215,16 +215,24 @@ export function MentionsView() {
             error={errorFor('observedOn')}
           >
             {(props) => (
-              <input
-                {...props}
-                type="date"
-                max={today}
-                required
-                value={form.observedOn}
-                onInput={(event) => {
-                  update('observedOn')(event.currentTarget.value);
-                }}
-              />
+              <div class="mention-date">
+                <input
+                  {...props}
+                  type="date"
+                  max={today}
+                  required
+                  value={form.observedOn}
+                  onInput={(event) => {
+                    update('observedOn')(event.currentTarget.value);
+                  }}
+                />
+                {Number.isFinite(Date.parse(form.observedOn)) && (
+                  <time dateTime={form.observedOn} aria-hidden="true">
+                    {t.value({ kind: 'date', value: form.observedOn })}
+                    <Icon name="calendar" />
+                  </time>
+                )}
+              </div>
             )}
           </Field>
         </div>

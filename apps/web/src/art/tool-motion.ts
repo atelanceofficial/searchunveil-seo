@@ -51,16 +51,17 @@ function review(svg: SVGSVGElement) {
 }
 
 function mentions(svg: SVGSVGElement) {
-  const windowLight = svg.querySelector('[data-sunbeam]');
-  const nib = svg.querySelector('[data-nib]');
+  const underline = svg.querySelector<SVGPathElement>('[data-underline]');
+  const length = underline?.getTotalLength() ?? 0;
+  const light = svg.querySelector('[data-penlight]');
+  const bookmark = svg.querySelector('[data-bookmark]');
   return (time: number) => {
-    // Soft shadows follow the diagonal of the existing light on the desk.
-    // The polished edge reflects a narrow highlight as the gap passes the nib.
-    const offset = 58 * sin((turn * time) / 23) + 9 * sin((turn * time) / 9.7);
-    const reflection = Math.exp(-(((offset - 41) / 32) ** 2));
-    windowLight?.setAttribute('transform', move(offset, 0));
-    nib?.setAttribute('transform', move(offset * 0.092, 0));
-    nib?.setAttribute('opacity', (0.12 + 0.71 * reflection).toFixed(3));
+    // Trace the brand once per cycle, then catch the fold of the bookmark.
+    const phase = (time / 8.4 + 0.21) % 1;
+    const point = underline?.getPointAtLength(length * phase);
+    if (point) light?.setAttribute('transform', move(point.x, point.y));
+    light?.setAttribute('opacity', String(sin(PI * phase) ** 2));
+    bookmark?.setAttribute('opacity', String(0.13 + 0.74 * sin(PI * (phase - 0.37)) ** 14));
   };
 }
 

@@ -20,7 +20,7 @@ export function PageHeading(props: {
       <div class="page-heading__text">
         <p class="local-note">
           <Icon name={props.note ? 'globe' : 'shield'} />
-          {props.note ?? t.t('ui.app.local')}
+          {props.note ?? t.t(art === 'mentions' ? 'ui.mentions.local' : 'ui.app.local')}
         </p>
         <h1 tabIndex={-1} data-page-heading>
           {props.children}

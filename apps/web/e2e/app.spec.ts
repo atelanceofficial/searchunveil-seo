@@ -132,6 +132,47 @@ test.describe('overview', () => {
     await expect(analyze).toBeVisible();
     await expect(audit).toBeHidden();
   });
+
+  test('closes and reopens every tool from its minus and plus signs', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/tr/#tools');
+    await expect(page.locator('#library-heading')).toBeFocused();
+    const visible = page.locator('.tool-detail:visible');
+    for (const id of ['search-console', 'page-review', 'visibility', 'mentions']) {
+      const button = page.locator('#choose-' + id);
+      const mark = button.locator('.tool-option__mark');
+      const activate = () => (isMobile ? mark.tap() : mark.click());
+      if (id !== 'search-console') await button.click();
+      await expect(button).toBeEnabled();
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+      await expect(visible).toHaveId('preview-' + id);
+      await activate();
+      await expect(button).toHaveAttribute('aria-expanded', 'false');
+      await expect(visible).toHaveCount(0);
+      await expect(page.locator('.tool-detail__inside')).toHaveCount(0);
+      await expect(button).toBeInViewport();
+      await activate();
+      await expect(visible).toHaveId('preview-' + id);
+      await expect(button).toHaveAttribute('aria-expanded', 'true');
+    }
+  });
+
+  test('can close a linked tool and reopen it from the keyboard', async ({ page }) => {
+    await page.goto('/#tools/mentions');
+    const panel = page.locator('#preview-mentions');
+    const button = page.locator('#choose-mentions');
+    await expect(panel).toBeFocused();
+    await button.press('Space');
+    await expect(panel).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(page.locator('.tool-option[aria-expanded="false"]')).toHaveCount(4);
+    await expectAccessible(page);
+    await button.press('Enter');
+    await expect(panel).toBeVisible();
+    await expect(button).toBeFocused();
+  });
 });
 
 // A real, deferred request also exercises the browser cache and native lazy loading.
@@ -148,8 +189,10 @@ async function holdImage(page: Page, pattern: string) {
 }
 
 test.describe('tool previews', () => {
-  test('reveals the journal and its light together after a slow download', async ({ page }) => {
-    const release = await holdImage(page, '**/assets/mention-journal-*.webp');
+  test('reveals the sample citation and its light together after a slow download', async ({
+    page,
+  }) => {
+    const release = await holdImage(page, '**/assets/mention-cards-*.webp');
     const panel = page.locator('#preview-mentions');
     const art = panel.locator('.tool-graphic');
     const size = () => art.evaluate((el) => [el.clientWidth, el.clientHeight]);
@@ -168,7 +211,10 @@ test.describe('tool previews', () => {
     await expect(art).toHaveAttribute('data-art', 'ready');
     await expect(art).toHaveCSS('opacity', '1');
     await expect(art.locator('image')).toBeVisible();
-    await expect(art.locator('[data-sunbeam]')).toHaveAttribute('transform', /^translate/);
+    await expect(art).toHaveAccessibleName(
+      'Örnek kayıt · ChatGPT · Marka SearchUnveil · Kaynak github.com',
+    );
+    await expect(art.locator('[data-penlight]')).toHaveAttribute('transform', /^translate/);
     expect(await size()).toEqual(reserved);
     await panel.locator('a').click();
     await expect(page.locator('.page-heading [data-art="ready"] image')).toBeVisible();
@@ -309,7 +355,7 @@ test.describe('tool previews', () => {
     for (const [name, selector] of [
       ['page-review', '[data-beam]'],
       ['visibility', '[data-thought-dot]'],
-      ['mentions', '[data-sunbeam]'],
+      ['mentions', '[data-penlight]'],
     ] as const) {
       await page.locator('#choose-' + name).click();
       await shelf.locator('.tool-graphic').scrollIntoViewIfNeeded();
@@ -328,9 +374,9 @@ test.describe('tool previews', () => {
     });
     await expect(shelf.locator('.tool-graphic')).not.toBeInViewport();
     await page.waitForTimeout(120);
-    const hidden = await part('[data-sunbeam]');
+    const hidden = await part('[data-penlight]');
     await page.waitForTimeout(180);
-    expect(await part('[data-sunbeam]')).toBe(hidden);
+    expect(await part('[data-penlight]')).toBe(hidden);
   });
 
   test('keeps illustrations static and chart controls usable with reduced motion', async ({
@@ -1517,6 +1563,34 @@ test.describe('AI visibility on the server', () => {
 });
 
 test.describe('AI mention log', () => {
+  test('keeps the Turkish example separate from a saved answer and its two links', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#mentions');
+    await expect(page.locator('.mention-list .mention')).toHaveCount(0);
+    await expect(page.getByText('Henüz bir yanıt kaydetmediniz.')).toBeVisible();
+    const date = page.getByLabel('Yanıt tarihi');
+    await date.fill('2025-12-18');
+    await date.blur();
+    await expect(page.locator('.mention-date time')).toHaveText('18 Ara 2025');
+    await page.locator('.mention-choices').getByRole('button', { name: 'Claude' }).click();
+    const source = 'https://example.com/kamp';
+    const conversation = 'https://example.org/sohbet';
+    await page.getByLabel('Kaynak gösterilen sayfanın adresi').fill(source);
+    await page.getByLabel('Sohbetin paylaşım bağlantısı').fill(conversation);
+    await page.getByRole('button', { name: 'Kaydet', exact: true }).click();
+    const entry = page.locator('.mention-list .mention');
+    await expect(entry).toHaveCount(1);
+    await expect(entry.locator('time')).toHaveAttribute('datetime', '2025-12-18');
+    await expect(entry.locator('strong')).toHaveText('Claude');
+    await expect(entry.getByRole('link', { name: source })).toHaveAttribute('href', source);
+    await expect(entry.getByRole('link', { name: conversation })).toHaveAttribute(
+      'href',
+      conversation,
+    );
+    await expect(entry).not.toContainText('ChatGPT');
+  });
+
   test('selects an assistant in one tap and keeps custom names editable', async ({ page }) => {
     await page.goto('/#mentions');
     const assistant = page.getByLabel('AI assistant');

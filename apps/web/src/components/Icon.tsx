@@ -35,6 +35,8 @@ const PATHS = {
   page: 'M7 3.5h7l4.5 4.5v12H6.5V3.5ZM14 3.5V8h4.5M9.5 12.5h5M9.5 16h5',
   menu: 'M3.5 8h17M3.5 16h12.5',
   pause: 'M9 6.5v11M15 6.5v11',
+  calendar:
+    'M7 3v4m10-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z',
   play: 'M8.5 6.2v11.6l9.3-5.8-9.3-5.8Z',
   close: 'M6 6l12 12M18 6 6 18',
   quote:

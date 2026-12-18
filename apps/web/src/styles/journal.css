@@ -39,10 +39,37 @@
     gap: 0.65rem 1rem;
     flex-wrap: wrap;
   }
-  .mention-form__heading .field input {
-    width: auto;
-    flex: 1;
-    min-width: 10rem;
+  .mention-date {
+    flex: 1 1 11.5rem;
+    min-inline-size: min(100%, 11.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mention-date input,
+  .mention-date time {
+    grid-area: 1 / 1;
+  }
+  /* Use the app's date format at rest. Editing, touch and focus stay native. */
+  .mention-date time {
+    display: none;
+  }
+  @media (forced-colors: none) {
+    .mention-date input:not(:focus) + time {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding-inline: 1rem;
+      margin: 1px;
+      border-radius: 0.76rem;
+      pointer-events: none;
+      background-color: var(--color-surface-sunken);
+      font-variant-numeric: tabular-nums;
+    }
+    .mention-date .icon {
+      flex: none;
+      color: var(--color-accent);
+    }
   }
   .mention-form__heading .field-error {
     flex-basis: 100%;

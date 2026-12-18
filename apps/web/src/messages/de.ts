@@ -456,9 +456,12 @@ export const uiDe: UiCatalog = {
   'ui.site.skipped': 'Seiten, die nicht geprüft werden konnten',
   'ui.site.again': 'Eine andere Website prüfen',
 
+  'ui.mentions.sample': 'Beispiel',
+  'ui.mentions.source': 'Quelle',
+  'ui.mentions.local': 'Einträge bleiben in diesem Browser.',
   'ui.mentions.title': 'Protokoll der KI-Erwähnungen',
   'ui.mentions.lead':
-    'Halten Sie fest, wenn ein KI-Assistent Ihre Website erwähnt oder zitiert. Einträge werden nur in diesem Browser gespeichert.',
+    'Speichern Sie eine KI-Antwort, die Ihre Marke erwähnt. Verlinkt sie auf Ihre Website, fügen Sie die Adresse der verlinkten Seite hinzu.',
   'ui.mentions.add': 'Erwähnung hinzufügen',
   'ui.mentions.edit-title': 'Erwähnung bearbeiten',
   'ui.mentions.observedOn': 'Gesehen am',

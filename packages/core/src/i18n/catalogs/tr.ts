@@ -551,22 +551,22 @@ export const tr: CoreCatalog = {
   'analyst.summary.done':
     'Acil bir şey kalmadı. Metni güncel tutun ve değiştirdikten sonra sayfayı yeniden inceleyin.',
 
-  'mentions.kind.citation': 'Bağlantıyla kaynak gösterildi',
-  'mentions.kind.mention': 'Bağlantısız olarak adı geçti',
+  'mentions.kind.citation': 'Siteme bağlantı verdi',
+  'mentions.kind.mention': 'Yalnızca markamın adını yazdı',
   'mentions.method.own-check': 'Asistana kendim sordum',
-  'mentions.method.shared-with-me': 'Biri benimle paylaştı',
-  'mentions.method.screenshot': 'Bir ekran görüntüsünden',
-  'mentions.method.other': 'Başka bir yolla',
-  'mentions.certainty.confirmed': 'Doğrulandı',
-  'mentions.certainty.uncertain': 'Belirsiz',
+  'mentions.method.shared-with-me': 'Sohbeti biri benimle paylaştı',
+  'mentions.method.screenshot': 'Ekran görüntüsünde gördüm',
+  'mentions.method.other': 'Diğer',
+  'mentions.certainty.confirmed': 'Doğruladım',
+  'mentions.certainty.uncertain': 'Henüz doğrulamadım',
   'mentions.error.required': 'Bu alan zorunludur.',
   'mentions.error.too-long': 'En fazla {max} karakter kullanın.',
   'mentions.error.invalid-url': 'https:// veya http:// ile başlayan tam bir web adresi girin.',
   'mentions.error.invalid-date': 'Geçerli bir tarih girin.',
-  'mentions.error.future-date': 'Tarih gelecekte olamaz.',
+  'mentions.error.future-date': 'Bugünü veya geçmiş bir tarihi seçin.',
   'mentions.error.invalid-choice': 'Seçeneklerden birini seçin.',
   'mentions.limit.scope':
-    'Özete yalnızca eklediğiniz yanıtlar girer. Buradaki sayılardan markanızın tüm yanıtlarda ne sıklıkla geçtiği çıkarılamaz.',
+    'Bu özet yalnızca kaydettiğiniz yanıtları kapsar. Diğer yapay zekâ yanıtlarında markanızın ne sıklıkla geçtiğini göstermez.',
 
   // AI visibility check
   'visibility.approximate': 'Yaklaşık görünürlük',
@@ -766,15 +766,15 @@ export const tr: CoreCatalog = {
   'diagnostic.gsc.empty-key': 'Bu satırın ilk sütunu boş, bu yüzden satırı atladık.',
   'diagnostic.gsc.empty-table': 'Bu tabloda kullanabileceğimiz satır yok.',
 
-  'diagnostic.mentions.invalid-json':
-    'Bu dosyayı okuyamıyoruz. SearchUnveil’den kaydettiğiniz bir bahsetme günlüğü seçin.',
-  'diagnostic.mentions.invalid-format': 'Bu dosya bir SearchUnveil bahsetme günlüğü değil.',
+  'diagnostic.mentions.invalid-json': 'Dosya okunamadı. Marka kayıtlarınızın JSON yedeğini seçin.',
+  'diagnostic.mentions.invalid-format':
+    'Bu dosya SearchUnveil marka kayıtlarının yedeğiyle eşleşmiyor.',
   'diagnostic.mentions.unsupported-version':
-    'Bu bahsetme günlüğü SearchUnveil’in daha yeni bir sürümüyle oluşturulmuş (biçim {version}).',
-  'diagnostic.mentions.too-many':
-    'Bu günlükte, okuyabildiğimiz en fazla sayı olan {limit} bahsetmeden fazlası var.',
-  'diagnostic.mentions.invalid-field': '{index}. kayıt: “{field}” eksik veya geçersiz.',
-  'diagnostic.mentions.duplicate-id': '{index}. kayıt önceki bir kaydı tekrarlıyor. İlkini tuttuk.',
+    'Bu yedek SearchUnveil’in daha yeni bir sürümünde oluşturulmuş (dosya biçimi {version}).',
+  'diagnostic.mentions.too-many': 'Bir dosyadan en fazla {limit} marka kaydı içe aktarabilirsiniz.',
+  'diagnostic.mentions.invalid-field': '{index}. kayıtta “{field}” alanı eksik veya geçersiz.',
+  'diagnostic.mentions.duplicate-id':
+    '{index}. kayıt tekrarlandığı için yalnızca ilk kopyası eklendi.',
 
   // Diagnostics: saved AI visibility checks
   'diagnostic.visibility.invalid-json':
