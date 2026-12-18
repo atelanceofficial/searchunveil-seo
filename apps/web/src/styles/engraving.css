@@ -2,6 +2,11 @@
    Keep the sky, example report, form fields and closing portrait clear. */
 @layer components {
   @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+    /* Declare the image once so the standalone file embeds it only once,
+       even when the CSS compiler separates selectors containing :has(). */
+    .site-main {
+      --acanthus: url('../art/acanthus.webp');
+    }
     .tool-shelf,
     .principles,
     .faq,
@@ -24,7 +29,6 @@
       pointer-events: none;
       /* A one-pixel relief cut keeps the leaf veins crisp. Multiply leaves a
          faint body, difference finds the edges, and the top layer lights them. */
-      --etch: url('../art/acanthus.webp');
       background-color: #000;
       background-image:
         linear-gradient(
@@ -37,7 +41,7 @@
           #695748 81%,
           #b2976d
         ),
-        var(--etch), linear-gradient(#aaa, #aaa), var(--etch);
+        var(--acanthus), linear-gradient(#aaa, #aaa), var(--acanthus);
       background-position:
         center,
         1px calc(50% + 1px),

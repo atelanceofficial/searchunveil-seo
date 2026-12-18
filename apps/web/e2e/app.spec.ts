@@ -1744,6 +1744,28 @@ test.describe('privacy and resilience', () => {
 test.describe('standalone file', () => {
   const file = new URL('../dist-standalone/searchunveil.html', import.meta.url);
 
+  test('embeds the engraving once and keeps it out of the two skies and sample', async ({
+    page,
+  }) => {
+    test.skip(!existsSync(file), 'Run `npm run build:standalone` first.');
+    const image = await readFile(new URL('../src/art/acanthus.webp', import.meta.url), 'base64');
+    const html = await readFile(file, 'utf8');
+    expect(html.split(image).length - 1).toBe(1);
+    await page.goto(file.href);
+    await expect(page.locator('.signal-readings')).toBeAttached();
+    const surfaces = await page.evaluate(() => {
+      const nodes = document.querySelectorAll(
+        '.hero, .tool-shelf, .showcase, .principles, .faq, .site-footer',
+      );
+      return Array.from(nodes, (node) =>
+        ['::before', '::after'].some((part) =>
+          getComputedStyle(node, part).backgroundImage.includes('data:image/webp'),
+        ),
+      );
+    });
+    expect(surfaces).toEqual([false, true, false, true, true, false]);
+  });
+
   test('opens from disk, without a server, under the same strict policy', async ({ page }) => {
     test.skip(!existsSync(file), 'Run `npm run build:standalone` first.');
     await page.goto(file.href);
