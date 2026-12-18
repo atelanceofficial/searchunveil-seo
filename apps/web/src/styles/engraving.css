@@ -1,0 +1,141 @@
+/* The engraving belongs to the margins of the tools, explainer and FAQ.
+   Keep the sky, example report, form fields and closing portrait clear. */
+@layer components {
+  @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+    .tool-shelf,
+    .principles,
+    .faq,
+    .site-main:has(> .page-heading) {
+      isolation: isolate;
+      position: relative;
+    }
+    .site-main > .faq {
+      inline-size: 100%;
+      padding-inline: max(var(--gutter), 50% - var(--page) / 2 + var(--gutter));
+    }
+    .tool-shelf::before,
+    .principles::before,
+    .faq::before,
+    .site-main:has(> .page-heading)::before,
+    .site-main:has(> .page-heading)::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      /* A one-pixel relief cut keeps the leaf veins crisp. Multiply leaves a
+         faint body, difference finds the edges, and the top layer lights them. */
+      --etch: url('../art/acanthus.webp');
+      background-color: #000;
+      background-image:
+        linear-gradient(
+          135deg,
+          #705b49 6%,
+          #937d5a 22%,
+          #605544 35%,
+          #373849 49%,
+          #937d5a 66%,
+          #695748 81%,
+          #b2976d
+        ),
+        var(--etch), linear-gradient(#aaa, #aaa), var(--etch);
+      background-position:
+        center,
+        1px calc(50% + 1px),
+        center,
+        left center;
+      background-blend-mode: color-dodge, difference, multiply, normal;
+      background-size:
+        100% 100%,
+        100% auto;
+      background-repeat: no-repeat;
+      mix-blend-mode: screen;
+      width: clamp(13rem, 30vw, 40rem);
+      aspect-ratio: 2/3;
+    }
+    .tool-shelf::before,
+    .site-main:has(> .page-heading)::after {
+      right: 0;
+      top: 0;
+      transform: scale(-1);
+      opacity: 0.68;
+      mask-image: radial-gradient(ellipse 68% 74% at 0 100%, black 5%, transparent);
+    }
+    .site-main:has(> .page-heading)::before,
+    .site-main:has(> .page-heading)::after {
+      max-height: min(100%, 32rem);
+    }
+    .tool-shelf::before {
+      max-height: 100%;
+    }
+    .principles::before {
+      left: 0;
+      bottom: -12%;
+      opacity: 0.51;
+      mask-image: radial-gradient(ellipse 46% 54% at 0 72%, black, transparent);
+    }
+    .faq::before {
+      inset-inline-start: 0;
+      bottom: 0;
+      max-height: 100%;
+      opacity: 0.66;
+      mask-image:
+        radial-gradient(ellipse 77% 51% at 0 67%, black 5%, transparent),
+        linear-gradient(black 80%, transparent);
+      mask-composite: intersect;
+    }
+    [dir='rtl'] .faq::before {
+      transform: scaleX(-1);
+    }
+    .site-main:has(> .page-heading)::before {
+      top: 0;
+      left: 0;
+      mask-image: radial-gradient(ellipse 52% 50% at 0 0, black, transparent);
+      opacity: 0.72;
+    }
+    .site-main:has(> .page-heading)::after {
+      mask-image: radial-gradient(ellipse 64% 58% at 0 100%, black, transparent);
+      opacity: 0.78;
+    }
+    :root[data-theme='light'] :is(.site-main, .faq)::before,
+    :root[data-theme='light'] .site-main::after {
+      filter: invert(1) sepia(0.86) brightness(1.09);
+      mix-blend-mode: multiply;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme='dark']) :is(.site-main, .faq)::before,
+      :root:not([data-theme='dark']) .site-main::after {
+        filter: invert(1) sepia(0.86) brightness(1.09);
+        mix-blend-mode: multiply;
+      }
+    }
+    @media (max-width: 56.999rem) {
+      .faq::before {
+        top: -2.5rem;
+        bottom: auto;
+        inset-inline-start: auto;
+        right: 0;
+        width: min(45vw, 19rem);
+        opacity: 0.55;
+        mask-image: radial-gradient(ellipse 57% 65% at 0 83%, black, transparent);
+        transform: scale(-1);
+      }
+      [dir='rtl'] .faq::before {
+        transform: scale(-1);
+      }
+    }
+    @media (max-width: 53rem) {
+      .tool-shelf::before {
+        width: min(58vw, 24rem);
+      }
+      .principles::before {
+        transform: scaleY(-1);
+        bottom: 0;
+        width: min(49vw, 22rem);
+        opacity: 0.42;
+      }
+      .site-main:has(> .page-heading)::before {
+        width: min(57vw, 20rem);
+      }
+    }
+  }
+}

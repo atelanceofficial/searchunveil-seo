@@ -221,8 +221,10 @@ export const uiEs: UiCatalog = {
   'ui.home.galaxy.pause': 'Pausar la animación de la galaxia',
   'ui.home.tool.pause': 'Pausar la animación de la herramienta',
   'ui.home.tool.play': 'Reanudar la animación de la herramienta',
-  'ui.home.signal.pause': 'Pausar la animación de las olas',
-  'ui.home.signal.play': 'Reanudar la animación de las olas',
+  'ui.home.signal.pause': 'Pausar la animación de la comparación',
+  'ui.home.signal.play': 'Reanudar la animación de la comparación',
+  'ui.home.saturn.pause': 'Pausar la animación de Saturno',
+  'ui.home.saturn.play': 'Reanudar la animación de Saturno',
 
   'ui.file.choose-one': 'Elegir un archivo',
   'ui.file.drop': 'o arrastra los archivos aquí',

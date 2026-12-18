@@ -219,8 +219,10 @@ export const uiDe: UiCatalog = {
   'ui.home.galaxy.pause': 'Galaxieanimation pausieren',
   'ui.home.tool.pause': 'Werkzeuganimation anhalten',
   'ui.home.tool.play': 'Werkzeuganimation starten',
-  'ui.home.signal.pause': 'Wellenanimation anhalten',
-  'ui.home.signal.play': 'Wellenanimation starten',
+  'ui.home.signal.pause': 'Vergleichsanimation anhalten',
+  'ui.home.signal.play': 'Vergleichsanimation abspielen',
+  'ui.home.saturn.pause': 'Saturnanimation anhalten',
+  'ui.home.saturn.play': 'Saturnanimation abspielen',
 
   'ui.file.choose-one': 'Datei auswählen',
   'ui.file.drop': 'oder Dateien hierher ziehen',

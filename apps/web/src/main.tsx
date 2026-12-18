@@ -4,6 +4,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-ext-500.css';
 import './styles/app.css';
 import './styles/cover.css';
+import './styles/engraving.css';
 import { render } from 'preact';
 import { App } from './app.tsx';
 import { AnnouncerProvider } from './lib/announce.tsx';

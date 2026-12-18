@@ -148,7 +148,7 @@ export function Globe({
     control.addEventListener('input', turn);
     const resize = new ResizeObserver(fit);
     const view = new IntersectionObserver((entries) => {
-      visible = entries.some((e) => e.isIntersecting);
+      visible = entries.at(-1)?.isIntersecting ?? false;
       update();
     });
     document.addEventListener('visibilitychange', update);

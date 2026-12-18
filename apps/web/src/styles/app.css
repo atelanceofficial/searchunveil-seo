@@ -429,10 +429,14 @@
   .site-header[data-scrolled='true'] {
     box-shadow: 0 14px 36px -24px #000b;
   }
-  @supports (backdrop-filter: blur(1px)) {
-    .site-header[data-scrolled='true'] {
-      background: rgb(6 11 19 / 91%);
-      backdrop-filter: blur(24px) saturate(150%);
+  /* A phone shows the logo and menu over almost the whole bar. Keep it
+     opaque so a label scrolling behind the wordmark cannot show through. */
+  @media (min-width: 74rem) {
+    @supports (backdrop-filter: blur(1px)) {
+      .site-header[data-scrolled='true'] {
+        background: rgb(6 11 19 / 96%);
+        backdrop-filter: blur(24px) saturate(150%);
+      }
     }
   }
 
@@ -1118,6 +1122,43 @@
     inline-size: 100%;
     max-inline-size: 40rem;
     justify-self: center;
+    container-type: inline-size;
+    margin-block: 0.5rem;
+  }
+  .signal-readings {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    pointer-events: none;
+    line-height: 1.25;
+  }
+  .signal-readings > div {
+    width: 30%;
+  }
+  .signal-readings dt {
+    color: #e3e8ef;
+    font-size: clamp(0.82rem, 3.9cqi, 1.01rem);
+    overflow-wrap: anywhere;
+  }
+  .signal-readings dd {
+    font-size: clamp(1.5rem, 7.65cqi, 2.65rem);
+    letter-spacing: -0.04em;
+    font-weight: 555;
+    margin-block-start: 0.28rem;
+    color: #ffdb9d;
+    font-variant-numeric: tabular-nums;
+  }
+  .signal-readings > div + div dd {
+    color: #abe0ff;
+  }
+  [dir='rtl'] .signal {
+    transform: scaleX(-1);
+  }
+  .showcase__art .motion-toggle {
+    inset-block-end: -0.48rem;
   }
   .signal {
     display: block;

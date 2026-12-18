@@ -57,4 +57,10 @@ https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/rele
 
 SearchUnveil combines two observations in an illustrative composition. The browser
 aligns, masks and lights the photographs and draws the near arc of the rings.
-The foreground stars, changing sunlight and camera movement are illustrative.
+The foreground stars, changing sunlight, cloud drift, ring motion and camera
+movement are illustrative. Orbital periods are compressed for display.
+
+Decorative engraving
+
+The acanthus artwork was generated with OpenAI image tools for SearchUnveil.
+The browser renders its etched edges from a single local texture.

@@ -218,8 +218,10 @@ export const uiAr: UiCatalog = {
   'ui.home.galaxy.pause': 'إيقاف حركة المجرة مؤقتًا',
   'ui.home.tool.pause': 'إيقاف حركة الأداة مؤقتًا',
   'ui.home.tool.play': 'تشغيل حركة الأداة',
-  'ui.home.signal.pause': 'إيقاف حركة الأمواج مؤقتًا',
-  'ui.home.signal.play': 'تشغيل حركة الأمواج',
+  'ui.home.signal.pause': 'إيقاف حركة المقارنة مؤقتًا',
+  'ui.home.signal.play': 'تشغيل حركة المقارنة',
+  'ui.home.saturn.pause': 'إيقاف حركة زحل مؤقتًا',
+  'ui.home.saturn.play': 'تشغيل حركة زحل',
 
   'ui.file.choose-one': 'اختيار ملف',
   'ui.file.drop': 'أو اسحب الملفات إلى هنا',

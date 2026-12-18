@@ -223,8 +223,10 @@ export const uiFr: UiCatalog = {
   'ui.home.galaxy.pause': 'Mettre en pause l’animation de la galaxie',
   'ui.home.tool.pause': 'Mettre l’animation de l’outil en pause',
   'ui.home.tool.play': 'Relancer l’animation de l’outil',
-  'ui.home.signal.pause': 'Mettre l’animation des vagues en pause',
-  'ui.home.signal.play': 'Relancer l’animation des vagues',
+  'ui.home.signal.pause': 'Mettre l’animation de comparaison en pause',
+  'ui.home.signal.play': 'Relancer l’animation de comparaison',
+  'ui.home.saturn.pause': 'Mettre l’animation de Saturne en pause',
+  'ui.home.saturn.play': 'Relancer l’animation de Saturne',
 
   'ui.file.choose-one': 'Choisir un fichier',
   'ui.file.drop': 'ou faites glisser les fichiers ici',

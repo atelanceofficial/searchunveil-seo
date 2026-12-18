@@ -222,8 +222,10 @@ const messages = {
   'ui.home.galaxy.pause': 'Pause galaxy animation',
   'ui.home.tool.pause': 'Pause tool animation',
   'ui.home.tool.play': 'Play tool animation',
-  'ui.home.signal.pause': 'Pause wave animation',
-  'ui.home.signal.play': 'Play wave animation',
+  'ui.home.signal.pause': 'Pause comparison animation',
+  'ui.home.signal.play': 'Play comparison animation',
+  'ui.home.saturn.pause': 'Pause Saturn animation',
+  'ui.home.saturn.play': 'Play Saturn animation',
 
   'ui.file.choose-one': 'Choose a file',
   'ui.file.drop': 'or drag files here',

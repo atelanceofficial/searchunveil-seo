@@ -10,6 +10,56 @@
     margin-block-end: env(safe-area-inset-bottom, 0);
   }
 
+  .saturn-stage {
+    position: relative;
+  }
+  .saturn-stage .motion-toggle {
+    right: max(var(--gutter), 50% - clamp(17rem, 31vw, 26rem) + 0.5rem);
+    left: auto;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    color: #f6dca9;
+    border-color: #decb9a75;
+    background: #080f1e9c;
+  }
+
+  .saturn__atmosphere,
+  .saturn__ice {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+  .saturn__atmosphere {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* 1128 by 304 in the source image. Align both sides on the same ring plane. */
+  .saturn__ice {
+    z-index: 2;
+    left: 50.08%;
+    top: 49.85%;
+    width: 40.78%;
+    height: 22.2874%;
+    transform: translate(-50%, -50%) skewY(-0.4deg);
+  }
+
+  .saturn[data-exposure='night'] .saturn__ice {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .saturn__atmosphere,
+    .saturn__ice {
+      display: none;
+    }
+  }
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .saturn-stage .motion-toggle {
+      display: none;
+    }
+  }
+
   /* Sparse points of light in the negative space outside the ring plane. */
   .saturn__sky {
     position: absolute;
@@ -231,6 +281,9 @@
   @media (prefers-reduced-motion: no-preference) {
     .saturn[data-arrived] .saturn__sun {
       animation: saturn-light 3.9s ease-in-out;
+    }
+    .saturn[data-moving='no'][data-exposure='day'] .saturn__sun {
+      animation-play-state: paused;
     }
     @supports (animation-timeline: view()) {
       .saturn {

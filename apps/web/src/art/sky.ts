@@ -68,7 +68,7 @@ export function paintSky(
   };
   // Smooth dust at a bounded resolution, then pinpoint stars at device resolution.
   const field = document.createElement('canvas');
-  const step = Math.max(2.1, Math.sqrt((width * height) / 125000));
+  const step = Math.max(1.1, Math.sqrt((width * height) / 228000));
   const w = (field.width = Math.ceil(width / step)),
     h = (field.height = Math.ceil(height / step));
   const low = field.getContext('2d');
@@ -93,17 +93,28 @@ export function paintSky(
       const along = x * 0.93 - y * 0.37,
         cross = x * 0.37 + y * 0.93;
       const shape = cloud(along * 2.6 + 10, cross * 3.2 + 37);
-      const d = cross + 0.08 + 0.31 * shape;
+      const d = cross + 0.055 + 0.31 * shape;
       const dust = cloud(along * 6.3 + 50, d * 11 + 50);
-      const lane = falloff(d * 3.9);
-      const mist = Math.max(0.03, 0.65 + 0.46 * shape + 0.68 * dust);
-      const light = lane * mist * mist;
-      const veil = 0.7 * falloff(1.38 * cross) * mist;
+      // Fold a finer layer over the cold filaments. Part of that dust is
+      // in front of the luminous gas, so its densest lanes absorb the sky.
+      const tendril = cloud(along * 9.1 + 0.44 * dust, d * 15.8 + 2.2 * dust + 38);
+      const ridge = falloff(9 * (d + 0.17 * dust - 0.046 * tendril));
+      const lane = falloff(d * 3.1);
+      const mist = Math.max(0.02, 0.67 + 0.43 * shape + 0.68 * dust + 0.23 * tendril);
+      const veil = 0.8 * falloff(1.38 * cross) * mist;
       const blue = falloff(x * 0.62) * falloff(y * 0.58);
       const amber = falloff((x * right + 0.93) * 2.25) * falloff((y + 0.58) * 3.15) * mist;
-      pixels[p] = 5 + strength * (3 * blue + 5 * veil + 22 * light + 54 * amber);
-      pixels[p + 1] = 10 + strength * (11 * blue + 15 * veil + 37 * light + 31 * amber);
-      pixels[p + 2] = 18 + strength * (20 * blue + 22 * veil + 50 * light + 17 * amber);
+      const column = (lane + 0.41 * ridge) * mist * mist;
+      const light = column / (1 + 0.28 * column);
+      const cluster =
+        ridge * Math.max(0, dust + 0.55 * tendril) * falloff((Math.abs(along) - 1.31) * 2);
+      const transmission = 1 - 0.63 * fade(-0.72 * shape - 0.69 * dust + 0.47 * tendril + 0.18);
+      const quiet = stacked ? 1 : 0.22 + 0.78 * fade(1.8 + x * 0.87);
+      const power = strength * transmission * quiet;
+      pixels[p] = 5 + power * (3 * blue + 9 * veil + 45 * light + 89 * amber + 52 * cluster);
+      pixels[p + 1] = 10 + power * (11 * blue + 19 * veil + 76 * light + 53 * amber + 57 * cluster);
+      pixels[p + 2] =
+        18 + power * (20 * blue + 29 * veil + 106 * light + 32 * amber + 44 * cluster);
     }
   }
   low.putImageData(layer, 0, 0);

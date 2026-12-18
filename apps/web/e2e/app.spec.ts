@@ -383,40 +383,54 @@ test.describe('the cover’s globe', () => {
   });
 });
 
-test.describe('the sample report’s waves', () => {
-  // Read a thumbnail, so checking for movement stays cheap on high-density screens.
-  const fingerprint = (page: Page) =>
-    page.locator('.showcase canvas.signal').evaluate((canvas: HTMLCanvasElement) => {
-      const thumbnail = document.createElement('canvas');
-      thumbnail.width = 96;
-      thumbnail.height = 40;
-      const context = thumbnail.getContext('2d');
-      if (!context || !canvas.width || !canvas.height) return 0;
-      context.drawImage(canvas, 0, 0, thumbnail.width, thumbnail.height);
-      const pixels = context.getImageData(0, 0, thumbnail.width, thumbnail.height).data;
-      let hash = 0;
-      for (const channel of pixels) hash = (Math.imul(hash, 31) + channel) >>> 0;
-      return hash;
-    });
+// Read a thumbnail, so checking for movement stays cheap on high-density screens.
+const canvasFingerprint = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((canvas: HTMLCanvasElement) => {
+    const thumbnail = document.createElement('canvas');
+    thumbnail.width = 96;
+    thumbnail.height = 40;
+    const context = thumbnail.getContext('2d');
+    if (!context || !canvas.width || !canvas.height) return 0;
+    context.drawImage(canvas, 0, 0, thumbnail.width, thumbnail.height);
+    const pixels = context.getImageData(0, 0, thumbnail.width, thumbnail.height).data;
+    let hash = 0;
+    for (const channel of pixels) hash = (Math.imul(hash, 31) + channel) >>> 0;
+    return hash;
+  });
 
-  async function viewWaves(page: Page) {
+test.describe('the sample report’s comparison', () => {
+  const fingerprint = (page: Page) => canvasFingerprint(page, '.showcase canvas.signal');
+
+  async function viewComparison(page: Page) {
     await page.clock.install();
     await page.goto('/');
-    const waves = page.locator('.showcase canvas.signal');
-    await waves.evaluate((el) => {
+    const comparison = page.locator('.showcase canvas.signal');
+    await comparison.evaluate((el) => {
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
     });
-    await expect(waves).toBeInViewport();
+    await expect(comparison).toBeInViewport();
     await expect.poll(() => fingerprint(page)).not.toBe(0);
   }
 
-  test('flow in view and respond to their own pause and play controls', async ({ page }) => {
-    await viewWaves(page);
+  test('presents the same changes as the sample report in text', async ({ page }) => {
+    await page.goto('/tr/#showcase');
+    const summary = page.locator('.signal-readings');
+    await expect(summary.locator('dt')).toHaveText(['Gösterimler', 'Tıklamalar']);
+    for (const item of await summary.locator('div').all()) {
+      const label = await item.locator('dt').innerText();
+      const tile = page.locator('.showcase .tile').filter({ hasText: label });
+      const number = await item.locator('dd').innerText();
+      await expect(tile.locator('.tile__change')).toContainText(number);
+    }
+  });
+
+  test('moves in view and responds to its own pause and play controls', async ({ page }) => {
+    await viewComparison(page);
     const sample = page.locator('.showcase');
     const drawn = await fingerprint(page);
     await expect.poll(() => fingerprint(page)).not.toBe(drawn);
-    await sample.getByRole('button', { name: 'Pause wave animation' }).click();
-    const play = sample.getByRole('button', { name: 'Play wave animation' });
+    await sample.getByRole('button', { name: 'Pause comparison animation' }).click();
+    const play = sample.getByRole('button', { name: 'Play comparison animation' });
     await expect(play).toBeVisible();
     await page.clock.runFor(100);
     const paused = await fingerprint(page);
@@ -435,9 +449,9 @@ test.describe('the sample report’s waves', () => {
     expect(await fingerprint(page)).toBe(hidden);
   });
 
-  test('stay visible and still when less motion is requested', async ({ page }) => {
+  test('stays visible and still when less motion is requested', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await viewWaves(page);
+    await viewComparison(page);
     await expect(page.locator('.showcase .motion-toggle')).toHaveCount(0);
     const still = await fingerprint(page);
     await page.clock.runFor(500);
@@ -501,6 +515,43 @@ test.describe('the Saturn footer', () => {
     await expect(page.locator('main h1')).toBeFocused();
   });
 
+  test('moves the cloud belts and ice independently, pauses both and resumes after scrolling', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto('/#saturn');
+    const stage = page.locator('.saturn-stage');
+    const pause = stage.getByRole('button', { name: 'Pause Saturn animation' });
+    const play = stage.getByRole('button', { name: 'Play Saturn animation' });
+    const clouds = () => canvasFingerprint(page, '.saturn__atmosphere');
+    const ice = () => canvasFingerprint(page, '.saturn__ice');
+    await expect(pause).toBeVisible();
+    await expect.poll(clouds).not.toBe(0);
+    await expect.poll(ice).not.toBe(0);
+    const sky = await clouds(),
+      band = await ice();
+    await expect.poll(clouds).not.toBe(sky);
+    await expect.poll(ice).not.toBe(band);
+    await pause.click();
+    await expect(play).toBeVisible();
+    await page.clock.runFor(150);
+    const stillSky = await clouds(),
+      stillBand = await ice();
+    await page.clock.runFor(750);
+    expect(await clouds()).toBe(stillSky);
+    expect(await ice()).toBe(stillBand);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(stage).not.toBeInViewport();
+    await stage.scrollIntoViewIfNeeded();
+    await expect(play).toBeVisible();
+    await play.click();
+    await expect.poll(clouds).not.toBe(stillSky);
+    await expect.poll(ice).not.toBe(stillBand);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(stage.locator('.motion-toggle')).toHaveCount(0);
+    await expect(stage.locator('canvas:visible')).toHaveCount(0);
+  });
+
   test('retains the original Cassini scene if the daylight image cannot be decoded', async ({
     page,
   }) => {
@@ -512,6 +563,7 @@ test.describe('the Saturn footer', () => {
     await expect(art).toHaveAttribute('data-exposure', 'night');
     await expect(art.locator('.saturn__rings')).toHaveJSProperty('naturalWidth', 2766);
     await expect(art.locator('.saturn__globe')).toBeHidden();
+    await expect(page.locator('.saturn-stage .motion-toggle')).toHaveCount(0);
     await expect(art.locator('.saturn__portrait')).toHaveCSS('opacity', '1');
   });
 

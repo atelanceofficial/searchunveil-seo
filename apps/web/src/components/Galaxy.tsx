@@ -38,7 +38,7 @@ export function Galaxy({ reduced }: { readonly reduced: boolean }) {
       setActive(visible && !document.hidden);
     };
     const view = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting);
+      visible = entries.at(-1)?.isIntersecting ?? false;
       update();
     });
     view.observe(node);

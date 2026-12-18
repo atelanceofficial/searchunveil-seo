@@ -208,7 +208,10 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
                 <p class="showcase__text">{t.t('ui.home.showcase.text')}</p>
               </div>
               <div class="showcase__art">
-                <Signal mode={reducedMotion ? 'still' : signalPaused ? 'paused' : 'moving'} />
+                <Signal
+                  report={report}
+                  mode={reducedMotion ? 'still' : signalPaused ? 'paused' : 'moving'}
+                />
                 {reducedMotion ? null : (
                   <button
                     type="button"

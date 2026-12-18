@@ -1,10 +1,20 @@
-import { useEffect, useRef } from 'preact/hooks';
-import { paintSignal } from '../art/signal.ts';
+import { percent, type SearchConsoleReport } from '@searchunveil/core';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { useI18n } from '../lib/i18n.tsx';
+import { dailyMarks, paintSignal } from '../art/signal.ts';
 
-// Preserve the shape of the waves when pausing or returning to the overview.
+// Keep the particle positions when pausing or returning to the overview.
 let elapsed = 0;
 
-export function Signal({ mode }: { readonly mode: 'moving' | 'paused' | 'still' }) {
+export function Signal({
+  mode,
+  report,
+}: {
+  readonly report: SearchConsoleReport;
+  readonly mode: 'moving' | 'paused' | 'still';
+}) {
+  const { t } = useI18n();
+  const marks = useMemo(() => dailyMarks(report), [report]);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const node = canvas.current;
@@ -15,7 +25,7 @@ export function Signal({ mode }: { readonly mode: 'moving' | 'paused' | 'still' 
     let previous = 0;
     const draw = () => {
       if (visible && !document.hidden && node.width && node.height) {
-        paintSignal(ctx, mode === 'still' ? 0 : elapsed);
+        paintSignal(ctx, mode === 'still' ? 0 : elapsed, marks);
       }
     };
     const resize = new ResizeObserver(() => {
@@ -44,7 +54,7 @@ export function Signal({ mode }: { readonly mode: 'moving' | 'paused' | 'still' 
       if (visible && !document.hidden && mode === 'moving') frame = requestAnimationFrame(tick);
     };
     const view = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting);
+      visible = entries.at(-1)?.isIntersecting ?? false;
       update();
     });
     document.addEventListener('visibilitychange', update);
@@ -56,7 +66,30 @@ export function Signal({ mode }: { readonly mode: 'moving' | 'paused' | 'still' 
       view.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [mode]);
+  }, [mode, marks]);
 
-  return <canvas ref={canvas} class="signal" aria-hidden="true" />;
+  const comparison = report.comparison;
+  return (
+    <>
+      <canvas ref={canvas} class="signal" aria-hidden="true" />
+      {comparison && (
+        <dl
+          class="signal-readings"
+          aria-label={t.t('ui.chart.comparison', { days: comparison.current.days })}
+        >
+          {(['impressions', 'clicks'] as const).map((metric) => {
+            const change = comparison[metric].relativeChange;
+            return (
+              <div key={metric}>
+                <dt>{t.t(metric === 'impressions' ? 'metric.impressions' : 'metric.clicks')}</dt>
+                <dd>
+                  <bdi>{change === null ? '–' : t.value(percent(change, true))}</bdi>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
+    </>
+  );
 }
