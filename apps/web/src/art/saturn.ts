@@ -109,7 +109,7 @@ function projectedLight(c: Context, rings: boolean) {
     for (let i = 0; i < width; i++) {
       const x = (2 * i + 1) / width - 1;
       const ray = rings ? ringRay(x * 564, y * 152) : cloudRay(x, y);
-      if (!ray || !ray.weight) continue;
+      if (!ray?.weight) continue;
       lookup[count++] = (j * width + i) * 4;
       const v = Math.max(0, Math.min(1, ray.row)) * (rows - 1);
       const lower = Math.min(rows - 2, Math.floor(v));

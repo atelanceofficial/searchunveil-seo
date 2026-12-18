@@ -540,7 +540,9 @@ test.describe('the Saturn footer', () => {
     await page.clock.runFor(750);
     expect(await clouds()).toBe(stillSky);
     expect(await ice()).toBe(stillBand);
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.evaluate(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
     await expect(stage).not.toBeInViewport();
     await stage.scrollIntoViewIfNeeded();
     await expect(play).toBeVisible();
