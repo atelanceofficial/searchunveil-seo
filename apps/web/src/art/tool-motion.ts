@@ -10,40 +10,43 @@ function visibility(svg: SVGSVGElement) {
     length: path.getTotalLength(),
     light: path.parentElement?.querySelector('[data-light-trail]'),
   }));
-  const thought = svg.querySelector('[data-thought]');
+  const citation = svg.querySelector('[data-citation]');
   const dots = svg.querySelectorAll('[data-thought-dot]');
   return (time: number) => {
-    // Space the arrivals so the four sources take turns feeding the thought.
+    // A reflected glint reaches the chain as each assistant's signal arrives.
+    let arrival = 0;
     links.forEach(({ path, length, light }, i) => {
-      const phase = (time / 5.8 + i / links.length + 0.12) % 1;
-      const distance = Math.min(1, phase * 1.8);
+      const phase = (time / 6.8 + 1 - i / links.length + 0.135) % 1;
+      const distance = Math.min(1, phase * 1.85);
       const point = path.getPointAtLength(length * distance);
       light?.setAttribute('transform', move(point.x, point.y));
-      light?.setAttribute('opacity', String(Math.min(1, 3 * sin(distance * PI) ** 2)));
+      light?.setAttribute('opacity', String(Math.min(1, 4 * sin(PI * distance) ** 2)));
+      arrival += Math.exp(-(((phase - 0.51) * 14) ** 2));
     });
-    thought?.setAttribute('transform', move(0, 2.25 * sin(time * 1.1)));
+    citation?.setAttribute('opacity', String(arrival * 0.42));
     dots.forEach((dot, i) => {
-      const lift = (0.5 + 0.5 * cos((turn * time) / 2.9 - 1.13 * i)) ** 4;
-      dot.setAttribute('transform', move(0, 2.5 - 8 * lift));
+      const reflection = (0.5 + 0.5 * cos((turn * time) / 3.4 + i * 0.7)) ** 3;
+      dot.setAttribute('transform', 'scale(' + (0.6 + reflection * 0.85).toFixed(3) + ')');
+      dot.setAttribute('opacity', String(0.17 + reflection * 0.52));
     });
   };
 }
 
 function review(svg: SVGSVGElement) {
-  const beam = svg.querySelector('[data-beam]');
-  const panes = svg.querySelectorAll('[data-pane]');
-  const reflection = svg.querySelector('[data-reflection]');
+  const scan = svg.querySelectorAll('[data-beam], [data-scan-edge]');
+  const fields = svg.querySelectorAll('[data-field]');
   return (time: number) => {
-    // The beam reverses gently over the two edges. The glass layers open up
-    // slightly as it passes through the middle of the page.
-    const sweep = sin(time * 0.91 - 0.24);
-    const lift = 2.6 * sin(0.91 * time);
-    panes.forEach((plane, i) => {
-      const spread = 17 - 3 * sweep ** 2;
-      plane.setAttribute('transform', move(0, lift + (2 - i) * spread));
+    // Track the glass, not the bounding box of the tilted browser. Ease through
+    // each edge, lighting up the inspected HTML fields as the scan passes.
+    const x = 152 * sin((time / 8.4) * turn + 0.18);
+    const transform = move(x, 0);
+    scan.forEach((layer) => {
+      layer.setAttribute('transform', transform);
     });
-    beam?.setAttribute('transform', move(0, sweep * 54));
-    reflection?.setAttribute('transform', move(145 * sin(time * 0.55), 0));
+    fields.forEach((field, i) => {
+      const distance = (x - (i - 1) * 113) / 57;
+      field.setAttribute('opacity', String(0.08 + 0.92 * Math.exp(-(distance ** 2))));
+    });
   };
 }
 

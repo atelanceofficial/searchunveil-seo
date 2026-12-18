@@ -16,6 +16,7 @@ import { PageHeading } from '../components/PageHeading.tsx';
 import { PlanFinder } from '../components/PlanFinder.tsx';
 import { PlansTable } from '../components/PlansTable.tsx';
 import { RESULTS_HEADING_ID, VisibilityReport } from '../components/VisibilityReport.tsx';
+import { VisibilityExample } from '../components/VisibilityExample.tsx';
 import { VisibilityTrend } from '../components/VisibilityTrend.tsx';
 import { downloadText } from '../lib/download.ts';
 import { useI18n, type AppTranslator } from '../lib/i18n.tsx';
@@ -297,13 +298,17 @@ export function VisibilityView() {
 
   return (
     <>
-      <PageHeading
-        illustration="visibility"
-        lead={t.t('ui.visibility.lead')}
-        note={t.t('ui.visibility.note')}
-      >
-        {t.t('ui.nav.visibility')}
-      </PageHeading>
+      {SERVER_BUILD ? (
+        <PageHeading
+          illustration="visibility"
+          lead={t.t('ui.visibility.lead')}
+          note={t.t('ui.visibility.note')}
+        >
+          {t.t('ui.nav.visibility')}
+        </PageHeading>
+      ) : (
+        <VisibilityExample plansId={id + '-plans'} />
+      )}
 
       {!SERVER_BUILD ? (
         <p class="callout callout--note">
@@ -816,8 +821,10 @@ export function VisibilityView() {
         </section>
       )}
 
-      <section class="panel" aria-labelledby={`${id}-plans`}>
-        <h2 id={`${id}-plans`}>{t.t('ui.visibility.plans')}</h2>
+      <section class="panel visibility-plans" aria-labelledby={`${id}-plans`}>
+        <h2 tabIndex={-1} id={`${id}-plans`}>
+          {t.t('ui.visibility.plans')}
+        </h2>
         <p>{t.t('ui.visibility.plans.lead')}</p>
         <PlanFinder />
         <PlansTable />

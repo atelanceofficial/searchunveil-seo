@@ -52,7 +52,7 @@ Replace `../my-site` with an existing project folder. Use `claude`, `cursor` or 
 
 Local checks run in your browser or terminal. Your coding assistant may share its context, including report text, with its provider. For a public URL, the server or CLI requests the page and its robots.txt. Page checks read the delivered HTML without running its JavaScript.
 
-**AI visibility** is a separate server feature that compares answers from OpenAI, Claude, Gemini and Perplexity. The plan calculator uses proposed prices. Subscriptions are not on sale. Results describe only the answers checked. [How it works](docs/AI-VISIBILITY.md)
+**AI visibility** includes a [sample report](docs/AI-VISIBILITY.md#the-screen) for ChatGPT, Claude, Gemini and Perplexity. Pick a logo to see how often the brand appeared and which page received the most citations. The sample runs locally. Live checks require a configured server. Prices are estimates and subscriptions are not yet on sale.
 
 <details>
 <summary><strong>Builds and documentation</strong></summary>

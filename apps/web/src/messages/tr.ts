@@ -14,11 +14,22 @@ export const uiTr: UiCatalog = {
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'Sayfa inceleme',
   'ui.nav.visibility': 'Yapay zekâ görünürlüğü',
-  'ui.visibility.lead':
-    'Hangi asistanların markanızdan söz ettiğini ve hangi sayfalarınızı kaynak gösterdiğini karşılaştırın.',
+  'ui.visibility.example.title': 'Yapay zekâ *görünürlüğü*',
+  'ui.visibility.example.open': 'Örnek raporu incele',
+  'ui.visibility.example.demo': 'Örnek rapor',
+  'ui.visibility.example.select': 'Bir asistan seçin',
+  'ui.visibility.example.answers': '{count} örnek yanıt',
+  'ui.visibility.metric.visible': 'Markanın göründüğü yanıtlar',
+  'ui.visibility.metric.citations': 'Siteye bağlantı veren yanıtlar',
+  'ui.visibility.metric.page': 'En sık kaynak gösterilen sayfa',
+  'ui.visibility.example.compare': 'Dört asistanı karşılaştır',
+  'ui.visibility.example.brand': 'Görünürlük',
+  'ui.visibility.example.links': 'Bağlantı',
+  'ui.visibility.example.simulated': 'Veriler temsilidir. Asistanlara soru gönderilmedi.',
+  'ui.visibility.lead': 'Hangi asistan markanızdan bahsediyor? Hangisi sitenize bağlantı veriyor?',
   'ui.visibility.note': 'Çevrimiçi kontrolde asistanlara yalnızca sorularınız gider.',
   'ui.visibility.no-server':
-    'Burada planları karşılaştırabilirsiniz. Asistanlara soru sormak için SearchUnveil’in çevrimiçi sürümünde bir plan veya deneme anahtarı gerekir.',
+    'Kendi sitenizi sorgulamak için SearchUnveil’in çevrimiçi sürümünde bir paket veya deneme anahtarı gerekir.',
   'ui.visibility.key': 'Lisans anahtarı',
   'ui.visibility.key.hint':
     'Paketiniz ya da ücretsiz denemenizle birlikte aldığınız anahtar. su_ ile başlar.',
@@ -149,7 +160,7 @@ export const uiTr: UiCatalog = {
   'ui.home.audit': 'Sayfa incele',
   'ui.home.demo': 'Örnek raporu gör',
   'ui.home.visibility':
-    'Dört yapay zekâ asistanının yanıtlarında markanızın ne sıklıkla geçtiğini ve hangi sayfalara bağlantı verildiğini karşılaştırın.',
+    'Dört asistanın yanıtlarını karşılaştırın. Markanızdan kimin söz ettiğini ve hangi sayfalarınıza bağlantı verdiğini görün.',
   'ui.home.plans': 'Planları incele',
   'ui.home.title': 'Web sitenizin nasıl *bulunduğunu* görün',
   'ui.home.lead':

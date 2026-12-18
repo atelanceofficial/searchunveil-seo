@@ -155,6 +155,42 @@ test.describe('tool previews', () => {
     await expect(page.locator('#choose-search-console')).toHaveAttribute('aria-expanded', 'true');
   });
 
+  test('loads the page and assistant artwork from the site, including inside tool pages', async ({
+    page,
+  }) => {
+    const illustration = async () => {
+      const asset = page.locator('.tool-graphic image');
+      await expect(asset).toBeVisible();
+      const dimensions = await asset.evaluate(async (element: SVGImageElement) => {
+        const url = new URL(element.href.baseVal, document.baseURI);
+        const image = new Image();
+        image.src = url.href;
+        await image.decode();
+        return {
+          local: url.origin === location.origin,
+          width: image.naturalWidth,
+          height: image.naturalHeight,
+        };
+      });
+      expect(dimensions.local).toBe(true);
+      expect(dimensions.width).toBeGreaterThanOrEqual(1200);
+      expect(dimensions.height * 2).toBe(dimensions.width);
+    };
+    await page.goto('/tr/#tools');
+    await page.locator('#choose-page-review').click();
+    await illustration();
+    await expect(page.locator('.tool-graphic [data-field]')).toHaveCount(3);
+    await page.locator('#preview-page-review a').click();
+    await expect(page.locator('.page-heading')).toBeVisible();
+    await illustration();
+    await page.goto('/tr/#tools/visibility');
+    await expect(page.locator('#preview-visibility')).toBeVisible();
+    await illustration();
+    await page.locator('#preview-visibility a').click();
+    await expect(page.locator('.citation-demo')).toBeVisible();
+    await illustration();
+  });
+
   test('names each daily series and lets readers inspect the day and rolling mean', async ({
     page,
     isMobile,
@@ -1079,6 +1115,40 @@ async function askTwoQuestions(page: Page): Promise<void> {
 }
 
 test.describe('AI visibility', () => {
+  test('switches assistants and compares the example without sending any questions', async ({
+    page,
+  }) => {
+    const api: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/visibility/')) api.push(request.url());
+    });
+    await page.goto('/tr/#visibility');
+    const demo = page.locator('.citation-demo');
+    const tab = (name: string) => demo.getByRole('tab', { name, exact: true });
+    const panel = demo.getByRole('tabpanel');
+    await expect(tab('ChatGPT')).toHaveAttribute('aria-selected', 'true');
+    await expect(panel).toHaveAccessibleName('ChatGPT');
+    await expect(panel.locator('[data-metric="visible"] .is-filled')).toHaveCount(8);
+    await expect(panel.locator('[data-metric="citations"] .is-filled')).toHaveCount(5);
+    await tab('Claude').click();
+    await expect(panel).toContainText('example.com/about');
+    await tab('Claude').press('ArrowRight');
+    await expect(tab('Gemini')).toBeFocused();
+    await expect(panel).toContainText('example.com/blog');
+    await tab('Gemini').press('End');
+    await expect(panel).toHaveAccessibleName('Perplexity');
+    await expect(panel.locator('[data-metric="citations"] .is-filled')).toHaveCount(7);
+    await tab('Perplexity').press('ArrowRight');
+    await expect(tab('ChatGPT')).toBeFocused();
+    await demo.locator('summary').click();
+    await expect(demo.getByRole('table').locator('tbody tr')).toHaveCount(4);
+    await expect(demo).toContainText('Veriler temsilidir');
+    await expectAccessible(page);
+    await demo.getByRole('button', { name: 'Planları incele' }).click();
+    await expect(page.locator('.visibility-plans h2')).toBeFocused();
+    expect(api).toEqual([]);
+  });
+
   test('explains that the check needs the server, and shows the plans', async ({ page }) => {
     await page.goto('/#/visibility');
     await expect(page.getByRole('heading', { level: 1, name: 'AI visibility' })).toBeVisible();
@@ -1127,6 +1197,11 @@ test.describe('AI visibility on the server', () => {
     await expect(page.locator('.visibility-headline')).toContainText(
       'appeared in 50% of the answers.',
     );
+    const summary = page.locator('.visibility-report .citation-summary');
+    await expect(summary.locator('[data-metric="visible"] .is-filled')).toHaveCount(2);
+    await expect(summary.locator('[data-metric="citations"] .is-filled')).toHaveCount(1);
+    await expect(summary.locator('.citation-result__page bdi')).toHaveText('ornekspor.com/shoes');
+    await expect(page.locator('.citation-demo')).toHaveCount(0);
     await expect(page.getByText(/Results are approximate/)).toBeVisible();
     const check = api.calls.find((call) => call.path === 'check');
     expect(check?.authorization).toBe(`Bearer ${LICENSE_KEY}`);

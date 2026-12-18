@@ -52,7 +52,7 @@ npm run skill:install -- --project "../my-site" --agent all
 
 Yerel incelemeler tarayıcınızda veya terminalde çalışır. Kod asistanınız, rapor metni dahil sohbet bağlamını kendi sağlayıcısına iletebilir. Bir web adresini incelemek istediğinizde sunucu veya komut satırı aracı sayfayı ve robots.txt dosyasını indirir. İnceleme, sayfanın JavaScript kodunu çalıştırmadan sunucunun gönderdiği HTML üzerinden yapılır.
 
-**Yapay zekâ görünürlüğü**, OpenAI, Claude, Gemini ve Perplexity yanıtlarını karşılaştıran ayrı bir sunucu özelliğidir. Paket hesaplayıcısı taslak fiyatları kullanır. Abonelikler henüz satışa açılmadı. Sonuçlar yalnızca incelenen yanıtları kapsar. [Teknik ayrıntılar](docs/AI-VISIBILITY.md)
+**Yapay zekâ görünürlüğü** bölümünde ChatGPT, Claude, Gemini veya Perplexity logosunu seçin. [Örnek raporda](docs/AI-VISIBILITY.md#the-screen) markanın kaç yanıtta göründüğünü ve en sık hangi sayfanın kaynak gösterildiğini inceleyin. Örnek cihazınızda çalışır. Gerçek sorgular için yapılandırılmış bir sunucu gerekir. Fiyatlar taslaktır ve abonelikler henüz satışa açılmadı.
 
 <details>
 <summary><strong>Derleme ve belgeler</strong></summary>

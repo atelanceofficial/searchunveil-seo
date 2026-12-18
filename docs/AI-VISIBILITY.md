@@ -2,10 +2,9 @@
 
 Does an AI answer cite your site, name your brand, or leave you out? This check asks AI answer engines the questions your customers ask, then reads every answer for your site and your competitors'.
 
-**Where it stands:** early prototype, phase 1 of 5.
+**Try it locally.** Open **AI visibility** in the static or standalone app. Select an assistant to inspect the fictional `example.com` report. Compare all four to see how often a brand appears and how often an answer links to its site. No question, account key or payment is needed.
 
-- **Built and tested without real AI calls:** the engine (`packages/core/src/visibility`), plans and quotas, and a first provider, Perplexity, on SearchUnveil's own server (`apps/server/src/visibility`).
-- **Not built yet:** the other AI services and the screens.
+**Run a check.** The server build supports [provider configuration](DEVELOPMENT.md#ai-visibility-check-on-the-server), a quota estimate and a report with downloads and history. The provider integrations are tested with recorded responses. The [roadmap](#roadmap) lists the remaining launch work.
 
 [ADR 0009](adr/0009-ai-visibility-check.md) and [ADR 0011](adr/0011-ai-visibility-on-our-server.md) record the decisions.
 
@@ -23,7 +22,7 @@ Does an AI answer cite your site, name your brand, or leave you out? This check 
 
 ## On SearchUnveil's server
 
-Checks run on SearchUnveil's own server, with its own keys for the AI services, through their official APIs only. People pay a monthly subscription. They never pay a fee per question and never need an API key.
+A configured server holds the provider credentials. Users supply a SearchUnveil license key. The plan calculator previews proposed monthly prices. Subscriptions are not yet on sale.
 
 ### Two levels
 
@@ -302,7 +301,11 @@ The server build of the web app has an AI visibility page.
 7. **Earlier checks and changes over time.** The last ten checks stay on the device, never on the server. A check too large for the browser's storage is not kept, and the page says so; the earlier ones stay. Once two checks of the same site, country and language can be compared, a table shows how each brand's presence changed, on the questions and AIs they share.
 8. **Plans.** The four plans side by side, read from the same pricing the server enforces.
 
-The static build shows only the plans and says that the check runs on SearchUnveil's server: it still sends nothing anywhere.
+In the static and offline builds, `#tools/visibility` previews the four assistants. `#visibility` opens an interactive sample with ten fictional answers per assistant. Select a logo by touch, mouse or arrow key. Home and End select the first and last assistants. Expand the comparison to see all four together. The sample stays outside account history and never uses a provider, quota or subscription.
+
+Both the sample and the report show the number of answers featuring the brand and the number citing its site. The first count includes the second. Unanswered requests are excluded. One segment represents one answer for up to twelve answers. A continuous bar represents larger sets. Basic checks omit the citation gauge.
+
+The most cited page counts each path once per answer on the brand’s domain and subdomains. The display removes `www.`, query strings and fragments. When pages tie, the first one cited appears. These display labels are plain text. The original sources remain in the check file.
 
 ## The skill
 

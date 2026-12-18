@@ -1,5 +1,8 @@
 import {
   brandMatcher,
+  onSite,
+  siteAddress,
+  siteKey,
   presenceRate,
   visibilityReport,
   type Brand,
@@ -197,6 +200,40 @@ export function recordToCsv(record: VisibilityRecord): string {
 export function ownPresence(record: VisibilityRecord): number | null {
   const own = visibilityReport(record).totals[0];
   return own === undefined ? null : presenceRate(own);
+}
+
+/**
+ * The most frequently cited page on this site. Count a given page once per
+ * answer, ignoring tracking queries and fragments. On ties, use the first
+ * page cited. Return only a display label, never a navigable external link.
+ */
+export function mostCitedPage(record: VisibilityRecord): string | null {
+  const site = siteKey(record.plan.brand.site);
+  if (record.level === 'basic' || site === null) return null;
+  const counts = new Map<string, number>();
+  for (const { answer } of record.answers) {
+    if (!answer.ok) continue;
+    const pages = new Set<string>();
+    for (const source of answer.sources) {
+      const address = siteAddress(source);
+      if (address === null) continue;
+      const url = new URL(address);
+      const host = url.hostname.replace(/\.$/, '').replace(/^www\./, '');
+      if (!onSite(host, site)) continue;
+      const port = url.port ? ':' + url.port : '';
+      pages.add(host + port + (url.pathname === '/' ? '' : url.pathname));
+    }
+    for (const page of pages) counts.set(page, (counts.get(page) ?? 0) + 1);
+  }
+  let top = null;
+  let most = 0;
+  for (const [page, count] of counts) {
+    if (count > most) {
+      top = page;
+      most = count;
+    }
+  }
+  return top;
 }
 
 /** A file name for a check's downloads: the site and the day it ran. */

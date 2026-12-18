@@ -22,6 +22,7 @@ import {
   csvCell,
   defaultCountry,
   fileStem,
+  mostCitedPage,
   ownPresence,
   planProblems,
   readCompetitors,
@@ -112,6 +113,35 @@ function sample(startedAt = '2026-11-28T09:00:00.000Z', site = PLAN.brand.site):
     finishedAt: startedAt.replace('09:00', '09:01'),
   });
 }
+
+describe('the most cited page in an AI visibility check', () => {
+  it('counts a page once per answer and drops fragments, credentials and query parameters', () => {
+    const pages = [
+      [
+        'ornekspor.com/b',
+        'www.ornekspor.com/b?ref=2',
+        'ornekspor.com/b#top',
+        'https://shop.ornekspor.com/a?user=5',
+      ],
+      ['shop.ornekspor.com/a#intro', 'https://someornekspor.com/b', 'https://key@ornekspor.com/b'],
+      ['https://someornekspor.com/b', 'ornekspor.com.example/b', 'https://key@ornekspor.com/b'],
+    ];
+    const answers = pages.map((urls, question) => ({
+      question,
+      engine: 'claude-haiku-5.5',
+      attempt: 1,
+      answer: text('Answer', urls),
+    }));
+    expect(mostCitedPage({ ...sample(), answers })).toBe('shop.ornekspor.com/a');
+    expect(mostCitedPage(sample())).toBe('ornekspor.com/kosu');
+  });
+  it('omits the page for basic checks, failures, and missing or unrelated sources', () => {
+    expect(mostCitedPage({ ...sample(), level: 'basic' })).toBeNull();
+    expect(mostCitedPage(sample(undefined, 'other.example'))).toBeNull();
+    expect(mostCitedPage(sample(undefined, 'invalid'))).toBeNull();
+    expect(mostCitedPage({ ...sample(), answers: [] })).toBeNull();
+  });
+});
 
 describe('the AI visibility form', () => {
   it('guesses the country from the interface’s language, for every language', () => {

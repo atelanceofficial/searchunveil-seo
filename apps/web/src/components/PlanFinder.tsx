@@ -1,4 +1,4 @@
-import { DEFAULT_PRICING, message, money } from '@searchunveil/core';
+import { DEFAULT_PRICING, message, money, PLAN_IDS } from '@searchunveil/core';
 import { useId, useState } from 'preact/hooks';
 import { useI18n } from '../lib/i18n.tsx';
 import { planFinderText } from '../messages/plan-finder.ts';
@@ -46,7 +46,13 @@ export function PlanFinder() {
       : null;
 
   return (
-    <section class="plan-finder" aria-labelledby={id}>
+    <section
+      class="plan-finder"
+      aria-labelledby={id}
+      data-suggested-column={
+        match.kind === 'match' ? PLAN_IDS.indexOf(match.plan.id) + 2 : undefined
+      }
+    >
       <div class="plan-finder__inputs">
         <h3 id={id}>{words.title}</h3>
         <p class="hint">{words.hint}</p>
@@ -124,7 +130,10 @@ export function PlanFinder() {
           </p>
         )}
       </div>
-      <p class="plan-finder__preview hint">{words.preview}</p>
+      <p class="plan-finder__preview hint">
+        <Icon name="info" />
+        {words.preview}
+      </p>
     </section>
   );
 }

@@ -14,6 +14,19 @@ export const uiFr: UiCatalog = {
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'Examen de page',
   'ui.nav.visibility': 'Visibilité dans l’IA',
+  'ui.visibility.example.title': 'Visibilité dans *l’IA*',
+  'ui.visibility.example.open': 'Voir l’exemple de rapport',
+  'ui.visibility.example.demo': 'Exemple de rapport',
+  'ui.visibility.example.select': 'Choisissez un assistant',
+  'ui.visibility.example.answers': '{count} réponses simulées',
+  'ui.visibility.metric.visible': 'Réponses où la marque apparaît',
+  'ui.visibility.metric.citations': 'Réponses avec un lien vers le site',
+  'ui.visibility.metric.page': 'Page la plus citée',
+  'ui.visibility.example.compare': 'Comparer les quatre assistants',
+  'ui.visibility.example.brand': 'Visibilité',
+  'ui.visibility.example.links': 'Liens',
+  'ui.visibility.example.simulated':
+    'Données simulées. Aucune question n’a été envoyée aux assistants.',
   'ui.visibility.lead':
     'Voyez si les assistants d’IA citent ou nomment votre site quand on leur pose vos questions.',
   'ui.visibility.note':

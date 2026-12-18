@@ -1,6 +1,7 @@
 import type { SearchConsoleReport } from '@searchunveil/core';
 import { Fragment, type ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
+import { SERVER_BUILD } from '../lib/server-api.ts';
 import { href } from '../lib/router.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { Icon } from './Icon.tsx';
@@ -31,7 +32,7 @@ const entries = [
     icon: 'assistant',
     title: 'ui.home.visibility.title',
     text: 'ui.home.visibility',
-    action: 'ui.home.plans',
+    action: SERVER_BUILD ? 'ui.home.plans' : 'ui.visibility.example.open',
   },
   {
     id: 'mentions',

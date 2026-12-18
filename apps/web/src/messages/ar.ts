@@ -13,6 +13,18 @@ export const uiAr: UiCatalog = {
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'مراجعة الصفحة',
   'ui.nav.visibility': 'الظهور في الذكاء الاصطناعي',
+  'ui.visibility.example.title': '*الظهور* في الذكاء الاصطناعي',
+  'ui.visibility.example.open': 'استكشف نموذج التقرير',
+  'ui.visibility.example.demo': 'نموذج تقرير',
+  'ui.visibility.example.select': 'اختر مساعدًا',
+  'ui.visibility.example.answers': '{count} إجابات توضيحية',
+  'ui.visibility.metric.visible': 'الإجابات التي ظهرت فيها العلامة',
+  'ui.visibility.metric.citations': 'إجابات تحتوي على رابط للموقع',
+  'ui.visibility.metric.page': 'الصفحة الأكثر استشهادًا بها',
+  'ui.visibility.example.compare': 'مقارنة المساعدين الأربعة',
+  'ui.visibility.example.brand': 'الظهور',
+  'ui.visibility.example.links': 'الروابط',
+  'ui.visibility.example.simulated': 'البيانات توضيحية. لم تُرسل أي أسئلة إلى المساعدين.',
   'ui.visibility.lead':
     'اعرف ما إذا كانت مساعدات الذكاء الاصطناعي تستشهد بموقعك أو تذكره عندما يطرح الناس أسئلتك عليها.',
   'ui.visibility.note':

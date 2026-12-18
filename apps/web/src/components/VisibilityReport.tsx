@@ -13,6 +13,8 @@ import {
 import type { ComponentChildren } from 'preact';
 import { useMemo } from 'preact/hooks';
 import { useI18n } from '../lib/i18n.tsx';
+import { mostCitedPage } from '../lib/visibility-form.ts';
+import { VisibilityMeasures } from './VisibilityMeasures.tsx';
 import { DataTable } from './DataTable.tsx';
 
 /** How each cell reads at a glance; the words say it too, for those who can't tell colours. */
@@ -52,6 +54,7 @@ export function VisibilityReport(props: {
   const own = report.totals[0];
   const ownRate = own === undefined ? null : presenceRate(own);
   const ownBrand = report.brands[0];
+  const topPage = useMemo(() => mostCitedPage(props.record), [props.record]);
 
   return (
     <section class="panel visibility-report" aria-labelledby={RESULTS_HEADING_ID}>
@@ -64,6 +67,16 @@ export function VisibilityReport(props: {
         </p>
       )}
       <p class="muted">{t.t('ui.visibility.approximate')}</p>
+      {own && own.answers > 0 && (
+        <div class="citation-summary tone-dark">
+          <VisibilityMeasures
+            answers={own.answers}
+            visible={own.named + own.cited}
+            citations={report.level === 'full' ? own.cited : null}
+            page={topPage}
+          />
+        </div>
+      )}
       {report.level === 'basic' ? <p class="callout">{t.t('ui.visibility.basic-note')}</p> : null}
       {report.complete ? null : <p class="callout">{t.message(message('visibility.stopped'))}</p>}
 

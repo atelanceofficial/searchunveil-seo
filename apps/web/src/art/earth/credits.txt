@@ -64,3 +64,11 @@ Decorative engraving
 
 The acanthus artwork was generated with OpenAI image tools for SearchUnveil.
 The browser renders its etched edges from a single local texture.
+
+Page inspection and AI visibility
+
+The browser frame, citation capsule and assistant mounts are original 3D renders
+made in Blender for SearchUnveil. The browser miniature shows the project's
+cover. The fine type, scan, logo marks and moving light are drawn separately.
+Assistant marks use Simple Icons paths (CC0 1.0, see art/brand-marks.ts).
+The names and marks identify the respective services. The example is fictional.
