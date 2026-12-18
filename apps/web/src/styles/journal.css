@@ -49,6 +49,14 @@
   .mention-date time {
     grid-area: 1 / 1;
   }
+  /* Stretch the native picker's outer edges to the same track as the date and icon.
+     A percentage width can leave its padding outside the track on mobile. */
+  .mention-date input[type='date'] {
+    inline-size: auto;
+    max-inline-size: 100%;
+    justify-self: stretch;
+    margin: 0;
+  }
   /* Use the app's date format at rest. Editing, touch and focus stay native. */
   .mention-date time {
     display: none;

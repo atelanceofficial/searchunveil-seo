@@ -1562,6 +1562,37 @@ test.describe('AI visibility on the server', () => {
 });
 
 test.describe('AI mention log', () => {
+  test('keeps the date picker inside its row when the label wraps or shares the row', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#mentions');
+    const input = page.getByLabel('Yanıt tarihi');
+    await input.fill('2025-12-18');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+    for (const width of [320, 394]) {
+      await page.setViewportSize({ width, height: 852 });
+      // Exercise native controls that add their padding outside the declared width.
+      for (const sizing of ['', 'content-box']) {
+        await input.evaluate((el, value) => {
+          el.style.boxSizing = value;
+        }, sizing);
+        for (const editing of [false, true]) {
+          if (editing) await input.focus();
+          else await input.blur();
+          const edges = await input.evaluate((el) => {
+            const field = el.getBoundingClientRect();
+            const slot = el.closest('.mention-date')?.getBoundingClientRect();
+            const row = el.closest('.mention-form__heading')?.getBoundingClientRect();
+            if (!slot || !row) throw new Error('Missing date row');
+            return [field.left - slot.left, field.right - slot.right, field.right - row.right];
+          });
+          for (const offset of edges) expect(Math.abs(offset)).toBeLessThan(1);
+        }
+      }
+    }
+  });
+
   test('keeps the Turkish example separate from a saved answer and its two links', async ({
     page,
   }) => {
