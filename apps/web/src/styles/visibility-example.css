@@ -513,3 +513,75 @@
     }
   }
 }
+
+/* Printing switches the report to white paper regardless of the screen
+   theme. Keep the labels, counts and page together in both kinds of report. */
+@media print {
+  .citation-summary,
+  .site-main > .citation-demo {
+    --hairline: 1px solid #aab3bc;
+    color-scheme: light;
+    break-inside: avoid;
+    grid-template-columns: minmax(0, 1fr);
+    background: white;
+    border-color: #86929d;
+    box-shadow: none;
+  }
+  :is(.citation-summary, .citation-demo, .visibility-intro) * {
+    color: #121c28;
+    background: transparent;
+    box-shadow: none;
+    border-color: #aab3bc;
+  }
+  .citation-demo__stage::before,
+  .citation-scene,
+  .citation-demo__top > span,
+  .citation-demo__foot button,
+  .citation-compare summary svg {
+    display: none;
+  }
+  .citation-compare > table {
+    display: table !important;
+  }
+  .citation-demo__stage {
+    grid-template-rows: auto;
+    border-inline-end: 0;
+    border-block-end: var(--hairline);
+  }
+  .visibility-intro ~ .callout--note {
+    color: #121c28;
+    background: white;
+  }
+  .citation-compare::details-content {
+    content-visibility: visible;
+  }
+  .site-main:has(> .visibility-report) > :is(.citation-demo, .callout),
+  .site-main:has(> .visibility-report) .page-heading :is(.lead, .local-note) {
+    display: none;
+  }
+  .panel.visibility-report {
+    color-scheme: light;
+    background: white;
+    color: #121c28;
+    --color-text: #121c28;
+    --color-text-soft: #1b293b;
+    --color-text-muted: #36475b;
+    --color-surface-sunken: #f4f6f9;
+    --color-surface: white;
+    --color-border: #aab3bc;
+  }
+  .visibility-report :is(.badge, .callout) {
+    background: white;
+    border: 1px solid var(--color-border);
+  }
+  /* Paper has no horizontal scroll, even with four assistant columns. */
+  .visibility-report :is(th, td, .badge) {
+    min-inline-size: 0;
+    padding: 0.35em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .visibility-report tr {
+    break-inside: avoid;
+  }
+}
