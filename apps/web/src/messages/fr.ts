@@ -238,8 +238,6 @@ export const uiFr: UiCatalog = {
   'ui.home.tool.play': 'Relancer l’animation de l’outil',
   'ui.home.signal.pause': 'Mettre l’animation de comparaison en pause',
   'ui.home.signal.play': 'Relancer l’animation de comparaison',
-  'ui.home.saturn.pause': 'Mettre l’animation de Saturne en pause',
-  'ui.home.saturn.play': 'Relancer l’animation de Saturne',
 
   'ui.file.choose-one': 'Choisir un fichier',
   'ui.file.drop': 'ou faites glisser les fichiers ici',

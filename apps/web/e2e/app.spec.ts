@@ -703,43 +703,42 @@ test.describe('the Saturn footer', () => {
     await expect(page.locator('main h1')).toBeFocused();
   });
 
-  test('moves the cloud belts and ice independently, pauses both and resumes after scrolling', async ({
+  test('moves the clouds and rings without a footer control and suspends them off screen', async ({
     page,
   }) => {
     await page.clock.install();
     await page.goto('/#saturn');
-    const stage = page.locator('.saturn-stage');
-    const pause = stage.getByRole('button', { name: 'Pause Saturn animation' });
-    const play = stage.getByRole('button', { name: 'Play Saturn animation' });
+    const art = page.locator('.saturn');
+    const controls = page.locator('footer .motion-toggle');
     const clouds = () => canvasFingerprint(page, '.saturn__atmosphere');
     const ice = () => canvasFingerprint(page, '.saturn__ice');
-    await expect(pause).toBeVisible();
+    await expect(art).toHaveAttribute('data-moving', 'yes');
     await expect.poll(clouds).not.toBe(0);
     await expect.poll(ice).not.toBe(0);
     const sky = await clouds(),
       band = await ice();
     await expect.poll(clouds).not.toBe(sky);
     await expect.poll(ice).not.toBe(band);
-    await pause.click();
-    await expect(play).toBeVisible();
+    await expect(controls).toHaveCount(0);
+    await page.evaluate(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    await expect(art).not.toBeInViewport();
+    await expect(art).toHaveAttribute('data-moving', 'no');
     await page.clock.runFor(150);
     const stillSky = await clouds(),
       stillBand = await ice();
     await page.clock.runFor(750);
     expect(await clouds()).toBe(stillSky);
     expect(await ice()).toBe(stillBand);
-    await page.evaluate(() => {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    });
-    await expect(stage).not.toBeInViewport();
-    await stage.scrollIntoViewIfNeeded();
-    await expect(play).toBeVisible();
-    await play.click();
+    await art.scrollIntoViewIfNeeded();
+    await expect(art).toHaveAttribute('data-moving', 'yes');
     await expect.poll(clouds).not.toBe(stillSky);
     await expect.poll(ice).not.toBe(stillBand);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(stage.locator('.motion-toggle')).toHaveCount(0);
-    await expect(stage.locator('canvas:visible')).toHaveCount(0);
+    await expect(art).toHaveAttribute('data-moving', 'no');
+    await expect(art.locator('canvas:visible')).toHaveCount(0);
+    await expect(controls).toHaveCount(0);
   });
 
   test('reserves the final frame while the cloud photo is still loading', async ({ page }) => {
@@ -771,7 +770,7 @@ test.describe('the Saturn footer', () => {
     await expect(art).toHaveAttribute('data-exposure', 'night');
     await expect(art.locator('.saturn__rings')).toHaveJSProperty('naturalWidth', 2766);
     await expect(art.locator('.saturn__globe')).toBeHidden();
-    await expect(page.locator('.saturn-stage .motion-toggle')).toHaveCount(0);
+    await expect(page.locator('footer .motion-toggle')).toHaveCount(0);
     await expect(art.locator('.saturn__portrait')).toHaveCSS('opacity', '1');
   });
 

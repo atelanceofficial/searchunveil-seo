@@ -10,20 +10,6 @@
     margin-block-end: env(safe-area-inset-bottom, 0);
   }
 
-  .saturn-stage {
-    position: relative;
-  }
-  .saturn-stage .motion-toggle {
-    right: max(var(--gutter), 50% - clamp(17rem, 31vw, 26rem) + 0.5rem);
-    left: auto;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    color: #f6dca9;
-    border-color: #decb9a75;
-    background: #080f1e9c;
-  }
-
   .saturn__atmosphere,
   .saturn__ice {
     position: absolute;
@@ -51,11 +37,6 @@
   @media (prefers-reduced-motion: reduce) {
     .saturn__atmosphere,
     .saturn__ice {
-      display: none;
-    }
-  }
-  @media (forced-colors: active), (prefers-contrast: more) {
-    .saturn-stage .motion-toggle {
       display: none;
     }
   }

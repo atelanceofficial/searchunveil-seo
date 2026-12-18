@@ -230,8 +230,6 @@ export const uiTr: UiCatalog = {
   'ui.home.tool.play': 'Araç animasyonunu oynat',
   'ui.home.signal.pause': 'Karşılaştırma animasyonunu durdur',
   'ui.home.signal.play': 'Karşılaştırma animasyonunu oynat',
-  'ui.home.saturn.pause': 'Satürn animasyonunu durdur',
-  'ui.home.saturn.play': 'Satürn animasyonunu oynat',
 
   'ui.file.choose-one': 'Bir dosya seç',
   'ui.file.drop': 'ya da buraya sürükleyin',

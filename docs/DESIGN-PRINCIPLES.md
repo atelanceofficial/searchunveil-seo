@@ -50,7 +50,7 @@ Bundle the fonts locally. Arabic and Simplified Chinese use system typefaces and
 
 ### Motion and access
 
-- Readers can pause the globe, sample comparison, galaxy, Saturn and animated tool previews independently. Suspend work outside the viewport.
+- Readers can pause the globe, sample comparison, galaxy and animated tool previews independently. Keep the Saturn illustration free of overlay controls. Suspend work outside the viewport.
 - Respect reduced motion from the first frame. Keep manual rotation, route selection and chart inspection available.
 - Use words and symbols as well as color for status. Keep decoration separate from values and supporting evidence.
 - Check text, focus, print and forced colors with illustrations hidden. Each result should still be understandable.

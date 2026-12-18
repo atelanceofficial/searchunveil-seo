@@ -234,8 +234,6 @@ export const uiDe: UiCatalog = {
   'ui.home.tool.play': 'Werkzeuganimation starten',
   'ui.home.signal.pause': 'Vergleichsanimation anhalten',
   'ui.home.signal.play': 'Vergleichsanimation abspielen',
-  'ui.home.saturn.pause': 'Saturnanimation anhalten',
-  'ui.home.saturn.play': 'Saturnanimation abspielen',
 
   'ui.file.choose-one': 'Datei auswählen',
   'ui.file.drop': 'oder Dateien hierher ziehen',

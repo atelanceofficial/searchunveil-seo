@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { saturnLight } from '../art/saturn.ts';
-import { useI18n } from '../lib/i18n.tsx';
-import { useArtPaused, useReducedMotion } from '../lib/motion.ts';
+import { useReducedMotion } from '../lib/motion.ts';
 import { useSceneImages } from '../lib/scene-images.ts';
-import { Icon } from './Icon.tsx';
 import daylight from '../art/hubble-saturn.jpg';
 import rings from '../art/saturn.jpg';
 import '../styles/saturn.css';
@@ -32,13 +30,10 @@ export function Saturn() {
   const surface = useRef<HTMLCanvasElement>(null);
   const iceLight = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
-  const [paused, setPaused] = useArtPaused('saturn');
   const [active, setActive] = useState(false);
   const [light, setLight] = useState<ReturnType<typeof saturnLight>>(null);
   const reduced = useReducedMotion();
-  const playing = active && !paused && !reduced;
-  const { t } = useI18n();
-  const label = t.t(paused ? 'ui.home.saturn.play' : 'ui.home.saturn.pause');
+  const playing = active && !reduced;
 
   useEffect(() => {
     const node = frame.current;
@@ -69,7 +64,7 @@ export function Saturn() {
   useEffect(() => {
     const atmosphere = surface.current;
     const band = iceLight.current;
-    if (!active || reduced || !atmosphere || !band) {
+    if (!playing || !atmosphere || !band) {
       setLight(null);
       return;
     }
@@ -82,7 +77,7 @@ export function Saturn() {
     return () => {
       resize.disconnect();
     };
-  }, [active, reduced]);
+  }, [playing]);
 
   useEffect(() => {
     if (!playing || !light) return;
@@ -103,67 +98,52 @@ export function Saturn() {
   }, [playing, light]);
 
   return (
-    <div class="saturn-stage">
-      <div
-        ref={frame}
-        class="saturn"
-        data-exposure={exposure}
-        aria-hidden="true"
-        data-moving={playing ? 'yes' : 'no'}
+    <div
+      ref={frame}
+      class="saturn"
+      data-exposure={exposure}
+      aria-hidden="true"
+      data-moving={playing ? 'yes' : 'no'}
+    >
+      <svg
+        class="saturn__sky"
+        viewBox="0 0 1200 340"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+        stroke-linecap="round"
       >
-        <svg
-          class="saturn__sky"
-          viewBox="0 0 1200 340"
-          preserveAspectRatio="xMidYMid slice"
-          fill="none"
-          stroke-linecap="round"
-        >
-          <path d={dust} stroke="#a6c5fa" stroke-width=".8" opacity=".4" />
-          <path d={ice} stroke="#d4e7ff" stroke-width="1.1" opacity=".58" />
-          <path d={amber} stroke="#ffde9e" stroke-width="1.25" opacity=".7" />
-        </svg>
-        <div class="saturn__camera">
-          <div class="saturn__portrait">
-            <img
-              class="saturn__rings"
-              loading="lazy"
-              decoding="async"
-              width="2766"
-              height="1364"
-              src={rings}
-              alt=""
-            />
-            <div class="saturn__globe">
-              <div class="saturn__belts">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  width="2560"
-                  height="1828"
-                  src={daylight}
-                  alt=""
-                />
-              </div>
-              <canvas ref={surface} class="saturn__atmosphere" />
+        <path d={dust} stroke="#a6c5fa" stroke-width=".8" opacity=".4" />
+        <path d={ice} stroke="#d4e7ff" stroke-width="1.1" opacity=".58" />
+        <path d={amber} stroke="#ffde9e" stroke-width="1.25" opacity=".7" />
+      </svg>
+      <div class="saturn__camera">
+        <div class="saturn__portrait">
+          <img
+            class="saturn__rings"
+            loading="lazy"
+            decoding="async"
+            width="2766"
+            height="1364"
+            src={rings}
+            alt=""
+          />
+          <div class="saturn__globe">
+            <div class="saturn__belts">
+              <img
+                loading="lazy"
+                decoding="async"
+                width="2560"
+                height="1828"
+                src={daylight}
+                alt=""
+              />
             </div>
-            <canvas ref={iceLight} class="saturn__ice" />
-            <div class="saturn__sun" />
+            <canvas ref={surface} class="saturn__atmosphere" />
           </div>
+          <canvas ref={iceLight} class="saturn__ice" />
+          <div class="saturn__sun" />
         </div>
       </div>
-      {light && !reduced && (
-        <button
-          type="button"
-          class="motion-toggle"
-          aria-label={label}
-          title={label}
-          onClick={() => {
-            setPaused(!paused);
-          }}
-        >
-          <Icon name={paused ? 'play' : 'pause'} />
-        </button>
-      )}
     </div>
   );
 }
