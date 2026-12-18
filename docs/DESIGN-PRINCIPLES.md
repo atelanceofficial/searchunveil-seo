@@ -45,7 +45,7 @@ Bundle the fonts locally. Arabic and Simplified Chinese use system typefaces and
 | **Header** | Every page | Keep the active route visible. Leave room below the fixed navigation for keyboard focus, anchor links and dialogs. |
 | **Page illustrations** | Work areas | A small static illustration identifies the tool. Keep file instructions and the drop area together. On wide screens they sit side by side. |
 | **Periods** | The report chart | A diagonal pattern and labels distinguish the earlier period. Dates and values also appear in the table. |
-| **Saturn** | Footer | [Cassini’s backlit mosaic of Saturn](https://images.nasa.gov/details/PIA08329) sits below the gold and white signature. Keep both ends of the rings in frame. The camera follows the scroll and sunlight glints once. Both effects respect reduced motion. Credits for the photograph by NASA/JPL/Space Science Institute travel with the HTML. |
+| **Saturn** | Footer | [Hubble’s 2019 cloud bands](https://science.nasa.gov/asset/hubble/saturn-2019/) fill the globe inside [Cassini’s backlit rings](https://images.nasa.gov/details/PIA08329). A curved foreground band joins the two views. Keep both ends of the rings in frame. The camera follows the scroll and sunlight glints once. Both effects respect reduced motion. Both image credits travel with the HTML. |
 
 ### Motion and access
 

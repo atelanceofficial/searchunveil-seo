@@ -486,15 +486,33 @@ test.describe('the Saturn footer', () => {
     await expect(page.locator('footer')).toBeFocused();
     await expect(art).toBeInViewport({ ratio: 0.99 });
     await expect(art).toHaveAttribute('aria-hidden', 'true');
-    const image = art.locator('img');
-    await expect(image).toHaveAttribute('loading', 'lazy');
-    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2766);
+    await expect(art).toHaveAttribute('data-exposure', 'day');
+    const backlight = art.locator('.saturn__rings');
+    const clouds = art.locator('.saturn__globe img');
+    await expect(backlight).toHaveAttribute('loading', 'lazy');
+    await expect(clouds).toHaveAttribute('loading', 'lazy');
+    await expect(backlight).toHaveJSProperty('naturalWidth', 2766);
+    await expect(clouds).toHaveJSProperty('naturalWidth', 2560);
     const sun = art.locator('.saturn__sun');
     await expect(sun).toHaveCSS('animation-name', 'saturn-light');
     await expect(sun).toHaveCSS('animation-iteration-count', '1');
     await page.locator('.site-footer__privacy').click();
     await expect(page).toHaveURL(/#privacy$/);
     await expect(page.locator('main h1')).toBeFocused();
+  });
+
+  test('retains the original Cassini scene if the daylight image cannot be decoded', async ({
+    page,
+  }) => {
+    await page.route('**/assets/hubble-saturn-*.jpg', (route) =>
+      route.fulfill({ contentType: 'image/jpeg', body: 'incomplete image' }),
+    );
+    await page.goto('/#saturn');
+    const art = page.locator('.saturn');
+    await expect(art).toHaveAttribute('data-exposure', 'night');
+    await expect(art.locator('.saturn__rings')).toHaveJSProperty('naturalWidth', 2766);
+    await expect(art.locator('.saturn__globe')).toBeHidden();
+    await expect(art.locator('.saturn__portrait')).toHaveCSS('opacity', '1');
   });
 
   test('fits below the header in landscape and stays still with reduced motion', async ({
@@ -506,7 +524,20 @@ test.describe('the Saturn footer', () => {
     const art = page.locator('.saturn');
     await expect(page.locator('footer')).toBeFocused();
     await expect(art).toBeInViewport({ ratio: 0.99 });
-    await expect(art.locator('img')).toBeVisible();
+    await expect(art).toHaveAttribute('data-exposure', 'day');
+    await expect(art.locator('.saturn__globe img')).toBeVisible();
+    // Check the built CSS. A missing horizontal translation shifts the arc by half its width.
+    const offset = await art.locator('.saturn__portrait').evaluate((portrait) => {
+      const ring = getComputedStyle(portrait, '::before');
+      const center =
+        Number.parseFloat(ring.left) +
+        Number.parseFloat(ring.width) / 2 +
+        new DOMMatrixReadOnly(ring.transform).e;
+      const globe = portrait.querySelector('.saturn__globe');
+      if (!globe) throw new Error('Missing Saturn globe');
+      return Math.abs(center - Number.parseFloat(getComputedStyle(globe).left));
+    });
+    expect(offset).toBeLessThan(1);
     expect(await art.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
     const headerBottom = await page
       .locator('.site-header')
@@ -1375,12 +1406,13 @@ test.describe('search engines and AI assistants', () => {
       await expect
         .poll(() => galaxy.evaluate((img: HTMLImageElement) => img.naturalWidth))
         .toBe(2260);
-      const saturn = page.locator('.saturn img');
+      const saturn = page.locator('.saturn__rings');
       await expect(saturn).toHaveAttribute('src', /^\.\.\/assets\/saturn-[\w-]+\.jpg$/);
       await saturn.scrollIntoViewIfNeeded();
-      await expect
-        .poll(() => saturn.evaluate((img: HTMLImageElement) => img.naturalWidth))
-        .toBe(2766);
+      await expect(saturn).toHaveJSProperty('naturalWidth', 2766);
+      const clouds = page.locator('.saturn__globe img');
+      await expect(clouds).toHaveAttribute('src', /^\.\.\/assets\/hubble-saturn-[\w-]+\.jpg$/);
+      await expect(clouds).toHaveJSProperty('naturalWidth', 2560);
     });
   });
 

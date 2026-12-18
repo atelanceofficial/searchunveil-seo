@@ -44,9 +44,17 @@ The image was resized and compressed for local use. SearchUnveil adds a moving c
 light effects and a simulated foreground star field. The motion is illustrative.
 
 SearchUnveil footer
-In Saturn's Shadow, Cassini, PIA08329.
+Rings and backlight: In Saturn's Shadow, Cassini, PIA08329.
 NASA/JPL/Space Science Institute
 https://images.nasa.gov/details/PIA08329
 https://images-assets.nasa.gov/image/PIA08329/PIA08329~orig.jpg
-The locally bundled mosaic is tilted, cropped and brightened in the browser.
+
+Clouds: Saturn 2019, Hubble Space Telescope (WFC3/UVIS).
+NASA, ESA, A. Simon (GSFC), M.H. Wong (University of California, Berkeley),
+and the OPAL Team
+https://science.nasa.gov/asset/hubble/saturn-2019/
+https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2019/09/STScI-01EVSV8C626ZM3EHGH96SVQPN0.tif?w=2560&h=1828&fit=clip
+
+SearchUnveil combines two observations in an illustrative composition. The browser
+aligns, masks and lights the photographs and draws the near arc of the rings.
 The foreground stars, changing sunlight and camera movement are illustrative.

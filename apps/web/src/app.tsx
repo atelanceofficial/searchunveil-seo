@@ -96,12 +96,15 @@ export function App() {
     const onScroll = () => {
       if (frame === 0) frame = window.requestAnimationFrame(update);
     };
-    const size = new ResizeObserver(() => {
+    const measureHeader = () => {
       document.documentElement.style.setProperty(
         '--header-block-size',
         `${String(Math.round(bar.getBoundingClientRect().height))}px`,
       );
-    });
+    };
+    // A direct link can scroll before the first ResizeObserver callback.
+    const size = new ResizeObserver(measureHeader);
+    measureHeader();
     update();
     size.observe(bar);
     window.addEventListener('scroll', onScroll, { passive: true });

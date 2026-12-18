@@ -53,7 +53,7 @@
     transform: translate(-50%, -50%) rotate(-12deg);
   }
 
-  .saturn__portrait img {
+  .saturn__rings {
     display: block;
     max-inline-size: none;
     inline-size: 100%;
@@ -62,7 +62,123 @@
     mask-image: radial-gradient(ellipse 48% 45%, black 35%, #0008 52%, transparent 80%);
   }
 
-  /* Preserve the dark hemisphere between the cool E ring and reflected sunlight. */
+  /* Crop the day side to Cassini's oblate limb. Fade before Hubble's own rings. */
+  .saturn__globe {
+    position: absolute;
+    left: 50.08%;
+    top: 49.28%;
+    width: 16.91%;
+    height: 31.18%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    overflow: hidden;
+    mask-image:
+      radial-gradient(ellipse 50% 50%, black 95%, #000e 97.7%, transparent 99.8%),
+      linear-gradient(black 0% 68%, transparent 79%);
+    mask-composite: intersect;
+  }
+  .saturn__globe img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 455%;
+    height: auto;
+    transform-origin: 50.95% 48.86%;
+    transform: translate(-50.95%, -48.86%) rotate(8.5deg);
+    max-inline-size: none;
+    filter: brightness(1.07) contrast(1.29) saturate(1.12);
+  }
+  .saturn__globe::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 49% 35% at 42% 4%, #092f4c80, transparent 90%),
+      radial-gradient(
+        ellipse 52% 54% at 51% 51%,
+        transparent 79%,
+        #42212330 89%,
+        #94bcc588 95%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse 80% 71% at 26% 66%,
+        transparent 41%,
+        #1c122546 60%,
+        #071324ba 90%,
+        #081128ee
+      ),
+      radial-gradient(ellipse 121% 50% at 50% 100%, #1b0c27dd 44%, transparent 74%);
+  }
+
+  /* The front of the A and B rings passes over the cloud belts. Their measured radii
+     are 544 × 142 pixels in the 2766 × 1364 Cassini frame. Feather into the original. */
+  .saturn__portrait::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: 50.08%;
+    top: 49.85%;
+    width: 23%;
+    height: 13.8%;
+    transform: translateX(-50%) skewY(-0.4deg);
+    background:
+      radial-gradient(ellipse 34% 51% at 67% 53%, #19122a86, transparent 89%),
+      radial-gradient(
+        ellipse 85.6% 75.6% at 50% 0%,
+        transparent 36%,
+        #3e24161a 44%,
+        #150c137c 49%,
+        #210e10c7 52%,
+        #d49573 54%,
+        #ffe6be 55.2%,
+        #efc699 57%,
+        #dea577 59%,
+        #714638 62%,
+        #8a6147 64%,
+        #d09c7c 65.4%,
+        #b48e69 67%,
+        #794930 68%,
+        #302022 70%,
+        #241923 71.5%,
+        #3b251f 75%,
+        #5b3b2e 76.9%,
+        #886647 79%,
+        #694735 80%,
+        #deb082 81.5%,
+        #ffedbc 82.5%,
+        #ffdfa7 83.5%,
+        #ae7651 85%,
+        #ad714b 86%,
+        #d49773 87%,
+        #a66d54 89%,
+        #dfa26b 91%,
+        #efbc82 93%,
+        #fabb89 94.5%,
+        #ffcd9c 95.5%,
+        #ffe9b5 98%,
+        #fff9db 99.6%,
+        #fff 100%,
+        #fff8dbbb 100.8%,
+        #fed29c35 101.7%,
+        transparent 108%
+      );
+    mask-image:
+      linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent),
+      linear-gradient(transparent, black 15%);
+    mask-composite: intersect;
+  }
+
+  .saturn[data-exposure='waiting'] .saturn__portrait {
+    opacity: 0;
+  }
+  .saturn[data-exposure='night'] .saturn__globe,
+  .saturn[data-exposure='night'] .saturn__portrait::before {
+    display: none;
+  }
+
+  /* Scattered light along the E ring and the southern limb. */
   .saturn__portrait::after {
     content: '';
     position: absolute;
