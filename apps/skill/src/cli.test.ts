@@ -191,6 +191,9 @@ describe('the command line', () => {
     expect(output()).toContain('### Overview');
     expect(output()).toContain('What changed the click total?');
     expect(output()).toContain('Net clicks gained or lost');
+    expect(output()).toContain('https://support.google.com/webmasters/answer/7042828?hl=en');
+    await run(['search-console', path(dates.name), '--lang', 'tr'], io);
+    expect(output()).toContain('https://support.google.com/webmasters/answer/7042828?hl=tr');
     expect(output()).toMatch(/^- Clicks: [\d,]+$/m);
     expect(output()).toContain('### Findings');
     await expect(run(['search-console'], io)).rejects.toThrow('CSV files or its ZIP');

@@ -1,4 +1,4 @@
-import type { Finding } from '@searchunveil/core';
+import { referenceUrl, type Finding } from '@searchunveil/core';
 import { useId } from 'preact/hooks';
 import { useI18n } from '../lib/i18n.tsx';
 import { DataTable } from './DataTable.tsx';
@@ -89,7 +89,11 @@ export function FindingCard(props: { readonly finding: Finding }) {
               <ul class="sources">
                 {finding.references.map((reference) => (
                   <li key={reference.url}>
-                    <a href={reference.url} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={referenceUrl(reference, t.locale)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {t.message(reference.title)}
                       <Icon name="external" class="icon--inline" />
                       <span class="visually-hidden"> {t.t('ui.finding.new-tab')}</span>

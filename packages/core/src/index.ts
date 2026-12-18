@@ -80,7 +80,7 @@ export {
   type FindingTable,
   type Reference,
 } from './findings.ts';
-export { REFERENCES } from './references.ts';
+export { REFERENCES, referenceUrl } from './references.ts';
 
 // Search Console
 export {

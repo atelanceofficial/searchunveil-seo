@@ -133,7 +133,7 @@ describe('shared visibility', () => {
       before: '%33,33',
       after: '%0',
     });
-    expect(result.measures[1]?.difference).toContain('-33,33');
+    expect(result.measures[1]?.difference).toBe('-33,33 yüzde puan');
     expect(result.changes[0]?.earlier.evidence.map((e) => e.index)).toEqual([1, 5]);
     expect(result.changes[0]?.later.evidence.map((e) => e.presence)).toEqual(['absent', 'absent']);
     expect(JSON.stringify(result)).not.toMatch(/Şunlara bakın|Other\./);

@@ -1,5 +1,6 @@
 import {
   cellStatus,
+  percent,
   siteAddress,
   siteKey,
   onSite,
@@ -109,7 +110,7 @@ export function VisibilityReport(props: {
         <p class="visibility-headline">
           {t.t('ui.visibility.presence', {
             brand: ownBrand.label,
-            rate: visibilityRate(ownRate, t),
+            rate: percent(ownRate, false, 2),
           })}
         </p>
       )}

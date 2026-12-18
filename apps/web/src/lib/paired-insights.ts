@@ -1,5 +1,7 @@
 import {
   dateTime,
+  percent,
+  decimal,
   pairedVisibility,
   type CoreMessageKey,
   type Translator,
@@ -11,24 +13,24 @@ type Words = Translator<CoreMessageKey | UiMessageKey>;
 // Preserve fractional visibility. At eight replies, 1/8 and 3/8 are 12.5% and
 // 37.5%. Rounding either to a whole percent can hide a change in a small sample.
 export function visibilityRate(rate: number, t: Words): string {
-  return new Intl.NumberFormat(t.locale, { style: 'percent', maximumFractionDigits: 2 }).format(
-    rate,
-  );
+  return t.value(percent(rate, false, 2));
 }
 
 export function pairedInsights(a: VisibilityRecord, b: VisibilityRecord, t: Words) {
   const delta = pairedVisibility(a, b);
   if (delta.kind !== 'matched') return { error: t.t(`ui.pair.${delta.kind}`) } as const;
   const { earlier, later, pairs, changes } = delta;
+  const change = (difference: number) => {
+    const hundredths = Math.round(Math.abs(difference) * 10000);
+    const digits = hundredths % 100 === 0 ? 0 : hundredths % 10 === 0 ? 1 : 2;
+    return decimal((Math.sign(difference) * hundredths) / 100, digits, true);
+  };
   const rate = (label: string, from: number, to: number) => ({
     label,
     before: visibilityRate(from, t),
     after: visibilityRate(to, t),
     difference: t.t('ui.pair.change', {
-      value: new Intl.NumberFormat(t.locale, {
-        maximumFractionDigits: 2,
-        signDisplay: 'exceptZero',
-      }).format((to - from) * 100),
+      value: change(to - from),
     }),
   });
   const measures = [rate(t.t('ui.visibility.metric.visible'), earlier.presence, later.presence)];

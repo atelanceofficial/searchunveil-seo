@@ -127,7 +127,9 @@ describe('readZip', () => {
   it('reads only the directory and the entries it is asked for, whatever the size', async () => {
     // A large photo next to a small table: opening the archive and reading the table never
     // touches the photo's bytes.
-    const photo = new Uint8Array(8 * 1024 * 1024).map((_, i) => (i * 2654435761) >>> 24);
+    const photo = new Uint8Array(8 * 1024 * 1024);
+    // Generate the same fixture in place, without a second 8 MiB allocation.
+    for (let i = 0; i < photo.length; i++) photo[i] = (i * 2654435761) >>> 24;
     const zip = await createZip([
       { name: 'export/photo.jpg', data: photo, method: 'stored' },
       { name: 'export/Dates.csv', data: 'Date,Clicks\n2026-01-01,1\n' },
