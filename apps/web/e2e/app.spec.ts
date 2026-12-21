@@ -1570,8 +1570,12 @@ test.describe('AI mention log', () => {
     await input.fill('2025-12-18');
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
 
-    for (const width of [320, 394, 1280]) {
-      await page.setViewportSize({ width, height: 852 });
+    for (const width of [320, 394, 768, 1280]) {
+      await page.setViewportSize({ width, height: width === 768 ? 390 : 852 });
+      // At larger text sizes the date wraps below the title even in landscape.
+      await page.evaluate((largeText) => {
+        document.documentElement.style.fontSize = largeText ? '125%' : '';
+      }, width === 768);
       await input.blur();
       const restingWidth = await input.evaluate((el) => el.getBoundingClientRect().width);
       // Exercise native controls that add their padding outside the declared width.
