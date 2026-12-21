@@ -189,6 +189,24 @@ async function holdAsset(page: Page, pattern: string) {
 }
 
 test.describe('first visit performance', () => {
+  test('paints the saved theme before the app downloads', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.addInitScript(() => {
+      localStorage.setItem('searchunveil:v1:theme', 'light');
+    });
+    const release = await holdAsset(page, '**/assets/overview-*.js');
+    try {
+      await page.goto('/tr/', { waitUntil: 'commit' });
+      await expect(page.locator('.hero__title')).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+      await expect(page.locator('.signal-readings')).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(page.locator('.signal-readings')).toBeAttached();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });
+
   test('shows the first frame and usable controls before the live map arrives', async ({
     page,
     isMobile,
@@ -207,6 +225,7 @@ test.describe('first visit performance', () => {
         .poll(() => poster.evaluate((img: HTMLImageElement) => img.naturalWidth))
         .toBeGreaterThan(500);
       await expect(poster).toHaveCSS('opacity', '1');
+      expect(requests.filter((url) => url.includes('/first-frame-'))).toHaveLength(1);
       await expect.poll(() => requests.some((url) => url.includes('blue-marble-'))).toBe(true);
       const early = requests.filter((url) =>
         /\/(?:ngc1300|saturn|hubble-saturn|page-inspection|assistant-sources|mention-cards|PageReviewView|VisibilityView|MentionsView)-/.test(

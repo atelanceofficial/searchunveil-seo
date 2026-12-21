@@ -36,19 +36,32 @@ if (folder === undefined) {
 const web = fileURLToPath(new URL('..', import.meta.url));
 const out = path.resolve(web, folder);
 const template = await readFile(path.join(out, 'index.html'), 'utf8');
-// The language choice has to run before paint. Embed exactly the audited
-// script so a phone opening the root never waits for language.js over the network.
+// Resolve preferences before the stylesheet or app can paint a different theme.
+// Leave system defaults to CSS if storage is missing, inaccessible or obsolete.
+const earlyTheme = `try {
+  const theme = localStorage.getItem('searchunveil:v1:theme');
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+} catch {}`;
 const language = (await readFile(path.join(out, 'language.js'), 'utf8')).replaceAll('\r\n', '\n');
-function earlyLanguage(html: string): string {
+
+/** Use one hashed script, including the redirect only on the language chooser. */
+function beforePaint(html: string, root: boolean): string {
   const source = '<script src="./language.js"></script>';
+  const script = root ? language + '\n' + earlyTheme : earlyTheme;
   const policy = "script-src 'self'";
-  if (!html.includes(source) || !html.includes(policy) || /<\/script/i.test(language)) {
-    throw new Error('Unexpected language script or script policy.');
+  const meta = /<meta http-equiv="Content-Security-Policy"[^>]*>/;
+  if (
+    html.includes(source) !== root ||
+    !meta.exec(html)?.[0].includes(policy) ||
+    /<\/script/i.test(script)
+  ) {
+    throw new Error('Unexpected preference script or script policy.');
   }
-  const hash = createHash('sha256').update(language).digest('base64');
+  const hash = createHash('sha256').update(script).digest('base64');
   return html
+    .replace(source, '')
     .replace(policy, () => `${policy} 'sha256-${hash}'`)
-    .replace(source, () => `<script>${language}</script>`);
+    .replace(meta, (tag) => `${tag}\n    <script>${script}</script>`);
 }
 
 const manifestPath = path.join(out, 'prerender-assets.json');
@@ -141,7 +154,9 @@ try {
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(
       target,
-      file.path === 'index.html' ? earlyLanguage(file.content) : file.content,
+      file.path.endsWith('.html')
+        ? beforePaint(file.content, file.path === 'index.html')
+        : file.content,
     );
   }
   await unlink(manifestPath);

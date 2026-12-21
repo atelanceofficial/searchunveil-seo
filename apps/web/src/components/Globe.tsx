@@ -95,11 +95,37 @@ export function Globe({
       visible = true,
       velocity = 0;
     let drag: { id: number; x: number; at: number } | null = null;
+    // Never queue animation frames. If the user turns the disk during a long
+    // draw, use the latest position immediately after the current frame.
+    let busy = false;
+    let redraw = false;
     const draw = () => {
-      render?.(mode === 'still' ? 0 : elapsed, rotation, connections);
+      const paint = render;
+      if (!paint) return;
+      if (busy) {
+        redraw = true;
+        return;
+      }
+      busy = true;
+      redraw = false;
+      const current = () => active && render === paint;
+      void paint(mode === 'still' ? 0 : elapsed, rotation, connections, current)
+        .then(() => {
+          if (current() && node.dataset['ready'] !== 'true') node.dataset['ready'] = 'true';
+        })
+        .catch(() => {
+          if (!current()) return;
+          render = undefined;
+          node.dataset['ready'] = 'fallback';
+          cancelAnimationFrame(frame);
+        })
+        .finally(() => {
+          busy = false;
+          if (active && redraw) draw();
+        });
     };
     const tick = (now: number) => {
-      if (now - last >= 1000 / 30 - 1) {
+      if (!busy && now - last >= 1000 / 30 - 1) {
         const dt = last === 0 ? 0 : Math.min(0.1, (now - last) / 1000);
         elapsed += dt;
         if (Math.abs(velocity) > 0.3) {
@@ -140,13 +166,8 @@ export function Globe({
       void current.paint
         .then((paint) => {
           if (!active || current !== cached.current) return;
-          if (node.width !== width || node.height !== height) {
-            node.width = width;
-            node.height = height;
-          }
           render = paint;
           draw();
-          node.dataset['ready'] = 'true';
           update();
         })
         .catch(() => {

@@ -122,10 +122,20 @@ async function makeSphere(size: number, signal: AbortSignal) {
       rays[k + 7] = Math.exp(-(((mu + 0.02) * 6) ** 2));
     }
   }
-  return ({ surface, clouds }: Maps, seconds: number, longitude: number) => {
+  return async (
+    { surface, clouds }: Maps,
+    seconds: number,
+    longitude: number,
+    current: () => boolean,
+  ) => {
+    const step = paintBudget();
     const offset = W * (longitude / 360);
     const drift = offset - W * (0.012 + seconds * 0.00042);
     for (let j = 0; j < size; j++) {
+      if (j % 16 === 0) {
+        await step();
+        if (!current()) return;
+      }
       const y = (2 * j + 1) / size - 1;
       const pad = Math.floor(size * 0.5 * (1 - Math.sqrt(1 - y * y)));
       for (let p = j * size + pad, end = (j + 1) * size - pad; p < end; p++) {
@@ -282,13 +292,19 @@ export async function globeRenderer(
   bg.setTransform(scale, 0, 0, scale, width / 2, height / 2);
   space(bg);
   limbScale(bg);
-  return (time: number, rotation = 0, connections = true) => {
+  return async (time: number, rotation: number, connections: boolean, current: () => boolean) => {
     const longitude = 14 - time * 1.05 - rotation;
+    const body = await sphere(maps, time, longitude, current);
+    if (!body || !current()) return;
+    // Keep the last complete disk on screen, including across an orientation change.
+    if (ctx.canvas.width !== width || ctx.canvas.height !== height) {
+      ctx.canvas.width = width;
+      ctx.canvas.height = height;
+    }
     ctx.resetTransform();
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(sky, 0, 0);
     ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2);
-    const body = sphere(maps, time, longitude);
     ctx.drawImage(body, -R, -R, 2 * R, 2 * R);
     if (connections) links(ctx, time, longitude, R, pitch, roll);
     sunrise(ctx);

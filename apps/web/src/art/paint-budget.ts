@@ -1,5 +1,5 @@
-/** Let taps, typing and painting through while preparing a large, static layer.
- * Check between scan lines, never once per pixel or during a live animation. */
+/** Let taps, typing and painting through during a long draw.
+ * Check between groups of scan lines, never once per pixel. */
 export function paintBudget(signal?: AbortSignal) {
   let start = performance.now();
   return async () => {

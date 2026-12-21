@@ -54,7 +54,11 @@ function withPolicy(html: string, policy: string): string {
     throw new Error(`index.html must contain ${CHARSET} for the security policy to be added.`);
   }
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}" />`;
-  return html.replace(CHARSET, `${CHARSET}\n    ${meta}\n    <!--\n${CREDITS}\n    -->`);
+  // Keep the license text in every document, after the resources needed to paint.
+  if (!html.includes('</body>')) throw new Error('Missing closing body for asset credits.');
+  return html
+    .replace(CHARSET, `${CHARSET}\n    ${meta}`)
+    .replace('</body>', () => `<!--\n${CREDITS}\n    -->\n  </body>`);
 }
 
 function contentSecurityPolicy(server: boolean): Plugin {

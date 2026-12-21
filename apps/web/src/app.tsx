@@ -1,5 +1,5 @@
 import { LOCALE_INFO, LOCALES, isLocale, text } from '@searchunveil/core';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Wordmark } from './components/BrandMark.tsx';
 import { Icon, type IconName } from './components/Icon.tsx';
 import { Saturn } from './components/Saturn.tsx';
@@ -159,6 +159,22 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [destination]);
 
+  // A mobile menu tap should only update the header. The current view still
+  // receives language changes and its own state updates directly.
+  const content = useMemo(
+    () => (
+      <View
+        route={destination}
+        onPreferencesCleared={() => {
+          const next = readTheme();
+          setTheme(next);
+          applyTheme(next);
+        }}
+      />
+    ),
+    [destination],
+  );
+
   return (
     <>
       <a
@@ -298,14 +314,7 @@ export function App() {
         </div>
       </header>
       <main id="main" class="site-main" tabIndex={-1}>
-        <View
-          route={destination}
-          onPreferencesCleared={() => {
-            const next = readTheme();
-            setTheme(next);
-            applyTheme(next);
-          }}
-        />
+        {content}
       </main>
       <footer class="site-footer tone-dark" id="saturn" tabIndex={-1}>
         <div class="site-footer__inner">

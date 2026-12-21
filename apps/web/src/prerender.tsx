@@ -1,6 +1,7 @@
 import { createTranslator, type Locale } from '@searchunveil/core';
 import { render } from 'preact';
 import { App } from './app.tsx';
+import firstFrame from './art/earth/first-frame.webp';
 import { AnnouncerProvider } from './lib/announce.tsx';
 import {
   I18nProvider,
@@ -123,6 +124,16 @@ export interface SiteFile {
 
 export async function buildSite(options: SiteOptions): Promise<readonly SiteFile[]> {
   const { site, template, updated } = options;
+  // Start the cover image from the first network packet, ahead of the
+  // structured data and navigation. Use the same URL as the visible image.
+  const poster = options.assets.get(firstFrame);
+  const page = poster
+    ? template.replace(
+        '<title>',
+        () =>
+          `<link rel="preload" as="image" fetchpriority="high" href="./${poster}">\n    <title>`,
+      )
+    : template;
   const files: SiteFile[] = [];
   let english: AppTranslator | null = null;
   for (const locale of PAGE_LOCALES) {
@@ -141,7 +152,7 @@ export async function buildSite(options: SiteOptions): Promise<readonly SiteFile
     files.push({
       path: `${languageFolder(locale)}index.html`,
       content: pageDocument(
-        template.replace('</head>', () => preload + '\n  </head>'),
+        page.replace('</head>', () => preload + '\n  </head>'),
         {
           locale,
           root: locale === ROOT_LOCALE,
