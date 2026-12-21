@@ -2,6 +2,73 @@ import type { UiCatalog } from './en.ts';
 
 export const uiEs: UiCatalog = {
   // Analysis and evidence
+  'ui.setup.works': 'Compatible con',
+  'ui.setup.open': 'Inicio rápido',
+  'ui.setup.close': 'Cerrar',
+  'ui.setup.choose': 'Dónde usar SearchUnveil',
+  'ui.setup.web': 'Navegador',
+  'ui.setup.immediate': 'Sin instalación',
+  'ui.setup.start':
+    'Elige una opción para empezar. Para añadir SearchUnveil a tu proyecto, elige tu asistente arriba.',
+  'ui.setup.pick-note':
+    'Elige la carpeta que abres en {app}. Te pediremos confirmación antes de añadir archivos.',
+  'ui.setup.pick': 'Elegir carpeta del proyecto',
+  'ui.setup.another': 'Elegir otra carpeta',
+  'ui.setup.confirm':
+    '¿Añadir los tres archivos de SearchUnveil para {app} a esta carpeta? Los archivos existentes se conservarán.',
+  'ui.setup.add': 'Añadir al proyecto',
+  'ui.setup.cancel': 'Cancelar',
+  'ui.setup.writing': 'Añadiendo y verificando archivos…',
+  'ui.setup.installed': 'Se ha añadido a tu proyecto. Se verificaron los tres archivos.',
+  'ui.setup.existing': 'Esta versión ya está en tu proyecto.',
+  'ui.setup.conflict':
+    'Hay otra copia. No se ha modificado. Elige otro proyecto o revisa la copia existente.',
+  'ui.setup.failed': 'No se pudo verificar la instalación. Revisa los permisos o usa el ZIP.',
+  'ui.setup.denied': 'No se puede acceder a la carpeta. Usa el ZIP de abajo.',
+  'ui.setup.zip': 'Descargar para {app}',
+  'ui.setup.extract':
+    'En el ordenador, extrae el ZIP directamente en la carpeta del proyecto que abres con {app}. Conserva los archivos existentes.',
+  'ui.setup.alternative': 'Usar un ZIP',
+  'ui.setup.original': 'Descargar paquete original',
+  'ui.setup.original-note':
+    'El ZIP personalizado no se cargó. Guarda el original en el proyecto y pide a {app} que instale SearchUnveil desde él.',
+  'ui.setup.try': 'Tras instalarlo, abre un chat nuevo en {app} y escribe',
+  'ui.setup.prompt': 'Revisa mi portada con SearchUnveil. Dime qué corregir primero y por qué.',
+  'ui.setup.copy': 'Copiar mensaje',
+  'ui.setup.copied': 'Mensaje copiado. Pégalo en tu asistente.',
+  'ui.setup.manual': 'Copia el mensaje seleccionado con tu dispositivo.',
+  'ui.setup.node': 'Tu asistente ejecuta el análisis en un equipo con',
+  'ui.inspect.linked': 'Revisar enlaces del texto pegado',
+  'ui.inspect.add-links': 'Añadir enlaces a la respuesta',
+  'ui.trial.note':
+    'Una respuesta puede mencionar una marca sin enlazarla. Si hay un enlace, comprueba en la respuesta original si el asistente lo usó como fuente.',
+  'ui.trial.open': 'Probar el análisis de IA',
+  'ui.trial.title': 'Análisis de respuestas de IA',
+  'ui.trial.back': 'Volver al ejemplo',
+  'ui.trial.question': '¿Dónde comprar una tienda para mi primera acampada?',
+  'ui.trial.mentioned': 'Respuestas con la marca',
+  'ui.trial.links': 'Respuestas con enlace al sitio',
+  'ui.trial.select': 'Elige un asistente para ver su ejemplo.',
+  'ui.trial.openai': 'La guía de Atlas Outdoor explica cómo elegir el tamaño de la tienda.',
+  'ui.trial.claude': 'Prueba la tienda en Atlas Outdoor antes de comprarla.',
+  'ui.trial.gemini': 'Una tienda local de camping puede enseñarte a montarla.',
+  'ui.trial.perplexity': 'Compara estas tiendas dobles en Atlas Outdoor.',
+  'ui.trial.remove': 'Quitar el enlace del ejemplo',
+  'ui.trial.restore': 'Restaurar el enlace',
+  'ui.trial.need': '¿Aún no tienes una respuesta?',
+  'ui.trial.write': 'Escribe la pregunta de un cliente sin mencionar tu marca.',
+  'ui.trial.ask':
+    '¿Qué tiendas recomiendas para comprar mi primera tienda de campaña? Incluye enlaces a tus fuentes.',
+  'ui.trial.copy': 'Copiar pregunta',
+  'ui.trial.visit': 'Abrir {app}',
+  'ui.trial.copied': 'Pregunta copiada.',
+  'ui.trial.manual': 'Copia la pregunta seleccionada.',
+  'ui.trial.return':
+    'Pega y envía la pregunta en el asistente. Trae aquí la respuesta con sus enlaces. Al abrir el asistente no se envía texto.',
+  'ui.trial.off':
+    'La búsqueda automática está desactivada. Prueba el ejemplo o pega las respuestas de tu asistente sin clave.',
+  'ui.trial.retry': 'Comprobar conexión',
+  'ui.trial.unknown': 'No se pudo conectar con la búsqueda. Puedes analizar respuestas pegadas.',
   'ui.inspect.title': 'Analiza tus respuestas',
   'ui.inspect.intro':
     'Elige un asistente y pega su respuesta. Cambia de asistente para comparar las respuestas a la misma pregunta. El texto se queda en este dispositivo.',

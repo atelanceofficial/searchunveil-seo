@@ -1,10 +1,12 @@
 # AI visibility check
 
-Does an AI answer cite your site, name your brand, or leave you out? This check asks AI answer engines the questions your customers ask, then reads every answer for your site and your competitors'.
+SearchUnveil distinguishes a link to your site, an unlinked name or address, and no match.
 
-**Try it locally.** Open **AI visibility** in the static or standalone app. Select an assistant to inspect the fictional `example.com` report. Compare all four to see how often a brand appears and how often an answer links to its site. No question, account key or payment is needed.
+**Try it locally.** Open **Quick start → Browser → Try the AI answer check** or go to `#ai-check`. Four fictional replies include three mentions of Atlas Outdoor and two links to its site. Remove either link. The same analyzer that reads pasted replies now finds three mentions and one link. Restore it to repeat the test. This exercise never requests an AI answer, consumes quota or creates a saved record.
 
-**Run a check.** The server build supports [provider configuration](DEVELOPMENT.md#ai-visibility-check-on-the-server), a quota estimate and a report with downloads and history. The provider integrations are tested with recorded responses. The [roadmap](#roadmap) lists the remaining launch work.
+**Check a real answer.** Choose **Analyze my own replies** and enter your site. Select the assistant that answered. If you need a question, open **Need an answer to check?** and edit the example. Copy the question and open the assistant. You decide what to send. Return with the full response and its links, paste it and choose **Analyze replies**. Opening an assistant sends no prompt or site data in the link. If the clipboard also contains a formatted answer, the app can suggest missing link destinations. Review and add them before analyzing. Without your confirmation, only the plain text counts.
+
+**Run an automated check.** The server build checks availability before showing license entry. It requires [a configured provider](DEVELOPMENT.md#ai-visibility-check-on-the-server) and a license with remaining quota. If the service is unavailable, you can use the local form or retry. A server returning `503 not-configured` has no active provider. Keep provider credentials on the server. The browser-only builds make no API requests. The provider integrations are tested with recorded responses. The [roadmap](#roadmap) lists the remaining launch work.
 
 [ADR 0009](adr/0009-ai-visibility-check.md) and [ADR 0011](adr/0011-ai-visibility-on-our-server.md) record the decisions.
 

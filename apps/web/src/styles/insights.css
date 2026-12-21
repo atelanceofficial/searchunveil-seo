@@ -755,3 +755,82 @@
     }
   }
 }
+@layer components {
+  .visibility-intro .ai-status {
+    max-inline-size: 38rem;
+    text-wrap: pretty;
+    text-align: center;
+    margin-inline: auto;
+  }
+  .ai-connection .actions {
+    margin-block-start: 0.7rem;
+  }
+  .source-suggestions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: 0.5rem;
+    gap: 0.5rem;
+    justify-items: start;
+  }
+  .source-suggestions details {
+    inline-size: 100%;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius-m);
+  }
+  .source-suggestions summary {
+    color: var(--color-accent);
+    cursor: pointer;
+    line-height: 1.45;
+    min-block-size: var(--target);
+    padding-block: 0.6rem;
+  }
+  .answer-inspector details.ask-assistant {
+    margin-block: 0.55rem;
+    background: transparent;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .answer-inspector details.ask-assistant summary {
+    min-block-size: var(--target);
+    padding: 0.7rem 0;
+    font-weight: 550;
+    cursor: pointer;
+    color: var(--color-accent);
+  }
+  .ask-assistant > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.9rem;
+  }
+  .ask-assistant textarea {
+    min-inline-size: 0;
+    field-sizing: content;
+    min-block-size: 7rem;
+    max-block-size: 16rem;
+  }
+  .ask-assistant [role='status']:empty {
+    display: none;
+  }
+  .ask-assistant [role='status'] {
+    font-size: 0.95rem;
+    color: var(--color-text-soft);
+  }
+  .ask-assistant .actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem;
+    margin-block: 0;
+  }
+  .ask-assistant .actions .button {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: center;
+  }
+}

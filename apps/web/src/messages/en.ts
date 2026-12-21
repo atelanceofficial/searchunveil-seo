@@ -5,6 +5,74 @@
  */
 const messages = {
   // Analysis and evidence
+  'ui.setup.works': 'Works with',
+  'ui.setup.open': 'Quick start',
+  'ui.setup.close': 'Close',
+  'ui.setup.choose': 'Where to use SearchUnveil',
+  'ui.setup.web': 'Browser',
+  'ui.setup.immediate': 'No installation needed',
+  'ui.setup.start':
+    'Choose what to try here. To add SearchUnveil to a project, select your assistant above.',
+  'ui.setup.pick-note':
+    'Choose the folder you open in {app}. You’ll confirm before any files are added.',
+  'ui.setup.pick': 'Choose project folder',
+  'ui.setup.another': 'Choose another folder',
+  'ui.setup.confirm':
+    'Add the three SearchUnveil files for {app} to this folder? Existing files stay untouched.',
+  'ui.setup.add': 'Add to project',
+  'ui.setup.cancel': 'Cancel',
+  'ui.setup.writing': 'Adding and verifying files…',
+  'ui.setup.installed': 'Added to your project. All three files were verified.',
+  'ui.setup.existing': 'This project already has this version.',
+  'ui.setup.conflict':
+    'This folder has a different copy. We left it unchanged. Choose another project or check the existing copy.',
+  'ui.setup.failed': 'We couldn’t verify the installation. Check folder access or use the ZIP.',
+  'ui.setup.denied': 'Folder access is unavailable here. You can use the ZIP below.',
+  'ui.setup.zip': 'Download for {app}',
+  'ui.setup.extract':
+    'On your computer, extract the ZIP directly into the project folder you open in {app}. Keep any existing files.',
+  'ui.setup.alternative': 'Use a ZIP instead',
+  'ui.setup.original': 'Download the original skill',
+  'ui.setup.original-note':
+    'The custom ZIP didn’t load. Save the original ZIP in your project and ask {app} to install SearchUnveil from it.',
+  'ui.setup.try': 'After setup, open a new chat in {app} and ask',
+  'ui.setup.prompt':
+    'Use SearchUnveil to review my homepage. Show me the first thing to fix and why.',
+  'ui.setup.copy': 'Copy message',
+  'ui.setup.copied': 'Message copied. Paste it in your assistant.',
+  'ui.setup.manual': 'Copy the selected message with your device.',
+  'ui.setup.node': 'Your assistant runs the analysis on a computer with',
+  'ui.inspect.linked': 'Review links behind the pasted text',
+  'ui.inspect.add-links': 'Add links to the answer',
+  'ui.trial.note':
+    'A reply can mention a brand without linking to it. When a link appears, check the original reply to see if the assistant used it as a source.',
+  'ui.trial.open': 'Try the AI answer check',
+  'ui.trial.title': 'AI answer check',
+  'ui.trial.back': 'Back to the example',
+  'ui.trial.question': 'Where can I find a tent for my first camping trip?',
+  'ui.trial.mentioned': 'Answers featuring the brand',
+  'ui.trial.links': 'Answers linking to the site',
+  'ui.trial.select': 'Select an assistant to see the sample text.',
+  'ui.trial.openai': 'The Atlas Outdoor guide explains how to choose a tent size.',
+  'ui.trial.claude': 'Try a tent at an Atlas Outdoor store before you buy.',
+  'ui.trial.gemini': 'A local camping shop can show you how to set one up.',
+  'ui.trial.perplexity': 'Compare these two-person tents at Atlas Outdoor.',
+  'ui.trial.remove': 'Remove the sample link',
+  'ui.trial.restore': 'Restore the sample link',
+  'ui.trial.need': 'Need an answer to check?',
+  'ui.trial.write': 'Ask a customer’s question without naming your brand.',
+  'ui.trial.ask':
+    'Which shops would you recommend for a first camping tent? Include links to your sources.',
+  'ui.trial.copy': 'Copy question',
+  'ui.trial.visit': 'Open {app}',
+  'ui.trial.copied': 'Question copied.',
+  'ui.trial.manual': 'Copy the selected question with your device.',
+  'ui.trial.return':
+    'Paste and send the question in your assistant. Bring the answer and its links back here. Opening the assistant sends no text.',
+  'ui.trial.off':
+    'Automatic search is unavailable here. Try the example or check answers you paste. No key is needed.',
+  'ui.trial.retry': 'Check connection',
+  'ui.trial.unknown': 'Couldn’t reach the search service. You can still check pasted answers.',
   'ui.inspect.title': 'Check your own answers',
   'ui.inspect.intro':
     'Choose an assistant and paste its reply. Switch assistants to compare answers to the same question. Everything stays on this device.',

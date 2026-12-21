@@ -10,8 +10,10 @@ import { downloadText } from '../lib/download.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { openDraft } from '../lib/mention-draft.ts';
 import { href } from '../lib/router.ts';
+import { suggestedLinks } from '../lib/reply-paste.ts';
 import { sources, type SourceKey } from './AssistantThought.tsx';
 import { AssistantMark } from './AssistantMark.tsx';
+import { AskAssistant } from './AskAssistant.tsx';
 import { Icon } from './Icon.tsx';
 import '../styles/insights.css';
 
@@ -25,6 +27,9 @@ export function AnswerInspector() {
   const [name, setName] = useState('');
   const [selected, select] = useState<Assistant>(sources[0]);
   const [replies, setReplies] = useState<Partial<Record<SourceKey, string>>>({});
+  const [suggested, setSuggested] = useState<Partial<Record<SourceKey, string[]>>>({});
+  const pasted = useRef<string[]>([]);
+  const possible = suggested[selected.key] ?? [];
   const [results, setResults] = useState<Reply[]>([]);
   const [error, setError] = useState<'invalid' | 'empty' | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -138,6 +143,7 @@ export function AnswerInspector() {
               </button>
             ))}
           </div>
+          <AskAssistant selected={selected} />
           <label for={id + '-answer'}>{t.t('ui.inspect.answer', { name: selected.name })}</label>
           <textarea
             id={id + '-answer'}
@@ -150,11 +156,54 @@ export function AnswerInspector() {
             aria-describedby={error === 'empty' ? id + '-error' : undefined}
             dir="auto"
             value={replies[selected.key] ?? ''}
+            onPaste={(event) => {
+              const input = event.currentTarget;
+              // Offer hidden destinations only for a whole reply. A partial
+              // edit should never attach a link to different text.
+              pasted.current =
+                input.selectionStart === 0 && input.selectionEnd === input.value.length
+                  ? suggestedLinks(event.clipboardData)
+                  : [];
+            }}
             onInput={(event) => {
               setReplies({ ...replies, [selected.key]: event.currentTarget.value });
+              setSuggested({ ...suggested, [selected.key]: pasted.current });
+              pasted.current = [];
               clearResults();
             }}
           />
+          {possible.length > 0 && (
+            <div class="source-suggestions">
+              <details>
+                <summary>
+                  {t.t('ui.inspect.linked')} ({t.value(possible.length)})
+                </summary>
+                <ul class="reply-links">
+                  {possible.map((link) => (
+                    <li key={link}>
+                      <bdi dir="ltr">{link}</bdi>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              <button
+                type="button"
+                class="button button--small"
+                onClick={() => {
+                  setReplies({
+                    ...replies,
+                    [selected.key]: [replies[selected.key], ...possible].join('\n'),
+                  });
+                  setSuggested({ ...suggested, [selected.key]: [] });
+                  clearResults();
+                  textarea.current?.focus();
+                }}
+              >
+                <Icon name="routes" />
+                {t.t('ui.inspect.add-links')}
+              </button>
+            </div>
+          )}
         </div>
         {error && (
           <p role="alert" id={id + '-error'} class="field-error field--wide">
@@ -172,6 +221,8 @@ export function AnswerInspector() {
               class="button"
               onClick={() => {
                 setReplies({});
+                setSuggested({});
+                pasted.current = [];
                 clearResults();
                 textarea.current?.focus();
               }}

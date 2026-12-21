@@ -6,6 +6,8 @@
  * typed parameters, rendered in the reader's language by a `Translator`.
  */
 
+export { SKILL_CLIENTS, SKILL_FILES } from './agent-files.ts';
+
 // Results and limits
 export {
   DiagnosticCollector,
@@ -67,6 +69,7 @@ export {
   type ZipEntry,
   type ZipEntryOptions,
 } from './zip/read.ts';
+export { packageZip, type PackageFile } from './zip/write.ts';
 
 // Findings
 export {

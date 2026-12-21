@@ -12,7 +12,8 @@
     color: var(--color-text);
   }
 
-  .agent-setup button {
+  .agent-setup > button,
+  .agent-setup__tools button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -162,219 +163,220 @@
   }
 
   .agent-dialog {
-    inline-size: min(39rem, 100% - 1.5rem);
+    inline-size: min(41rem, 100% - 1.375rem);
     max-inline-size: none;
-    max-block-size: calc(100dvh - 1.5rem);
+    max-block-size: calc(100dvh - 1.75rem);
     padding: 0;
-    border: 1px solid rgb(243 212 155 / 24%);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-l);
     color: var(--color-text);
-    background:
-      radial-gradient(ellipse at 12% 0%, #24394b85, transparent 40%),
-      linear-gradient(148deg, #101a27, #0a111b 80%);
+    background: radial-gradient(ellipse at 4% 0%, #bc924619, transparent 52%), var(--color-surface);
     box-shadow:
-      inset 0 1px #fff2,
-      0 30px 80px rgb(0 0 0 / 45%);
+      inset 0 1px #ffffff20,
+      0 2rem 5rem #0006;
     overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    scroll-padding: 1rem;
   }
-
   .agent-dialog::backdrop {
-    background: rgb(1 5 11 / 73%);
+    background: rgb(1 5 11 / 72%);
     backdrop-filter: blur(8px);
   }
-
   .agent-dialog__content {
     display: grid;
-    gap: var(--space-3);
-    padding: clamp(1rem, 4vw, 2rem);
-    container: installer / inline-size;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.125rem;
+    padding: clamp(1rem, 4vw, 1.875rem);
+    container: installer/inline-size;
   }
-
-  .agent-dialog__content > * {
-    min-inline-size: 0;
-  }
-
-  .agent-dialog header,
-  .agent-dialog__download {
+  .agent-dialog header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
   }
-
   .agent-dialog header h2 {
-    font-weight: 530;
-    letter-spacing: -0.024em;
-    font-size: min(12.5cqi, clamp(1.35rem, 4.7vw, 1.7rem));
-    line-height: 1.19;
+    font-size: clamp(1.42rem, 5.2vw, 1.9rem);
+    letter-spacing: -0.035em;
+    line-height: 1.12;
   }
-  .agent-dialog header button,
-  .agent-snippet button {
-    flex: none;
-    min-inline-size: var(--target);
+  .agent-dialog :is(header, .agent-dialog__tools) button {
+    border: 1px solid transparent;
+    border-radius: 0.875rem;
+    background: transparent;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.5rem;
+    min-block-size: var(--target);
+    min-inline-size: 0;
     color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    font-weight: 560;
+    cursor: pointer;
   }
-
-  .agent-dialog button:is(:hover, :focus-visible) {
-    background: rgb(255 255 255 / 7%);
+  .agent-dialog header button {
+    flex: none;
+    inline-size: var(--target);
+    border-color: var(--color-border);
+    border-radius: 50%;
+  }
+  .agent-dialog :is(header, .agent-dialog__tools) button:is(:hover, :focus-visible) {
+    background: rgb(140 155 175 / 12%);
     color: var(--color-text);
   }
-
   .agent-dialog__tools {
-    display: flex;
-    gap: 0.25rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.2rem;
     padding: 0.25rem;
-    background: #050d16da;
-    border: 1px solid #a0bbd225;
-    border-radius: 1rem;
+    background: rgb(127 152 180 / 7%);
+    border: 1px solid var(--color-border);
+    border-radius: 1.15rem;
   }
-
-  .agent-dialog__tools button {
-    flex: auto;
-    border: 1px solid transparent;
-    color: var(--color-text-muted);
-  }
-
   .agent-dialog__tools button[aria-pressed='true'] {
-    border-color: rgb(243 212 155 / 55%);
-    background: linear-gradient(124deg, #f3d39a22, #f3d39a09);
-    color: #f3d49b;
+    background: linear-gradient(145deg, #deb27626, #daa54c0c);
+    border-color: color-mix(in srgb, var(--color-accent) 62%, transparent);
+    color: var(--color-accent);
   }
-
   .agent-dialog__tools .agent-name {
-    font-size: var(--text-base);
-    letter-spacing: -0.01em;
+    font-size: inherit;
+    gap: 0.4rem;
+    white-space: normal;
+    letter-spacing: -0.015em;
   }
-
-  .agent-dialog__download {
-    margin-block: 0.5rem 0.25rem;
-    flex-wrap: wrap;
+  .agent-dialog__tools .agent-name svg {
+    height: 1.18rem;
+    width: 1.18rem;
   }
-
-  .agent-dialog__download a {
-    min-block-size: 2.95rem;
-    border-radius: 0.85rem;
-    background: linear-gradient(115deg, #f6ce8f, #ffe5b4 45%, #efc07a);
-    color: #080c11;
-  }
-
-  .agent-dialog__download bdi,
-  .agent-dialog .agent-dialog__note {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-  }
-
   .agent-dialog p {
+    line-height: 1.53;
     color: var(--color-text-soft);
-    line-height: 1.5;
+    margin: 0;
   }
-
-  .agent-dialog__note {
+  .setup-browser,
+  .setup-project,
+  .setup-confirm,
+  .setup-prompt,
+  .setup-download,
+  .setup-choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+  .setup-browser h3 {
+    font-weight: 560;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    letter-spacing: -0.028em;
+  }
+  .setup-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.62rem;
+  }
+  .setup-choices .button:first-child {
+    grid-column: 1/-1;
+  }
+  .agent-dialog .button {
+    inline-size: 100%;
+    min-inline-size: 0;
+    white-space: normal;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.32;
+    padding: 0.82rem 0.9rem;
+  }
+  .agent-dialog .button:disabled {
+    opacity: 0.64;
+    cursor: wait;
+  }
+  .setup-project .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+  .agent-dialog .agent-dialog__note {
+    display: flex;
+    align-items: center;
+    gap: 0.57rem;
+    font-size: 0.917rem;
+    color: var(--color-text-muted);
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+  .agent-dialog__note a {
+    text-decoration: underline;
+    text-underline-offset: 0.19em;
+  }
+  .setup-message:not(:empty),
+  .setup-confirm bdi {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding-block-start: 1rem;
-    border-block-start: 1px solid rgb(255 255 255 / 12%);
+    background: #7faab016;
+    padding: 0.85rem;
+    border-radius: 0.9rem;
+    color: var(--color-text);
   }
-
-  .agent-snippet {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.25rem;
-    margin-block-end: 0.375rem;
-    padding: 0.625rem;
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: var(--radius-m);
-    background: #050b13;
-    position: relative;
+  .setup-prompt [role='status']:empty,
+  .setup-message:empty {
+    display: none;
   }
-
-  .agent-snippet code {
-    background: transparent;
-    color: #f6e2be;
+  .setup-message svg,
+  .setup-confirm svg {
+    color: var(--color-accent);
+  }
+  .setup-prompt {
+    gap: 0.5rem;
+  }
+  .setup-prompt [role='status'],
+  .setup-prompt p {
+    font-size: 0.9375rem;
+  }
+  .setup-prompt blockquote {
+    margin: 0;
+    border-inline-start: 2px solid var(--color-accent);
+    background: linear-gradient(95deg, #d6a55818, transparent);
+    padding: 0.5rem 0.82rem;
+    font-size: 1.02rem;
+    line-height: 1.49;
     user-select: all;
-    font-size: 0.89rem;
-    line-height: 1.65;
-    padding: 0.15rem 0.27rem;
   }
-  .agent-snippet .agent-snippet__option {
-    color: #a6cfee;
+  .setup-project details {
+    background: none;
+    border: 0;
+    padding: 0;
   }
-  .agent-snippet:not([data-command]) code {
-    color: var(--color-text-soft);
+  .setup-project summary {
+    min-block-size: var(--target);
+    padding-block: 0.62rem;
+    cursor: pointer;
+    color: var(--color-accent);
+    font-weight: 550;
   }
-  .agent-snippet button {
-    border: 1px solid #b6cfe52a;
-    background: #a6cfee09;
-    border-radius: 0.82rem;
-    align-self: start;
-  }
-  .agent-snippet:has([data-result='copied']) button {
-    color: var(--color-good);
-    border-color: var(--color-good);
-  }
-  .agent-snippet [role='status'] {
-    grid-column: 1 / -1;
-    font-size: var(--text-sm);
-    color: var(--color-mist);
-  }
-
-  .agent-snippet [data-result='copied'] {
-    position: absolute;
-    inset-inline-end: 0.42rem;
-    inset-block-end: calc(100% + 0.35rem);
-    padding: 0.36rem 0.8rem;
-    background: #142c2e;
-    border: 1px solid #a5d5cf66;
-    border-radius: 0.6rem;
-    box-shadow: 0 6px 18px #0006;
-  }
-  .agent-snippet [role='status']:empty {
-    position: absolute;
-  }
-
-  @media (max-width: 28rem) {
-    .agent-snippet code {
-      font-size: 0.818rem;
-    }
-    .agent-dialog__tools button {
-      min-inline-size: 0;
-    }
-    .agent-dialog__content {
-      gap: 0.79rem;
-    }
-    .agent-dialog__download {
-      margin-block: 0.15rem;
-    }
-    .agent-dialog__download .button {
-      padding-inline: 0.9rem;
-    }
-    .agent-snippet {
-      padding: 0.54rem;
-    }
-    .agent-dialog p {
-      font-size: 0.98rem;
-    }
-
-    .agent-dialog__tools .agent-name {
-      flex-direction: column;
-      font-size: var(--text-sm);
-      gap: 0.3rem;
-      padding-block: 0.4rem;
-      white-space: normal;
-    }
-  }
-
-  @container installer (width < 13.5em) {
+  @container installer (width < 35rem) {
     .agent-dialog__tools {
-      flex-direction: column;
-    }
-    .agent-dialog__tools .agent-name {
-      flex-direction: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-
+  @container installer (width < 26rem) {
+    .setup-choices,
+    .setup-project .actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .agent-dialog__tools button,
+    .agent-dialog__tools .agent-name {
+      font-size: 0.875rem;
+      padding-inline: 0.12rem;
+      gap: 0.3rem;
+    }
+  }
+  @container installer (width < 16rem) {
+    .agent-dialog__tools {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .agent-dialog[open] {
       animation: agent-enter 240ms cubic-bezier(0.2, 0.7, 0.2, 1);

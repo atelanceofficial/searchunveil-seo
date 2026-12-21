@@ -1,133 +1,270 @@
+import { SKILL_CLIENTS } from '@searchunveil/core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { brandMarks } from '../art/brand-marks.ts';
 import { useI18n } from '../lib/i18n.tsx';
+import { href } from '../lib/router.ts';
 import { skillUrl } from '../lib/skill-url.ts';
-import { agentSetupText } from '../messages/agent-setup.ts';
+import {
+  addToProject,
+  projectArchive,
+  type Client,
+  type InstallResult,
+  type SkillFile,
+} from '../lib/project-skill.ts';
 import '../styles/agent-setup.css';
 import { Icon } from './Icon.tsx';
 
-const agents = ['claude', 'cursor', 'codex'] as const;
-type Agent = (typeof agents)[number];
-const names = { claude: 'Claude Code', cursor: 'Cursor', codex: 'Codex' };
+type PickerWindow = Window & {
+  showDirectoryPicker?: (options: {
+    mode: 'readwrite';
+    id: string;
+  }) => Promise<FileSystemDirectoryHandle>;
+};
+type Step = 'idle' | 'picking' | 'confirm' | 'writing' | 'denied' | 'failed' | InstallResult;
 
-function AgentName({ agent }: { readonly agent: Agent }) {
+function AgentName({ client }: { readonly client: Client }) {
   return (
     <span class="agent-name" dir="ltr">
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        fill={agent === 'claude' ? '#e8855e' : 'currentColor'}
+        fill={client.id === 'claude' ? '#e8855e' : 'currentColor'}
       >
-        <path d={brandMarks[agent === 'codex' ? 'openai' : agent]} />
+        <path d={brandMarks[client.id === 'codex' ? 'openai' : client.id]} />
       </svg>
-      {names[agent]}
+      {client.name}
     </span>
   );
 }
 
-function CopySnippet(props: {
-  readonly text: string;
-  readonly label: string;
-  readonly command?: boolean;
-}) {
-  const { locale } = useI18n();
-  const words = agentSetupText[locale];
-  const source = useRef<HTMLElement>(null);
-  const [notice, setNotice] = useState<'copied' | 'select' | null>(null);
-  useEffect(() => {
-    if (notice === null) return;
-    const timer = window.setTimeout(
-      () => {
-        setNotice(null);
-      },
-      notice === 'copied' ? 2200 : 7500,
-    );
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [notice]);
-
+function StarterPrompt({ client }: { readonly client: Client }) {
+  const { t } = useI18n();
+  const text = t.t('ui.setup.prompt');
+  const quote = useRef<HTMLQuoteElement>(null);
+  const [result, setResult] = useState<'copied' | 'select' | null>(null);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(props.text);
-      setNotice('copied');
+      await navigator.clipboard.writeText(text);
+      setResult('copied');
     } catch {
-      // Local files and some embedded browsers do not grant clipboard access.
-      const selection = window.getSelection();
-      if (!selection || !source.current) return;
-      selection.selectAllChildren(source.current);
-      setNotice('select');
+      if (quote.current) window.getSelection()?.selectAllChildren(quote.current);
+      setResult('select');
     }
   };
-
   return (
-    <div class="agent-snippet" data-command={props.command}>
-      <code ref={source} dir={props.command ? 'ltr' : 'auto'}>
-        {props.command
-          ? props.text.split(/(\/|--project|--agent)/).map((token, i) => {
-              if (token === '/')
-                return (
-                  <span key={i}>
-                    /<wbr />
-                  </span>
-                );
-              if (token === '--project' || token === '--agent')
-                return (
-                  <span key={i} class="agent-snippet__option">
-                    {token}
-                  </span>
-                );
-              return token;
-            })
-          : props.text}
-      </code>
-      <button
-        type="button"
-        aria-label={props.label}
-        title={props.label}
-        onClick={() => void copy()}
-      >
-        {notice === 'copied' ? (
-          <Icon name="good" />
-        ) : (
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-            <rect x="8" y="8" width="12" height="13" rx="2.5" />
-            <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2" />
-          </svg>
-        )}
+    <div class="setup-prompt">
+      <p>{t.t('ui.setup.try', { app: client.name })}</p>
+      <blockquote ref={quote}>{text}</blockquote>
+      <button type="button" class="button" onClick={() => void copy()}>
+        <Icon name="page" />
+        {t.t('ui.setup.copy')}
       </button>
-      <span role="status" data-result={notice}>
-        {notice && words[notice]}
+      <span role="status">
+        {result === 'copied'
+          ? t.t('ui.setup.copied')
+          : result === 'select'
+            ? t.t('ui.setup.manual')
+            : ''}
       </span>
     </div>
   );
 }
 
-export function AgentSetup() {
-  const { locale } = useI18n();
-  const words = agentSetupText[locale];
+function ProjectSetup({ client }: { readonly client: Client }) {
+  const { t } = useI18n();
+  const canPick =
+    typeof (window as PickerWindow).showDirectoryPicker === 'function' && window.isSecureContext;
+  const [step, setStep] = useState<Step>('idle');
+  const [folder, setFolder] = useState<FileSystemDirectoryHandle | null>(null);
+  const [pack, setPack] = useState<{ url: string; files: SkillFile[] } | null>(null);
+  const [original, setOriginal] = useState('');
+  const packError = original !== '';
+  useEffect(() => {
+    let url: string | undefined;
+    let current = true;
+    let fallback = skillUrl;
+    void import('../lib/embedded-skill.ts')
+      .then(({ release, skillFiles }) => {
+        fallback ||= release;
+        return skillFiles(release);
+      })
+      .then((files) => {
+        if (!current) return;
+        url = URL.createObjectURL(
+          new Blob([projectArchive(client, files)], { type: 'application/zip' }),
+        );
+        setPack({ url, files });
+      })
+      .catch(() => {
+        if (current) setOriginal(fallback);
+      });
+    return () => {
+      current = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [client]);
+  const pick = async () => {
+    setFolder(null);
+    setStep('picking');
+    try {
+      const selected = await (window as PickerWindow).showDirectoryPicker?.({
+        mode: 'readwrite',
+        id: 'searchunveil',
+      });
+      if (!selected) {
+        setStep('denied');
+        return;
+      }
+      setFolder(selected);
+      setStep('confirm');
+    } catch (error) {
+      setStep(error instanceof DOMException && error.name === 'AbortError' ? 'idle' : 'denied');
+    }
+  };
+  const install = async () => {
+    if (!folder || !pack || step !== 'confirm') return;
+    setStep('writing');
+    try {
+      setStep(await addToProject(folder, client, pack.files));
+    } catch {
+      setStep('failed');
+    }
+  };
+  const done = step === 'installed' || step === 'existing';
+  const busy = step === 'picking' || step === 'writing';
+  const fallback = !canPick || step === 'denied' || step === 'failed' || packError;
+  const download = pack ? (
+    <a class="button" href={pack.url} download={`SearchUnveil-${client.id}.zip`}>
+      <Icon name="download" />
+      {t.t('ui.setup.zip', { app: client.name })}
+    </a>
+  ) : packError ? (
+    <a class="button" href={original} download="searchunveil-skill.zip">
+      <Icon name="download" />
+      {t.t('ui.setup.original')}
+    </a>
+  ) : (
+    <p role="status">{t.t('ui.app.loading')}</p>
+  );
+  return (
+    <div class="setup-project">
+      <div class="setup-message" role="status" aria-atomic="true">
+        {done ? (
+          <>
+            <Icon name="good" />
+            <strong>{t.t(`ui.setup.${step}`)}</strong>
+          </>
+        ) : step === 'conflict' || step === 'failed' || step === 'denied' ? (
+          <>
+            <Icon name="attention" />
+            <span>{t.t(`ui.setup.${step}`)}</span>
+          </>
+        ) : step === 'writing' ? (
+          <span>{t.t('ui.setup.writing')}</span>
+        ) : null}
+      </div>
+      {canPick && !packError && (
+        <>
+          {step === 'confirm' && folder ? (
+            <div class="setup-confirm">
+              <p>{t.t('ui.setup.confirm', { app: client.name })}</p>
+              <bdi dir="auto">
+                <Icon name="shield" />
+                {folder.name}
+              </bdi>
+              <div class="actions">
+                <button
+                  class="button button--primary"
+                  type="button"
+                  disabled={!pack}
+                  onClick={() => void install()}
+                >
+                  {t.t('ui.setup.add')}
+                </button>
+                <button
+                  class="button"
+                  type="button"
+                  onClick={() => {
+                    setFolder(null);
+                    setStep('idle');
+                  }}
+                >
+                  {t.t('ui.setup.cancel')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {step === 'idle' && <p>{t.t('ui.setup.pick-note', { app: client.name })}</p>}
+              {!done && step !== 'writing' && (
+                <button
+                  type="button"
+                  class={fallback ? 'button' : 'button button--primary'}
+                  disabled={busy}
+                  onClick={() => void pick()}
+                >
+                  <Icon name="page" />
+                  {step === 'conflict' ? t.t('ui.setup.another') : t.t('ui.setup.pick')}
+                </button>
+              )}
+            </>
+          )}
+        </>
+      )}
+      {fallback && (
+        <div class="setup-download">
+          <p>
+            {t.t(packError ? 'ui.setup.original-note' : 'ui.setup.extract', { app: client.name })}
+          </p>
+          {download}
+        </div>
+      )}
+      {step !== 'conflict' && !busy && step !== 'confirm' && <StarterPrompt client={client} />}
+      {!fallback && !busy && step !== 'confirm' && (
+        <details>
+          <summary>{t.t('ui.setup.alternative')}</summary>
+          <div class="setup-download">
+            <p>{t.t('ui.setup.extract', { app: client.name })}</p>
+            {download}
+          </div>
+        </details>
+      )}
+      <p class="agent-dialog__note">
+        <Icon name="info" />
+        <span>
+          {t.t('ui.setup.node')}{' '}
+          <a href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">
+            Node.js 20.19+
+          </a>
+        </span>
+      </p>
+    </div>
+  );
+}
+
+export function AgentSetup({ startOpen }: { readonly startOpen: boolean }) {
+  const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [agent, select] = useState<Agent | null>(null);
-  // Changing the selected agent must never reopen a dialog just closed with Escape.
-  const open = agent !== null;
+  const [choice, select] = useState<Client | 'web' | null>(startOpen ? 'web' : null);
+  const open = choice !== null;
   useLayoutEffect(() => {
     if (open) dialog.current?.showModal();
   }, [open]);
-
+  const close = () => dialog.current?.close();
   return (
     <div class="agent-setup">
-      <span class="agent-setup__label">{words.works}</span>
+      <span class="agent-setup__label">{t.t('ui.setup.works')}</span>
       <div class="agent-setup__tools">
-        {agents.map((id) => (
+        {SKILL_CLIENTS.map((client) => (
           <button
+            key={client.id}
             type="button"
-            key={id}
             aria-haspopup="dialog"
             onClick={() => {
-              select(id);
+              select(client);
             }}
           >
-            <AgentName agent={id} />
+            <AgentName client={client} />
           </button>
         ))}
       </div>
@@ -136,76 +273,84 @@ export function AgentSetup() {
         type="button"
         aria-haspopup="dialog"
         onClick={() => {
-          select('claude');
+          select('web');
         }}
       >
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m4 5 7 7-7 7m9 0h7" />
-        </svg>
-        {words.install}
+        <Icon name="tools" />
+        {t.t('ui.setup.open')}
       </button>
-
       <dialog
         ref={dialog}
         class="agent-dialog"
         aria-labelledby="agent-title"
         onClose={() => {
           select(null);
+          if (startOpen && /^#\/?setup\/?$/.test(window.location.hash)) {
+            window.location.replace(href('home'));
+          }
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current?.close();
+          if (event.target === event.currentTarget) close();
         }}
       >
-        {agent && (
+        {choice && (
           <div class="agent-dialog__content">
             <header>
-              <h2 id="agent-title">{words.title}</h2>
-              <button
-                type="button"
-                aria-label={words.close}
-                onClick={() => dialog.current?.close()}
-              >
+              <h2 id="agent-title">{t.t('ui.setup.open')}</h2>
+              <button type="button" aria-label={t.t('ui.setup.close')} onClick={close}>
                 <Icon name="close" />
               </button>
             </header>
-            <div class="agent-dialog__tools" role="group" aria-label={words.agent}>
-              {agents.map((id) => (
+            <div class="agent-dialog__tools" role="group" aria-label={t.t('ui.setup.choose')}>
+              <button
+                type="button"
+                aria-pressed={choice === 'web'}
+                onClick={() => {
+                  select('web');
+                }}
+              >
+                <Icon name="globe" />
+                {t.t('ui.setup.web')}
+              </button>
+              {SKILL_CLIENTS.map((client) => (
                 <button
-                  key={id}
+                  key={client.id}
                   type="button"
-                  aria-pressed={agent === id}
+                  aria-pressed={choice === client}
                   onClick={() => {
-                    select(id);
+                    select(client);
                   }}
                 >
-                  <AgentName agent={id} />
+                  <AgentName client={client} />
                 </button>
               ))}
             </div>
-            <div class="agent-dialog__download">
-              <a class="button button--primary" href={skillUrl} download="searchunveil-skill.zip">
-                <Icon name="download" />
-                {words.download}
-              </a>
-              <bdi dir="ltr">Node.js 20.19+</bdi>
-            </div>
-            <p>{words.setup}</p>
-            <CopySnippet
-              key={agent + '-command'}
-              command
-              label={words.copyInstall}
-              text={`node searchunveil/scripts/searchunveil.mjs install --project "../my-site" --agent ${agent}`}
-            />
-            <p>{words.tryIt}</p>
-            <CopySnippet
-              key={agent + '-prompt'}
-              label={words.copyPrompt}
-              text={`${agent === 'codex' ? '$' : '/'}searchunveil ${words.prompt}`}
-            />
-            <p class="agent-dialog__note">
-              <Icon name="lock" />
-              {words.privacy}
-            </p>
+            {choice === 'web' ? (
+              <div class="setup-browser">
+                <h3>{t.t('ui.setup.immediate')}</h3>
+                <p>{t.t('ui.setup.start')}</p>
+                <div class="setup-choices">
+                  <a class="button button--primary" href={href('ai-check')} onClick={close}>
+                    <Icon name="assistant" />
+                    {t.t('ui.trial.open')}
+                  </a>
+                  <a class="button" href={href('sample')} onClick={close}>
+                    <Icon name="chart" />
+                    {t.t('ui.home.demo')}
+                  </a>
+                  <a class="button" href={href('page-review')} onClick={close}>
+                    <Icon name="scan" />
+                    {t.t('ui.home.audit')}
+                  </a>
+                </div>
+                <p class="agent-dialog__note">
+                  <Icon name="shield" />
+                  {t.t('ui.app.local')}
+                </p>
+              </div>
+            ) : (
+              <ProjectSetup key={choice.id} client={choice} />
+            )}
           </div>
         )}
       </dialog>

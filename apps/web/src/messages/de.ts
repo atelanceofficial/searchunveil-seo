@@ -2,6 +2,75 @@ import type { UiCatalog } from './en.ts';
 
 export const uiDe: UiCatalog = {
   // Analysis and evidence
+  'ui.setup.works': 'Kompatibel mit',
+  'ui.setup.open': 'Schnellstart',
+  'ui.setup.close': 'Schließen',
+  'ui.setup.choose': 'Wo möchten Sie SearchUnveil nutzen?',
+  'ui.setup.web': 'Browser',
+  'ui.setup.immediate': 'Ohne Installation',
+  'ui.setup.start':
+    'Wählen Sie eine Aufgabe. Für die Einrichtung im Projekt wählen Sie oben Ihren Assistenten.',
+  'ui.setup.pick-note':
+    'Wählen Sie den Projektordner aus {app}. Erst nach Ihrer Bestätigung werden Dateien hinzugefügt.',
+  'ui.setup.pick': 'Projektordner wählen',
+  'ui.setup.another': 'Anderen Ordner wählen',
+  'ui.setup.confirm':
+    'Die drei SearchUnveil-Dateien für {app} in diesen Ordner einfügen? Bestehende Dateien bleiben erhalten.',
+  'ui.setup.add': 'Zum Projekt hinzufügen',
+  'ui.setup.cancel': 'Abbrechen',
+  'ui.setup.writing': 'Dateien werden hinzugefügt und geprüft…',
+  'ui.setup.installed': 'Zum Projekt hinzugefügt. Alle drei Dateien wurden geprüft.',
+  'ui.setup.existing': 'Diese Version ist bereits installiert.',
+  'ui.setup.conflict':
+    'Es gibt bereits eine andere Kopie. Sie blieb unverändert. Prüfen Sie sie oder wählen Sie ein anderes Projekt.',
+  'ui.setup.failed':
+    'Installation nicht bestätigt. Prüfen Sie die Ordnerrechte oder nutzen Sie die ZIP-Datei.',
+  'ui.setup.denied': 'Kein Ordnerzugriff möglich. Verwenden Sie die ZIP-Datei unten.',
+  'ui.setup.zip': 'Für {app} herunterladen',
+  'ui.setup.extract':
+    'Entpacken Sie die ZIP-Datei am Computer direkt in den Projektordner, den Sie in {app} öffnen. Überschreiben Sie keine Dateien.',
+  'ui.setup.alternative': 'Per ZIP installieren',
+  'ui.setup.original': 'Originalpaket laden',
+  'ui.setup.original-note':
+    'Das ZIP-Paket konnte nicht geladen werden. Speichern Sie das Original im Projekt und bitten Sie {app}, SearchUnveil daraus zu installieren.',
+  'ui.setup.try': 'Öffnen Sie danach einen neuen Chat in {app} und schreiben Sie',
+  'ui.setup.prompt':
+    'Prüfe meine Startseite mit SearchUnveil. Was sollte ich zuerst verbessern und warum?',
+  'ui.setup.copy': 'Nachricht kopieren',
+  'ui.setup.copied': 'Nachricht kopiert. Fügen Sie sie im Assistenten ein.',
+  'ui.setup.manual': 'Kopieren Sie den markierten Text auf Ihrem Gerät.',
+  'ui.setup.node': 'Für die Analyse im Assistenten benötigen Sie am Computer',
+  'ui.inspect.linked': 'Links im eingefügten Text prüfen',
+  'ui.inspect.add-links': 'Links zur Antwort hinzufügen',
+  'ui.trial.note':
+    'Eine Antwort kann eine Marke ohne Link erwähnen. Prüfen Sie in der Originalantwort, ob der Assistent einen Link als Quelle verwendet hat.',
+  'ui.trial.open': 'KI-Antworten testen',
+  'ui.trial.title': 'KI-Antworten prüfen',
+  'ui.trial.back': 'Zurück zum Beispiel',
+  'ui.trial.question': 'Wo finde ich ein Zelt für meinen ersten Campingurlaub?',
+  'ui.trial.mentioned': 'Antworten mit Marke',
+  'ui.trial.links': 'Antworten mit Link zur Website',
+  'ui.trial.select': 'Wählen Sie einen Assistenten für die Beispielantwort.',
+  'ui.trial.openai': 'Der Ratgeber von Atlas Outdoor erklärt die Wahl der Zeltgröße.',
+  'ui.trial.claude': 'Bei Atlas Outdoor können Sie vor dem Kauf ein Zelt testen.',
+  'ui.trial.gemini': 'Ein Campinggeschäft vor Ort kann Ihnen den Aufbau zeigen.',
+  'ui.trial.perplexity': 'Vergleichen Sie die Zweipersonenzelte von Atlas Outdoor.',
+  'ui.trial.remove': 'Beispiellink entfernen',
+  'ui.trial.restore': 'Link wieder einfügen',
+  'ui.trial.need': 'Noch keine Antwort zum Prüfen?',
+  'ui.trial.write': 'Stellen Sie eine Kundenfrage ohne Ihren Markennamen.',
+  'ui.trial.ask':
+    'Welche Geschäfte empfiehlst du für mein erstes Zelt? Bitte verlinke deine Quellen.',
+  'ui.trial.copy': 'Frage kopieren',
+  'ui.trial.visit': '{app} öffnen',
+  'ui.trial.copied': 'Frage kopiert.',
+  'ui.trial.manual': 'Kopieren Sie die markierte Frage.',
+  'ui.trial.return':
+    'Fügen Sie die Frage beim Assistenten ein und senden Sie sie. Kopieren Sie die Antwort mit Links hierher. Beim Öffnen wird kein Text gesendet.',
+  'ui.trial.off':
+    'Die automatische Suche ist hier deaktiviert. Testen Sie das Beispiel oder fügen Sie Antworten ein. Dafür ist kein Schlüssel nötig.',
+  'ui.trial.retry': 'Verbindung prüfen',
+  'ui.trial.unknown': 'Suche nicht erreichbar. Eingefügte Antworten lassen sich weiterhin prüfen.',
   'ui.inspect.title': 'Eigene Antworten prüfen',
   'ui.inspect.intro':
     'Wählen Sie einen Assistenten und fügen Sie seine Antwort ein. Wechseln Sie den Assistenten, um Antworten auf dieselbe Frage zu vergleichen. Die Texte bleiben auf diesem Gerät.',

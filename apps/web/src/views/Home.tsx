@@ -105,7 +105,7 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   // Wait for the sample to render before following a section link.
   const ready = report !== null;
   useEffect(() => {
-    if (section === 'home' || !ready) return;
+    if (section === 'home' || section === 'setup' || !ready) return;
     let active = true;
     void document.fonts.ready.then(() => {
       if (!active) return;
@@ -261,7 +261,10 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
               )}
             </div>
           </div>
-          <AgentSetup />
+          <AgentSetup
+            key={section === 'setup' ? 'linked' : 'inline'}
+            startOpen={section === 'setup'}
+          />
         </div>
       </section>
 

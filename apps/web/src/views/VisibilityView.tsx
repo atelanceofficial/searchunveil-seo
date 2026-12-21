@@ -23,7 +23,8 @@ import { WrappingSelect } from '../components/WrappingSelect.tsx';
 import { VisibilityTrend } from '../components/VisibilityTrend.tsx';
 import { downloadText } from '../lib/download.ts';
 import { useI18n, type AppTranslator } from '../lib/i18n.tsx';
-import { SERVER_BUILD } from '../lib/server-api.ts';
+import { href } from '../lib/router.ts';
+import { SERVER_BUILD, serverHealth } from '../lib/server-api.ts';
 import { readStored, removeStored, writeStored } from '../lib/storage.ts';
 import {
   visibilityApi,
@@ -127,7 +128,26 @@ function focusResults(): void {
 export function VisibilityView() {
   const { t, locale } = useI18n();
   const id = useId();
-  const [key, setKey] = useState<string | null>(() => readStored('visibility-key'));
+  const [key, setKey] = useState<string | null>(() =>
+    SERVER_BUILD ? readStored('visibility-key') : null,
+  );
+  const [connection, setConnection] = useState<'checking' | 'available' | 'disabled' | 'unknown'>(
+    SERVER_BUILD ? 'checking' : 'disabled',
+  );
+  const [attempt, retry] = useState(0);
+  const live = connection === 'available';
+  const [localDraft, keepDraft] = useState(false);
+  useEffect(() => {
+    if (!SERVER_BUILD) return;
+    let current = true;
+    void serverHealth(attempt > 0).then((status) => {
+      if (current)
+        setConnection(!status ? 'unknown' : status.visibility ? 'available' : 'disabled');
+    });
+    return () => {
+      current = false;
+    };
+  }, [attempt]);
   const [draftKey, setDraftKey] = useState('');
   const [remember, setRemember] = useState(true);
   const [account, setAccount] = useState<Account | null>(null);
@@ -156,11 +176,18 @@ export function VisibilityView() {
   // A new key, or one remembered from before: whose it is, and what the server offers. Only a
   // new key asks again; the translator merely words an error.
   useEffect(() => {
-    if (key === null) return;
+    if (!live || key === null) return;
     let current = true;
     void Promise.all([visibilityApi.account(key), visibilityApi.engines(key)]).then(
       ([accountReply, enginesReply]) => {
         if (!current) return;
+        if (
+          (!accountReply.ok && accountReply.error === 'not-configured') ||
+          (!enginesReply.ok && enginesReply.error === 'not-configured')
+        ) {
+          setConnection('disabled');
+          return;
+        }
         if (!accountReply.ok) {
           setProblem(problemOf(t, accountReply));
           if (accountReply.status === 401) {
@@ -177,7 +204,7 @@ export function VisibilityView() {
     return () => {
       current = false;
     };
-  }, [key]);
+  }, [key, live]);
 
   // Each AI is asked, with its standard model, until the person chooses otherwise; their choices
   // stay when they switch between full and basic checks, wherever they still apply.
@@ -305,7 +332,7 @@ export function VisibilityView() {
         <PageHeading
           illustration="visibility"
           lead={t.t('ui.visibility.lead')}
-          note={t.t('ui.visibility.note')}
+          note={t.t(live ? 'ui.visibility.note' : 'ui.app.local')}
         >
           {t.t('ui.nav.visibility')}
         </PageHeading>
@@ -313,25 +340,57 @@ export function VisibilityView() {
         <VisibilityExample plansId={id + '-plans'} />
       )}
 
+      {SERVER_BUILD && !live && (
+        <div class="panel ai-connection">
+          <p role="status">
+            {t.t(
+              connection === 'checking'
+                ? 'ui.app.loading'
+                : connection === 'unknown'
+                  ? 'ui.trial.unknown'
+                  : 'ui.trial.off',
+            )}
+          </p>
+          <div class="actions">
+            <a class="button" href={href('ai-check')}>
+              <Icon name="demo" />
+              {t.t('ui.trial.open')}
+            </a>
+            {connection !== 'checking' && (
+              <button
+                type="button"
+                class="button"
+                onClick={() => {
+                  setConnection('checking');
+                  retry((n) => n + 1);
+                }}
+              >
+                {t.t('ui.trial.retry')}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {!SERVER_BUILD ? (
         <>
           <AnswerInspector />
           <SavedVisibility />
         </>
-      ) : key === null ? (
-        <details class="panel local-tools">
+      ) : !live || key === null || localDraft ? (
+        <details
+          class="panel local-tools"
+          open={!live || localDraft}
+          onInput={() => {
+            keepDraft(true);
+          }}
+        >
           <summary>{t.t('ui.inspect.title')}</summary>
           <AnswerInspector />
           <SavedVisibility />
         </details>
       ) : null}
 
-      {!SERVER_BUILD ? (
-        <p class="callout callout--note">
-          <Icon name="info" />
-          <span>{t.t('ui.visibility.no-server')}</span>
-        </p>
-      ) : key === null ? (
+      {!live ? null : key === null ? (
         <form
           class="panel form"
           onSubmit={(event) => {
@@ -458,7 +517,7 @@ export function VisibilityView() {
         </div>
       )}
 
-      {SERVER_BUILD && key !== null && account !== null ? (
+      {live && key !== null && account !== null ? (
         // The page checks the plan itself, so every problem is listed at once, in the person's
         // language, rather than one at a time in the browser's.
         <form

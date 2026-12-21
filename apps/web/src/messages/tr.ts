@@ -2,6 +2,76 @@ import type { UiCatalog } from './en.ts';
 
 export const uiTr: UiCatalog = {
   // Analysis and evidence
+  'ui.setup.works': 'Uyumlu araçlar',
+  'ui.setup.open': 'Kolay başlangıç',
+  'ui.setup.close': 'Kapat',
+  'ui.setup.choose': 'SearchUnveil’i nerede kullanacaksınız?',
+  'ui.setup.web': 'Tarayıcı',
+  'ui.setup.immediate': 'Kurulum gerekmiyor',
+  'ui.setup.start':
+    'Başlamak için bir seçenek seçin. Projenize eklemek isterseniz yukarıdan asistanınızı seçin.',
+  'ui.setup.pick-note':
+    '{app} ile açtığınız proje klasörünü seçin. Dosyaları eklemeden önce onayınızı isteyeceğiz.',
+  'ui.setup.pick': 'Proje klasörünü seç',
+  'ui.setup.another': 'Başka klasör seç',
+  'ui.setup.confirm':
+    '{app} için gereken üç SearchUnveil dosyası bu klasöre eklensin mi? Mevcut dosyalarınız değişmez.',
+  'ui.setup.add': 'Projeye ekle',
+  'ui.setup.cancel': 'Vazgeç',
+  'ui.setup.writing': 'Dosyalar eklenip doğrulanıyor…',
+  'ui.setup.installed': 'Projenize eklendi. Üç dosya da doğrulandı.',
+  'ui.setup.existing': 'Bu sürüm projenizde zaten kurulu.',
+  'ui.setup.conflict':
+    'Klasörde farklı bir kopya var. Dosyalara dokunmadık. Başka bir proje seçin veya mevcut kopyayı kontrol edin.',
+  'ui.setup.failed':
+    'Kurulum doğrulanamadı. Klasör iznini kontrol edin veya ZIP dosyasını kullanın.',
+  'ui.setup.denied': 'Bu tarayıcı klasöre erişemiyor. Aşağıdaki ZIP dosyasını kullanabilirsiniz.',
+  'ui.setup.zip': '{app} için indir',
+  'ui.setup.extract':
+    'Bilgisayarda ZIP’in içeriğini doğrudan {app} ile açtığınız proje klasörüne çıkarın. Mevcut dosyaların üzerine yazmayın.',
+  'ui.setup.alternative': 'ZIP dosyasıyla kur',
+  'ui.setup.original': 'Genel paketi indir',
+  'ui.setup.original-note':
+    'Özel paket yüklenemedi. Genel ZIP dosyasını projenize kaydedip {app} asistanından bu dosyayı kullanarak SearchUnveil’i kurmasını isteyin.',
+  'ui.setup.try': 'Kurulumdan sonra {app} içinde yeni bir sohbette şunu yazın',
+  'ui.setup.prompt':
+    'SearchUnveil ile ana sayfamı incele. Önce neyi düzeltmem gerektiğini ve nedenini göster.',
+  'ui.setup.copy': 'Mesajı kopyala',
+  'ui.setup.copied': 'Mesaj kopyalandı. Asistanınıza yapıştırabilirsiniz.',
+  'ui.setup.manual': 'Seçili mesajı cihazınızdan kopyalayın.',
+  'ui.setup.node': 'Asistanın analiz yapabilmesi için bilgisayarda gereken sürüm',
+  'ui.inspect.linked': 'Metinde görünmeyen bağlantıları incele',
+  'ui.inspect.add-links': 'Yanıta bağlantıları ekle',
+  'ui.trial.note':
+    'Marka adı geçse bile siteye bağlantı verilmeyebilir. Bir bağlantı görürseniz asistanın onu kaynak olarak kullanıp kullanmadığını asıl yanıttan kontrol edin.',
+  'ui.trial.open': 'Yanıt analizini dene',
+  'ui.trial.title': 'Yapay zekâ yanıt analizi',
+  'ui.trial.back': 'Örneğe dön',
+  'ui.trial.question': 'İlk çadırımı nereden ve nasıl seçebilirim?',
+  'ui.trial.mentioned': 'Markanın geçtiği yanıtlar',
+  'ui.trial.links': 'Siteye bağlantı veren yanıtlar',
+  'ui.trial.select': 'Örnek yanıtı görmek için bir asistan seçin.',
+  'ui.trial.openai':
+    'Çadır kaç kişilik olmalı? Atlas Outdoor’un rehberinde ölçüleri karşılaştırabilirsiniz.',
+  'ui.trial.claude': 'Almadan önce Atlas Outdoor mağazasında çadırı deneyebilirsiniz.',
+  'ui.trial.gemini': 'Yakınınızdaki bir kamp mağazasında çadırın nasıl kurulduğunu görebilirsiniz.',
+  'ui.trial.perplexity': 'Atlas Outdoor’un iki kişilik çadırlarını karşılaştırabilirsiniz.',
+  'ui.trial.remove': 'Örnek bağlantıyı kaldır',
+  'ui.trial.restore': 'Örnek bağlantıyı geri ekle',
+  'ui.trial.need': 'Henüz yanıtınız yok mu?',
+  'ui.trial.write': 'Markanızın adını vermeden bir müşteri sorusu yazın.',
+  'ui.trial.ask':
+    'İlk kez çadır alacak birine hangi mağazaları önerirsin? Kaynaklarının bağlantılarını da paylaş.',
+  'ui.trial.copy': 'Soruyu kopyala',
+  'ui.trial.visit': '{app} sayfasını aç',
+  'ui.trial.copied': 'Soru kopyalandı.',
+  'ui.trial.manual': 'Seçili soruyu cihazınızdan kopyalayın.',
+  'ui.trial.return':
+    'Asistanı açtığınızda sorunuz otomatik gönderilmez. Soruyu sohbete yapıştırıp gönderin. Aldığınız yanıtı bağlantılarıyla birlikte aşağıya yapıştırın.',
+  'ui.trial.off':
+    'Burada otomatik arama kapalı. Örnek analizi deneyebilir veya asistanınızdan aldığınız yanıtı yapıştırabilirsiniz. Anahtar gerekmez.',
+  'ui.trial.retry': 'Bağlantıyı kontrol et',
+  'ui.trial.unknown': 'Arama hizmetine ulaşılamadı. Yapıştırdığınız yanıtları inceleyebilirsiniz.',
   'ui.inspect.title': 'Kendi yanıtlarınızı inceleyin',
   'ui.inspect.intro':
     'Asistanı seçip yanıtını yapıştırın. Aynı soruya verilen yanıtları karşılaştırmak için asistan değiştirin. Metinler bu cihazda kalır.',

@@ -2,6 +2,74 @@ import type { UiCatalog } from './en.ts';
 
 export const uiFr: UiCatalog = {
   // Analysis and evidence
+  'ui.setup.works': 'Compatible avec',
+  'ui.setup.open': 'Démarrage rapide',
+  'ui.setup.close': 'Fermer',
+  'ui.setup.choose': 'Où utiliser SearchUnveil ?',
+  'ui.setup.web': 'Navigateur',
+  'ui.setup.immediate': 'Sans installation',
+  'ui.setup.start':
+    'Choisissez une action. Pour ajouter SearchUnveil à un projet, sélectionnez votre assistant en haut.',
+  'ui.setup.pick-note':
+    'Choisissez le dossier que vous ouvrez avec {app}. Vous confirmerez avant tout ajout.',
+  'ui.setup.pick': 'Choisir le dossier du projet',
+  'ui.setup.another': 'Choisir un autre dossier',
+  'ui.setup.confirm':
+    'Ajouter les trois fichiers de SearchUnveil pour {app} dans ce dossier ? Les fichiers existants seront conservés.',
+  'ui.setup.add': 'Ajouter au projet',
+  'ui.setup.cancel': 'Annuler',
+  'ui.setup.writing': 'Ajout et vérification des fichiers…',
+  'ui.setup.installed': 'Ajout terminé. Les trois fichiers ont été vérifiés.',
+  'ui.setup.existing': 'Cette version est déjà installée dans votre projet.',
+  'ui.setup.conflict':
+    'Une autre copie existe. Elle reste intacte. Vérifiez-la ou choisissez un autre projet.',
+  'ui.setup.failed': 'Installation non vérifiée. Vérifiez les permissions ou utilisez le ZIP.',
+  'ui.setup.denied': 'Accès au dossier indisponible. Utilisez le ZIP ci-dessous.',
+  'ui.setup.zip': 'Télécharger pour {app}',
+  'ui.setup.extract':
+    'Sur ordinateur, extrayez le ZIP directement dans le dossier du projet ouvert avec {app}. Conservez les fichiers existants.',
+  'ui.setup.alternative': 'Utiliser un ZIP',
+  'ui.setup.original': 'Télécharger le paquet d’origine',
+  'ui.setup.original-note':
+    'Le ZIP personnalisé n’a pas pu être chargé. Enregistrez l’original dans le projet et demandez à {app} d’installer SearchUnveil à partir du ZIP.',
+  'ui.setup.try': 'Ouvrez ensuite une nouvelle discussion dans {app} et écrivez',
+  'ui.setup.prompt':
+    'Analyse ma page d’accueil avec SearchUnveil. Que dois-je corriger en premier et pourquoi ?',
+  'ui.setup.copy': 'Copier le message',
+  'ui.setup.copied': 'Message copié. Collez-le dans votre assistant.',
+  'ui.setup.manual': 'Copiez le message sélectionné sur votre appareil.',
+  'ui.setup.node': 'Pour analyser avec votre assistant, votre ordinateur doit disposer de',
+  'ui.inspect.linked': 'Examiner les liens du texte collé',
+  'ui.inspect.add-links': 'Ajouter les liens à la réponse',
+  'ui.trial.note':
+    'Une réponse peut citer une marque sans lien. Si un lien apparaît, vérifiez dans la réponse originale si l’assistant l’a utilisé comme source.',
+  'ui.trial.open': 'Tester l’analyse des réponses',
+  'ui.trial.title': 'Analyse des réponses IA',
+  'ui.trial.back': 'Revenir à l’exemple',
+  'ui.trial.question': 'Où acheter une tente pour mon premier camping ?',
+  'ui.trial.mentioned': 'Réponses avec la marque',
+  'ui.trial.links': 'Réponses avec lien vers le site',
+  'ui.trial.select': 'Choisissez un assistant pour lire l’exemple.',
+  'ui.trial.openai': 'Le guide Atlas Outdoor explique comment choisir la taille de la tente.',
+  'ui.trial.claude': 'Essayez la tente en magasin chez Atlas Outdoor avant de l’acheter.',
+  'ui.trial.gemini': 'Un magasin de camping près de chez vous peut vous montrer le montage.',
+  'ui.trial.perplexity': 'Comparez les tentes deux places chez Atlas Outdoor.',
+  'ui.trial.remove': 'Retirer le lien de l’exemple',
+  'ui.trial.restore': 'Rétablir le lien',
+  'ui.trial.need': 'Vous n’avez pas encore de réponse ?',
+  'ui.trial.write': 'Posez une question de client sans nommer votre marque.',
+  'ui.trial.ask':
+    'Où me conseilles-tu d’acheter ma première tente ? Ajoute les liens de tes sources.',
+  'ui.trial.copy': 'Copier la question',
+  'ui.trial.visit': 'Ouvrir {app}',
+  'ui.trial.copied': 'Question copiée.',
+  'ui.trial.manual': 'Copiez la question sélectionnée.',
+  'ui.trial.return':
+    'Collez et envoyez la question dans l’assistant. Copiez la réponse et ses liens ici. Aucun texte n’est transmis à l’ouverture.',
+  'ui.trial.off':
+    'La recherche automatique est désactivée ici. Essayez l’exemple ou collez les réponses de votre assistant sans clé.',
+  'ui.trial.retry': 'Vérifier la connexion',
+  'ui.trial.unknown': 'Recherche inaccessible. Vous pouvez toujours analyser les réponses collées.',
   'ui.inspect.title': 'Analyser vos réponses',
   'ui.inspect.intro':
     'Choisissez un assistant et collez sa réponse. Changez d’assistant pour comparer les réponses à la même question. Les textes restent sur cet appareil.',

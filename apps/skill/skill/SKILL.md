@@ -6,7 +6,9 @@ compatibility: Requires Node.js 20.19 or later with permission to run local comm
 
 # SearchUnveil
 
-Start with the user's page, Search Console export or recorded answers. Use the smallest check that answers the question. If no input is available, ask for a saved HTML file, a public page URL or a Search Console export.
+A plain-language request is enough. When permitted, run the smallest relevant check yourself and explain the result in the user’s language. Show commands only when requested or needed for an approval. For a homepage review, look for the project’s published HTML first. If no suitable input is available, ask for a saved page, a public URL, a Search Console export or an existing answer as appropriate. Never invent a file, question or result.
+
+If Node.js 20.19 or later is unavailable or local execution is blocked, offer **Quick start → Browser** in SearchUnveil. A user with a recorded AI reply can choose **Try the AI answer check → Analyze my own replies** and paste it with its links. No command, provider token or installation is required for these browser checks.
 
 ## Run a check
 

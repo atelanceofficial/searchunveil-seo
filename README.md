@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>See what changed in search and what to fix first.</strong><br>
-  <a href="#try-it">Run the app</a> · <a href="#install-the-skill">Install the skill</a> · <a href="docs/FINDINGS.md">How findings work</a>
+  <a href="#try-it">Try without code</a> · <a href="#install-the-skill">Add to your assistant</a> · <a href="docs/FINDINGS.md">How findings work</a>
 </p>
 
 **SearchUnveil** turns Google Search Console exports, HTML and AI answers into a short list of things to check. See which page needs attention, find the exact passage that answers a customer’s question and verify a change before you publish. Run it locally in your browser, Claude Code, Cursor or Codex.
@@ -14,16 +14,13 @@
 
 ## Try it
 
-Use [Node.js](https://nodejs.org/) 24.15+ or 22.22.2+ on the 22.x line. From the repository root, run
+**Open SearchUnveil and choose Quick start → Browser.** There’s nothing to install. Local checks need no account or API key.
 
-```sh
-npm ci
-npm run dev
-```
+- **Try the AI answer check** to compare mentions and links in four fictional replies. Remove a link to see which count changes.
+- **Analyze my own replies** lets you enter your domain and paste one or more answers. If you need an answer, copy a customer question and send it to your chosen assistant yourself.
+- **View sample report** opens a Search Console report without asking for files.
 
-Open the local link and choose **View sample report**. Select **Open my own files** to switch to your export. Local analysis runs on your device without an account or API key.
-
-Open **AI visibility → Compare two sample reports** to see which answers changed. The demo uses fictional data.
+**To work offline**, open the `SearchUnveil.html` file you received on your computer. To get a copy from GitHub, sign in, choose a successful Atelance build under [CI](https://github.com/atelanceofficial/searchunveil-seo/actions/workflows/ci.yml), and download **Artifacts → SearchUnveil**. Extract the ZIP and double-click the HTML file.
 
 | Start with | What you get |
 | --- | --- |
@@ -34,20 +31,17 @@ Open **AI visibility → Compare two sample reports** to see which answers chang
 
 ## Install the skill
 
-Choose **Install skill** in the app to download the ZIP and see instructions for your editor. With the source checked out and dependencies installed, you can also run
+**To use SearchUnveil in Claude Code, Cursor or Codex**
 
-```sh
-npm run skill:install -- --project "../my-site" --agent all
-```
+1. On your computer, open **Quick start** and select your assistant.
+2. Pick **Choose project folder**, check the folder name and select **Add to project**. SearchUnveil verifies the files and leaves existing installations untouched.
+3. Open that project in your assistant. Start a new chat and ask this question.
 
-Replace `../my-site` with an existing project folder. Use `claude`, `cursor` or `codex` instead of `all` for one editor. Add `--dry-run` to preview the paths.
+> Review my home page with SearchUnveil. What should I fix first and why?
 
-| In your editor | Ask in a new chat |
-| --- | --- |
-| Claude Code or Cursor | `/searchunveil Review index.html and show the most important SEO fix with evidence.` |
-| Codex | `$searchunveil Compare clicks and impressions in export.zip. Which page should I check first?` |
+If your browser has no folder picker, download the ZIP for your assistant. Extract the contents directly into your project and decline any request to replace files. Running the skill in a coding assistant requires [Node.js 20.19 or later](https://nodejs.org/en/download). You can skip this step for browser checks.
 
-[ZIP setup and troubleshooting](docs/AGENT-SETUP.md) · [Skill instructions](apps/skill/skill/SKILL.md)
+[Setup help](docs/AGENT-SETUP.md) · [Skill instructions](apps/skill/skill/SKILL.md)
 
 ## Privacy and limits
 
@@ -58,7 +52,9 @@ Local checks run in your browser or terminal. Your coding assistant may share it
 **AI visibility** lets you [try fictional examples](docs/AI-VISIBILITY.md#the-screen), paste real answers or open saved checks locally. A link in pasted text alone cannot verify a citation. Live checks require a configured server. Prices are estimates and subscriptions are not yet on sale.
 
 <details>
-<summary><strong>Builds and documentation</strong></summary>
+<summary><strong>Developer builds and documentation</strong></summary>
+
+To run from source, use Node.js 24.15+ or at least 22.22.2 on the 22.x line. In the repository root, run `npm ci` followed by `npm run dev`.
 
 | Command | Result |
 | --- | --- |

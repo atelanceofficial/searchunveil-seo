@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import {
   createVisibilityRecord,
+  readZip,
   type RecordedAnswer,
   type VisibilityPlan,
 } from '../../../packages/core/src/index.ts';
@@ -1451,6 +1452,35 @@ test.describe('AI visibility on the server', () => {
     );
   });
 
+  test('offers local answers without a key when automatic search is unconfigured, and can retry', async ({
+    page,
+  }) => {
+    const calls: string[] = [];
+    let available = false;
+    page.on('request', (request) => {
+      if (request.url().includes('/api/visibility/')) calls.push(request.url());
+    });
+    await page.route('**/api/health', (route) =>
+      route.fulfill({ json: { fetch: true, visibility: available } }),
+    );
+    await page.goto('/#visibility');
+    await expect(page.locator('.ai-connection')).toContainText(
+      'Automatic search is unavailable here',
+    );
+    await expect(page.getByLabel('License key')).toHaveCount(0);
+    await expect(page.locator('.answer-inspector')).toBeVisible();
+    await expect(page.locator('.ai-connection a')).toHaveAttribute('href', /#ai-check$/);
+    await expectAccessible(page);
+    const localAnswer = page.locator('.answer-inspector textarea').last();
+    await localAnswer.fill('An unfinished answer');
+    available = true;
+    await page.getByRole('button', { name: 'Check connection' }).click();
+    await expect(page.getByLabel('License key')).toBeVisible();
+    await expect(localAnswer).toBeVisible();
+    await expect(localAnswer).toHaveValue('An unfinished answer');
+    expect(calls).toEqual([]);
+  });
+
   test('asks the AIs only after showing what a check uses, then keeps it', async ({ page }) => {
     const api = await visibilityApi(page);
     await enterLicenseKey(page);
@@ -2402,33 +2432,276 @@ test.describe('first visit', () => {
     test(`provides an installable skill in the ${hosted ? 'hosted' : 'offline'} app`, async ({
       page,
     }) => {
+      await page.addInitScript(() => {
+        Reflect.set(window, 'showDirectoryPicker', undefined);
+      });
       const file = new URL('../dist-standalone/searchunveil.html', import.meta.url);
+      const expected = await readZip(
+        new Uint8Array(
+          await readFile(new URL('../../skill/dist/searchunveil-skill.zip', import.meta.url)),
+        ),
+      );
+      if (!expected.ok) throw new Error('Missing or invalid skill distribution.');
       await page.goto(hosted ? '/tr/' : file.href);
       const opener = page.locator('.agent-setup__tools button').last();
       await opener.click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      await expect(dialog.locator('code').first()).toContainText('--agent codex');
-      await expect(dialog.locator('code').last()).toContainText('$searchunveil');
-      await dialog.getByRole('button', { name: 'Cursor' }).click();
-      await expect(dialog.locator('code').first()).toContainText('--agent cursor');
-      await expect(dialog.locator('code').last()).toContainText('/searchunveil');
-      await dialog.getByRole('button', { name: 'Claude Code' }).click();
-      await expect(dialog.locator('code').first()).toContainText('--agent claude');
+      await expect(dialog.locator('code')).toHaveCount(0);
+      for (const [label, id, folder] of [
+        ['Codex', 'codex', '.agents'],
+        ['Cursor', 'cursor', '.cursor'],
+        ['Claude Code', 'claude', '.claude'],
+      ] as const) {
+        const tab = dialog.getByRole('button', { name: label, exact: true });
+        await tab.click();
+        await expect(tab).toHaveAttribute('aria-pressed', 'true');
+        const name = `SearchUnveil-${id}.zip`;
+        const downloadPromise = page.waitForEvent('download');
+        await dialog.locator(`a[download="${name}"]`).click();
+        const download = await downloadPromise;
+        expect(download.suggestedFilename()).toBe(name);
+        const actual = await readZip(new Uint8Array(await readFile(await download.path())));
+        if (!actual.ok) throw new Error('Could not read the downloaded ZIP.');
+        expect(actual.value.map((entry) => entry.name).sort()).toEqual(
+          expected.value.map((entry) => `${folder}/skills/${entry.name}`).sort(),
+        );
+        for (const entry of expected.value) {
+          const bytes = actual.value.find(
+            (item) => item.name === `${folder}/skills/${entry.name}`,
+          )?.bytes;
+          expect(bytes && Buffer.from(bytes).equals(entry.bytes)).toBe(true);
+        }
+      }
       await expectAccessible(page);
-      const downloadPromise = page.waitForEvent('download');
-      await dialog.locator('a[download]').click();
-      const download = await downloadPromise;
-      expect(download.suggestedFilename()).toBe('searchunveil-skill.zip');
-      const expected = await readFile(
-        new URL('../../skill/dist/searchunveil-skill.zip', import.meta.url),
-      );
-      expect((await readFile(await download.path())).equals(expected)).toBe(true);
       await page.keyboard.press('Escape');
       await expect(dialog).not.toBeVisible();
       await expect(opener).toBeFocused();
     });
   }
+
+  test('quick start analyzes sample and personal answers without calling a provider', async ({
+    page,
+  }) => {
+    const traffic: string[] = [];
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: (value: string) => {
+            document.body.dataset['copy'] = value;
+            return Promise.resolve();
+          },
+        },
+      });
+    });
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (
+        url.pathname.includes('/api/') ||
+        /embedded-skill|\.zip$/.test(url.pathname) ||
+        /(?:chatgpt|claude|gemini|perplexity|example)\./.test(url.hostname)
+      )
+        traffic.push(url.href);
+    });
+    await page.goto('/tr/');
+    await page.locator('.agent-setup__install').click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Kurulum gerekmiyor');
+    await dialog.getByRole('link', { name: 'Yanıt analizini dene' }).click();
+    await expect(page).toHaveURL(/#ai-check$/);
+    await expect(page.locator('.ai-check__head')).toContainText('Asistanlara soru gönderilmedi');
+    const counts = page.locator('.ai-check__measures strong');
+    await expect(counts).toHaveText(['3 / 4', '2 / 4']);
+    await page.locator('.ai-check__proof button').click();
+    await expect(counts).toHaveText(['3 / 4', '1 / 4']);
+    await expect(page.locator('.ai-check__rows button').first()).toContainText('Yalnızca adı');
+    await page.locator('.ai-check__proof button').click();
+    await expect(counts).toHaveText(['3 / 4', '2 / 4']);
+    await expectAccessible(page);
+    await page.locator('.ai-check__head button').click();
+    const inspector = page.locator('.answer-inspector');
+    await expect(page.locator('#inspect-replies')).toBeFocused();
+    await inspector.locator('.ask-assistant summary').click();
+    const ask = inspector.locator('.ask-assistant');
+    await ask.locator('textarea').fill('Yolculuk için hangi sırt çantasını önerirsiniz?');
+    await ask.locator('button').click();
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-copy',
+      'Yolculuk için hangi sırt çantasını önerirsiniz?',
+    );
+    await expect(ask.locator('a')).toHaveAttribute('href', 'https://chatgpt.com/');
+    await inspector.getByRole('button', { name: 'Gemini', exact: true }).click();
+    await expect(ask.locator('a')).toHaveAttribute('href', 'https://gemini.google.com/app');
+    await inspector.locator('input').first().fill('example.com');
+    const text = inspector.locator('textarea').last();
+    await text.fill('https://shop.example.com/product?tracking=foo');
+    await inspector.locator('button[type="submit"]').click();
+    await expect(inspector.locator('.reply-card .badge')).toHaveText('Sitenize bağlantı var');
+    await expect(inspector.locator('.reply-card')).not.toContainText('tracking');
+    await expectAccessible(page);
+    await page.locator('.ai-check__head button').click();
+    await expect(counts).toHaveText(['3 / 4', '2 / 4']);
+    await page.locator('.ai-check__head button').click();
+    await expect(text).toHaveValue('https://shop.example.com/product?tracking=foo');
+    expect(traffic).toEqual([]);
+  });
+
+  test('opens the linked quick start and returns to home on dismissal', async ({ page }) => {
+    await page.goto('/tr/#setup');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.setup-browser')).toContainText('Kurulum gerekmiyor');
+    await dialog.locator('header button').click();
+    await expect(page).toHaveURL(/#home$/);
+    if (await page.locator('.menu-button').isVisible()) {
+      await page.locator('.menu-button').click();
+      await page.locator('.site-menu a[href="#setup"]').click();
+    } else {
+      await page.goto('/tr/#setup');
+    }
+    await dialog.locator('a[href="#ai-check"]').click();
+    await expect(page.locator('.ai-check__demo')).toBeVisible();
+    await expect(page).toHaveURL(/#ai-check$/);
+  });
+
+  test('offers copied source links for review only, without fetching or counting them automatically', async ({
+    page,
+  }) => {
+    const calls: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('ornekspor.com')) calls.push(request.url());
+    });
+    await page.goto('/#ai-check');
+    await page.locator('.ai-check__head button').click();
+    const form = page.locator('.answer-inspector');
+    await form.getByLabel('Your site', { exact: true }).fill('ornekspor.com');
+    const field = form.locator('textarea').last();
+    await field.evaluate((el: HTMLTextAreaElement) => {
+      const data = new DataTransfer();
+      const reply = 'See the size guide or the shipping page.';
+      data.setData('text/plain', reply);
+      data.setData(
+        'text/html',
+        [
+          '<p>See the <a href="https://ornekspor.com/size?tracking=personal#ref">size guide</a> or the shipping page.</p>',
+          '<a href="https://ornekspor.com/size#copy">size guide</a>',
+          '<a href="https://ornekspor.com/not-present">Other source</a>',
+          '<a hidden href="https://ornekspor.com/hidden">shipping page</a>',
+          '<a href="https://user@ornekspor.com/credentials">shipping page</a>',
+          '<a href="mailto:user@ornekspor.com">shipping page</a>',
+        ].join(''),
+      );
+      const paste = new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: data,
+      });
+      // A synthetic event has no browser default insert action. Reproduce it
+      // only if the app leaves the native paste behavior intact.
+      if (el.dispatchEvent(paste)) {
+        el.setRangeText(reply, 0, el.value.length, 'end');
+        el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+      }
+    });
+    const choices = form.locator('.source-suggestions');
+    await choices.locator('summary').click();
+    await expect(choices.locator('li')).toHaveText(['https://ornekspor.com/size']);
+    const run = form.locator('button[type="submit"]');
+    await run.click();
+    await expect(form.locator('.reply-card .badge')).toHaveText('No match found');
+    await choices.locator('button').click();
+    await expect(choices).toHaveCount(0);
+    await expect(field).toHaveValue(
+      'See the size guide or the shipping page.\nhttps://ornekspor.com/size',
+    );
+    await run.click();
+    await expect(form.locator('.reply-card .badge')).toHaveText('Links to your site');
+    await expect(form.locator('.reply-card bdi').last()).toHaveText('https://ornekspor.com/size');
+    expect(calls).toEqual([]);
+  });
+
+  test('offers the right ZIP when folder access is denied', async ({ page }) => {
+    await page.addInitScript(() => {
+      Reflect.set(window, 'showDirectoryPicker', () =>
+        Promise.reject(new DOMException('Access denied', 'NotAllowedError')),
+      );
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new Error('denied')) },
+      });
+    });
+    await page.goto('/#setup');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Cursor', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Choose project folder' }).click();
+    await expect(dialog.locator('.setup-download a')).toHaveAttribute(
+      'download',
+      'SearchUnveil-cursor.zip',
+    );
+    await dialog.getByRole('button', { name: 'Copy message' }).click();
+    await expect(dialog.locator('.setup-prompt [role="status"]')).toContainText(
+      'Copy the selected message',
+    );
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
+      await dialog.locator('blockquote').innerText(),
+    );
+  });
+
+  test('quick start asks before writing and protects an existing assistant install', async ({
+    page,
+  }) => {
+    // Use Chromium's real origin-private file system, never the user's disk picker.
+    await page.addInitScript(() => {
+      Reflect.set(window, 'showDirectoryPicker', async () => {
+        const root = await navigator.storage.getDirectory();
+        return root.getDirectoryHandle('my-website', { create: true });
+      });
+    });
+    await page.goto('/');
+    const opener = page.locator('.agent-setup__tools button').last();
+    const dialog = page.getByRole('dialog');
+    const choose = async () => {
+      await opener.click();
+      await dialog.getByRole('button', { name: 'Choose project folder' }).click();
+      await expect(dialog.locator('.setup-confirm bdi')).toHaveText('my-website');
+    };
+    const confirm = async () => dialog.getByRole('button', { name: 'Add to project' }).click();
+    const installed = async (edit: boolean) =>
+      page.evaluate(async (edit) => {
+        let dir = await navigator.storage.getDirectory();
+        try {
+          for (const name of ['my-website', '.agents', 'skills', 'searchunveil'])
+            dir = await dir.getDirectoryHandle(name);
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'NotFoundError') return null;
+          throw error;
+        }
+        const handle = await dir.getFileHandle('SKILL.md');
+        if (edit) {
+          const writer = await handle.createWritable();
+          await writer.write('my changes');
+          await writer.close();
+        }
+        return (await handle.getFile()).text();
+      }, edit);
+    await choose();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    expect(await installed(false)).toBeNull();
+    await page.keyboard.press('Escape');
+    await choose();
+    await confirm();
+    await expect(dialog.locator('.setup-message')).toContainText('All three files were verified');
+    expect(await installed(false)).toContain('name: searchunveil');
+    await page.keyboard.press('Escape');
+    await choose();
+    await confirm();
+    await expect(dialog.locator('.setup-message')).toContainText('already has this version');
+    await page.keyboard.press('Escape');
+    await installed(true);
+    await choose();
+    await confirm();
+    await expect(dialog.getByRole('button', { name: 'Choose another folder' })).toBeVisible();
+    expect(await installed(false)).toBe('my changes');
+  });
 });
 
 test('matches proposed plans without sending a request or starting a trial', async ({ page }) => {
@@ -2523,7 +2796,7 @@ test.describe('Evidence and local decisions', () => {
       ['Perplexity', 'https://shop.ornekspor.com/'],
     ] as const) {
       await form.getByRole('button', { name: assistant, exact: true }).click();
-      await form.locator('textarea').fill(reply);
+      await form.locator('textarea').last().fill(reply);
     }
     await form.getByRole('button', { name: 'Analyze replies' }).click();
     const cards = form.locator('.reply-card');

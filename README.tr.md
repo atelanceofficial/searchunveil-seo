@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Aramada ne değiştiğini görün. Önce hangi sayfayı düzelteceğinizi bilin.</strong><br>
-  <a href="#deneyin">Uygulamayı çalıştırın</a> · <a href="#kurulum">Skill’i kurun</a> · <a href="docs/FINDINGS.md">Bulgular nasıl hesaplanıyor?</a>
+  <a href="#deneyin">Kod yazmadan deneyin</a> · <a href="#kurulum">Asistanınıza ekleyin</a> · <a href="docs/FINDINGS.md">Bulgular nasıl hesaplanıyor?</a>
 </p>
 
 **SearchUnveil**, Google Search Console verilerinizi, sayfalarınızı ve yapay zekâ yanıtlarını inceler. Önce hangi sayfaya bakmanız gerektiğini görün. Müşterinizin sorusunu yanıtlayan cümleyi bulun. Düzenlediğiniz sayfayı yayımlamadan önce eski sürümüyle karşılaştırın. Tarayıcıda, Claude Code, Cursor ve Codex’te çalışır.
@@ -14,16 +14,13 @@
 
 ## Deneyin
 
-[Node.js](https://nodejs.org/) 24.15 ve üzerini veya 22.x serisinde en az 22.22.2 sürümünü kullanın. Depo klasöründe şu komutları çalıştırın.
+**Tarayıcıda kurulum, hesap veya anahtar gerekmez.** SearchUnveil’i açın ve **Kolay başlangıç → Tarayıcı** yolunu izleyin.
 
-```sh
-npm ci
-npm run dev
-```
+- **Yanıt analizini dene** ile dört temsili yanıtta marka adını ve site bağlantılarını karşılaştırın. Bir bağlantıyı kaldırıp sayıların nasıl değiştiğine bakın.
+- **Kendi yanıtlarımı incele** ile sitenizin adresini girip bir veya daha fazla asistanın yanıtını yapıştırın. Yanıtınız yoksa bir müşteri sorusu kopyalayıp seçtiğiniz asistana kendiniz gönderebilirsiniz.
+- **Örnek raporu gör** ile dosya seçmeden Search Console raporunu inceleyin.
 
-Terminaldeki bağlantıyı açıp **Örnek raporu gör** seçeneğine basın. Kendi verilerinize geçmek için **Kendi dosyalarımı aç** düğmesini kullanın. Yerel analiz cihazınızda çalışır. Hesap veya API anahtarı gerekmez.
-
-**Yapay zekâ görünürlüğü → İki örnek raporu karşılaştır** yoluyla hangi yanıtların değiştiğini görebilirsiniz. Örnek veriler kurgusaldır.
+**Çevrimdışı kullanmak için** size verilen `SearchUnveil.html` dosyasını bilgisayarınızda açın. GitHub’dan indirmek için oturum açın, [CI kontrollerinde](https://github.com/atelanceofficial/searchunveil-seo/actions/workflows/ci.yml) Atelance’ın başarılı bir derlemesini seçin ve **Artifacts → SearchUnveil** paketini indirin. ZIP’i çıkarıp içindeki HTML dosyasına çift tıklayın.
 
 | Başlangıç noktası | Neler görebilirsiniz? |
 | --- | --- |
@@ -34,20 +31,17 @@ Terminaldeki bağlantıyı açıp **Örnek raporu gör** seçeneğine basın. Ke
 
 ## Kurulum
 
-Uygulamada **Skill’i kur** seçeneğiyle ZIP dosyasını indirin ve editörünüze özel adımları izleyin. Depoyu indirip bağımlılıkları kurduysanız aşağıdaki komutu da kullanabilirsiniz.
+**Claude Code, Cursor veya Codex’e eklemek isterseniz**
 
-```sh
-npm run skill:install -- --project "../my-site" --agent all
-```
+1. Bilgisayarınızda **Kolay başlangıç** bölümünden asistanınızı seçin.
+2. **Proje klasörünü seç** ile üzerinde çalıştığınız klasörü açın. Adını kontrol edip **Projeye ekle** düğmesine basın. SearchUnveil dosyaları doğrular ve mevcut kurulumunuzun üzerine yazmaz.
+3. Asistanınızda aynı projeyi açın. Yeni bir sohbette şunu yazın.
 
-`../my-site` yerine mevcut projenizin klasör yolunu yazın. Tek bir araç için `all` yerine `claude`, `cursor` veya `codex` kullanın. Kurulumun nereye yapılacağını önceden görmek için komuta `--dry-run` ekleyin.
+> SearchUnveil ile ana sayfamı incele. Önce neyi düzeltmem gerektiğini ve nedenini göster.
 
-| Araç | Yeni bir sohbette deneyin |
-| --- | --- |
-| Claude Code veya Cursor | `/searchunveil index.html dosyasını incele. En önemli SEO sorununu ve koddaki kanıtını göster.` |
-| Codex | `$searchunveil export.zip içindeki tıklama ve gösterimleri karşılaştır. Önce hangi sayfaya bakmalıyım?` |
+Klasör seçimi görünmüyorsa asistanınıza özel ZIP’i indirin. İçeriğini doğrudan proje klasörüne çıkarın. Dosya değiştirme isteğini reddedin. Asistanın incelemeyi çalıştırabilmesi için bilgisayarda [Node.js 20.19 veya üzeri](https://nodejs.org/en/download) gerekir. Tarayıcıdaki analizler için bu adımı atlayın.
 
-[ZIP kurulumu ve sorun giderme](docs/AGENT-SETUP.md) · [Skill yönergeleri](apps/skill/skill/SKILL.md)
+[Kurulum yardımı](docs/AGENT-SETUP.md) · [Skill yönergeleri](apps/skill/skill/SKILL.md)
 
 ## Gizlilik ve sınırlar
 
@@ -58,7 +52,9 @@ Yerel incelemeler tarayıcınızda veya terminalde çalışır. Kod asistanını
 **Yapay zekâ görünürlüğü** bölümünde [örnek raporu](docs/AI-VISIBILITY.md#the-screen) inceleyebilir, yanıtları yapıştırabilir veya kayıtlı raporları cihazınızda açabilirsiniz. Bir bağlantının metinde yer alması, asistanın o kaynağı kullandığını tek başına kanıtlamaz. Canlı sorgular için yapılandırılmış bir sunucu gerekir. Fiyatlar taslaktır ve abonelikler henüz satışa açılmadı.
 
 <details>
-<summary><strong>Derleme ve belgeler</strong></summary>
+<summary><strong>Geliştiriciler için derleme ve belgeler</strong></summary>
+
+Kaynak koddan çalıştırmak için Node.js 24.15 ve üzerini veya 22.x serisinde en az 22.22.2 sürümünü kullanın. Depo klasöründe `npm ci` ve ardından `npm run dev` komutlarını çalıştırın.
 
 | Komut | Çıktı |
 | --- | --- |

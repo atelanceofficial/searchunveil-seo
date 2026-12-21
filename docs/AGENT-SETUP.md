@@ -1,8 +1,21 @@
 # Use SearchUnveil in your editor
 
-Give Claude Code, Cursor or Codex a saved HTML page or a Google Search Console export. The skill runs SearchUnveil's own analysis, then your assistant explains the findings. Local checks need Node.js and permission to run commands in the project. They need no SearchUnveil account or API key.
+**For the browser alone, open SearchUnveil and choose Quick start → Browser.** You can try an AI answer check or an example Search Console report right away. The offline HTML works on a computer without a server.
+
+## Add to a project without commands
+
+1. Open **Quick start** and choose **Claude Code**, **Cursor** or **Codex**.
+2. In a supported desktop browser, select **Choose project folder**. Pick the folder you open in your editor. Check the displayed name and select **Add to project**. This adds and verifies three files. You can cancel before writing. The app will leave an existing installation alone.
+3. Start a new chat in that same project. Ask “Use SearchUnveil to review my home page. What should I fix first and why?” Allow the assistant to run the local analysis if you trust the project and the requested action.
+
+For the coding assistant only, install [Node.js](https://nodejs.org/en/download) 20.19 or later on the machine where the project runs. The assistant runs the tool for you. No SearchUnveil account is required for local checks.
 
 ## Install from the ZIP
+
+If your browser cannot access folders, select your assistant and choose **Download for** that assistant. Extract the ZIP directly into the project's main folder. Decline requests to overwrite files. The ZIP contains the appropriate hidden folder listed below. If your extractor creates an extra folder, enable hidden files and move the included assistant folder into the project without replacing any existing folder. If in doubt, open **Quick start** in a current desktop Chrome or Edge window and use the folder picker.
+
+<details>
+<summary>Optional terminal method for the general searchunveil-skill.zip</summary>
 
 1. Use Node.js 20.19 or later. A current LTS release is recommended.
 2. Extract `searchunveil-skill.zip`. Open a terminal in the folder that contains the extracted `searchunveil` directory.
@@ -14,7 +27,9 @@ node searchunveil/scripts/searchunveil.mjs install --project "../my-site" --agen
 
 Append `--dry-run` to see the destinations without changing the project. The installer copies three files per client. It leaves global settings and project instructions alone.
 
-| Client | Project folder | Invoke in chat |
+</details>
+
+| Client | Project folder | Optional shortcut in chat |
 | :--- | :--- | :--- |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/searchunveil/` | `/searchunveil` |
 | [Cursor](https://cursor.com/docs/skills) | `.cursor/skills/searchunveil/` | `/searchunveil` |

@@ -99,6 +99,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser tests against the production build
         run: npm run test:e2e
+      - name: Offer the tested offline app for download
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SearchUnveil
+          path: apps/web/dist-standalone/searchunveil.html
+          if-no-files-found: error
+          retention-days: 30
       - name: Keep the report when tests fail
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

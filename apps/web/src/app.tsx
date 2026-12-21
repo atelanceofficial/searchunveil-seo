@@ -38,6 +38,7 @@ const THEME_LABELS: Readonly<Record<ThemePreference, MessageKey>> = {
 function View(props: { readonly route: Route; readonly onPreferencesCleared: () => void }) {
   switch (props.route) {
     case 'home':
+    case 'setup':
     case 'tools':
     case 'tools/page-review':
     case 'tools/mentions':
@@ -49,6 +50,7 @@ function View(props: { readonly route: Route; readonly onPreferencesCleared: () 
     case 'sample':
     case 'search-console':
     case 'page-review':
+    case 'ai-check':
     case 'compare':
     case 'visibility':
     case 'mentions':
@@ -71,13 +73,20 @@ export function App() {
   const menuPanel = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
 
-  const active = route === 'sample' ? 'search-console' : route === 'compare' ? 'visibility' : route;
+  const active =
+    route === 'sample'
+      ? 'search-console'
+      : route === 'compare' || route === 'ai-check'
+        ? 'visibility'
+        : route;
   const pageName = t.t(
-    route === 'compare'
-      ? 'ui.pair.heading'
-      : active === 'not-found'
-        ? 'ui.not-found.title'
-        : NAV_LABELS[active],
+    route === 'ai-check'
+      ? 'ui.trial.title'
+      : route === 'compare'
+        ? 'ui.pair.heading'
+        : active === 'not-found'
+          ? 'ui.not-found.title'
+          : NAV_LABELS[active],
   );
 
   useEffect(() => {
@@ -251,6 +260,14 @@ export function App() {
                     </a>
                   </li>
                 ))}
+                {menuOpen && (
+                  <li>
+                    <a href={href('setup')} aria-haspopup="dialog">
+                      <Icon class="site-nav__icon" name="tools" />
+                      {t.t('ui.setup.open')}
+                    </a>
+                  </li>
+                )}
               </ul>
             </nav>
             <div class="preferences">
@@ -278,6 +295,7 @@ export function App() {
                 <Icon name={theme === 'light' ? 'sun' : 'moon'} class="preference__icon" />
                 <span class="preference__label">{t.t('ui.theme')}</span>
                 <select
+                  name="theme"
                   title={t.t(THEME_LABELS[theme])}
                   value={theme}
                   onChange={(event) => {

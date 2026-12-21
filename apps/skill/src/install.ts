@@ -2,19 +2,8 @@ import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { InputError } from './errors.ts';
-
-const CLIENTS = [
-  { id: 'claude', name: 'Claude Code', folder: '.claude', prompt: '/searchunveil' },
-  { id: 'cursor', name: 'Cursor', folder: '.cursor', prompt: '/searchunveil' },
-  { id: 'codex', name: 'Codex', folder: '.agents', prompt: '$searchunveil' },
-] as const;
-
-// Only install the shipping files. Never copy reports or other files from a working skill.
-export const BUNDLE_FILES = [
-  'scripts/searchunveil.mjs',
-  'references/visibility-check.md',
-  'SKILL.md',
-] as const;
+import { SKILL_CLIENTS as CLIENTS, SKILL_FILES as BUNDLE_FILES } from '@searchunveil/core';
+export { BUNDLE_FILES };
 const SOURCE = dirname(dirname(fileURLToPath(import.meta.url)));
 
 async function entry(path: string) {
