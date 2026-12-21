@@ -223,7 +223,7 @@ const messages = {
     'See whether AI assistants cite or name your site when people ask them your questions.',
   'ui.visibility.note': 'Runs on SearchUnveil’s server. Only your questions go to the AIs.',
   'ui.visibility.no-server':
-    'This copy of SearchUnveil works on your device only, so it can’t ask the AIs. The AI visibility check runs on SearchUnveil’s server, with a plan or the free trial.',
+    'This copy of SearchUnveil works on your device only. Automatic search is unavailable here. Try the example or paste your own replies without a key.',
   'ui.visibility.key': 'License key',
   'ui.visibility.key.hint':
     'The key you received with your plan or free trial. It starts with su_.',

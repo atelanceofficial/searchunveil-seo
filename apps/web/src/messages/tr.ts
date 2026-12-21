@@ -224,7 +224,7 @@ export const uiTr: UiCatalog = {
   'ui.visibility.lead': 'Hangi asistan markanızdan bahsediyor? Hangisi sitenize bağlantı veriyor?',
   'ui.visibility.note': 'Çevrimiçi kontrolde asistanlara yalnızca sorularınız gider.',
   'ui.visibility.no-server':
-    'Kendi sitenizi sorgulamak için SearchUnveil’in çevrimiçi sürümünde bir paket veya deneme anahtarı gerekir.',
+    'Bu sürümde analiz cihazınızda yapılır. Otomatik arama kapalı. Anahtar olmadan örneği deneyebilir veya kendi yanıtlarınızı yapıştırabilirsiniz.',
   'ui.visibility.key': 'Lisans anahtarı',
   'ui.visibility.key.hint':
     'Paketiniz ya da ücretsiz denemenizle birlikte aldığınız anahtar. su_ ile başlar.',

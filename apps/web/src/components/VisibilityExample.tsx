@@ -112,7 +112,7 @@ export function VisibilityExample({ plansId }: { readonly plansId: string }) {
           {tail}
         </h1>
         <p class="lead">{t.t('ui.visibility.lead')}</p>
-        <p class="hint ai-status">{t.t('ui.trial.off')}</p>
+        <p class="hint ai-status">{t.t('ui.visibility.no-server')}</p>
         <div class="actions local-choices">
           <a class="button button--primary trial-start" href={href('ai-check')}>
             <Icon name="demo" />

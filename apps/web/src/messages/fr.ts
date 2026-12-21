@@ -230,7 +230,7 @@ export const uiFr: UiCatalog = {
   'ui.visibility.note':
     'Fonctionne sur le serveur de SearchUnveil. Seules vos questions sont envoyées aux IA.',
   'ui.visibility.no-server':
-    'Cette copie de SearchUnveil fonctionne uniquement sur votre appareil, elle ne peut donc pas interroger les IA. La vérification de visibilité dans l’IA fonctionne sur le serveur de SearchUnveil, avec une formule ou l’essai gratuit.',
+    'Cette version de SearchUnveil fonctionne uniquement sur votre appareil. La recherche automatique est désactivée. Testez l’exemple ou collez vos réponses sans clé.',
   'ui.visibility.key': 'Clé de licence',
   'ui.visibility.key.hint':
     'La clé reçue avec votre formule ou votre essai gratuit. Elle commence par su_.',

@@ -229,7 +229,7 @@ export const uiDe: UiCatalog = {
     'Sehen Sie, ob KI-Assistenten Ihre Website als Quelle nennen oder erwähnen, wenn man ihnen Ihre Fragen stellt.',
   'ui.visibility.note': 'Läuft auf dem Server von SearchUnveil. Nur Ihre Fragen gehen an die KIs.',
   'ui.visibility.no-server':
-    'Diese Kopie von SearchUnveil arbeitet nur auf Ihrem Gerät und kann daher keine KIs fragen. Die Prüfung der KI-Sichtbarkeit läuft auf dem Server von SearchUnveil, mit einem Paket oder dem kostenlosen Test.',
+    'Diese Version von SearchUnveil arbeitet nur auf Ihrem Gerät. Die automatische Suche ist deaktiviert. Für das Beispiel und eingefügte Antworten brauchen Sie keinen Schlüssel.',
   'ui.visibility.key': 'Lizenzschlüssel',
   'ui.visibility.key.hint':
     'Der Schlüssel, den Sie mit Ihrem Paket oder kostenlosen Test erhalten haben. Er beginnt mit su_.',

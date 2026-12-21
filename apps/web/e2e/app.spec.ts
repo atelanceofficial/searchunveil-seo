@@ -1435,6 +1435,13 @@ test.describe('AI visibility', () => {
     await expect(
       page.getByText('This copy of SearchUnveil works on your device only'),
     ).toBeVisible();
+    await expect(page.locator('.visibility-intro .ai-status')).toContainText(
+      'Automatic search is unavailable here.',
+    );
+    await expect(page.getByRole('link', { name: 'Try the AI answer check' })).toHaveAttribute(
+      'href',
+      /#ai-check$/,
+    );
     await expect(page.getByLabel('License key')).toHaveCount(0);
     const plans = page.getByRole('table', { name: 'Plans' });
     await expect(plans.getByRole('columnheader', { name: 'Unlimited' })).toBeVisible();

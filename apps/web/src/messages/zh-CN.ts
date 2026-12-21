@@ -195,7 +195,7 @@ export const uiZhCN: UiCatalog = {
   'ui.visibility.lead': '看看当人们向 AI 助手提出您的问题时，它们是否引用或提到您的网站。',
   'ui.visibility.note': '在 SearchUnveil 的服务器上运行。只有您的问题会发送给 AI。',
   'ui.visibility.no-server':
-    '此 SearchUnveil 副本只在您的设备上运行，因此无法向 AI 提问。AI 可见度检查在 SearchUnveil 的服务器上运行，需要套餐或免费试用。',
+    '此版本的 SearchUnveil 仅在你的设备上运行。自动搜索未开启。你可以体验示例或粘贴自己的回答，无需密钥。',
   'ui.visibility.key': '许可证密钥',
   'ui.visibility.key.hint': '随套餐或免费试用收到的密钥，以 su_ 开头。',
   'ui.visibility.key.remember': '在此设备上记住',
