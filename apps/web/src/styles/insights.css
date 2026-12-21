@@ -284,12 +284,16 @@
     align-items: center;
   }
   .click-scenario strong {
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
     color: var(--color-accent);
     font-size: 1.32em;
   }
   .click-scenario input[type='range'] {
     inline-size: 100%;
     min-inline-size: 0;
+    margin: 0;
     padding: 0;
     box-shadow: none;
     background: none;
@@ -483,6 +487,10 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.3rem;
+  }
+  .imported-visibility > .local-note {
+    display: block;
+    text-wrap: pretty;
   }
   .report-picker,
   .pair-dates,

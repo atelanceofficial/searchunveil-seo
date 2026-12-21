@@ -5,8 +5,8 @@
     padding-block: clamp(3.1rem, 6.4vw, 6.25rem);
     border-block-start: 1px solid var(--color-border);
     background:
-      radial-gradient(ellipse at 77% 34%, rgb(39 71 110 / 22%), transparent 56%),
-      linear-gradient(180deg, #0a0e15, #070b10);
+      radial-gradient(ellipse at 77% 34%, light-dark(#ceb78924, #27476e38), transparent 56%),
+      linear-gradient(180deg, light-dark(#fdfcf9, #0a0e15), light-dark(#f3f5f8, #070b10));
   }
   .tool-browser {
     display: grid;
@@ -34,10 +34,10 @@
     gap: clamp(0.75rem, 1.2vw, 1.2rem);
     min-block-size: 5.25rem;
     border: 0;
-    border-block-end: 1px solid #ffffff1f;
+    border-block-end: 1px solid light-dark(#cad3de, #ffffff1f);
     padding: 1rem 0.35rem;
     background: transparent;
-    color: #c2cbd6;
+    color: light-dark(#384856, #c2cbd6);
     cursor: pointer;
     font-weight: 510;
     letter-spacing: -0.02em;
@@ -49,30 +49,30 @@
     scroll-margin-block-start: calc(var(--header-block-size, 5rem) + 1rem);
   }
   .tool-option:first-of-type {
-    border-block-start: 1px solid #ffffff21;
+    border-block-start: 1px solid light-dark(#cad3de, #ffffff21);
   }
   .tool-option__symbol {
     display: grid;
     place-items: center;
     inline-size: clamp(2.425rem, 3.25vw, 3.125rem);
     aspect-ratio: 1;
-    border: 1px solid #a0c5e22b;
+    border: 1px solid light-dark(#adbccc, #a0c5e22b);
     background: linear-gradient(140deg, #9cc5ea14, #9cc5ea03);
     border-radius: 50%;
-    color: #b2c4d8;
+    color: light-dark(#4c6479, #b2c4d8);
     transition:
       border-color 0.3s ease,
       color 0.3s ease,
       background 0.3s ease;
   }
   .tool-option:hover .tool-option__symbol {
-    border-color: #a0c5e273;
-    color: #f9fbff;
+    border-color: light-dark(#516577, #a0c5e273);
+    color: light-dark(#132333, #f9fbff);
   }
   .tool-option[aria-expanded='true'] .tool-option__symbol {
-    border-color: #efd5a76b;
+    border-color: light-dark(#c5a46a, #efd5a76b);
     background: linear-gradient(155deg, #f7b6622d, #eab85605);
-    color: #ffdb99;
+    color: light-dark(#765015, #ffdb99);
     box-shadow:
       0 2px 18px -4px #ecbc6038,
       inset 0 1px #ffdaa133;
@@ -98,10 +98,10 @@
   }
   .tool-option:hover,
   .tool-option:focus-visible {
-    color: #fff;
+    color: light-dark(#0b1319, #fff);
   }
   .tool-option[aria-expanded='true'] {
-    color: #ffdaa0;
+    color: light-dark(#745119, #ffdaa0);
     background:
       radial-gradient(ellipse at 12% 100%, #ffca7917, transparent 72%),
       linear-gradient(110deg, #ffca7911, #ebb66505 60%, transparent);
@@ -138,16 +138,16 @@
   .tool-detail {
     min-inline-size: 0;
     align-self: stretch;
-    border: 1px solid #3b4c5e;
+    border: 1px solid light-dark(#c7d0db, #3b4c5e);
     border-radius: 1.7rem;
     overflow: hidden;
     background:
-      radial-gradient(ellipse at 10% 0%, #14293866, transparent 60%),
-      linear-gradient(154deg, #111b28, #0c1219 74%);
+      radial-gradient(ellipse at 10% 0%, light-dark(#f2e5cb66, #14293866), transparent 60%),
+      linear-gradient(154deg, light-dark(#fffdf9, #111b28), light-dark(#fff, #0c1219) 74%);
     box-shadow:
       inset 0 1px rgb(212 230 255 / 5%),
-      0 22px 64px -28px #000b,
-      0 0 65px -32px #27486e66;
+      0 22px 64px -28px light-dark(#11335a32, #000b),
+      0 0 65px -32px light-dark(#27486e21, #27486e66);
   }
   .tool-detail__inside {
     display: flex;
@@ -165,7 +165,7 @@
     align-items: center;
     background:
       radial-gradient(ellipse at 67% 36%, #16345350, transparent 67%),
-      linear-gradient(180deg, #060c1280, transparent);
+      linear-gradient(180deg, #060c1280, transparent), #101a27;
   }
   .tool-detail__content {
     position: relative;
@@ -195,8 +195,8 @@
     font-size: clamp(1rem, 1.24vw, 1.125rem);
   }
   .tool-detail__content .button {
-    color: #f7d49a;
-    border-color: #eec68066;
+    color: light-dark(#6c4a14, #f7d49a);
+    border-color: light-dark(#b0996c, #eec68066);
     background: linear-gradient(115deg, #ffd89019, #ffdc9b08);
     box-shadow: inset 0 1px #fff1c517;
     transition:
@@ -211,7 +211,7 @@
     border-radius: 0.89rem;
   }
   .tool-detail__content .button:hover {
-    border-color: #ffdfa5;
+    border-color: light-dark(#72501b, #ffdfa5);
     background-color: #ebc48b12;
     box-shadow:
       inset 0 1px #fff1c524,
@@ -269,11 +269,11 @@
     }
     .tool-option[aria-expanded='true'] {
       border-radius: 1rem 1rem 0 0;
-      background-color: #0c141e;
+      background-color: light-dark(#fffdf8, #0c141e);
       box-shadow:
         inset 0 1px #cca7703b,
         inset 1px 0 #cca7703b,
-        inset -1px 0 #344253;
+        inset -1px 0 light-dark(#c7d0db, #344253);
     }
     .tool-option:has(+ .tool-detail[hidden] + .tool-option[aria-expanded='true']),
     .tool-option:first-of-type[aria-expanded='true'] {

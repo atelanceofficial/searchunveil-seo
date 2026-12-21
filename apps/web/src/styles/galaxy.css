@@ -226,7 +226,7 @@
     .principles h2 {
       text-align: center;
       margin-block-end: 1.8rem;
-      font-size: clamp(2.35rem, 10.7vw, 3.2rem);
+      font-size: min(14vw, clamp(2.35rem, 10.7vw, 3.2rem));
     }
     .principles__list {
       max-inline-size: 34rem;
@@ -306,6 +306,8 @@
       position: absolute;
       left: 0;
       top: 1.5rem;
+      max-inline-size: calc(100% - var(--target) - 0.65rem);
+      white-space: normal;
       font-size: 0.76rem;
       letter-spacing: 0.08em;
     }

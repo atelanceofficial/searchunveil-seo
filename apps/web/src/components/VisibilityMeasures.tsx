@@ -13,6 +13,7 @@ export function VisibilityMeasures({
   readonly page: string | null;
 }) {
   const { t } = useI18n();
+  const pathStart = page?.indexOf('/') ?? -1;
   const series = [
     ['visible', t.t('ui.visibility.metric.visible'), visible],
     ['citations', t.t('ui.visibility.metric.citations'), citations],
@@ -57,7 +58,17 @@ export function VisibilityMeasures({
           </div>
           <div>
             <span>{t.t('ui.visibility.metric.page')}</span>
-            <bdi dir="ltr">{page}</bdi>
+            <bdi dir="ltr">
+              {pathStart > 0 ? (
+                <>
+                  {page.slice(0, pathStart)}
+                  <wbr />
+                  {page.slice(pathStart)}
+                </>
+              ) : (
+                page
+              )}
+            </bdi>
           </div>
         </div>
       )}

@@ -238,7 +238,6 @@ export const uiZhCN: UiCatalog = {
   'ui.nav.privacy': '您的数据',
   'ui.language': '语言',
   'ui.theme': '主题',
-  'ui.theme.system': '跟随设备',
   'ui.theme.light': '浅色',
   'ui.theme.dark': '深色',
   'ui.footer.built-by': 'SearchUnveil · 由 Atelance 打造',

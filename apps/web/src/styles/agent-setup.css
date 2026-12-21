@@ -43,7 +43,7 @@
     gap: 0;
   }
 
-  @media (min-width: 52.01rem) {
+  @container cover (width > 47em) {
     .agent-setup__tools button {
       padding-inline: clamp(1.4rem, 3vw, 3.1rem);
       position: relative;
@@ -96,10 +96,12 @@
     flex: none;
   }
 
-  @media (max-width: 52rem) {
+  @container cover (width <= 47em) {
     .agent-setup {
       display: grid;
-      grid-template-columns: 1fr auto;
+      container: agents / inline-size;
+      min-inline-size: 0;
+      grid-template-columns: minmax(0, 1fr) fit-content(58%);
       padding-block: 1.125rem 1.5rem;
     }
 
@@ -109,9 +111,26 @@
       justify-content: space-between;
       gap: 0.35rem;
     }
+    .agent-setup__label,
+    .agent-setup__install {
+      overflow-wrap: anywhere;
+    }
+    @container agents (width < 17.5em) {
+      .agent-setup__label,
+      .agent-setup__install {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+      .agent-setup__tools .agent-name {
+        white-space: normal;
+      }
+      .agent-setup__tools button {
+        min-inline-size: 0;
+      }
+    }
   }
 
-  @media (max-width: 30rem) {
+  @container cover (width <= 28em) {
     .agent-setup__tools .agent-name {
       flex-direction: column;
       font-size: var(--text-base);
@@ -168,6 +187,7 @@
     display: grid;
     gap: var(--space-3);
     padding: clamp(1rem, 4vw, 2rem);
+    container: installer / inline-size;
   }
 
   .agent-dialog__content > * {
@@ -185,7 +205,7 @@
   .agent-dialog header h2 {
     font-weight: 530;
     letter-spacing: -0.024em;
-    font-size: clamp(1.35rem, 4.7vw, 1.7rem);
+    font-size: min(12.5cqi, clamp(1.35rem, 4.7vw, 1.7rem));
     line-height: 1.19;
   }
   .agent-dialog header button,
@@ -343,6 +363,15 @@
       gap: 0.3rem;
       padding-block: 0.4rem;
       white-space: normal;
+    }
+  }
+
+  @container installer (width < 13.5em) {
+    .agent-dialog__tools {
+      flex-direction: column;
+    }
+    .agent-dialog__tools .agent-name {
+      flex-direction: row;
     }
   }
 

@@ -1,12 +1,12 @@
 import { LOCALE_INFO, LOCALES, isLocale, text } from '@searchunveil/core';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Wordmark } from './components/BrandMark.tsx';
 import { Icon, type IconName } from './components/Icon.tsx';
 import { Saturn } from './components/Saturn.tsx';
 import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
 import { href, isHomeSection, ROUTES, useRoute, type Route } from './lib/router.ts';
-import { readTheme, saveTheme, THEMES, type ThemePreference } from './lib/theme.ts';
+import { applyTheme, readTheme, saveTheme, THEMES, type ThemePreference } from './lib/theme.ts';
 import { ComparisonView } from './views/ComparisonView.tsx';
 import { Home } from './views/Home.tsx';
 import { MentionsView } from './views/MentionsView.tsx';
@@ -35,12 +35,11 @@ const NAV_ICONS: Readonly<Record<(typeof ROUTES)[number], IconName>> = {
 };
 
 const THEME_LABELS: Readonly<Record<ThemePreference, MessageKey>> = {
-  system: 'ui.theme.system',
   light: 'ui.theme.light',
   dark: 'ui.theme.dark',
 };
 
-function View(props: { readonly route: Route }) {
+function View(props: { readonly route: Route; readonly onPreferencesCleared: () => void }) {
   switch (props.route) {
     case 'home':
     case 'tools':
@@ -63,7 +62,7 @@ function View(props: { readonly route: Route }) {
     case 'mentions':
       return <MentionsView />;
     case 'privacy':
-      return <PrivacyView />;
+      return <PrivacyView onPreferencesCleared={props.onPreferencesCleared} />;
     case 'not-found':
       return <NotFound />;
   }
@@ -77,6 +76,7 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const firstRender = useRef(true);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const menuPanel = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
 
   const active = route === 'sample' ? 'search-console' : route === 'compare' ? 'visibility' : route;
@@ -127,8 +127,10 @@ export function App() {
   }, []);
 
   // A disclosure, not a modal. Tab can continue into the page and Escape returns to the trigger.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!menuOpen) return;
+    // A short landscape screen can retain the scroll position of the last open menu.
+    if (menuPanel.current) menuPanel.current.scrollTop = 0;
     const closeOutside = (event: Event) => {
       if (event.target instanceof Node && !header.current?.contains(event.target))
         setMenuOpen(false);
@@ -218,7 +220,7 @@ export function App() {
             <span>{t.t('ui.menu')}</span>
           </button>
           {/* One menu for every width: a row on wide screens, a panel behind the button on narrow ones. */}
-          <div id="site-menu" class="site-menu" data-open={menuOpen}>
+          <div ref={menuPanel} id="site-menu" class="site-menu" data-open={menuOpen}>
             <nav class="site-nav" aria-label={t.t('ui.nav.label')}>
               <ul role="list">
                 {ROUTES.filter((name) => name !== 'privacy').map((name) => (
@@ -259,17 +261,14 @@ export function App() {
                 </select>
               </label>
               <label class="preference">
-                <Icon
-                  name={theme === 'light' ? 'sun' : theme === 'dark' ? 'moon' : 'system'}
-                  class="preference__icon"
-                />
+                <Icon name={theme === 'light' ? 'sun' : 'moon'} class="preference__icon" />
                 <span class="preference__label">{t.t('ui.theme')}</span>
                 <select
                   title={t.t(THEME_LABELS[theme])}
                   value={theme}
                   onChange={(event) => {
-                    const next =
-                      THEMES.find((value) => value === event.currentTarget.value) ?? 'system';
+                    const next = THEMES.find((value) => value === event.currentTarget.value);
+                    if (!next) return;
                     setTheme(next);
                     saveTheme(next);
                   }}
@@ -301,7 +300,14 @@ export function App() {
         </div>
       </header>
       <main id="main" class="site-main" tabIndex={-1}>
-        <View route={destination} />
+        <View
+          route={destination}
+          onPreferencesCleared={() => {
+            const next = readTheme();
+            setTheme(next);
+            applyTheme(next);
+          }}
+        />
       </main>
       <footer class="site-footer tone-dark" id="saturn" tabIndex={-1}>
         <div class="site-footer__inner">

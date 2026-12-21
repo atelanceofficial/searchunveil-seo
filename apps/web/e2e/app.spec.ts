@@ -2015,6 +2015,157 @@ test.describe('inside a host page', () => {
   });
 });
 
+test.describe('appearance', () => {
+  test('offers only light and dark and keeps the menu in sync on reload and reset', async ({
+    page,
+  }) => {
+    const root = page.locator('html');
+    const theme = page.getByRole('combobox', { name: 'Theme', exact: true });
+    const menu = page.locator('.menu-button');
+    const openMenu = async () => {
+      if (await menu.isVisible()) await menu.click();
+    };
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/#privacy');
+    await expect(page.locator('.privacy-panel')).toBeVisible();
+    await page.evaluate(() => {
+      localStorage.setItem('searchunveil:v1:theme', 'system');
+    });
+    await page.reload();
+    await expect(page.locator('.privacy-panel')).toBeVisible();
+    await openMenu();
+    await expect(theme.locator('option')).toHaveText(['Light', 'Dark']);
+    await expect(theme).toHaveValue('dark');
+    await theme.selectOption('light');
+    await expect(root).toHaveCSS('color-scheme', 'light');
+    await page.reload();
+    await expect(page.locator('.privacy-panel')).toBeVisible();
+    await openMenu();
+    await expect(theme).toHaveValue('light');
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await page.keyboard.press('Escape');
+    await page.locator('.privacy-panel .button--danger').click();
+    await page.getByRole('dialog').locator('.button--danger').click();
+    await expect(root).toHaveCSS('color-scheme', 'dark');
+    await openMenu();
+    await expect(theme).toHaveValue('dark');
+    expect(await page.evaluate(() => localStorage.getItem('searchunveil:v1:theme'))).toBeNull();
+  });
+});
+
+test.describe('narrow screens', () => {
+  test.use({ viewport: { width: 320, height: 720 }, reducedMotion: 'reduce' });
+
+  test('reopens at the first navigation item after using preferences in landscape', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 667, height: 320 });
+    await page.goto('/tr/#privacy');
+    await expect(page.locator('.privacy-panel')).toBeVisible();
+    const toggle = page.locator('.menu-button');
+    const menu = page.locator('.site-menu');
+    await toggle.click();
+    await menu.locator('.git-link').scrollIntoViewIfNeeded();
+    expect(await menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await toggle.click();
+    await toggle.click();
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveJSProperty('scrollTop', 0);
+    await expect(menu.locator('nav a').first()).toBeInViewport({ ratio: 1 });
+  });
+
+  test('fits long answers and file errors inside their cards', async ({ page }) => {
+    await page.goto('/#mentions');
+    const word = 'SearchUnveil'.repeat(26);
+    const form = page.locator('.mention-form');
+    await form.locator('input[type="text"]').fill('A'.repeat(80));
+    await form.locator('input[type="url"]').first().fill(`https://example.com/${word}`);
+    await form.locator('textarea').first().fill(word);
+    await form.locator('textarea').last().fill(word);
+    await form.locator('button[type="submit"]').click();
+    const entry = page.locator('.mention-list .mention');
+    await expect(entry).toBeVisible();
+    expect(await entry.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await entry.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('dialog').locator('.button--danger').click();
+    await expect(entry).toHaveCount(0);
+
+    await page.goto('/#search-console');
+    await page.locator('.dropzone input').setInputFiles({
+      name: `${word.slice(0, 120)}.zip`,
+      mimeType: 'application/zip',
+      buffer: Buffer.alloc(0),
+    });
+    const files = page.locator('.diagnostics');
+    await expect(files).toBeVisible();
+    expect(await files.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  });
+
+  test('keeps the whole option visible over the same touch target after a change', async ({
+    page,
+  }) => {
+    await page.goto('/de/#mentions');
+    const picker = page.locator('.wrapping-select');
+    const native = picker.locator('select');
+    const display = picker.locator('.wrapping-select__value');
+    await expect(native).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    for (const index of [0, 1, 2, 3]) {
+      await native.selectOption({ index });
+      await expect(display).toHaveText(await native.locator('option').nth(index).innerText());
+      const fits = await picker.evaluate((el) => {
+        const target = el.querySelector('select')?.getBoundingClientRect();
+        const label = el.querySelector('.wrapping-select__value');
+        if (!target || !label) return false;
+        const box = label.getBoundingClientRect();
+        return (
+          label.scrollWidth <= label.clientWidth + 1 &&
+          Math.abs(target.width - box.width) < 1 &&
+          Math.abs(target.height - box.height) < 1 &&
+          target.left >= 0 &&
+          target.right <= window.innerWidth
+        );
+      });
+      expect(fits).toBe(true);
+    }
+    await page.goto('/de/#compare');
+    await native.selectOption('1');
+    await expect(display.locator('bdi')).toHaveText('example.com');
+    await expect(display.locator('.wrapping-select__detail')).not.toBeEmpty();
+    expect(await picker.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test('gives each end of the chart space and keeps the rate together at larger text sizes', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#sample');
+    await page.locator('.click-scenario summary').click();
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = '125%';
+      await document.fonts.ready;
+    });
+    const rate = page.locator('.click-scenario strong');
+    await expect(rate).toBeVisible();
+    expect(
+      await rate.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length;
+      }),
+    ).toBe(1);
+    const dates = page.locator('.chart__axis:visible');
+    await expect(dates).toHaveCount(2);
+    const gap = await dates.evaluateAll(([first, last]) => {
+      if (!first || !last) throw new Error('Missing chart dates');
+      return last.getBoundingClientRect().left - first.getBoundingClientRect().right;
+    });
+    expect(gap).toBeGreaterThan(0);
+  });
+});
+
 test.describe('privacy and resilience', () => {
   test('blocks network connections once the page has loaded', async ({ page }) => {
     // The browser reports the refused connection; that report is the expected outcome.

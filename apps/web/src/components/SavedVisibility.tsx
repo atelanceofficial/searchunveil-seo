@@ -9,6 +9,7 @@ import { useI18n } from '../lib/i18n.tsx';
 import { exampleChecks } from '../samples/visibility.ts';
 import { DiagnosticList } from './Diagnostics.tsx';
 import { PairedVisibility } from './PairedVisibility.tsx';
+import { WrappingSelect } from './WrappingSelect.tsx';
 import { VisibilityReport } from './VisibilityReport.tsx';
 
 export function SavedVisibility({ example = false }: { readonly example?: boolean }) {
@@ -98,19 +99,18 @@ export function SavedVisibility({ example = false }: { readonly example?: boolea
             {records.length > 1 ? (
               <div class="field">
                 <label for={id + '-select'}>{t.t('ui.pair.select')}</label>
-                <select
+                <WrappingSelect
                   id={id + '-select'}
                   value={String(index)}
-                  onChange={(event) => {
-                    setIndex(Number(event.currentTarget.value));
+                  onValueChange={(value) => {
+                    setIndex(Number(value));
                   }}
-                >
-                  {records.map((item, i) => (
-                    <option key={i} value={String(i)}>
-                      {item.plan.brand.site} · {t.value(dateTime(item.startedAt))}
-                    </option>
-                  ))}
-                </select>
+                  options={records.map((item, i) => ({
+                    value: String(i),
+                    label: item.plan.brand.site,
+                    detail: t.value(dateTime(item.startedAt)),
+                  }))}
+                />
               </div>
             ) : (
               <p>

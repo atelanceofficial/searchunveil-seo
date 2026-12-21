@@ -248,6 +248,7 @@
   }
   .chart__canvas {
     position: relative;
+    container: trend / inline-size;
     direction: ltr;
     inline-size: 100%;
   }
@@ -278,10 +279,21 @@
   }
   .chart__svg {
     font-family: var(--font-sans);
-    font-size: var(--text-xs);
+    font-size: min(var(--text-xs), 6.5cqi);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     overflow: visible;
+  }
+  /* With enlarged text, keep the end dates and use the legend for period names. */
+  @container trend (width < 17em) {
+    .chart__axis--inner {
+      display: none;
+    }
+  }
+  @container trend (width < 36em) {
+    .chart__band text {
+      display: none;
+    }
   }
   .chart__grid line {
     stroke: var(--color-border);
@@ -466,6 +478,11 @@
     }
     .tile__label {
       font-size: var(--text-sm);
+      hyphens: auto;
+    }
+    .tile__label:lang(de) {
+      font-stretch: 92%;
+      text-wrap: wrap;
     }
     .chart {
       padding: 1.35rem 1rem 1rem;

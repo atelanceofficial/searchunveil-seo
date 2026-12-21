@@ -81,7 +81,7 @@ export function ToolLibrary(props: {
   }, []);
   const [selected, select] = useState<typeof props.initialTool | null>(props.initialTool);
   return (
-    <section ref={shelf} id="tools" class="tool-shelf tone-dark" aria-labelledby="library-heading">
+    <section ref={shelf} id="tools" class="tool-shelf" aria-labelledby="library-heading">
       <div class="tool-browser">
         <div class="tool-heading">
           <p class="hero__label">
@@ -141,7 +141,7 @@ export function ToolLibrary(props: {
               >
                 {opened ? (
                   <div class="tool-detail__inside">
-                    <div class="tool-detail__figure">
+                    <div class="tool-detail__figure tone-dark">
                       {entry.kind === 'search' ? (
                         props.report && <LibraryChart report={props.report} />
                       ) : (

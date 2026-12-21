@@ -6,9 +6,12 @@ import { useAnnounce } from '../lib/announce.tsx';
 import { DATA_MODE } from '../lib/data-mode.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { clearStored } from '../lib/storage.ts';
-import { applyTheme } from '../lib/theme.ts';
 
-export function PrivacyView() {
+export function PrivacyView({
+  onPreferencesCleared,
+}: {
+  readonly onPreferencesCleared: () => void;
+}) {
   const { t } = useI18n();
   const announce = useAnnounce();
   const mode = DATA_MODE;
@@ -85,7 +88,7 @@ export function PrivacyView() {
         }}
         onConfirm={() => {
           clearStored();
-          applyTheme('system');
+          onPreferencesCleared();
           setConfirming(false);
           setCleared(true);
           announce(t.t('ui.privacy.cleared'));

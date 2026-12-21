@@ -30,6 +30,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { DataTable } from '../components/DataTable.tsx';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
 import { Icon } from '../components/Icon.tsx';
+import { WrappingSelect } from '../components/WrappingSelect.tsx';
 import { PageHeading } from '../components/PageHeading.tsx';
 import { useAnnounce } from '../lib/announce.tsx';
 import { localToday, nowIso } from '../lib/dates.ts';
@@ -382,19 +383,15 @@ export function MentionsView() {
             error={errorFor('method')}
           >
             {(props) => (
-              <select
+              <WrappingSelect
                 {...props}
                 value={form.method}
-                onChange={(event) => {
-                  update('method')(event.currentTarget.value);
-                }}
-              >
-                {MENTION_METHODS.map((method) => (
-                  <option key={method} value={method}>
-                    {t.t(`mentions.method.${method}`)}
-                  </option>
-                ))}
-              </select>
+                onValueChange={update('method')}
+                options={MENTION_METHODS.map((method) => ({
+                  value: method,
+                  label: t.t(`mentions.method.${method}`),
+                }))}
+              />
             )}
           </Field>
           <Choice

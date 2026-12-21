@@ -17,6 +17,7 @@
   }
   .hero__inner {
     display: grid;
+    container: cover / inline-size;
     align-items: center;
     grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
     gap: 0 clamp(1.25rem, 2.2vw, 2.35rem);
@@ -67,7 +68,7 @@
   .tool-heading em,
   .showcase__head h2 em {
     font: inherit;
-    color: #f2cc8c;
+    color: light-dark(#805b1b, #f2cc8c);
   }
   :lang(tr) .hero__title {
     font-size: clamp(2.25rem, 11.45cqi, 5rem);

@@ -100,13 +100,13 @@
       mask-image: radial-gradient(ellipse 64% 58% at 0 100%, black, transparent);
       opacity: 0.78;
     }
-    :root[data-theme='light'] :is(.site-main, .faq)::before,
+    :root[data-theme='light'] :is(.site-main, .faq, .tool-shelf)::before,
     :root[data-theme='light'] .site-main::after {
       filter: invert(1) sepia(0.86) brightness(1.09);
       mix-blend-mode: multiply;
     }
     @media (prefers-color-scheme: light) {
-      :root:not([data-theme='dark']) :is(.site-main, .faq)::before,
+      :root:not([data-theme='dark']) :is(.site-main, .faq, .tool-shelf)::before,
       :root:not([data-theme='dark']) .site-main::after {
         filter: invert(1) sepia(0.86) brightness(1.09);
         mix-blend-mode: multiply;

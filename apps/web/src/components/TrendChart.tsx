@@ -273,7 +273,11 @@ export function TrendChart(props: {
           {xTicks.map((i) => (
             <text
               key={i}
-              class="chart__axis"
+              class={
+                i === 0 || i === points.length - 1
+                  ? 'chart__axis'
+                  : 'chart__axis chart__axis--inner'
+              }
               x={x(i)}
               y={HEIGHT - 10}
               text-anchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}

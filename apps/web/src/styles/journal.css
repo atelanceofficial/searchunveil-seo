@@ -85,12 +85,8 @@
   .mention-form__heading .field-error {
     flex-basis: 100%;
   }
-  /* A long option can extend the scrollable page beyond the form in WebKit. */
-  .mention-form select {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .mention-assistants {
+    container: assistant-field / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 2.25fr) minmax(16rem, 1fr);
     align-items: stretch;
@@ -99,6 +95,8 @@
   }
   .mention-choices {
     display: grid;
+    container: assistants / inline-size;
+    min-inline-size: 0;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.57rem;
   }
@@ -196,6 +194,18 @@
     }
     .mention__head strong {
       flex-basis: 100%;
+    }
+  }
+  @container assistant-field (width < 11em) {
+    .mention-assistants input[type='text'] {
+      padding-inline: 0.5rem;
+    }
+  }
+  @container assistants (width < 14.75em) {
+    .mention-choices button {
+      flex-direction: column;
+      overflow-wrap: anywhere;
+      padding-inline: 0.12rem;
     }
   }
   @media (forced-colors: active) {

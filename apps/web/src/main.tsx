@@ -12,10 +12,8 @@ import { I18nProvider, initialLocale, loadCatalogs } from './lib/i18n.tsx';
 import { showLanguagePage } from './lib/language-pages.ts';
 import { applyTheme, readTheme } from './lib/theme.ts';
 
-// Apply a saved theme before the first paint to avoid a flash of the wrong colors. With no saved
-// choice, leave the page to the system setting, or to a theme its host has already set.
-const savedTheme = readTheme();
-if (savedTheme !== 'system') applyTheme(savedTheme);
+// Resolve the theme before loading the language catalog so that the first paint matches the menu.
+applyTheme(readTheme());
 
 const root = document.getElementById('app');
 if (root === null) throw new Error('The #app element is missing from index.html.');

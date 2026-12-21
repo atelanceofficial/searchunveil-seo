@@ -19,6 +19,7 @@ import { PlanFinder } from '../components/PlanFinder.tsx';
 import { PlansTable } from '../components/PlansTable.tsx';
 import { RESULTS_HEADING_ID, VisibilityReport } from '../components/VisibilityReport.tsx';
 import { VisibilityExample } from '../components/VisibilityExample.tsx';
+import { WrappingSelect } from '../components/WrappingSelect.tsx';
 import { VisibilityTrend } from '../components/VisibilityTrend.tsx';
 import { downloadText } from '../lib/download.ts';
 import { useI18n, type AppTranslator } from '../lib/i18n.tsx';
@@ -600,20 +601,17 @@ export function VisibilityView() {
                       <span class="visually-hidden">
                         {t.t('ui.visibility.model', { ai: standard.label })}
                       </span>
-                      <select
+                      <WrappingSelect
                         value={models[family] ?? standard.id}
                         disabled={asked[family] !== true}
-                        onChange={(event) => {
-                          const chosen = event.currentTarget.value;
+                        onValueChange={(chosen) => {
                           setModels((current) => ({ ...current, [family]: chosen }));
                         }}
-                      >
-                        {options.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.model?.split('/').pop() ?? option.id}
-                          </option>
-                        ))}
-                      </select>
+                        options={options.map((option) => ({
+                          value: option.id,
+                          label: option.model?.split('/').pop() ?? option.id,
+                        }))}
+                      />
                     </label>
                   )}
                 </div>
