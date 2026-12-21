@@ -176,7 +176,7 @@ test.describe('overview', () => {
 });
 
 // A real, deferred request also exercises the browser cache and native lazy loading.
-async function holdImage(page: Page, pattern: string) {
+async function holdAsset(page: Page, pattern: string) {
   let release: () => void = () => undefined;
   const wait = new Promise<void>((resolve) => {
     release = resolve;
@@ -188,11 +188,102 @@ async function holdImage(page: Page, pattern: string) {
   return release;
 }
 
+test.describe('first visit performance', () => {
+  test('shows the first frame and usable controls before the live map arrives', async ({
+    page,
+    isMobile,
+  }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      requests.push(new URL(request.url()).pathname);
+    });
+    const release = await holdAsset(page, '**/assets/blue-marble-*.webp');
+    const poster = page.locator('.globe-poster');
+    const live = page.locator('canvas.globe');
+    try {
+      await page.goto('/tr/');
+      await expect(page.locator('.signal-readings')).toBeAttached();
+      await expect
+        .poll(() => poster.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(500);
+      await expect(poster).toHaveCSS('opacity', '1');
+      await expect.poll(() => requests.some((url) => url.includes('blue-marble-'))).toBe(true);
+      const early = requests.filter((url) =>
+        /\/(?:ngc1300|saturn|hubble-saturn|page-inspection|assistant-sources|mention-cards|PageReviewView|VisibilityView|MentionsView)-/.test(
+          url,
+        ),
+      );
+      expect(early).toEqual([]);
+      expect(requests.some((url) => url.includes('blue-marble-small-'))).toBe(isMobile);
+      if (isMobile) {
+        const menu = page.locator('.menu-button');
+        await menu.click();
+        await expect(page.locator('.site-nav')).toBeVisible();
+        await menu.click();
+      }
+      await expect(page.locator('.hero__actions a').first()).toBeVisible();
+      expect(await poster.boundingBox()).toEqual(await live.boundingBox());
+    } finally {
+      release();
+    }
+    await expect(live).toHaveAttribute('data-ready', 'true');
+    await expect(poster).toHaveCSS('opacity', '0');
+  });
+
+  test('does not fetch the globe maps or other tools on a direct log link', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      requests.push(new URL(request.url()).pathname);
+    });
+    await page.goto('/tr/#mentions');
+    await page.getByLabel('Yanıt tarihi').fill('2025-12-18');
+    await page.getByLabel('Yanıt tarihi').blur();
+    await expect(page.locator('.mention-date time')).toHaveText('18 Ara 2025');
+    expect(
+      requests.filter((url) =>
+        /\/(?:blue-marble|black-marble|clouds|PageReviewView|VisibilityView|SearchConsoleView)-/.test(
+          url,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  test('can leave a slow tool without a late response replacing the overview', async ({ page }) => {
+    const release = await holdAsset(page, '**/assets/PageReviewView-*.js');
+    try {
+      await page.goto('/tr/#page-review');
+      await expect(page.getByText('SearchUnveil yükleniyor…', { exact: true })).toBeVisible();
+      await page.locator('.site-header .brand').click();
+      await expect(page.locator('.hero__title')).toBeVisible();
+    } finally {
+      release();
+    }
+    await page.locator('.hero__actions a[href="#page-review"]').click();
+    await expect(page.locator('main h1')).toBeVisible();
+    await expect(page.locator('.hero')).toHaveCount(0);
+  });
+
+  test('loads a shared galaxy link first and turns the Earth on when returning to it', async ({
+    page,
+  }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      requests.push(request.url());
+    });
+    await page.goto('/#galaxy');
+    await expect(page.locator('.galaxy')).toBeInViewport();
+    await expect(page.locator('.galaxy')).toHaveAttribute('data-art', 'ready');
+    expect(requests.some((url) => url.includes('blue-marble-'))).toBe(false);
+    await page.locator('.site-header .brand').click();
+    await expect(page.locator('.globe')).toHaveAttribute('data-ready', 'true');
+  });
+});
+
 test.describe('tool previews', () => {
   test('reveals the sample citation and its light together after a slow download', async ({
     page,
   }) => {
-    const release = await holdImage(page, '**/assets/mention-cards-*.webp');
+    const release = await holdAsset(page, '**/assets/mention-cards-*.webp');
     const panel = page.locator('#preview-mentions');
     const art = panel.locator('.tool-graphic');
     const size = () => art.evaluate((el) => [el.clientWidth, el.clientHeight]);
@@ -221,7 +312,7 @@ test.describe('tool previews', () => {
   });
 
   test('switches tools while a previous scene is still decoding', async ({ page }) => {
-    const release = await holdImage(page, '**/assets/assistant-sources-*.webp');
+    const release = await holdAsset(page, '**/assets/assistant-sources-*.webp');
     const art = page.locator('.tool-shelf .tool-graphic');
     try {
       await page.goto('/#tools/visibility', { waitUntil: 'domcontentloaded' });
@@ -625,7 +716,7 @@ test.describe('the galaxy background', () => {
   }
 
   test('keeps foreground stars with the galaxy until the image is ready', async ({ page }) => {
-    const release = await holdImage(page, '**/assets/ngc1300-*.webp');
+    const release = await holdAsset(page, '**/assets/ngc1300-*.webp');
     const art = page.locator('.galaxy');
     try {
       await page.goto('/#galaxy', { waitUntil: 'domcontentloaded' });
@@ -742,7 +833,7 @@ test.describe('the Saturn footer', () => {
   });
 
   test('reserves the final frame while the cloud photo is still loading', async ({ page }) => {
-    const release = await holdImage(page, '**/assets/hubble-saturn-*.jpg');
+    const release = await holdAsset(page, '**/assets/hubble-saturn-*.jpg');
     const art = page.locator('.saturn');
     try {
       await page.goto('/#saturn', { waitUntil: 'domcontentloaded' });

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import firstFrame from '../art/earth/first-frame.webp';
 import { globeRenderer } from '../art/globe.ts';
 import { paintSky } from '../art/sky.ts';
 import { useI18n } from '../lib/i18n.tsx';
@@ -12,27 +13,35 @@ export function Sky() {
     const context = node?.getContext('2d');
     const earth = node?.parentElement?.querySelector('.globe');
     if (!node || !earth || !context) return;
+    let job: AbortController | undefined;
     const draw = () => {
       const bounds = node.getBoundingClientRect();
       const sphere = earth.getBoundingClientRect();
       if (!bounds.width || !bounds.height || !sphere.height) return;
       const ratio = Math.min(1.65, window.devicePixelRatio || 1);
-      node.width = Math.round(bounds.width * ratio);
-      node.height = Math.round(bounds.height * ratio);
-      context.scale(ratio, ratio);
-      paintSky(
+      job?.abort();
+      node.hidden = false;
+      const current = new AbortController();
+      job = current;
+      void paintSky(
         context,
         bounds.width,
         bounds.height,
         sphere.left - bounds.left + sphere.width / 2,
         sphere.top - bounds.top + sphere.height / 2,
         sphere.height * 0.43,
-      );
+        current.signal,
+        ratio,
+      ).catch(() => {
+        // The static gradient under the sky remains available without a canvas.
+        if (!current.signal.aborted) node.hidden = true;
+      });
     };
     const resize = new ResizeObserver(draw);
     resize.observe(node);
     resize.observe(earth);
     return () => {
+      job?.abort();
       resize.disconnect();
     };
   }, [locale]);
@@ -50,7 +59,9 @@ function wrap(angle: number) {
 export function Globe({
   mode,
   connections,
+  deferred,
 }: {
+  readonly deferred: boolean;
   readonly connections: boolean;
   readonly mode: 'still' | 'paused' | 'moving';
 }) {
@@ -58,9 +69,21 @@ export function Globe({
   const canvas = useRef<HTMLCanvasElement>(null);
   const surface = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const cached = useRef<ReturnType<typeof globeRenderer> | null>(null);
+  const cached = useRef<{
+    width: number;
+    height: number;
+    controller: AbortController;
+    paint: ReturnType<typeof globeRenderer>;
+  } | null>(null);
+  useEffect(
+    () => () => {
+      cached.current?.controller.abort();
+    },
+    [],
+  );
   useEffect(() => {
     const node = canvas.current;
+    if (deferred) return;
     const control = input.current;
     const hit = surface.current;
     const context = node?.getContext('2d');
@@ -74,15 +97,6 @@ export function Globe({
     let drag: { id: number; x: number; at: number } | null = null;
     const draw = () => {
       render?.(mode === 'still' ? 0 : elapsed, rotation, connections);
-    };
-    const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.round(node.clientWidth * dpr);
-      const h = Math.round(node.clientHeight * dpr);
-      if (node.width === w && node.height === h) return;
-      node.width = w;
-      node.height = h;
-      draw();
     };
     const tick = (now: number) => {
       if (now - last >= 1000 / 30 - 1) {
@@ -103,6 +117,43 @@ export function Globe({
       last = 0;
       if (render && mode === 'moving' && visible && !document.hidden && !drag)
         frame = requestAnimationFrame(tick);
+    };
+    let requested: typeof cached.current = null;
+    const fit = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.round(node.clientWidth * dpr);
+      const height = Math.round(node.clientHeight * dpr);
+      if (!width || !height) return;
+      if (requested?.width === width && requested.height === height) return;
+      if (cached.current?.width !== width || cached.current.height !== height) {
+        cached.current?.controller.abort();
+        const controller = new AbortController();
+        cached.current = {
+          width,
+          height,
+          controller,
+          paint: globeRenderer(context, width, height, controller.signal),
+        };
+      }
+      const current = cached.current;
+      requested = current;
+      void current.paint
+        .then((paint) => {
+          if (!active || current !== cached.current) return;
+          if (node.width !== width || node.height !== height) {
+            node.width = width;
+            node.height = height;
+          }
+          render = paint;
+          draw();
+          node.dataset['ready'] = 'true';
+          update();
+        })
+        .catch(() => {
+          if (!active || current !== cached.current) return;
+          cached.current = null;
+          if (!render) node.dataset['ready'] = 'fallback';
+        });
     };
     const grab = (e: PointerEvent) => {
       if (e.button !== 0 || !e.isPrimary) return;
@@ -152,23 +203,17 @@ export function Globe({
       update();
     });
     document.addEventListener('visibilitychange', update);
-    resize.observe(node);
     view.observe(node);
-    fit();
-    cached.current ??= globeRenderer(context);
-    void cached.current
-      .then((paint) => {
-        if (!active) return;
-        render = paint;
-        draw();
-        node.dataset['ready'] = 'true';
-        update();
-      })
-      .catch(() => {
-        cached.current = null;
-        if (active) node.dataset['ready'] = 'fallback';
-      });
+    // Image requests started during page initialization can hold the web
+    // view's loading indicator open. The HTML frame covers this short handoff.
+    const start = () => {
+      resize.observe(node);
+      fit();
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
     return () => {
+      window.removeEventListener('load', start);
       active = false;
       document.removeEventListener('visibilitychange', update);
       hit.removeEventListener('pointerdown', grab);
@@ -182,10 +227,18 @@ export function Globe({
       view.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [mode, connections]);
+  }, [mode, connections, deferred]);
   return (
     <>
       <canvas ref={canvas} class="globe" aria-hidden="true" />
+      <img
+        class="globe-poster"
+        src={firstFrame}
+        alt=""
+        fetchPriority="high"
+        width="736"
+        height="460"
+      />
       <input
         type="range"
         class="globe-turn"

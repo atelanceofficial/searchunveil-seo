@@ -43,13 +43,36 @@ export function useSceneImages(root: RefObject<Element | null>) {
     const node = root.current;
     if (!node) return;
     const controller = new window.AbortController();
-    const pending = Array.from(node.querySelectorAll<Layer>('img, image'), (layer) =>
-      ready(layer, controller.signal),
-    );
-    void Promise.all(pending).then((results) => {
-      if (!controller.signal.aborted) setLayers(results);
-    });
+    const deferred = Array.from(node.querySelectorAll<HTMLImageElement>('img[data-src]'));
+    let observer: IntersectionObserver | undefined;
+    const load = () => {
+      observer?.disconnect();
+      for (const image of deferred) {
+        const url = image.dataset['src'];
+        if (url && !image.hasAttribute('src')) image.src = url;
+      }
+      const pending = Array.from(node.querySelectorAll<Layer>('img, image'), (layer) =>
+        ready(layer, controller.signal),
+      );
+      void Promise.all(pending).then((results) => {
+        if (!controller.signal.aborted) setLayers(results);
+      });
+    };
+    // Browsers may fetch lazy images several screens away, before the sample
+    // report has taken its space. Hold those photographs until the reader approaches.
+    if (deferred.length && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) load();
+        },
+        { rootMargin: '520px 0px' },
+      );
+      observer.observe(node);
+    } else {
+      load();
+    }
     return () => {
+      observer?.disconnect();
       controller.abort();
     };
   }, [root]);

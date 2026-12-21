@@ -126,6 +126,8 @@ export const uiEs: UiCatalog = {
   'ui.app.tagline': 'Entiende cómo encuentran tu sitio web.',
   'ui.app.preview': 'Versión preliminar',
   'ui.app.local': 'Tus archivos se quedan en este dispositivo.',
+  'ui.app.unavailable': 'No se pudo cargar esta herramienta.',
+  'ui.app.reload': 'Volver a cargar la página',
   'ui.app.loading': 'Cargando SearchUnveil…',
   'ui.noscript':
     'SearchUnveil funciona en tu navegador y necesita JavaScript. Tus archivos nunca salen de tu dispositivo.',

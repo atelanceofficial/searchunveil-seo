@@ -7,14 +7,10 @@ import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
 import { href, isHomeSection, ROUTES, useRoute, type Route } from './lib/router.ts';
 import { applyTheme, readTheme, saveTheme, THEMES, type ThemePreference } from './lib/theme.ts';
-import { ComparisonView } from './views/ComparisonView.tsx';
+import { prepareTool, ToolView } from './views/ToolView.tsx';
 import { Home } from './views/Home.tsx';
-import { MentionsView } from './views/MentionsView.tsx';
 import { NotFound } from './views/NotFound.tsx';
-import { PageReviewView } from './views/PageReviewView.tsx';
 import { PrivacyView } from './views/PrivacyView.tsx';
-import { SearchConsoleView } from './views/SearchConsoleView.tsx';
-import { VisibilityView } from './views/VisibilityView.tsx';
 
 const NAV_LABELS: Readonly<Record<(typeof ROUTES)[number], MessageKey>> = {
   home: 'ui.nav.home',
@@ -52,15 +48,11 @@ function View(props: { readonly route: Route; readonly onPreferencesCleared: () 
       return <Home section={props.route} />;
     case 'sample':
     case 'search-console':
-      return <SearchConsoleView key={props.route} sample={props.route === 'sample'} />;
     case 'page-review':
-      return <PageReviewView />;
     case 'compare':
-      return <ComparisonView />;
     case 'visibility':
-      return <VisibilityView />;
     case 'mentions':
-      return <MentionsView />;
+      return <ToolView key={props.route} route={props.route} />;
     case 'privacy':
       return <PrivacyView onPreferencesCleared={props.onPreferencesCleared} />;
     case 'not-found':
@@ -227,6 +219,12 @@ export function App() {
                   <li key={name}>
                     <a
                       href={href(name)}
+                      onPointerEnter={() => {
+                        prepareTool(name);
+                      }}
+                      onFocus={() => {
+                        prepareTool(name);
+                      }}
                       onClick={() => {
                         visit(name);
                       }}

@@ -4,6 +4,7 @@ import {
   type SearchConsoleReport,
 } from '@searchunveil/core';
 import { useEffect, useState } from 'preact/hooks';
+import { prepareTool } from './ToolView.tsx';
 import { Wordmark } from '../components/BrandMark.tsx';
 import { Evidence } from '../components/FindingCard.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
@@ -67,6 +68,36 @@ function emphasized(text: string) {
 export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   const { t } = useI18n();
   const report = useSampleReport(useLocalToday());
+  // For a shared link to a lower section, the initial scroll briefly passes
+  // through the cover. Keep its still frame until someone comes back up.
+  const [visited, setVisited] = useState(section === 'home');
+  const liveCover = visited || section === 'home';
+  useEffect(() => {
+    if (visited) return;
+    const cover = document.querySelector('.hero');
+    if (!cover || section === 'home' || !('IntersectionObserver' in window)) {
+      setVisited(true);
+      return;
+    }
+    let away = false;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) away = true;
+        else if (away) setVisited(true);
+      }
+    });
+    observer.observe(cover);
+    const wake = () => {
+      setVisited(true);
+    };
+    cover.addEventListener('pointerdown', wake);
+    cover.addEventListener('focusin', wake);
+    return () => {
+      observer.disconnect();
+      cover.removeEventListener('pointerdown', wake);
+      cover.removeEventListener('focusin', wake);
+    };
+  }, [visited, section]);
   const initialTool =
     (['page-review', 'visibility', 'mentions'] as const).find(
       (tool) => section === `tools/${tool}`,
@@ -102,6 +133,31 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
     };
   }, [section, ready, initialTool]);
 
+  // Fetch the engraving only when a section that uses it is in sight.
+  // The standalone document already contains its texture.
+  useEffect(() => {
+    const main = document.querySelector('main');
+    if (!main || !document.documentElement.dataset['pageLocale']) return;
+    const reveal = () => {
+      main.dataset['engraving'] = 'ready';
+    };
+    if (!('IntersectionObserver' in window)) {
+      reveal();
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        reveal();
+        observer.disconnect();
+      }
+    });
+    for (const section of main.querySelectorAll('#library-heading, .principles__list, .faq h2')) {
+      observer.observe(section);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
   const reducedMotion = useReducedMotion();
   const [paused, setPaused] = useArtPaused('globe');
   const [connections, setConnections] = useState(true);
@@ -110,7 +166,7 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   return (
     <>
       <section class="hero tone-dark" aria-labelledby="home-title">
-        <Sky />
+        {liveCover && <Sky />}
         <div class="hero__inner">
           <div class="hero__copy">
             <p class="hero__label">
@@ -122,11 +178,29 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
             </h1>
             <p class="hero__lead">{t.t('ui.home.lead')}</p>
             <div class="actions hero__actions">
-              <a class="button button--primary" href={href('page-review')}>
+              <a
+                class="button button--primary"
+                href={href('page-review')}
+                onPointerEnter={() => {
+                  prepareTool('page-review');
+                }}
+                onFocus={() => {
+                  prepareTool('page-review');
+                }}
+              >
                 <Icon name="scan" />
                 {t.t('ui.home.audit')}
               </a>
-              <a class="button" href={href('sample')}>
+              <a
+                class="button"
+                href={href('sample')}
+                onPointerEnter={() => {
+                  prepareTool('sample');
+                }}
+                onFocus={() => {
+                  prepareTool('sample');
+                }}
+              >
                 <Icon name="demo" />
                 {t.t('ui.home.demo')}
               </a>
@@ -139,6 +213,7 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
           <div class="hero__art">
             <div class="hero__globe">
               <Globe
+                deferred={!liveCover}
                 connections={connections}
                 mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'}
               />
@@ -235,7 +310,16 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
               <Evidence finding={report.headline} />
             </div>
             <MetricTiles report={report} />
-            <a class="button showcase__open" href={href('sample')}>
+            <a
+              class="button showcase__open"
+              href={href('sample')}
+              onPointerEnter={() => {
+                prepareTool('sample');
+              }}
+              onFocus={() => {
+                prepareTool('sample');
+              }}
+            >
               <Icon name="chart" />
               {t.t('ui.home.report')}
             </a>

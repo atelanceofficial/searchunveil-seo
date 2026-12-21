@@ -131,6 +131,8 @@ export const uiDe: UiCatalog = {
   'ui.app.tagline': 'Verstehen Sie, wie Ihre Website gefunden wird.',
   'ui.app.preview': 'Frühe Vorschau',
   'ui.app.local': 'Ihre Dateien bleiben auf diesem Gerät.',
+  'ui.app.unavailable': 'Das Tool konnte nicht geladen werden.',
+  'ui.app.reload': 'Seite neu laden',
   'ui.app.loading': 'SearchUnveil wird geladen …',
   'ui.noscript':
     'SearchUnveil läuft in Ihrem Browser und braucht JavaScript. Ihre Dateien verlassen Ihr Gerät nie.',

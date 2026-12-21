@@ -110,6 +110,8 @@ export const uiZhCN: UiCatalog = {
   'ui.app.tagline': '了解用户如何找到您的网站。',
   'ui.app.preview': '早期预览版',
   'ui.app.local': '您的文件只保留在这台设备上。',
+  'ui.app.unavailable': '工具加载失败。',
+  'ui.app.reload': '重新加载页面',
   'ui.app.loading': '正在加载 SearchUnveil…',
   'ui.noscript': 'SearchUnveil 在您的浏览器中运行，需要启用 JavaScript。您的文件从不离开您的设备。',
   'ui.skip': '跳到主要内容',

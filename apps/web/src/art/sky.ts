@@ -1,3 +1,5 @@
+import { paintBudget } from './paint-budget.ts';
+
 /** The sky is fixed relative to the globe and drawn once at each size. */
 function sequence(seed: number) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -50,14 +52,16 @@ function glint(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
 }
 
 /** Full-bleed backing layer. All coordinates are CSS pixels on the caller's scaled context. */
-export function paintSky(
+export async function paintSky(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   planetX: number,
   planetY: number,
   radius: number,
-): void {
+  signal: AbortSignal,
+  ratio: number,
+): Promise<void> {
   if (width <= 0 || height <= 0 || radius <= 0) return;
   const cloud = interstellarCloud();
   const stacked = planetY > height * 0.56;
@@ -75,7 +79,9 @@ export function paintSky(
   if (!low) return;
   const layer = low.createImageData(w, h);
   const pixels = layer.data;
+  const checkpoint = paintBudget(signal);
   for (let j = 0; j < h; j++) {
+    if (j % 8 === 0) await checkpoint();
     const v = (j + 0.5) / h,
       y = (v * height - planetY) / radius;
     for (let i = 0; i < w; i++) {
@@ -117,7 +123,12 @@ export function paintSky(
         18 + power * (20 * blue + 29 * veil + 106 * light + 32 * amber + 44 * cluster);
     }
   }
+  await checkpoint();
   low.putImageData(layer, 0, 0);
+  // Resizing a canvas erases it. Keep the previous sky until the new one is ready.
+  ctx.canvas.width = Math.round(width * ratio);
+  ctx.canvas.height = Math.round(height * ratio);
+  ctx.scale(ratio, ratio);
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(field, 0, 0, width, height);

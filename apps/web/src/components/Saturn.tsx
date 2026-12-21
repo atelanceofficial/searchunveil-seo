@@ -124,7 +124,7 @@ export function Saturn() {
             decoding="async"
             width="2766"
             height="1364"
-            src={rings}
+            data-src={rings}
             alt=""
           />
           <div class="saturn__globe">
@@ -134,7 +134,7 @@ export function Saturn() {
                 decoding="async"
                 width="2560"
                 height="1828"
-                src={daylight}
+                data-src={daylight}
                 alt=""
               />
             </div>

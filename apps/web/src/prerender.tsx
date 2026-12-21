@@ -79,6 +79,17 @@ export function overviewMarkup(
       for (const option of select.options) option.toggleAttribute('selected', option.selected);
     }
     for (const styled of root.querySelectorAll('[style]')) styled.removeAttribute('style');
+    // Preserve real image URLs for non-scripted readers without letting the preload
+    // scanner fetch the lower scenes on every visit (including direct tool links).
+    for (const image of root.querySelectorAll<HTMLImageElement>('img[data-src]')) {
+      const url = image.dataset['src'];
+      if (!url) continue;
+      const fallback = document.createElement('noscript');
+      image.setAttribute('src', url);
+      image.removeAttribute('data-src');
+      image.replaceWith(fallback);
+      fallback.append(image);
+    }
     // Vite's SSR loader returns source paths. Resolve these before the browser sees the page,
     // including pages served from a subfolder and visits with JavaScript disabled.
     for (const image of root.querySelectorAll<HTMLImageElement>('img[src^="/src/"]')) {
@@ -118,15 +129,27 @@ export async function buildSite(options: SiteOptions): Promise<readonly SiteFile
     const catalogs = await loadCatalogs(locale);
     const t = translator(locale, catalogs);
     if (locale === 'en') english = t;
+    // The two localized chunks can travel alongside the app instead of waiting for
+    // its imports to execute. Only the language of this document is requested.
+    const preload = Array.from(options.assets)
+      .filter(
+        ([source]) =>
+          source.endsWith(`/i18n/catalogs/${locale}.ts`) || source === `/src/messages/${locale}.ts`,
+      )
+      .map(([, file]) => `<link rel="modulepreload" crossorigin href="./${file}">`)
+      .join('\n    ');
     files.push({
       path: `${languageFolder(locale)}index.html`,
-      content: pageDocument(template, {
-        locale,
-        root: locale === ROOT_LOCALE,
-        head: headTags(site, locale, pageWords(t), updated),
-        body: overviewMarkup(locale, catalogs, options.assets),
-        noscript: t.t('ui.noscript'),
-      }),
+      content: pageDocument(
+        template.replace('</head>', () => preload + '\n  </head>'),
+        {
+          locale,
+          root: locale === ROOT_LOCALE,
+          head: headTags(site, locale, pageWords(t), updated),
+          body: overviewMarkup(locale, catalogs, options.assets),
+          noscript: t.t('ui.noscript'),
+        },
+      ),
     });
   }
   if (english === null) throw new Error('The English catalogs are missing.');

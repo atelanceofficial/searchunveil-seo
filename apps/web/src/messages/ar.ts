@@ -119,6 +119,8 @@ export const uiAr: UiCatalog = {
   'ui.app.tagline': 'افهم كيف يعثر الناس على موقعك.',
   'ui.app.preview': 'معاينة مبكرة',
   'ui.app.local': 'تبقى ملفاتك على هذا الجهاز.',
+  'ui.app.unavailable': 'تعذّر تحميل هذه الأداة.',
+  'ui.app.reload': 'إعادة تحميل الصفحة',
   'ui.app.loading': 'جارٍ تحميل SearchUnveil…',
   'ui.noscript': 'يعمل SearchUnveil في متصفحك ويحتاج إلى JavaScript. لا تغادر ملفاتك جهازك أبدًا.',
   'ui.skip': 'الانتقال إلى المحتوى الرئيسي',

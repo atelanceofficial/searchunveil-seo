@@ -37,7 +37,10 @@ function hostedPolicy(server: boolean): string {
 }
 
 // Keep imagery credits and the cloud texture license in hosted and offline distributions.
-const CREDITS = readFileSync(new URL('./src/art/earth/credits.txt', import.meta.url), 'utf8');
+const CREDITS = [
+  readFileSync(new URL('./src/art/earth/credits.txt', import.meta.url), 'utf8'),
+  readFileSync(new URL('./src/art/type/OFL.txt', import.meta.url), 'utf8'),
+].join('\n');
 
 const CHARSET = '<meta charset="utf-8" />';
 
@@ -172,6 +175,21 @@ export default defineConfig(({ mode }) => {
         }
       : {
           target: 'es2022',
+          // Keep the overview and its static dependencies together. Lazy tools
+          // otherwise split tiny common helpers into many first-visit requests.
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  {
+                    name: 'overview',
+                    test: /\/src\/main\.tsx$/,
+                    includeDependenciesRecursively: true,
+                  },
+                ],
+              },
+            },
+          },
           ...(server ? { outDir: 'dist-server' } : {}),
           // Prerendered images use the same hashed URLs as the browser bundle.
           manifest: 'prerender-assets.json',

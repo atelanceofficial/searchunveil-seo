@@ -1,3 +1,7 @@
+import { paintBudget } from './paint-budget.ts';
+import smallDay from './earth/blue-marble-small.webp';
+import smallNight from './earth/black-marble-small.webp';
+import smallClouds from './earth/clouds-small.webp';
 import { links } from './routes.ts';
 import blue from './earth/blue-marble.webp';
 import black from './earth/black-marble.webp';
@@ -25,8 +29,12 @@ async function readMaps(): Promise<Maps> {
   canvas.height = H;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('Canvas unavailable');
+  const maps =
+    import.meta.env.MODE !== 'standalone' && window.matchMedia('(max-width: 53rem)').matches
+      ? [smallDay, smallNight, smallClouds]
+      : [blue, black, weather];
   const textures = await Promise.all(
-    [blue, black, weather].map(async (url) => {
+    maps.map(async (url) => {
       const image = new Image();
       image.src = url;
       await image.decode();
@@ -40,11 +48,15 @@ async function readMaps(): Promise<Maps> {
     ctx.drawImage(image, 0, 0, W, H);
     return ctx.getImageData(0, 0, W, H).data;
   };
+  const checkpoint = paintBudget();
   const surface = pixels(0);
+  await checkpoint();
   const lights = pixels(1);
+  await checkpoint();
   const cloudMap = pixels(2);
   const clouds = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) {
+    if ((i & 65535) === 0) await checkpoint();
     const p = i * 4;
     // Separate city lights from the much dimmer land and moonlit ice.
     surface[p + 3] = Math.max(0, (lights[p] ?? 0) - 19) * 2.2;
@@ -65,11 +77,11 @@ function smooth(value: number) {
  * solve the ray/sphere intersections, lighting and atmospheric scattering once per resize.
  * A turn changes only longitude, so frames need no trigonometry in the pixel loop.
  */
-function makeSphere(size: number, maps: Maps) {
+async function makeSphere(size: number, signal: AbortSignal) {
   const disk = document.createElement('canvas');
   disk.width = disk.height = size;
   const context = disk.getContext('2d');
-  if (!context) return null;
+  if (!context) throw new Error('Canvas unavailable');
   const frame = context.createImageData(size, size);
   const data = frame.data;
   const stride = 8;
@@ -79,7 +91,9 @@ function makeSphere(size: number, maps: Maps) {
     sp = Math.sin(pitch),
     cr = Math.cos(roll),
     sr = Math.sin(roll);
+  const checkpoint = paintBudget(signal);
   for (let j = 0; j < size; j++) {
+    if (j % 8 === 0) await checkpoint();
     const y = (2 * j + 1) / size - 1;
     for (let i = 0; i < size; i++) {
       const x = (2 * i + 1) / size - 1;
@@ -108,8 +122,7 @@ function makeSphere(size: number, maps: Maps) {
       rays[k + 7] = Math.exp(-(((mu + 0.02) * 6) ** 2));
     }
   }
-  const { surface, clouds } = maps;
-  return (seconds: number, longitude: number) => {
+  return ({ surface, clouds }: Maps, seconds: number, longitude: number) => {
     const offset = W * (longitude / 360);
     const drift = offset - W * (0.012 + seconds * 0.00042);
     for (let j = 0; j < size; j++) {
@@ -244,30 +257,39 @@ function sunrise(c: Context) {
   c.restore();
 }
 
-export async function globeRenderer(ctx: Context) {
-  const maps = await (atlas ??= readMaps());
+export async function globeRenderer(
+  ctx: Context,
+  width: number,
+  height: number,
+  signal: AbortSignal,
+) {
+  // Projection does not need pixels. Prepare it during the network wait, then
+  // present the entire scene together over the pre-rendered first frame.
+  const scale = Math.min(width / 550, height / 500);
+  const [maps, sphere] = await Promise.all([
+    (atlas ??= readMaps().catch((error: unknown) => {
+      atlas = undefined;
+      throw error;
+    })),
+    makeSphere(Math.min(720, Math.ceil(R * 2 * scale)), signal),
+  ]);
+  signal.throwIfAborted();
   const sky = document.createElement('canvas');
+  sky.width = width;
+  sky.height = height;
   const bg = sky.getContext('2d');
-  let sphere: ReturnType<typeof makeSphere> = null;
+  if (!bg) throw new Error('Canvas unavailable');
+  bg.setTransform(scale, 0, 0, scale, width / 2, height / 2);
+  space(bg);
+  limbScale(bg);
   return (time: number, rotation = 0, connections = true) => {
     const longitude = 14 - time * 1.05 - rotation;
-    const { width, height } = ctx.canvas;
-    if (!bg || !width || !height) return;
-    const scale = Math.min(width / 550, height / 500);
-    if (sky.width !== width || sky.height !== height || !sphere) {
-      sky.width = width;
-      sky.height = height;
-      bg.setTransform(scale, 0, 0, scale, width / 2, height / 2);
-      space(bg);
-      limbScale(bg);
-      sphere = makeSphere(Math.min(720, Math.ceil(R * 2 * scale)), maps);
-    }
     ctx.resetTransform();
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(sky, 0, 0);
     ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2);
-    const body = sphere?.(time, longitude);
-    if (body) ctx.drawImage(body, -R, -R, 2 * R, 2 * R);
+    const body = sphere(maps, time, longitude);
+    ctx.drawImage(body, -R, -R, 2 * R, 2 * R);
     if (connections) links(ctx, time, longitude, R, pitch, roll);
     sunrise(ctx);
   };

@@ -61,27 +61,35 @@ export function Galaxy({ reduced }: { readonly reduced: boolean }) {
     >
       <div class="galaxy__field" aria-hidden="true">
         <div class="galaxy__scene">
-          <img src={ngc1300} width="2260" height="1290" loading="lazy" decoding="async" alt="" />
+          <img
+            data-src={ngc1300}
+            width="2260"
+            height="1290"
+            loading="lazy"
+            decoding="async"
+            alt=""
+          />
         </div>
-        {depths.map((stars, layer) => (
-          <svg
-            key={layer}
-            class="galaxy__depth"
-            viewBox="0 0 1200 700"
-            preserveAspectRatio="xMidYMid slice"
-          >
-            {stars.map(({ x, y, size, brightness, hue }, i) => (
-              <circle key={i} cx={x} cy={y} r={size} opacity={brightness} fill={hue} />
-            ))}
-            {layer === 0 ? null : (
-              <g class="galaxy__star" fill="#ebf6ff">
-                <circle cx="262" cy="118" r="2.1" />
-                <circle cx="885" cy="469" r="2.4" />
-                <circle cx="370" cy="541" r="1.9" />
-              </g>
-            )}
-          </svg>
-        ))}
+        {state === 'ready' &&
+          depths.map((stars, layer) => (
+            <svg
+              key={layer}
+              class="galaxy__depth"
+              viewBox="0 0 1200 700"
+              preserveAspectRatio="xMidYMid slice"
+            >
+              {stars.map(({ x, y, size, brightness, hue }, i) => (
+                <circle key={i} cx={x} cy={y} r={size} opacity={brightness} fill={hue} />
+              ))}
+              {layer === 0 ? null : (
+                <g class="galaxy__star" fill="#ebf6ff">
+                  <circle cx="262" cy="118" r="2.1" />
+                  <circle cx="885" cy="469" r="2.4" />
+                  <circle cx="370" cy="541" r="1.9" />
+                </g>
+              )}
+            </svg>
+          ))}
       </div>
       <figcaption>
         <div dir="ltr" lang="en">

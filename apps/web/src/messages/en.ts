@@ -127,6 +127,8 @@ const messages = {
   'ui.app.tagline': 'Understand how your website gets found.',
   'ui.app.preview': 'Early preview',
   'ui.app.local': 'Your files stay on this device.',
+  'ui.app.unavailable': 'This tool couldn’t load.',
+  'ui.app.reload': 'Reload page',
   'ui.app.loading': 'Loading SearchUnveil…',
   'ui.noscript':
     'SearchUnveil runs in your browser and needs JavaScript. Your files never leave your device.',

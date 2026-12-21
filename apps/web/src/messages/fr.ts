@@ -132,6 +132,8 @@ export const uiFr: UiCatalog = {
   'ui.app.tagline': 'Comprenez comment votre site est trouvé.',
   'ui.app.preview': 'Aperçu anticipé',
   'ui.app.local': 'Vos fichiers restent sur cet appareil.',
+  'ui.app.unavailable': 'Impossible de charger cet outil.',
+  'ui.app.reload': 'Recharger la page',
   'ui.app.loading': 'Chargement de SearchUnveil…',
   'ui.noscript':
     'SearchUnveil fonctionne dans votre navigateur et a besoin de JavaScript. Vos fichiers ne quittent jamais votre appareil.',

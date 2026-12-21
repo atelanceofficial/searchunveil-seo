@@ -127,6 +127,8 @@ export const uiTr: UiCatalog = {
   'ui.app.tagline': 'Web sitenizin nasıl bulunduğunu anlayın.',
   'ui.app.preview': 'Erken önizleme',
   'ui.app.local': 'Dosyalarınız bu cihazda kalır.',
+  'ui.app.unavailable': 'Bu araç yüklenemedi.',
+  'ui.app.reload': 'Sayfayı yenile',
   'ui.app.loading': 'SearchUnveil yükleniyor…',
   'ui.noscript':
     'SearchUnveil tarayıcınızda çalışır ve JavaScript gerektirir. Dosyalarınız cihazınızdan hiç çıkmaz.',

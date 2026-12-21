@@ -10,6 +10,7 @@
  * (jsdom), loaded through Vite, so the pages say exactly what the app shows. SITE_URL names the
  * address the pages are published at; by default, SearchUnveil online.
  */
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +36,21 @@ if (folder === undefined) {
 const web = fileURLToPath(new URL('..', import.meta.url));
 const out = path.resolve(web, folder);
 const template = await readFile(path.join(out, 'index.html'), 'utf8');
+// The language choice has to run before paint. Embed exactly the audited
+// script so a phone opening the root never waits for language.js over the network.
+const language = (await readFile(path.join(out, 'language.js'), 'utf8')).replaceAll('\r\n', '\n');
+function earlyLanguage(html: string): string {
+  const source = '<script src="./language.js"></script>';
+  const policy = "script-src 'self'";
+  if (!html.includes(source) || !html.includes(policy) || /<\/script/i.test(language)) {
+    throw new Error('Unexpected language script or script policy.');
+  }
+  const hash = createHash('sha256').update(language).digest('base64');
+  return html
+    .replace(policy, () => `${policy} 'sha256-${hash}'`)
+    .replace(source, () => `<script>${language}</script>`);
+}
+
 const manifestPath = path.join(out, 'prerender-assets.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as Manifest;
 const assets = new Map(
@@ -123,7 +139,10 @@ try {
   for (const file of files) {
     const target = path.join(out, file.path);
     await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, file.content);
+    await writeFile(
+      target,
+      file.path === 'index.html' ? earlyLanguage(file.content) : file.content,
+    );
   }
   await unlink(manifestPath);
   process.stdout.write(

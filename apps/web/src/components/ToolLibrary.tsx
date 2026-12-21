@@ -58,7 +58,8 @@ export function ToolLibrary(props: {
   // reader approaches the shelf, keeping requests out of the initial cover.
   useEffect(() => {
     const node = shelf.current;
-    if (!node || !('IntersectionObserver' in window)) return;
+    const firstCard = node?.querySelector('#choose-page-review');
+    if (!firstCard || !('IntersectionObserver' in window)) return;
     const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
     if (connection?.saveData) return;
     const observer = new IntersectionObserver(
@@ -72,9 +73,9 @@ export function ToolLibrary(props: {
           image.src = url;
         }
       },
-      { rootMargin: '320px' },
+      { rootMargin: '0px' },
     );
-    observer.observe(node);
+    observer.observe(firstCard);
     return () => {
       observer.disconnect();
     };

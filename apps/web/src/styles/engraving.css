@@ -7,6 +7,16 @@
     .site-main {
       --acanthus: url('../art/acanthus.webp');
     }
+    @media (scripting: enabled) {
+      :root[data-page-locale] .site-main:not([data-engraving]):has(> .hero) {
+        --acanthus: none;
+      }
+      :root[data-page-locale]
+        .site-main:not([data-engraving])
+        > :is(.tool-shelf, .principles, .faq)::before {
+        content: none;
+      }
+    }
     .tool-shelf,
     .principles,
     .faq,
