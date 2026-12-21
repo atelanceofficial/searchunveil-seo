@@ -55,10 +55,12 @@ function withPolicy(html: string, policy: string): string {
   }
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}" />`;
   // Keep the license text in every document, after the resources needed to paint.
-  if (!html.includes('</body>')) throw new Error('Missing closing body for asset credits.');
-  return html
-    .replace(CHARSET, `${CHARSET}\n    ${meta}`)
-    .replace('</body>', () => `<!--\n${CREDITS}\n    -->\n  </body>`);
+  // The offline app itself contains HTML examples. Never insert into its
+  // already-hashed script, which may contain literal closing body tags.
+  const end = html.lastIndexOf('</body>');
+  if (end < 0) throw new Error('Missing closing body for asset credits.');
+  const credited = html.slice(0, end) + `<!--\n${CREDITS}\n    -->\n  ` + html.slice(end);
+  return credited.replace(CHARSET, () => `${CHARSET}\n    ${meta}`);
 }
 
 function contentSecurityPolicy(server: boolean): Plugin {
