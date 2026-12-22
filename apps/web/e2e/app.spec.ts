@@ -418,7 +418,7 @@ test.describe('tool previews', () => {
     await page.goto('/tr/#tools/visibility');
     await expect(page.locator('#preview-visibility')).toBeVisible();
     await illustration();
-    await page.locator('#preview-visibility a').click();
+    await page.locator('#preview-visibility a[href="#visibility"]').click();
     await expect(page.locator('.citation-demo')).toBeVisible();
     await illustration();
   });
