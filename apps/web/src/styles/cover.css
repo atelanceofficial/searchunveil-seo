@@ -1,20 +1,4 @@
-/* Newsreader at the cover weight with its optical axis intact. Other characters
-   and weights remain available in the original font. See scripts/brand/heading-font.py. */
-@font-face {
-  font-family: 'SearchUnveil Headings';
-  font-style: normal;
-  font-weight: 382;
-  font-display: swap;
-  src: url('../art/type/heading-latin.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'SearchUnveil Headings';
-  font-style: normal;
-  font-weight: 382;
-  font-display: swap;
-  src: url('../art/type/heading-latin-ext.woff2') format('woff2');
-  unicode-range: U+011E-011F, U+0130, U+015E-015F;
-}
+@import './headings.css';
 
 /* A single continuous sky. Text stays above the quiet side of the painting.
    The installer sits in its own row to leave the Earth fully draggable. */

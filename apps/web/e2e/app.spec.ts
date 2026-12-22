@@ -1478,6 +1478,56 @@ test.describe('live AI search', () => {
     contentType: 'text/event-stream',
     body: `event: message\ndata: ${message}\n\n`,
   };
+  test('reserves the live artwork while the chosen theme loads and keeps the question in place', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 394, height: 659 });
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.addInitScript(() => localStorage.setItem('searchunveil:v1:theme', 'dark'));
+    const images: string[] = [];
+    let release: () => void = () => undefined;
+    const hold = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/assets/lens-*.webp', async (route) => {
+      images.push(route.request().url());
+      await hold;
+      await route.fallback();
+    });
+    await page.goto('/live/?lang=tr', { waitUntil: 'domcontentloaded' });
+    const question = page.locator('#question');
+    const art = page.locator('.live-lens img');
+    const lights = page.locator('.lens-light');
+    await question.fill('Satürn');
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const before = await question.boundingBox();
+    try {
+      await expect(lights).toHaveCount(0);
+      await expect(page.locator('.live-submit button')).toBeInViewport({ ratio: 1 });
+      await expect(art).toHaveAttribute('src', /lens-night-/);
+      await expect.poll(() => images.length).toBe(1);
+    } finally {
+      release();
+    }
+    await expect(lights).toHaveCount(1);
+    await expect(lights).toBeHidden();
+    await expect(art).toHaveJSProperty('naturalWidth', 1800);
+    expect(await question.boundingBox()).toEqual(before);
+    expect(images).toHaveLength(1);
+    await page.locator('.live-theme').click();
+    await expect(art).toHaveAttribute('src', /lens-day-/);
+    await expect(lights).toHaveCount(1);
+    await expect(lights).toBeHidden();
+    await expect(question).toHaveValue('Satürn');
+    expect(await question.boundingBox()).toEqual(before);
+    expect(images).toHaveLength(2);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(lights).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test('returns to the cover and accepts an immediate navigation before hydration', async ({
     page,
   }) => {

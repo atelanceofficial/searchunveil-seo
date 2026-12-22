@@ -45,9 +45,9 @@ const earlyTheme = `try {
 const language = (await readFile(path.join(out, 'language.js'), 'utf8')).replaceAll('\r\n', '\n');
 
 /** Use one hashed script, including the redirect only on the language chooser. */
-function beforePaint(html: string, root: boolean): string {
+function beforePaint(html: string, root: boolean, preload = ''): string {
   const source = '<script src="./language.js"></script>';
-  const script = root ? language + '\n' + earlyTheme : earlyTheme;
+  const script = root ? language + '\n' + earlyTheme : earlyTheme + preload;
   const policy = "script-src 'self'";
   const meta = /<meta http-equiv="Content-Security-Policy"[^>]*>/;
   if (
@@ -160,7 +160,22 @@ try {
     );
   }
   const livePage = path.join(out, 'live', 'index.html');
-  await writeFile(livePage, beforePaint(await readFile(livePage, 'utf8'), false));
+  // Only the live page needs this artwork. Start precisely one image before the
+  // app loads, taking the saved preference ahead of the system colour scheme.
+  const day = assets.get('/src/art/lens-day.webp');
+  const night = assets.get('/src/art/lens-night.webp');
+  if (!day || !night) throw new Error('Missing live search illustration.');
+  const preload = `
+{
+  const theme = document.documentElement.dataset.theme;
+  const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const link = document.createElement('link');
+  link.rel = 'preload';
+  link.as = 'image';
+  link.href = dark ? '../${night}' : '../${day}';
+  document.head.append(link);
+}`;
+  await writeFile(livePage, beforePaint(await readFile(livePage, 'utf8'), false, preload));
   await unlink(manifestPath);
   process.stdout.write(
     `Language pages for ${site}: ${files.map((file) => file.path).join(', ')}\n`,

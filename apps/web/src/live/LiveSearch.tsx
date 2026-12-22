@@ -7,47 +7,8 @@ import { languageFolder } from '../seo/site.ts';
 import { makeReport } from './answer.ts';
 import { QUESTION_LIMIT, searchWeb, SearchFailure, type FailureReason } from './search.ts';
 import { Results, type SearchResult } from './Results.tsx';
+import { SearchLens } from './SearchLens.tsx';
 import type { LiveText } from './text.ts';
-
-function Lens() {
-  return (
-    <svg class="live-lens" viewBox="0 0 304 74" fill="none" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="line" x1="0%" x2="100%">
-          <stop stop-color="currentColor" stop-opacity="0" />
-          <stop offset=".36" stop-color="currentColor" stop-opacity=".85" />
-          <stop offset=".65" stop-color="currentColor" stop-opacity=".65" />
-          <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-        </linearGradient>
-        <radialGradient id="aura">
-          <stop stop-color="currentColor" stop-opacity=".32" />
-          <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="152" cy="37" r="35" fill="url(#aura)" />
-      <g stroke="url(#line)" stroke-width=".85">
-        <path d="M0 37h111m82 0h111" />
-        <ellipse cx="152" cy="37" rx="128" ry="12" transform="rotate(-8 152 37)" />
-        <ellipse cx="152" cy="37" rx="103" ry="8.5" transform="rotate(-8 152 37)" opacity=".43" />
-      </g>
-      <g class="live-lens__orbit" stroke="currentColor">
-        <circle cx="152" cy="37" r="31" stroke-opacity=".44" stroke-dasharray="1 5.49" />
-        <circle cx="152" cy="37" r="26" stroke-opacity=".45" />
-        <circle cx="171" cy="19.3" r="2.1" fill="currentColor" />
-      </g>
-      <path
-        fill="currentColor"
-        d="M152 18c2.6 14 4.7 16.4 18 19-13.3 2.6-15.4 5-18 19-2.6-14-4.7-16.4-18-19 13.3-2.6 15.4-5 18-19Z"
-      />
-      <g fill="currentColor">
-        <circle cx="82" cy="56.8" r="1.8" />
-        <circle cx="224" cy="17" r="1.7" />
-        <circle cx="260" cy="37" r="1.3" />
-        <circle cx="44" cy="37" r="1.3" />
-      </g>
-    </svg>
-  );
-}
 
 interface Props {
   readonly locale: Locale;
@@ -162,7 +123,7 @@ export function LiveSearch({ locale, copy }: Props) {
       </header>
       <main class="live-main">
         <div class="live-heading">
-          <Lens />
+          <SearchLens theme={theme} />
           <h1>
             {copy.title}
             {locale === 'zh-CN' ? '' : ' '}

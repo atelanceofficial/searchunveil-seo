@@ -24,3 +24,15 @@ for part in ('latin', 'latin-ext'):
         keep.subset(font)
     instantiateVariableFont(font, {'wght': 382}, inplace=True)
     font.save(dest / f'heading-{part}.woff2')
+
+# The emphasized words on the live-search page use genuine italic letterforms.
+# Keep the optical axis so narrow screens retain the same kerning and detail.
+italic = TTFont(source / 'files/newsreader-latin-standard-italic.woff2',
+                recalcTimestamp=False)
+keep = subset.Subsetter()
+# Latin-script accents in apps/web/src/live/text.ts, including Turkish dotless i.
+# Arabic and Simplified Chinese headings keep their native system fonts.
+keep.populate(text='search araması mit KI en direct en vivo')
+keep.subset(italic)
+instantiateVariableFont(italic, {'wght': 400}, inplace=True)
+italic.save(dest / 'search-italic.woff2')
