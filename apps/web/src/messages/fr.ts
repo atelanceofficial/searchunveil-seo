@@ -32,9 +32,21 @@ export const uiFr: UiCatalog = {
     'Une autre copie existe. Elle reste intacte. Vérifiez-la ou choisissez un autre projet.',
   'ui.setup.failed': 'Installation non vérifiée. Vérifiez les permissions ou utilisez le ZIP.',
   'ui.setup.denied': 'Accès au dossier indisponible. Utilisez le ZIP ci-dessous.',
-  'ui.setup.zip': 'Télécharger pour {app}',
-  'ui.setup.extract':
-    'Sur ordinateur, extrayez le ZIP directement dans le dossier du projet ouvert avec {app}. Conservez les fichiers existants.',
+  'ui.setup.zip': 'Télécharger le ZIP pour {app}',
+  'ui.setup.unzip':
+    'Ouvrez le fichier ZIP téléchargé et copiez le dossier {folder} qu’il contient.',
+  'ui.setup.paste':
+    'Sur votre ordinateur, ouvrez le dossier qui contient les fichiers de votre site. Collez-y le dossier copié.',
+  'ui.setup.location': 'Exemple',
+  'ui.setup.site': 'Mon site',
+  'ui.setup.protect':
+    'Si le système propose de remplacer un fichier ou un dossier, choisissez Annuler.',
+  'ui.setup.find': 'Le dossier est introuvable ?',
+  'ui.setup.hidden': 'Si le dossier extrait semble vide, affichez les fichiers cachés.',
+  'ui.setup.windows':
+    'Windows · Dans l’Explorateur de fichiers, choisissez Afficher → Afficher → Éléments masqués.',
+  'ui.setup.mac': 'Mac · Dans le Finder, appuyez sur ⌘ + Maj + point (.).',
+  'ui.setup.linux': 'Linux · Dans le gestionnaire de fichiers, appuyez sur Ctrl + H.',
   'ui.setup.alternative': 'Utiliser un ZIP',
   'ui.setup.original': 'Télécharger le paquet d’origine',
   'ui.setup.original-note':

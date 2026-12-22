@@ -35,9 +35,18 @@ const messages = {
     'This folder has a different copy. We left it unchanged. Choose another project or check the existing copy.',
   'ui.setup.failed': 'We couldn’t verify the installation. Check folder access or use the ZIP.',
   'ui.setup.denied': 'Folder access is unavailable here. You can use the ZIP below.',
-  'ui.setup.zip': 'Download for {app}',
-  'ui.setup.extract':
-    'On your computer, extract the ZIP directly into the project folder you open in {app}. Keep any existing files.',
+  'ui.setup.zip': 'Download ZIP for {app}',
+  'ui.setup.unzip': 'Open the downloaded ZIP and copy the {folder} folder inside it.',
+  'ui.setup.paste':
+    'On your computer, open the folder that holds your website files. Paste the copied folder there.',
+  'ui.setup.location': 'Example location',
+  'ui.setup.site': 'My site',
+  'ui.setup.protect': 'If asked to replace a file or folder, choose Cancel.',
+  'ui.setup.find': 'Can’t find the folder?',
+  'ui.setup.hidden': 'If the extracted folder looks empty, show hidden files.',
+  'ui.setup.windows': 'Windows · In File Explorer, select View → Show → Hidden items.',
+  'ui.setup.mac': 'Mac · In Finder, press ⌘ + Shift + period (.).',
+  'ui.setup.linux': 'Linux · In your file manager, press Ctrl + H.',
   'ui.setup.alternative': 'Use a ZIP instead',
   'ui.setup.original': 'Download the original skill',
   'ui.setup.original-note':

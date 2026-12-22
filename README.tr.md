@@ -40,7 +40,14 @@
 
 > SearchUnveil ile ana sayfamı incele. Önce neyi düzeltmem gerektiğini ve nedenini göster.
 
-Klasör seçimi görünmüyorsa asistanınıza özel ZIP’i indirin. İçeriğini doğrudan proje klasörüne çıkarın. Dosya değiştirme isteğini reddedin. Asistanın incelemeyi çalıştırabilmesi için bilgisayarda [Node.js 20.19 veya üzeri](https://nodejs.org/en/download) gerekir. Tarayıcıdaki analizler için bu adımı atlayın.
+**“Proje klasörünü seç” düğmesi görünmüyorsa** asistanınızın ZIP dosyasını bilgisayarınıza indirin.
+
+1. ZIP dosyasını açın ve içindeki klasörü kopyalayın. Claude Code için `.claude`, Cursor için `.cursor`, Codex için `.agents` klasörünü göreceksiniz.
+2. Sitenizin dosyalarını tuttuğunuz klasörü açın. Boş bir yere sağ tıklayıp **Yapıştır**’ı seçin. Örneğin sitenizin klasörü **Sitem** ise Claude Code kurulunca **Sitem → .claude** yolunu görürsünüz.
+
+Bir dosya veya klasörü değiştirmeniz istenirse **İptal**’i seçin. Klasörü göremiyorsanız **Kolay başlangıç** ekranında **Klasörü bulamıyor musunuz?** bölümünü açın.
+
+Asistanın incelemeyi çalıştırabilmesi için bilgisayarda [Node.js 20.19 veya üzeri](https://nodejs.org/en/download) gerekir. Tarayıcıdaki analizler için bu adımı atlayın.
 
 [Kurulum yardımı](docs/AGENT-SETUP.md) · [Skill yönergeleri](apps/skill/skill/SKILL.md)
 

@@ -2751,6 +2751,7 @@ test.describe('first visit', () => {
         ),
       );
       if (!expected.ok) throw new Error('Missing or invalid skill distribution.');
+      file.searchParams.set('lang', 'en');
       await page.goto(hosted ? '/tr/' : file.href);
       const opener = page.locator('.agent-setup__tools button').last();
       await opener.click();
@@ -2766,6 +2767,12 @@ test.describe('first visit', () => {
         await tab.click();
         await expect(tab).toHaveAttribute('aria-pressed', 'true');
         const name = `SearchUnveil-${id}.zip`;
+        const guide = dialog.locator('.zip-guide');
+        const steps = guide.locator('.zip-steps li');
+        await expect(steps).toHaveCount(2);
+        await expect(steps.first()).toContainText(folder);
+        await expect(guide.locator('.zip-path bdi').last()).toHaveText(folder);
+        await expect(guide.locator('.zip-protect')).toContainText(hosted ? 'İptal' : 'Cancel');
         const downloadPromise = page.waitForEvent('download');
         await dialog.locator(`a[download="${name}"]`).click();
         const download = await downloadPromise;
@@ -2782,6 +2789,9 @@ test.describe('first visit', () => {
           expect(bytes && Buffer.from(bytes).equals(entry.bytes)).toBe(true);
         }
       }
+      await dialog.locator('.zip-help summary').click();
+      await expect(dialog.locator('.zip-help li')).toHaveCount(3);
+      await expect(dialog.locator('.zip-help li').first()).toBeVisible();
       await expectAccessible(page);
       await page.keyboard.press('Escape');
       await expect(dialog).not.toBeVisible();
@@ -2941,11 +2951,15 @@ test.describe('first visit', () => {
     await page.goto('/#setup');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Cursor', exact: true }).click();
+    await dialog.locator('.setup-project > details > summary').click();
+    await expect(dialog.locator('.zip-path bdi').last()).toHaveText('.cursor');
     await dialog.getByRole('button', { name: 'Choose project folder' }).click();
     await expect(dialog.locator('.setup-download a')).toHaveAttribute(
       'download',
       'SearchUnveil-cursor.zip',
     );
+    await expect(dialog.locator('.zip-guide')).toHaveCount(1);
+    await expect(dialog.locator('.zip-steps li').first()).toContainText('.cursor');
     await dialog.getByRole('button', { name: 'Copy message' }).click();
     await expect(dialog.locator('.setup-prompt [role="status"]')).toContainText(
       'Copy the selected message',

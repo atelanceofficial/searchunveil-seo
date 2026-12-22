@@ -32,9 +32,19 @@ export const uiEs: UiCatalog = {
     'Hay otra copia. No se ha modificado. Elige otro proyecto o revisa la copia existente.',
   'ui.setup.failed': 'No se pudo verificar la instalación. Revisa los permisos o usa el ZIP.',
   'ui.setup.denied': 'No se puede acceder a la carpeta. Usa el ZIP de abajo.',
-  'ui.setup.zip': 'Descargar para {app}',
-  'ui.setup.extract':
-    'En el ordenador, extrae el ZIP directamente en la carpeta del proyecto que abres con {app}. Conserva los archivos existentes.',
+  'ui.setup.zip': 'Descargar ZIP para {app}',
+  'ui.setup.unzip': 'Abre el ZIP que descargaste y copia la carpeta {folder} que contiene.',
+  'ui.setup.paste':
+    'En tu ordenador, abre la carpeta donde guardas los archivos de tu sitio web. Pega ahí la carpeta que copiaste.',
+  'ui.setup.location': 'Ejemplo',
+  'ui.setup.site': 'Mi sitio',
+  'ui.setup.protect': 'Si se te pide reemplazar un archivo o una carpeta, elige Cancelar.',
+  'ui.setup.find': '¿No encuentras la carpeta?',
+  'ui.setup.hidden': 'Si la carpeta extraída parece vacía, muestra los archivos ocultos.',
+  'ui.setup.windows':
+    'Windows · En el Explorador de archivos, elige Ver → Mostrar → Elementos ocultos.',
+  'ui.setup.mac': 'Mac · En el Finder, pulsa ⌘ + Mayús + punto (.).',
+  'ui.setup.linux': 'Linux · En el gestor de archivos, pulsa Ctrl + H.',
   'ui.setup.alternative': 'Usar un ZIP',
   'ui.setup.original': 'Descargar paquete original',
   'ui.setup.original-note':

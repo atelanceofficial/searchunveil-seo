@@ -40,7 +40,14 @@
 
 > Review my home page with SearchUnveil. What should I fix first and why?
 
-If your browser has no folder picker, download the ZIP for your assistant. Extract the contents directly into your project and decline any request to replace files. Running the skill in a coding assistant requires [Node.js 20.19 or later](https://nodejs.org/en/download). You can skip this step for browser checks.
+**If you don’t see Choose project folder**, download the ZIP for your assistant.
+
+1. Open the ZIP on your computer. Copy the folder inside it. Look for `.claude` for Claude Code, `.cursor` for Cursor or `.agents` for Codex.
+2. Open the folder that holds your website files and paste the copied folder there. For example, if your project is called **My site** and you use Claude Code, you should see **My site → .claude**.
+
+If asked to replace a file or folder, choose **Cancel**. If the folder is hidden, open **Can’t find the folder?** in **Quick start**.
+
+Running the skill in a coding assistant requires [Node.js 20.19 or later](https://nodejs.org/en/download). You can skip this step for browser checks.
 
 [Setup help](docs/AGENT-SETUP.md) · [Skill instructions](apps/skill/skill/SKILL.md)
 

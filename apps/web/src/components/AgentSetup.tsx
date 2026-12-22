@@ -71,6 +71,40 @@ function StarterPrompt({ client }: { readonly client: Client }) {
   );
 }
 
+function ZipSteps({ client }: { readonly client: Client }) {
+  const { t } = useI18n();
+  return (
+    <div class="zip-guide">
+      <ol class="zip-steps">
+        <li>{t.t('ui.setup.unzip', { folder: client.folder })}</li>
+        <li>{t.t('ui.setup.paste')}</li>
+      </ol>
+      <p class="zip-example">
+        <span>{t.t('ui.setup.location')}</span>
+        <span class="zip-path" dir="ltr">
+          <Icon name="folder" />
+          <bdi>{t.t('ui.setup.site')}</bdi>
+          <span aria-hidden="true">›</span>
+          <bdi>{client.folder}</bdi>
+        </span>
+      </p>
+      <p class="zip-protect">
+        <Icon name="shield" />
+        <span>{t.t('ui.setup.protect')}</span>
+      </p>
+      <details class="zip-help">
+        <summary>{t.t('ui.setup.find')}</summary>
+        <p>{t.t('ui.setup.hidden')}</p>
+        <ul>
+          <li>{t.t('ui.setup.windows')}</li>
+          <li>{t.t('ui.setup.mac')}</li>
+          <li>{t.t('ui.setup.linux')}</li>
+        </ul>
+      </details>
+    </div>
+  );
+}
+
 function ProjectSetup({ client }: { readonly client: Client }) {
   const { t } = useI18n();
   const canPick =
@@ -147,6 +181,13 @@ function ProjectSetup({ client }: { readonly client: Client }) {
   ) : (
     <p role="status">{t.t('ui.app.loading')}</p>
   );
+  const zipSetup = (
+    <div class="setup-download">
+      {packError && <p>{t.t('ui.setup.original-note', { app: client.name })}</p>}
+      {download}
+      {pack && <ZipSteps client={client} />}
+    </div>
+  );
   return (
     <div class="setup-project">
       <div class="setup-message" role="status" aria-atomic="true">
@@ -212,22 +253,12 @@ function ProjectSetup({ client }: { readonly client: Client }) {
           )}
         </>
       )}
-      {fallback && (
-        <div class="setup-download">
-          <p>
-            {t.t(packError ? 'ui.setup.original-note' : 'ui.setup.extract', { app: client.name })}
-          </p>
-          {download}
-        </div>
-      )}
+      {fallback && zipSetup}
       {step !== 'conflict' && !busy && step !== 'confirm' && <StarterPrompt client={client} />}
       {!fallback && !busy && step !== 'confirm' && (
         <details>
           <summary>{t.t('ui.setup.alternative')}</summary>
-          <div class="setup-download">
-            <p>{t.t('ui.setup.extract', { app: client.name })}</p>
-            {download}
-          </div>
+          {zipSetup}
         </details>
       )}
       <p class="agent-dialog__note">

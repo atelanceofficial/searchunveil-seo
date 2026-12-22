@@ -12,7 +12,14 @@ For the coding assistant only, install [Node.js](https://nodejs.org/en/download)
 
 ## Install from the ZIP
 
-If your browser cannot access folders, select your assistant and choose **Download for** that assistant. Extract the ZIP directly into the project's main folder. Decline requests to overwrite files. The ZIP contains the appropriate hidden folder listed below. If your extractor creates an extra folder, enable hidden files and move the included assistant folder into the project without replacing any existing folder. If in doubt, open **Quick start** in a current desktop Chrome or Edge window and use the folder picker.
+1. In **Quick start**, select your assistant and download its ZIP. For example, choose **Download ZIP for Claude Code**.
+2. Open the ZIP on your computer. Copy the folder inside it. Its name is `.claude` for Claude Code, `.cursor` for Cursor or `.agents` for Codex.
+3. Open the folder that holds your website files. Paste the folder you copied there. If your project is called **My site** and you use Claude Code, the result should be **My site → .claude → skills → searchunveil**.
+4. Open that project in your assistant and start a new chat. Try the message shown in **Quick start**.
+
+**If the folder is hidden**, open **Can’t find the folder?** under the download button for instructions for Windows, Mac and Linux.
+
+**If asked to replace a file or folder**, choose **Cancel**. In a supported desktop browser such as Chrome or Edge, use **Choose project folder** to add SearchUnveil without overwriting an existing installation.
 
 <details>
 <summary>Optional terminal method for the general searchunveil-skill.zip</summary>

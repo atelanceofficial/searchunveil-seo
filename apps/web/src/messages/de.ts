@@ -33,9 +33,22 @@ export const uiDe: UiCatalog = {
   'ui.setup.failed':
     'Installation nicht bestätigt. Prüfen Sie die Ordnerrechte oder nutzen Sie die ZIP-Datei.',
   'ui.setup.denied': 'Kein Ordnerzugriff möglich. Verwenden Sie die ZIP-Datei unten.',
-  'ui.setup.zip': 'Für {app} herunterladen',
-  'ui.setup.extract':
-    'Entpacken Sie die ZIP-Datei am Computer direkt in den Projektordner, den Sie in {app} öffnen. Überschreiben Sie keine Dateien.',
+  'ui.setup.zip': 'ZIP für {app} herunterladen',
+  'ui.setup.unzip':
+    'Öffnen Sie die heruntergeladene ZIP-Datei und kopieren Sie den enthaltenen Ordner {folder}.',
+  'ui.setup.paste':
+    'Öffnen Sie auf Ihrem Computer den Ordner mit den Dateien Ihrer Website. Fügen Sie dort den kopierten Ordner ein.',
+  'ui.setup.location': 'Beispiel',
+  'ui.setup.site': 'Meine Website',
+  'ui.setup.protect':
+    'Wenn Sie eine Datei oder einen Ordner ersetzen sollen, wählen Sie „Abbrechen“.',
+  'ui.setup.find': 'Sie finden den Ordner nicht?',
+  'ui.setup.hidden':
+    'Wenn der entpackte Ordner leer erscheint, blenden Sie versteckte Dateien ein.',
+  'ui.setup.windows':
+    'Windows · Wählen Sie im Explorer Ansicht → Anzeigen → Ausgeblendete Elemente.',
+  'ui.setup.mac': 'Mac · Drücken Sie im Finder ⌘ + Umschalt + Punkt (.).',
+  'ui.setup.linux': 'Linux · Drücken Sie im Dateimanager Strg + H.',
   'ui.setup.alternative': 'Per ZIP installieren',
   'ui.setup.original': 'Originalpaket laden',
   'ui.setup.original-note':

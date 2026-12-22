@@ -33,9 +33,18 @@ export const uiTr: UiCatalog = {
   'ui.setup.failed':
     'Kurulum doğrulanamadı. Klasör iznini kontrol edin veya ZIP dosyasını kullanın.',
   'ui.setup.denied': 'Bu tarayıcı klasöre erişemiyor. Aşağıdaki ZIP dosyasını kullanabilirsiniz.',
-  'ui.setup.zip': '{app} için indir',
-  'ui.setup.extract':
-    'Bilgisayarda ZIP’in içeriğini doğrudan {app} ile açtığınız proje klasörüne çıkarın. Mevcut dosyaların üzerine yazmayın.',
+  'ui.setup.zip': '{app} için ZIP indir',
+  'ui.setup.unzip': 'ZIP dosyasını bilgisayarınızda açın. İçindeki {folder} klasörünü kopyalayın.',
+  'ui.setup.paste':
+    'Sitenizin dosyalarını tuttuğunuz klasörü açın. Boş bir yere sağ tıklayıp “Yapıştır”ı seçin.',
+  'ui.setup.location': 'Örnek konum',
+  'ui.setup.site': 'Sitem',
+  'ui.setup.protect': 'Bir dosyayı veya klasörü değiştirmeniz istenirse “İptal”i seçin.',
+  'ui.setup.find': 'Klasörü bulamıyor musunuz?',
+  'ui.setup.hidden': 'ZIP’i açtığınızda klasör boş görünüyorsa gizli dosyaları gösterin.',
+  'ui.setup.windows': 'Windows · Dosya Gezgini’nde Görünüm → Göster → Gizli öğeler yolunu izleyin.',
+  'ui.setup.mac': 'Mac · Finder’da ⌘ + Shift + nokta (.) tuşlarına basın.',
+  'ui.setup.linux': 'Linux · Dosya yöneticisinde Ctrl + H tuşlarına basın.',
   'ui.setup.alternative': 'ZIP dosyasıyla kur',
   'ui.setup.original': 'Genel paketi indir',
   'ui.setup.original-note':
@@ -46,7 +55,7 @@ export const uiTr: UiCatalog = {
   'ui.setup.copy': 'Mesajı kopyala',
   'ui.setup.copied': 'Mesaj kopyalandı. Asistanınıza yapıştırabilirsiniz.',
   'ui.setup.manual': 'Seçili mesajı cihazınızdan kopyalayın.',
-  'ui.setup.node': 'Asistanın analiz yapabilmesi için bilgisayarda gereken sürüm',
+  'ui.setup.node': 'Asistanla analiz için gereken en düşük sürüm',
   'ui.inspect.linked': 'Metinde görünmeyen bağlantıları incele',
   'ui.inspect.add-links': 'Yanıta bağlantıları ekle',
   'ui.trial.note':
