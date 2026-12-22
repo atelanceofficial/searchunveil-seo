@@ -456,56 +456,57 @@ describe('the AI visibility endpoints', () => {
     expect(app.requests).toHaveLength(2);
   });
 
-  it('reuse answers from the last 24 hours for everyone, without counting them', async () => {
+  it('isolates both estimates and answers by subscriber and reuses only their own results', async () => {
     const app = await setup();
-    await call(app.base, 'check', {
-      key: await app.key(),
-      body: { plan: PLAN, agreedQuestions: 2 },
-    });
+    const first = await app.key();
+    await call(app.base, 'check', { key: first, body: { plan: PLAN, agreedQuestions: 2 } });
     expect(app.requests).toHaveLength(4);
 
-    // Another subscriber, another brand, the same questions written another way.
     const other = await app.key({ kind: 'plan', plan: 'pro' });
+    const estimate = await call(app.base, 'estimate', { key: other, body: { plan: PLAN } });
+    expect(estimateOf(estimate)).toMatchObject({ questions: 2, cached: 0, counted: 2 });
+    const fresh = await call(app.base, 'check', {
+      key: other,
+      body: { plan: PLAN, agreedQuestions: 2 },
+    });
+    expect([fresh.status, fresh.body['counted'], fresh.body['remaining']]).toEqual([200, 2, 23]);
+    expect(visibilityReport(recordOf(fresh)).calls.reused).toBe(0);
+    expect(app.requests).toHaveLength(8);
+
+    // A new brand and the same questions within the second account.
     const theirs = {
       ...PLAN,
       brand: { site: 'rakip.com.tr', name: 'Rakip' },
       competitors: [],
       questions: ['EN İYİ KOŞU AYAKKABISI?', 'yeni başlayanlar için koşu ayakkabısı'],
     };
-    const estimate = await call(app.base, 'estimate', { key: other, body: { plan: theirs } });
-    expect(estimateOf(estimate)).toMatchObject({ questions: 2, cached: 2, counted: 0 });
+    const repeat = await call(app.base, 'estimate', { key: other, body: { plan: theirs } });
+    expect(estimateOf(repeat)).toMatchObject({ questions: 2, cached: 2, counted: 0 });
     const reply = await call(app.base, 'check', {
       key: other,
       body: { plan: theirs, agreedQuestions: 0 },
     });
-    // Pro's day holds 25 questions, all still there.
-    expect([reply.status, reply.body['counted'], reply.body['remaining']]).toEqual([200, 0, 25]);
-    expect(app.requests).toHaveLength(4);
+    expect([reply.status, reply.body['counted'], reply.body['remaining']]).toEqual([200, 0, 23]);
+    expect(app.requests).toHaveLength(8);
     const record = recordOf(reply);
     expect(record.answers.every(({ answer }) => answer.ok && answer.cachedAt !== undefined)).toBe(
       true,
     );
-    // Their own brand is matched on their own copy of the answers.
     expect(visibilityReport(record).totals[0]).toMatchObject({ answers: 4, cited: 0, named: 0 });
     expect(visibilityReport(record).calls.reused).toBe(4);
 
     app.at('2026-11-28T10:00:01Z');
     await call(app.base, 'check', { key: other, body: { plan: theirs, agreedQuestions: 2 } });
-    expect(app.requests).toHaveLength(8);
+    expect(app.requests).toHaveLength(12);
   });
 
   it('count reused answers when the pricing says so', async () => {
     const app = await setup({ pricing: resolvePricing({ cachedAnswersCount: true }) });
-    await call(app.base, 'check', {
-      key: await app.key(),
-      body: { plan: PLAN, agreedQuestions: 2 },
-    });
-    const other = await app.key();
-    const reply = await call(app.base, 'check', {
-      key: other,
-      body: { plan: PLAN, agreedQuestions: 2 },
-    });
-    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 8]);
+    const key = await app.key();
+    await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
+    const reply = await call(app.base, 'check', { key, body: { plan: PLAN, agreedQuestions: 2 } });
+    expect([reply.body['counted'], reply.body['remaining']]).toEqual([2, 6]);
+    expect(visibilityReport(recordOf(reply)).calls.reused).toBe(4);
     expect(app.requests).toHaveLength(4);
   });
 

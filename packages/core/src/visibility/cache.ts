@@ -4,9 +4,8 @@ import type { CheckLevel } from './quota.ts';
 
 /**
  * Answers worth keeping for a day. An answer depends on the question, the AI and its model, the
- * country and the language, and not on whose site is checked against it: the same answer can
- * serve everyone who asks the same thing, while each person's site and brand are matched
- * separately, on their own copy.
+ * country and the language. Callers with multiple accounts must provide a cache scoped to the
+ * current account for both estimates and checks. Site and brand matching happens separately.
  */
 
 export const ANSWER_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -72,7 +71,7 @@ function kept(answer: Extract<Answer, { ok: true }>): Extract<Answer, { ok: true
 
 /**
  * A provider that answers from the cache when an answer from the last 24 hours exists, and
- * keeps every new successful answer for the next asker. A reused answer carries `cachedAt` and
+ * keeps every new successful answer for the next check in this scope. A reused answer carries `cachedAt` and
  * no cost; failed calls are never kept.
  */
 export function cachingProvider(

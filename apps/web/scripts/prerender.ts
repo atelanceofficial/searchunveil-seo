@@ -36,26 +36,20 @@ if (folder === undefined) {
 const web = fileURLToPath(new URL('..', import.meta.url));
 const out = path.resolve(web, folder);
 const template = await readFile(path.join(out, 'index.html'), 'utf8');
-// Resolve preferences before the stylesheet or app can paint a different theme.
-// Leave system defaults to CSS if storage is missing, inaccessible or obsolete.
-const earlyTheme = `try {
-  const theme = localStorage.getItem('searchunveil:v1:theme');
-  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
-} catch {}`;
 const language = (await readFile(path.join(out, 'language.js'), 'utf8')).replaceAll('\r\n', '\n');
 
-/** Use one hashed script, including the redirect only on the language chooser. */
-function beforePaint(html: string, root: boolean): string {
+/** Only the root document needs to redirect to a saved language before paint. */
+function inlineLanguage(html: string): string {
   const source = '<script src="./language.js"></script>';
-  const script = root ? language + '\n' + earlyTheme : earlyTheme;
+  const script = language;
   const policy = "script-src 'self'";
   const meta = /<meta http-equiv="Content-Security-Policy"[^>]*>/;
   if (
-    html.includes(source) !== root ||
+    !html.includes(source) ||
     !meta.exec(html)?.[0].includes(policy) ||
     /<\/script/i.test(script)
   ) {
-    throw new Error('Unexpected preference script or script policy.');
+    throw new Error('Unexpected language script or script policy.');
   }
   const hash = createHash('sha256').update(script).digest('base64');
   return html
@@ -154,13 +148,9 @@ try {
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(
       target,
-      file.path.endsWith('.html')
-        ? beforePaint(file.content, file.path === 'index.html')
-        : file.content,
+      file.path === 'index.html' ? inlineLanguage(file.content) : file.content,
     );
   }
-  const livePage = path.join(out, 'live', 'index.html');
-  await writeFile(livePage, beforePaint(await readFile(livePage, 'utf8'), false));
   await unlink(manifestPath);
   process.stdout.write(
     `Language pages for ${site}: ${files.map((file) => file.path).join(', ')}\n`,

@@ -16,7 +16,7 @@ On the web, choose **Live AI search** on the cover or in **Quick start → Brows
 
 The browser calls [Exa’s search tool](https://exa.ai/docs/reference/exa-mcp) when you submit. [Exa](https://exa.ai/docs/reference/how-exa-works) retrieves relevant web pages. SearchUnveil selects complete sentences from the returned highlights and links each short answer to its source. If the excerpts do not contain a usable answer, inspect the listed pages directly. Check original sources for context and freshness.
 
-- The live page sends the question, a fixed instruction for the selected language and a request for up to six results. As with any direct web request, Exa sees network information such as the visitor’s IP address. Leave private data out of the question.
+- The live page sends the question, a fixed instruction for the selected language and a request for up to six results. As with any direct web request, Exa sees network information such as the visitor’s IP address. [Exa’s privacy policy](https://exa.ai/privacy-policy) describes use of queries for model training. Leave private data out of the question. Local checks stop some common contact details and tokens before transmission. They cannot catch all personal or confidential data.
 - **Check my site and brand** runs in the browser. A site match uses the host or a subdomain. The separate brand count covers visible titles and quoted excerpts. Each matching result counts once per measure. Editing either field needs no new request. These results tell you what Exa found for this question. They cannot establish what any individual assistant cited.
 - The browser keeps the result in memory. **Copy results** includes the question, evidence and public source links. The local site and brand fields are excluded.
 - The preview uses Exa’s documented keyless access, subject to free rate limits. There is no background search, automatic retry or paid fallback. Cancel stops waiting in the browser. It cannot undo a request already received by Exa. For public, high-volume service, arrange provider access before scaling and keep any private credentials on a server.
@@ -137,9 +137,9 @@ Every message is written in all seven languages.
 An answer depends on the question, the AI and its model, the country and the language, and not on whose site is checked against it.
 
 - **What makes the key:** `answerCacheKey` (`cache.ts`) builds it from the normalized question (case, accents, punctuation and spacing ignored), the AI and model, the country, the language, the level, and which repeat it is. Repeats exist because answers vary, so a second asking reuses an earlier second asking, never the first.
-- **Who it serves:** an answer from the last 24 hours serves everyone who asks the same thing. Each person's site and brand are matched separately, on their own copy.
+- **Who it serves:** each subscriber has a separate scope for estimates and checks. Only a repeat within that account can reuse an answer. The server applies the account boundary before looking up the hashed key.
 - **Counting:** whether reused answers count against the quota is a setting, `cachedAnswersCount`. They don't count by default.
-- **Where it lives:** in memory for now, with hashed keys. It can be replaced by a shared store.
+- **Where it lives:** in server memory with hashed keys. An expiry timer also clears idle entries. Restarting clears all entries.
 
 ### License keys
 
@@ -221,11 +221,11 @@ The field names follow the types in Perplexity's official SDK, `@perplexity-ai/p
 
 ### Privacy
 
-- **Sent to an AI service:** only the question, with the country, the language and the model. The person's site and brand are never sent: matching happens on SearchUnveil's side.
+- **Sent to an AI service:** the OpenRouter request contains the question and the selected model. Web searches also include the search country. The separate site and brand fields stay with SearchUnveil for matching. Anything typed into a question travels with it.
 - **Kept by the server:** subscribers (with hashed keys), how many questions each used in each period, daily totals of calls and reported spending, and answers for 24 hours.
 - **Not kept:** the server keeps no log of questions and no copy of the check's record. The record goes back to the subscriber.
-- **Kept in the browser:** the last ten checks, on the person's device only, and the license key if they ask the page to remember it. The privacy page's "delete everything" removes both.
-- **The static app** still sends nothing anywhere. [ADR 0011](adr/0011-ai-visibility-on-our-server.md) explains how this changes [ADR 0001](adr/0001-local-first-processing.md) for this one feature.
+- **Kept in the browser:** only the last ten checks explicitly saved in this browser. Remembering the license key is a separate choice, off by default. **Your data → Delete local data** clears both and checks whether removal succeeded.
+- **The static dashboard** analyzes files locally. A separate [live page](#live-web-search) contacts Exa on request. [ADR 0011](adr/0011-ai-visibility-on-our-server.md) explains how this changes [ADR 0001](adr/0001-local-first-processing.md) for this one feature.
 
 ## How answers are read
 
@@ -327,13 +327,13 @@ An example in English:
 
 Every build includes [local answer analysis and saved reports](#start-locally). Hosted builds also include [live web search](#live-web-search). A configured server adds the multi-assistant comparison described below.
 
-1. **The license key.** The person enters it once, and the page can remember it on the device. The page shows the plan, what is left this month and today, and when a free trial ends.
+1. **The license key.** The person enters it and may choose to remember it on the device. The page shows the plan, what is left this month and today, and when a free trial ends.
 2. **The check.** The site, the brand's name, the questions, competitors, the kind of check, the AIs to ask (with the model of each on a plan), the country, the language, and how many times each question is asked. On the free trial, each AI answers with its standard model, and the page says that models and basic checks come with the plans.
 3. **What it uses, before anything is asked.** The page first checks the plan itself: the site's address, the questions, at least one AI, the country and the language. It lists every problem at once, in the person's language, and marks each field. Then "See what it uses" asks the server for the estimate and shows its notice; a check too large for one run is refused there, with how many questions fit. The fields are locked while the notice is shown. The check starts only with "Run the check", which sends the number of questions agreed to.
 4. **Stopping.** "Stop" asks the server to make no new call. The answers already received are shown, and only their questions count.
 5. **The report.** How often the brand appeared, by AI and by question, how competitors fared, which sites were cited instead, and how many answers came back, were reused or failed, and why they failed. It is always marked approximate.
 6. **Downloads.** Every check as JSON. On plans with reports, also every answer as CSV and the report saved as PDF. The CSV has one row per call, with each brand's presence in that very answer, and cells a spreadsheet can't run as formulas. The PDF is the browser's own "save as PDF", with print styles that keep the report alone.
-7. **Earlier checks and changes over time.** The last ten checks stay on the device, never on the server. A check too large for the browser's storage is not kept, and the page says so; the earlier ones stay. Once two checks of the same site, country and language can be compared, a table shows how each brand's presence changed, on the questions and AIs they share.
+7. **Earlier checks and changes over time.** Choose **Save in this browser** after a check to keep it on this device. The history holds up to ten saved reports. If storage is unavailable, download the result instead. Once two checks of the same site, country and language can be compared, a table shows how each brand's presence changed, on the questions and AIs they share.
 8. **Plans.** The four plans side by side, read from the same pricing the server enforces.
 
 In the static and offline builds, `#tools/visibility` previews the four assistants. `#visibility` opens an interactive sample with ten fictional answers per assistant. Select a logo by touch, mouse or arrow key. Home and End select the first and last assistants. Expand the comparison to see all four together. The sample stays outside account history and never uses a provider, quota or subscription.

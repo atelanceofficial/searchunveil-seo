@@ -2,7 +2,6 @@ import { siteKey, type Locale } from '@searchunveil/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Wordmark } from '../components/BrandMark.tsx';
 import { Icon } from '../components/Icon.tsx';
-import { readTheme, saveTheme } from '../lib/theme.ts';
 import { languageFolder } from '../seo/site.ts';
 import { makeReport } from './answer.ts';
 import { QUESTION_LIMIT, searchWeb, SearchFailure, type FailureReason } from './search.ts';
@@ -15,7 +14,6 @@ interface Props {
 }
 
 export function LiveSearch({ locale, copy }: Props) {
-  const [theme, setTheme] = useState(readTheme);
   const [question, setQuestion] = useState('');
   const [website, setWebsite] = useState('');
   const [brand, setBrand] = useState('');
@@ -33,7 +31,6 @@ export function LiveSearch({ locale, copy }: Props) {
     ? origin
     : '#visibility';
   const invalid = website.trim() !== '' && siteKey(website) === null;
-  const themeAction = theme === 'dark' ? copy.day : copy.night;
   const cancel = () => {
     active.current?.abort();
     active.current = null;
@@ -78,8 +75,11 @@ export function LiveSearch({ locale, copy }: Props) {
           time: new Date(),
         });
     } catch (error) {
-      if (!request.signal.aborted)
-        setProblem(error instanceof SearchFailure ? error.reason : 'service');
+      if (!request.signal.aborted) {
+        const reason = error instanceof SearchFailure ? error.reason : 'service';
+        setProblem(reason);
+        if (reason === 'privateInput') input.current?.focus();
+      }
     } finally {
       if (active.current === request) {
         active.current = null;
@@ -99,25 +99,10 @@ export function LiveSearch({ locale, copy }: Props) {
               </span>
             </span>
           </a>
-          <div class="live-actions">
-            <button
-              class="live-theme"
-              type="button"
-              title={themeAction}
-              aria-label={themeAction}
-              onClick={() => {
-                const next = theme === 'dark' ? 'light' : 'dark';
-                saveTheme(next);
-                setTheme(next);
-              }}
-            >
-              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-            </button>
-            <a href={home + back} class="live-back">
-              <Icon name="arrow" />
-              {copy.back}
-            </a>
-          </div>
+          <a href={home + back} class="live-back">
+            <Icon name="arrow" />
+            {copy.back}
+          </a>
         </div>
       </header>
       <main class="live-main">
@@ -158,7 +143,8 @@ export function LiveSearch({ locale, copy }: Props) {
               readOnly={busy}
               placeholder={copy.placeholder}
               enterkeyhint="search"
-              aria-describedby="live-privacy"
+              aria-invalid={problem === 'privateInput' || problem === 'input'}
+              aria-describedby={problem ? 'live-privacy live-error' : 'live-privacy'}
               onInput={(event) => {
                 edit(event.currentTarget.value);
               }}
@@ -169,6 +155,15 @@ export function LiveSearch({ locale, copy }: Props) {
                 }
               }}
             />
+            <p class="live-privacy" id="live-privacy">
+              <Icon name="shield" />
+              <span>
+                {copy.privacy}{' '}
+                <a href={home + '#privacy'} target="_blank" rel="noopener noreferrer">
+                  {copy.dataLink}
+                </a>
+              </span>
+            </p>
             <div class="live-submit">
               <span class="live-provider" dir="ltr">
                 <span aria-hidden="true" />
@@ -251,15 +246,11 @@ export function LiveSearch({ locale, copy }: Props) {
             <p id="local-hint">{copy.local}</p>
           </details>
         </div>
-        <p class="live-privacy" id="live-privacy">
-          <Icon name="shield" />
-          {copy.privacy}
-        </p>
         <div class="live-notice" role="status" aria-live="polite">
           {busy && <span class="live-wait">{copy.searching}</span>}
         </div>
         {problem && (
-          <p class="live-problem" role="alert">
+          <p id="live-error" class="live-problem" role="alert">
             <Icon name="info" />
             {copy[problem]}
           </p>

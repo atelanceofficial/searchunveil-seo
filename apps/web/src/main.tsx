@@ -12,10 +12,6 @@ import { App } from './app.tsx';
 import { AnnouncerProvider } from './lib/announce.tsx';
 import { I18nProvider, initialLocale, loadCatalogs } from './lib/i18n.tsx';
 import { showLanguagePage } from './lib/language-pages.ts';
-import { applyTheme, readTheme } from './lib/theme.ts';
-
-// Resolve the theme before loading the language catalog so that the first paint matches the menu.
-applyTheme(readTheme());
 
 const root = document.getElementById('app');
 if (root === null) throw new Error('The #app element is missing from index.html.');

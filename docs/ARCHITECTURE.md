@@ -119,7 +119,7 @@ Seven languages ship together: English, Spanish, German, French, Turkish, Simpli
 | Pasted HTML | Parsed with `DOMParser` into an inert document (no scripts, no resource loading; verified in a browser test) through the only Trusted Types policy the page allows. |
 | Cross-site scripting | No `innerHTML`; Preact escapes text; Trusted Types are required for any HTML sink. |
 | Spreadsheet formula injection | Exported CSV neutralizes cells that begin with `=`, `+`, `-`, `@` and their full-width forms. |
-| Stored data | Only the AI mention log and two preferences, in this browser's storage, with a "delete everything" control. The server build also keeps the last ten AI visibility checks there, and the license key if the person asks. |
+| Stored data | This browser keeps the language preference and AI mention log. In the server edition, people can save up to ten reports locally and separately opt into remembering a license key. **Your data** verifies that all SearchUnveil keys were removed on request. |
 | Single-file build | The standalone file carries the same policy: its inline script and styles are allowed only by their SHA-256 hashes, and `connect-src 'none'` still applies. A browser test opens it from disk. |
 | Supply chain | Exact versions, a lockfile, a 14-day release cooldown, no dependency install scripts, CI actions pinned to commit SHAs. See [ADR 0004](adr/0004-dependency-and-supply-chain-policy.md). |
 | Hidden characters in source | A repository check rejects invisible and bidirectional control characters ("Trojan Source"). |
@@ -132,7 +132,7 @@ The interface targets WCAG 2.2 AA:
 
 - Landmarks, one `h1` per view, focus moved to the new heading after navigation, a skip link, and a polite live region for status changes.
 - Status is always shown with an icon and words, never by color alone.
-- Color tokens are tested for contrast in both themes (text at least 4.5:1, interface parts at least 3:1).
+- Color tokens are tested for contrast in the dark palette (text at least 4.5:1, interface parts at least 3:1).
 - Charts include a text description and a table of the same numbers.
 - Logical CSS properties mirror the layout for Arabic; `forced-colors`, `prefers-contrast` and `prefers-reduced-motion` are respected; touch targets are at least 44 pixels.
 - Decorative patterns sit behind content, never carry meaning, and are hidden from assistive technology; see the [visual language](DESIGN-PRINCIPLES.md#how-the-prototype-uses-it).
@@ -148,7 +148,7 @@ Automated checks find many problems but not all of them. Manual screen reader te
 | Property-based tests (fast-check) | CSV round trips; numbers, percentages and decimals formatted by `Intl` in every supported locale are read back exactly. |
 | Scenario tests | Realistic exports end to end, including the story in the README. |
 | Catalog integrity | Keys, placeholders, plural branches and rendered findings in all seven languages. |
-| Design tokens | WCAG contrast of every token pair in both themes, read from the stylesheet. |
+| Design tokens | WCAG contrast of every token pair in the dark palette, read from the stylesheet. |
 | Browser tests (Playwright) | Production build with its real security policy: flows, keyboard, focus, axe-core, reflow, blocked network requests. |
 | Server tests | Address checks for every reserved range, fetching through local servers (redirects, compression, encodings, robots.txt, limits, timeouts), request validation, origin and rate limits. |
 

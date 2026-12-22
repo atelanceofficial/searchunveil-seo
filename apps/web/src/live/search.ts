@@ -1,4 +1,5 @@
 import { normalizeUrl, siteKey, type Locale } from '@searchunveil/core';
+import { hasPrivateInput } from '../lib/private-input.ts';
 import { SEARCH_ENDPOINT } from './endpoint.ts';
 
 export interface WebSource {
@@ -27,7 +28,8 @@ const objectives: Record<Locale, string> = {
     '优先选择直接回答问题的可靠中文原始资料。提供支持答案的完整原句和来源网址。排除广告和无关网页。',
 };
 
-export type FailureReason = 'limit' | 'service' | 'slow' | 'offline' | 'input' | 'empty';
+export type FailureReason =
+  'limit' | 'service' | 'slow' | 'offline' | 'input' | 'privateInput' | 'empty';
 
 export class SearchFailure extends Error {
   readonly reason: FailureReason;
@@ -190,6 +192,7 @@ export async function searchWeb(
 ): Promise<WebSource[]> {
   const query = question.trim();
   if (!query || query.length > QUESTION_LIMIT) throw new SearchFailure('input');
+  if (hasPrivateInput(query)) throw new SearchFailure('privateInput');
   signal.throwIfAborted();
   const controller = new AbortController();
   const cancel = () => {

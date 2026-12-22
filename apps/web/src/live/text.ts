@@ -3,8 +3,7 @@ import type { Locale } from '@searchunveil/core';
 const en = {
   home: 'Home',
   back: 'Back',
-  day: 'Light theme',
-  night: 'Dark theme',
+
   title: 'Live AI',
   accent: 'search',
   lead: 'Ask a question. See the answer and its sources.',
@@ -21,7 +20,10 @@ const en = {
   optional: 'Optional',
   invalid: 'Enter a website such as example.com.',
   privacy:
-    'When you search, Exa receives your question and search language. Leave out sensitive details.',
+    'When you search, US-based Exa receives your question, language and IP address. Exa may use queries for model training. Leave out personal data.',
+  privateInput:
+    'Nothing was sent. Remove personal details such as email addresses, phone numbers, ID numbers or access keys and try again.',
+  dataLink: 'Your data',
   local:
     'Site and brand are checked on this device only. You can change them without searching again.',
   answer: 'Answer from the web',
@@ -54,8 +56,7 @@ export const liveText: Record<Locale, LiveText> = {
   tr: {
     home: 'Ana sayfa',
     back: 'Geri',
-    day: 'Açık tema',
-    night: 'Koyu tema',
+
     title: 'Canlı yapay zekâ',
     accent: 'araması',
     lead: 'Sorunuzu yazın, yanıtı kaynaklarıyla birlikte görün.',
@@ -71,7 +72,11 @@ export const liveText: Record<Locale, LiveText> = {
     brand: 'Marka adı',
     optional: 'İsteğe bağlı',
     invalid: 'Site adresini example.com biçiminde yazın.',
-    privacy: 'Aramayı başlattığınızda sorunuz ve arama dili Exa’ya iletilir. Özel bilgi yazmayın.',
+    privacy:
+      'Arama yaparsanız ABD merkezli Exa sorunuzu, arama dilini ve IP adresinizi alır. Sorgular model eğitiminde kullanılabilir. Kişisel bilgi yazmayın.',
+    privateInput:
+      'Gönderilmedi. E-posta, telefon, kimlik numarası veya erişim anahtarı gibi özel bilgileri çıkarıp tekrar deneyin.',
+    dataLink: 'Verileriniz',
     local:
       'Site ve marka yalnızca cihazınızda kontrol edilir. Tekrar arama yapmadan bu alanları değiştirebilirsiniz.',
     answer: 'Kaynaklardan kısa yanıt',
@@ -99,8 +104,7 @@ export const liveText: Record<Locale, LiveText> = {
   de: {
     home: 'Startseite',
     back: 'Zurück',
-    day: 'Helles Design',
-    night: 'Dunkles Design',
+
     title: 'Live-Suche',
     accent: 'mit KI',
     lead: 'Stelle eine Frage und lies die Antwort mit Quellen.',
@@ -117,7 +121,10 @@ export const liveText: Record<Locale, LiveText> = {
     optional: 'Optional',
     invalid: 'Gib eine Website wie example.com ein.',
     privacy:
-      'Bei der Suche erhält Exa deine Frage und die Suchsprache. Gib keine vertraulichen Daten ein.',
+      'Bei der Suche erhält Exa in den USA Ihre Frage, die Suchsprache und Ihre IP-Adresse. Exa kann Anfragen zum Modelltraining nutzen. Geben Sie keine persönlichen Daten ein.',
+    privateInput:
+      'Nichts gesendet. Entfernen Sie persönliche Angaben wie E-Mail-Adresse, Telefonnummer, Ausweisnummer oder Zugangsschlüssel und versuchen Sie es erneut.',
+    dataLink: 'Ihre Daten',
     local: 'Website und Marke werden lokal geprüft. Du kannst die Felder ohne neue Suche ändern.',
     answer: 'Antwort aus den Quellen',
     quote: 'Quelle',
@@ -144,8 +151,7 @@ export const liveText: Record<Locale, LiveText> = {
   fr: {
     home: 'Accueil',
     back: 'Retour',
-    day: 'Thème clair',
-    night: 'Thème sombre',
+
     title: 'Recherche IA',
     accent: 'en direct',
     lead: 'Posez votre question et consultez la réponse avec ses sources.',
@@ -163,7 +169,10 @@ export const liveText: Record<Locale, LiveText> = {
     optional: 'Facultatif',
     invalid: 'Saisissez une adresse comme example.com.',
     privacy:
-      'Au lancement de la recherche, Exa reçoit la question et la langue de recherche. Évitez les données privées.',
+      'Exa, aux États-Unis, reçoit la question, la langue et votre adresse IP. Les recherches peuvent servir à entraîner des modèles. Évitez les données personnelles.',
+    privateInput:
+      'Aucun envoi. Retirez les données privées, par exemple les adresses e-mail, numéros de téléphone ou de pièce d’identité et clés d’accès, puis réessayez.',
+    dataLink: 'Vos données',
     local:
       'Le site et la marque sont vérifiés sur cet appareil. Vous pouvez modifier ces champs sans relancer la recherche.',
     answer: 'Réponse tirée des sources',
@@ -191,8 +200,7 @@ export const liveText: Record<Locale, LiveText> = {
   es: {
     home: 'Inicio',
     back: 'Volver',
-    day: 'Tema claro',
-    night: 'Tema oscuro',
+
     title: 'Búsqueda con IA',
     accent: 'en vivo',
     lead: 'Haz una pregunta y consulta la respuesta con sus fuentes.',
@@ -208,7 +216,11 @@ export const liveText: Record<Locale, LiveText> = {
     brand: 'Nombre de la marca',
     optional: 'Opcional',
     invalid: 'Escribe una dirección como example.com.',
-    privacy: 'Al buscar, Exa recibe tu pregunta y el idioma de búsqueda. Evita los datos privados.',
+    privacy:
+      'Al buscar, Exa, con sede en EE. UU., recibe tu pregunta, idioma y dirección IP. Puede usar las consultas para entrenar modelos. Omite los datos personales.',
+    privateInput:
+      'No se envió nada. Elimina datos como el correo, el teléfono, los números de identificación o las claves de acceso y vuelve a intentarlo.',
+    dataLink: 'Tus datos',
     local:
       'El sitio y la marca se comprueban en tu dispositivo. Puedes editarlos sin repetir la búsqueda.',
     answer: 'Respuesta de las fuentes',
@@ -236,8 +248,7 @@ export const liveText: Record<Locale, LiveText> = {
   ar: {
     home: 'الرئيسية',
     back: 'رجوع',
-    day: 'المظهر الفاتح',
-    night: 'المظهر الداكن',
+
     title: 'بحث مباشر',
     accent: 'بالذكاء الاصطناعي',
     lead: 'اطرح سؤالك واقرأ الإجابة ومصادرها.',
@@ -253,7 +264,11 @@ export const liveText: Record<Locale, LiveText> = {
     brand: 'اسم العلامة التجارية',
     optional: 'اختياري',
     invalid: 'أدخل عنوانًا مثل example.com.',
-    privacy: 'عند بدء البحث يتلقى Exa سؤالك ولغة البحث. تجنب ذكر بيانات خاصة.',
+    privacy:
+      'عند البحث تتلقى Exa في الولايات المتحدة سؤالك ولغته وعنوان IP. قد تستخدم الاستفسارات لتدريب النماذج. تجنب إدخال بيانات شخصية.',
+    privateInput:
+      'لم يُرسل شيء. احذف البيانات الخاصة مثل البريد الإلكتروني أو الهاتف أو رقم الهوية أو مفتاح الوصول ثم أعد المحاولة.',
+    dataLink: 'بياناتك',
     local: 'يُفحص الموقع واسم العلامة على هذا الجهاز فقط. يمكنك تعديلهما دون إعادة البحث.',
     answer: 'إجابة من المصادر',
     quote: 'المصدر',
@@ -280,8 +295,7 @@ export const liveText: Record<Locale, LiveText> = {
   'zh-CN': {
     home: '首页',
     back: '返回',
-    day: '浅色主题',
-    night: '深色主题',
+
     title: '实时 AI',
     accent: '搜索',
     lead: '输入问题，查看答案和出处。',
@@ -297,7 +311,10 @@ export const liveText: Record<Locale, LiveText> = {
     brand: '品牌名称',
     optional: '选填',
     invalid: '请输入网站地址，例如 example.com。',
-    privacy: '开始搜索时，Exa 会收到你的问题和搜索语言。请勿填写隐私信息。',
+    privacy:
+      '搜索时，位于美国的 Exa 会收到您的问题、搜索语言和 IP 地址。查询可能用于训练模型。请勿输入个人信息。',
+    privateInput: '未发送。请移除电子邮箱、电话号码、身份证件号码或访问密钥等私密信息后重试。',
+    dataLink: '您的数据',
     local: '网站和品牌仅在本机检查，修改后无需重新搜索。',
     answer: '来源摘录',
     quote: '来源',

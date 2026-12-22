@@ -17,6 +17,8 @@ import { FindingList } from '../components/FindingCard.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { PageHeading } from '../components/PageHeading.tsx';
 import { PageChanges } from '../components/PageChanges.tsx';
+import { hasPrivateInput } from '../lib/private-input.ts';
+import { href } from '../lib/router.ts';
 import type { Baseline } from '../lib/page-changes.ts';
 import { PageOverview } from '../components/PageOverview.tsx';
 import { SiteReview } from '../components/SiteReview.tsx';
@@ -129,7 +131,7 @@ export function PageReviewView() {
   };
 
   const reviewAddress = async (value = address) => {
-    const normalized = siteAddress(value);
+    const normalized = hasPrivateInput(value) ? null : siteAddress(value);
     setAddressInvalid(normalized === null);
     if (normalized === null) return;
     const request = ++sourceVersion.current;
@@ -297,6 +299,14 @@ export function PageReviewView() {
                     ? 'ui.page.address.no-server'
                     : 'ui.page.address.online',
               )}
+              {(SERVER_BUILD || ONLINE_URL !== null) && (
+                <>
+                  {' '}
+                  <a href={href('privacy')} target="_blank" rel="noopener noreferrer">
+                    {t.t('ui.nav.privacy')}
+                  </a>
+                </>
+              )}
             </p>
             <div class="address-input">
               <input
@@ -323,8 +333,10 @@ export function PageReviewView() {
               </button>
             </div>
             {addressInvalid ? (
-              <p id={`${id}-address-error`} class="field-error">
-                {t.t('ui.page.address.invalid')}
+              <p id={`${id}-address-error`} class="field-error" role="alert">
+                {t.t(
+                  hasPrivateInput(address) ? 'ui.privacy.private-input' : 'ui.page.address.invalid',
+                )}
               </p>
             ) : null}
           </div>

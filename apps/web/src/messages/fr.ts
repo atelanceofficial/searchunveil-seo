@@ -8,7 +8,7 @@ export const uiFr: UiCatalog = {
   'ui.live.compare':
     'La comparaison de quatre assistants est indisponible. Lancez une recherche en direct avec Exa ou examinez vos réponses existantes.',
   'ui.live.privacy':
-    'Quand vous lancez une recherche en direct, votre question et la langue sont transmises à Exa. Vos fichiers et les champs du site et de la marque restent sur cet appareil.',
+    'Quand vous lancez une recherche ou la question d’exemple, votre navigateur envoie la question et la langue à Exa Labs aux États-Unis pour obtenir des résultats. Exa voit votre adresse IP et peut utiliser les requêtes pour entraîner ses modèles. Le traitement peut se faire à l’étranger. Évitez toute donnée personnelle ou confidentielle. Les champs de site et de marque servent uniquement au filtrage sur cet appareil.',
   'ui.setup.works': 'Compatible avec',
   'ui.setup.open': 'Démarrage rapide',
   'ui.setup.close': 'Fermer',
@@ -233,7 +233,7 @@ export const uiFr: UiCatalog = {
   'ui.visibility.lead':
     'Voyez si les assistants d’IA citent ou nomment votre site quand on leur pose vos questions.',
   'ui.visibility.note':
-    'Fonctionne sur le serveur de SearchUnveil. Seules vos questions sont envoyées aux IA.',
+    'Les données du formulaire sont envoyées au serveur SearchUnveil. OpenRouter transmet les questions aux fournisseurs choisis. Évitez les données personnelles.',
   'ui.visibility.no-server':
     'Cette version de SearchUnveil fonctionne uniquement sur votre appareil. La recherche automatique est désactivée. Testez l’exemple ou collez vos réponses sans clé.',
   'ui.visibility.key': 'Clé de licence',
@@ -278,8 +278,12 @@ export const uiFr: UiCatalog = {
   'ui.visibility.account.trial-ended': 'Votre essai gratuit s’est terminé le {time}.',
   'ui.visibility.too-large.questions':
     '{questions, plural, one {Cette vérification est trop grande pour une seule fois. Avec ces IA et ces répétitions, posez # question au plus à la fois.} other {Cette vérification est trop grande pour une seule fois. Avec ces IA et ces répétitions, posez # questions au plus à la fois.}}',
+  'ui.visibility.history.save': 'Enregistrer dans ce navigateur',
+  'ui.visibility.history.saved': 'Enregistré dans ce navigateur.',
+  'ui.visibility.key.unsaved':
+    'La clé n’a pas pu être enregistrée. Elle ne sera utilisée que sur cette page.',
   'ui.visibility.history.full':
-    'Ce navigateur n’a plus de place pour garder cette vérification, elle ne figure donc pas parmi les précédentes. Téléchargez-la pour la conserver.',
+    'Le navigateur n’a pas pu enregistrer cette vérification. Téléchargez le résultat pour le conserver.',
   'ui.visibility.problem.site': 'Votre site\u00A0: écrivez son adresse, par exemple exemple.fr.',
   'ui.visibility.problem.brand': 'Le nom de votre marque\u00A0: {max} caractères au plus.',
   'ui.visibility.problem.questions.required': 'Questions\u00A0: écrivez-en au moins une.',
@@ -337,24 +341,20 @@ export const uiFr: UiCatalog = {
   'ui.visibility.plans.reports': 'Rapports PDF et CSV',
   'ui.visibility.yes': 'Oui',
   'ui.visibility.no': 'Non',
-  'ui.visibility.plans.trial':
-    'L’essai gratuit dure 14 jours\u00A0: examens de page et analyses Search Console illimités, et une question posée à chaque IA avec son modèle standard. Il est accordé une fois par personne et par moyen de paiement.',
-  'ui.visibility.plans.soon': 'Les paiements ouvrent bientôt.',
+  'ui.visibility.plans.soon':
+    'Les offres et les tarifs sont présentés à titre indicatif. Cette page ne prélève aucun paiement et ne lance ni abonnement ni essai.',
   'ui.visibility.loading': 'Vérification de votre clé de licence…',
   'ui.visibility.level.trial':
     'Les vérifications de base ne font pas partie de l’essai gratuit. Toutes les formules les incluent.',
   'ui.nav.mentions': 'Mentions par l’IA',
   'ui.nav.privacy': 'Vos données',
   'ui.language': 'Langue',
-  'ui.theme': 'Thème',
-  'ui.theme.light': 'Clair',
-  'ui.theme.dark': 'Sombre',
   'ui.footer.built-by': 'SearchUnveil · Conçu par Atelance',
   'ui.footer.status': 'En développement. Ce n’est pas une version publique.',
   'ui.footer.privacy':
-    'Aucun cookie, aucune mesure d’audience, et rien n’est envoyé nulle part une fois la page chargée.',
+    'Les fichiers sont analysés dans le navigateur. SearchUnveil n’utilise aucun cookie publicitaire ou de mesure d’audience.',
   'ui.footer.privacy.server':
-    'Aucun cookie, aucune mesure d’audience. Une page web n’est téléchargée que lorsque vous demandez à l’examiner, et l’examen se fait sur votre appareil.',
+    'Les fichiers sont analysés localement. Les vérifications en ligne utilisent le serveur.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.routes': 'Trajets illustratifs sur le globe',
@@ -398,7 +398,7 @@ export const uiFr: UiCatalog = {
     'SearchUnveil montre comment votre site est trouvé. Il explique simplement vos données de la Google Search Console, examine n’importe quelle page web pour repérer les problèmes de recherche et d’accessibilité, et vérifie si des assistants d’IA comme ChatGPT, Gemini, Claude et Perplexity citent votre site ou nomment votre marque.',
   'ui.faq.q2': 'Mes fichiers sont-ils envoyés quelque part\u202F?',
   'ui.faq.a2':
-    'Non. Les exportations de la Search Console, le code que vous collez et les fichiers HTML sont lus dans votre navigateur, sur votre appareil. Quand vous examinez une page par son adresse, le serveur de SearchUnveil télécharge cette page publique pour vous et ne garde rien.',
+    'Les fichiers et le code HTML collé sont analysés dans le navigateur. Pour examiner une page en ligne, le serveur reçoit son adresse publique et la télécharge.',
   'ui.faq.q3': 'Que vérifie l’examen d’une page\u202F?',
   'ui.faq.a3':
     'Le titre et la description que les gens voient dans les résultats de recherche, la balise d’adresse principale (canonical), la langue de la page, le réglage pour téléphones, les titres, les descriptions d’images, les noms des liens, les données structurées et les aperçus de liens. Pour une adresse, il vérifie aussi la réponse du serveur, le HTTPS et le fichier robots.txt. Chaque constat montre ses preuves et les étapes pour corriger.',
@@ -410,7 +410,7 @@ export const uiFr: UiCatalog = {
     'Comment les clics, les impressions, le taux de clics et la position moyenne ont évolué sur les quatre dernières semaines par rapport aux quatre précédentes, jour de semaine par jour de semaine\u202F; ce qui peut l’expliquer\u202F; et quelles recherches et pages pourraient obtenir plus de clics. Chaque point montre les chiffres sur lesquels il repose et ce qu’il faut vérifier ensuite.',
   'ui.faq.q6': 'Qu’est-ce que la visibilité dans l’IA, et comment la mesurer\u202F?',
   'ui.faq.a6':
-    'C’est le fait que des assistants d’IA citent votre site comme source, ou nomment votre marque, quand on leur pose les questions qui comptent pour vous. SearchUnveil pose vos questions à OpenAI, Google Gemini, Anthropic Claude et Perplexity par leurs interfaces de programmation officielles et montre à quelle fréquence votre site apparaît dans leurs réponses, à côté de vos concurrents. Les résultats sont approximatifs\u00A0: les réponses changent d’un jour à l’autre et d’une personne à l’autre.',
+    'La visibilité IA indique si une réponse mentionne votre marque ou cite votre site. Vous pouvez comparer vos réponses existantes. La recherche web est distincte de la consultation de quatre assistants. Les résultats peuvent varier.',
   'ui.faq.q7': 'En quoi SearchUnveil diffère-t-il de la Google Search Console\u202F?',
   'ui.faq.a7':
     'La Search Console vous donne les chiffres. SearchUnveil les lit pour vous\u00A0: il dit simplement ce qui a changé, ce qui peut l’expliquer et ce qu’il faut vérifier ensuite, avec les preuves de chaque point. Il ajoute ce que la Search Console ne couvre pas\u00A0: l’examen des pages et les réponses des IA.',
@@ -419,7 +419,7 @@ export const uiFr: UiCatalog = {
     'En anglais, turc, allemand, espagnol, français, arabe et chinois simplifié, pour l’interface comme pour chaque explication.',
   'ui.faq.q9': 'Qui développe SearchUnveil\u202F?',
   'ui.faq.a9':
-    'Atelance. SearchUnveil est en développement, et ses analyses se font sur votre appareil, sans cookies, mesure d’audience ni traceurs.',
+    'Atelance développe SearchUnveil. Les fichiers sont analysés sur votre appareil. La rubrique Vos données précise ce que reçoivent les services en ligne.',
   'ui.home.fact.languages': 'langues',
   'ui.home.fact.uploads': 'fichiers envoyés',
   'ui.home.fact.trackers': 'cookies ou traceurs',
@@ -516,7 +516,7 @@ export const uiFr: UiCatalog = {
   'ui.page.mode.html': 'Du code collé (HTML)',
   'ui.page.address': 'Adresse du site',
   'ui.page.address.hint':
-    'Par exemple atelance.com ou atelance.com/a-propos. Nous téléchargeons la page comme le fait un navigateur, avec son fichier robots.txt (les règles du site pour les moteurs de recherche).',
+    'Saisissez une adresse publique. Le serveur reçoit cette URL pour télécharger la page. Évitez les liens privés et les clés d’accès.',
   'ui.page.address.no-server':
     'L’examen par adresse nécessite le serveur de SearchUnveil, et cette copie fonctionne sans lui. Vous pouvez toujours coller le HTML de la page.',
   'ui.page.address.invalid': 'Saisissez l’adresse d’un site, par exemple example.com.',
@@ -535,7 +535,7 @@ export const uiFr: UiCatalog = {
     'Sur un ordinateur, ouvrez {address} dans votre navigateur et appuyez sur Ctrl+U (⌥⌘U sur Mac) pour afficher son code. Copiez-le en entier, puis collez-le sous «\u202FDu code collé (HTML)\u202F».',
   'ui.page.no-server.switch': 'Coller le HTML à la place',
   'ui.page.address.online':
-    'Cette copie fonctionne sans le serveur de SearchUnveil\u00A0: elle transmet l’adresse à SearchUnveil en ligne, qui l’examine dans un nouvel onglet. Vous pouvez aussi coller le HTML de la page.',
+    'L’examen en ligne envoie l’adresse au serveur SearchUnveil dans un nouvel onglet. Évitez les liens privés. Utilisez le HTML pour un examen local.',
   'ui.page.no-server.online':
     'SearchUnveil en ligne le peut\u00A0: il ouvre {address} dans un nouvel onglet et l’examine là-bas, sans rien copier.',
   'ui.page.no-server.open': 'Examiner sur SearchUnveil en ligne',
@@ -712,28 +712,58 @@ export const uiFr: UiCatalog = {
   'ui.mentions.storage-error':
     'Ce navigateur ne nous a pas permis d’enregistrer. La navigation privée ou un stockage plein peuvent en être la cause. Téléchargez une copie pour ne rien perdre.',
 
+  'ui.privacy.private-input':
+    'Aucun envoi. Retirez les données privées, par exemple les adresses e-mail, numéros de téléphone ou de pièce d’identité et clés d’accès, puis réessayez.',
+  'ui.privacy.local': 'Sur cet appareil',
+  'ui.privacy.online': 'Services en ligne',
+  'ui.privacy.exa': 'Confidentialité chez Exa',
+  'ui.privacy.exa-terms': 'Conditions d’utilisation d’Exa',
+  'ui.privacy.host-title': 'Au chargement de la page',
+  'ui.privacy.host':
+    'Pour fournir et sécuriser le site, l’hébergeur peut traiter l’adresse IP, le chemin demandé, l’heure et des informations sur le navigateur. Les cookies de connexion et les journaux techniques relèvent de sa politique.',
+  'ui.privacy.sites': 'Confidentialité chez OpenAI',
+  'ui.privacy.router': 'Confidentialité chez OpenRouter',
+  'ui.privacy.services':
+    'Chaque service externe applique ses propres règles et traite les contenus que vous décidez de lui envoyer.',
+  'ui.privacy.scope':
+    'Seules les données SearchUnveil de ce navigateur sont effacées. Les fichiers téléchargés et les données des prestataires ne sont pas concernés.',
+  'ui.privacy.failed':
+    'L’effacement complet n’a pas pu être confirmé. Vérifiez les paramètres de données du site dans le navigateur.',
+  'ui.privacy.contact': 'Contact et notice de confidentialité',
+  'ui.privacy.preview':
+    'L’identité et les coordonnées du responsable du traitement ne sont pas encore publiées dans cet aperçu privé. Ne saisissez pas de données personnelles dans les requêtes en ligne.',
+  'ui.privacy.rights': 'Vos droits et vos demandes',
+  'ui.privacy.kvkk':
+    'Si la loi turque n° 6698 s’applique, vous pouvez demander si vos données sont traitées, à quelles fins, si leur usage y correspond et qui les reçoit dans le pays ou à l’étranger. Vous pouvez demander leur rectification, sous conditions leur effacement ou destruction, et la notification des destinataires. Vous pouvez contester les conséquences défavorables d’une analyse exclusivement automatisée et demander réparation en cas de traitement illicite.',
+  'ui.privacy.apply':
+    'Adressez-vous d’abord au responsable du traitement par un moyen prévu par la loi. Le délai de réponse est de 30 jours maximum. Évitez de publier des données personnelles sur les forums d’aide.',
+  'ui.privacy.rights-link': 'Droits en droit turc',
+  'ui.privacy.complaint': 'Réclamations et délais',
+  'ui.privacy.usage': 'Conditions d’utilisation',
+  'ui.privacy.responsibility':
+    'Analysez uniquement des contenus que vous êtes autorisé à utiliser. Les recherches et réponses IA peuvent comporter des erreurs. Vérifiez la source d’origine. L’analyse ne garantit ni le classement ni la visibilité.',
   'ui.privacy.title': 'Vos données',
-  'ui.privacy.lead': 'SearchUnveil fonctionne entièrement dans votre navigateur.',
+  'ui.privacy.lead': 'Quelles données restent sur cet appareil et lesquelles sont partagées ?',
   'ui.privacy.lead.server':
-    'SearchUnveil examine les pages dans votre navigateur. Son serveur n’intervient qu’à votre demande.',
+    'L’analyse des fichiers est locale. Les contrôles d’URL et d’IA utilisent le serveur.',
   'ui.privacy.address':
-    'Quand vous examinez une adresse, le serveur télécharge cette page publique et son fichier robots.txt, puis les transmet à votre navigateur. Il ne garde rien.',
+    'Le serveur reçoit votre adresse web et demande la page et le fichier robots.txt au site. Utilisez des URL publiques uniquement.',
   'ui.privacy.visibility':
-    'La vérification de visibilité dans l’IA fonctionne sur ce serveur\u00A0: seules vos questions sont envoyées aux services d’IA, via OpenRouter qui les transmet, jamais votre site ni votre marque. Le serveur garde les réponses 24 heures pour les réutiliser, ne journalise pas les questions et ne conserve les clés de licence que sous une forme brouillée (hachage) qui ne permet pas de retrouver la clé. Vos vérifications précédentes restent uniquement sur cet appareil.',
+    'Pour les contrôles sous licence, le serveur vérifie la clé, comptabilise l’usage et traite le formulaire pour comparer les résultats. OpenRouter transmet la question, le choix du modèle et, pour la recherche web, le pays sélectionné au fournisseur. Le traitement peut avoir lieu à l’étranger. Une réponse peut resservir sur le même compte pendant 24 heures au maximum. Le navigateur conserve les dix derniers rapports que vous choisissez d’enregistrer et la clé uniquement si vous le demandez.',
   'ui.privacy.network.server':
-    'La politique de sécurité de la page ne l’autorise à se connecter qu’à son propre serveur.',
+    'Cet outil ne peut se connecter qu’à son propre serveur. La recherche en direct s’ouvre séparément.',
   'ui.privacy.files':
-    'Les fichiers que vous analysez sont lus en mémoire. Ils ne sont jamais enregistrés ni envoyés.',
+    'Les exports Search Console et les fichiers HTML et ZIP sont traités en mémoire dans cet onglet. SearchUnveil ne les envoie pas au serveur.',
   'ui.privacy.stored':
-    'Ce navigateur enregistre uniquement votre journal des mentions par l’IA, vos choix de langue et de thème et, si vous utilisez la vérification de visibilité dans l’IA, vos vérifications précédentes et la clé de licence que vous lui avez demandé de mémoriser.',
+    'Le choix de langue et les mentions enregistrées restent dans le stockage local de ce site pour les retrouver plus tard, jusqu’à leur effacement par vous ou votre navigateur.',
   'ui.privacy.network':
-    'Une fois la page chargée, sa politique de sécurité bloque toute connexion réseau\u202F: vos données ne peuvent pas quitter votre appareil.',
-  'ui.privacy.tracking': 'Aucun cookie, aucune mesure d’audience, aucun traceur.',
-  'ui.privacy.clear': 'Supprimer tout ce qui est enregistré dans ce navigateur',
+    'Si vous ouvrez l’examen en ligne, l’URL est envoyée au serveur SearchUnveil dans un nouvel onglet. Elle peut apparaître dans l’historique ou les journaux techniques. Évitez les liens privés.',
+  'ui.privacy.tracking':
+    'SearchUnveil n’utilise aucun cookie publicitaire ou de mesure d’audience. Les autres personnes qui partagent ce navigateur peuvent lire vos données.',
+  'ui.privacy.clear': 'Effacer les données locales',
   'ui.privacy.clear.confirm':
-    'Supprimer votre journal des mentions et vos préférences de ce navigateur\u202F?',
-  'ui.privacy.cleared':
-    'Tout ce que SearchUnveil avait enregistré dans ce navigateur a été supprimé.',
+    'Effacer de ce navigateur la langue choisie, les mentions, les contrôles enregistrés et toute clé mémorisée ?',
+  'ui.privacy.cleared': 'Les données locales de SearchUnveil ont été effacées de ce navigateur.',
 
   'ui.not-found.title': 'Page introuvable',
   'ui.not-found.back': 'Aller à la vue d’ensemble',

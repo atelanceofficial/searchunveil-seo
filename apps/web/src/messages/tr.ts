@@ -8,7 +8,7 @@ export const uiTr: UiCatalog = {
   'ui.live.compare':
     'Dört asistana aynı anda soru gönderme özelliği kapalı. Exa ile canlı arama yapabilir veya elinizdeki yanıtları inceleyebilirsiniz.',
   'ui.live.privacy':
-    'Canlı aramayı başlattığınızda sorunuz ve arama dili doğrudan Exa’ya gider. Dosyalarınız ve ayrı alanlara yazdığınız site ve marka bilgileri gönderilmez.',
+    'Canlı aramayı veya örnek soruyu başlattığınızda tarayıcınız, web sonuçlarını almak için sorunuzu ve arama dilini doğrudan ABD merkezli Exa Labs’e iletir. Exa IP adresinizi görür ve sorguları model eğitiminde kullanabilir. Veriler yurt dışında işlenebilir. Kişisel veya gizli bilgi yazmayın. Ayrı site ve marka alanları yalnızca cihazınızdaki sonuçları filtreler.',
   'ui.setup.works': 'Uyumlu araçlar',
   'ui.setup.open': 'Kolay başlangıç',
   'ui.setup.close': 'Kapat',
@@ -227,7 +227,8 @@ export const uiTr: UiCatalog = {
   'ui.visibility.example.links': 'Bağlantı',
   'ui.visibility.example.simulated': 'Veriler temsilidir. Asistanlara soru gönderilmedi.',
   'ui.visibility.lead': 'Hangi asistan markanızdan bahsediyor? Hangisi sitenize bağlantı veriyor?',
-  'ui.visibility.note': 'Çevrimiçi kontrolde asistanlara yalnızca sorularınız gider.',
+  'ui.visibility.note':
+    'Çevrimiçi kontrolde form bilgileri SearchUnveil sunucusuna, sorularınız ise OpenRouter üzerinden seçilen sağlayıcılara gider. Kişisel bilgi yazmayın.',
   'ui.visibility.no-server':
     'Bu sürümde analiz cihazınızda yapılır. Otomatik arama kapalı. Anahtar olmadan örneği deneyebilir veya kendi yanıtlarınızı yapıştırabilirsiniz.',
   'ui.visibility.key': 'Lisans anahtarı',
@@ -270,8 +271,11 @@ export const uiTr: UiCatalog = {
   'ui.visibility.account.trial-ended': 'Ücretsiz denemeniz {time} itibarıyla sona erdi.',
   'ui.visibility.too-large.questions':
     'Bu kontrol tek seferde çalışmak için fazla büyük. Bu yapay zekâlar ve tekrar sayısıyla tek seferde en fazla {questions} soru sorabilirsiniz.',
-  'ui.visibility.history.full':
-    'Tarayıcıda bu kontrolü saklayacak yer kalmadı, bu yüzden önceki kontroller arasında yer almıyor. Saklamak için indirin.',
+  'ui.visibility.history.save': 'Bu tarayıcıya kaydet',
+  'ui.visibility.history.saved': 'Bu tarayıcıya kaydedildi.',
+  'ui.visibility.key.unsaved':
+    'Anahtar tarayıcıya kaydedilemedi. Yalnızca bu sayfada kullanılacak.',
+  'ui.visibility.history.full': 'Tarayıcı kontrolü kaydedemedi. Saklamak için sonucu indirin.',
   'ui.visibility.problem.site': 'Siteniz: adresini yazın, örneğin ornek.com.',
   'ui.visibility.problem.brand': 'Markanızın adı: en fazla {max} karakter.',
   'ui.visibility.problem.questions.required': 'Sorular: en az bir soru yazın.',
@@ -327,24 +331,20 @@ export const uiTr: UiCatalog = {
   'ui.visibility.plans.reports': 'PDF ve CSV raporları',
   'ui.visibility.yes': 'Var',
   'ui.visibility.no': 'Yok',
-  'ui.visibility.plans.trial':
-    'Ücretsiz deneme 14 gün sürer: sınırsız sayfa incelemesi ve Search Console analizi, ayrıca her yapay zekâya kendi standart modeliyle sorulan bir soru. Kişi ve ödeme yöntemi başına bir kez verilir.',
-  'ui.visibility.plans.soon': 'Ödemeler yakında açılıyor.',
+  'ui.visibility.plans.soon':
+    'Planlar ve fiyatlar önizleme amaçlıdır. Bu sayfada ödeme alınmaz, abonelik veya deneme başlatılmaz.',
   'ui.visibility.loading': 'Lisans anahtarınız kontrol ediliyor…',
   'ui.visibility.level.trial':
     'Temel kontroller ücretsiz denemeye dahil değildir. Her pakette bulunur.',
   'ui.nav.mentions': 'Marka kayıtları',
   'ui.nav.privacy': 'Verileriniz',
   'ui.language': 'Dil',
-  'ui.theme': 'Tema',
-  'ui.theme.light': 'Açık',
-  'ui.theme.dark': 'Koyu',
   'ui.footer.built-by': 'SearchUnveil · Atelance tarafından geliştiriliyor',
   'ui.footer.status': 'Özel önizleme sürümü.',
   'ui.footer.privacy':
-    'Çerez kullanılmaz. Ziyaretçiler takip edilmez. Dosyalarınız tarayıcınızda incelenir.',
+    'Dosyalarınız tarayıcınızda incelenir. SearchUnveil reklam veya analiz çerezleri kullanmaz.',
   'ui.footer.privacy.server':
-    'Çerez yok, ziyaretçi takibi yok. Bir web sayfası yalnızca siz incelenmesini istediğinizde indirilir; inceleme cihazınızda yapılır.',
+    'Dosya incelemesi cihazınızda yapılır. Çevrimiçi kontroller sunucuya bağlanır.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.routes': 'Dünya üzerindeki örnek bağlantılar',
@@ -387,7 +387,7 @@ export const uiTr: UiCatalog = {
     'SearchUnveil, web sitenizin nasıl bulunduğunu gösterir. Google Search Console verilerinizi sade bir dille açıklar, herhangi bir web sayfasını arama ve erişilebilirlik sorunlarına karşı inceler ve ChatGPT, Gemini, Claude ve Perplexity gibi yapay zekâ asistanlarının sitenizi kaynak gösterip göstermediğini ya da markanızın adını anıp anmadığını kontrol eder.',
   'ui.faq.q2': 'Dosyalarım bir yere yükleniyor mu?',
   'ui.faq.a2':
-    'Hayır. Search Console dışa aktarımları, yapıştırdığınız kod ve HTML dosyaları tarayıcınızda, kendi cihazınızda okunur. Bir sayfayı adresiyle incelediğinizde SearchUnveil’in sunucusu o herkese açık sayfayı sizin için indirir ve hiçbir şey saklamaz.',
+    'Dosyalarınız ve yapıştırdığınız HTML kodu tarayıcınızda incelenir. Çevrimiçi sayfa incelemesinde ise girdiğiniz herkese açık adres, sayfayı almak için sunucuya iletilir.',
   'ui.faq.q3': 'Sayfa incelemesi neleri kontrol eder?',
   'ui.faq.a3':
     'İnsanların arama sonuçlarında gördüğü başlığı ve tanıtım yazısını, asıl adres etiketini (canonical), sayfanın dilini, telefon ayarını, başlıkları, görsel açıklamalarını, bağlantı adlarını, yapılandırılmış veriyi ve bağlantı önizlemelerini. Bir adres verdiğinizde sunucunun yanıtını, HTTPS’i ve robots.txt dosyasını da kontrol eder. Her bulgu dayanağını ve düzeltme adımlarını gösterir.',
@@ -399,7 +399,7 @@ export const uiTr: UiCatalog = {
     'Tıklamaların, gösterimlerin, tıklama oranının ve ortalama konumun son dört haftada, önceki dört haftaya göre nasıl değiştiğini (haftanın aynı günleri eşleştirilerek); bunu neyin açıklayabileceğini ve hangi aramaların ve sayfaların daha fazla tıklama alabileceğini. Her madde dayandığı sayıları ve sırada neye bakmanız gerektiğini gösterir.',
   'ui.faq.q6': 'Yapay zekâ görünürlüğü nedir, nasıl ölçülür?',
   'ui.faq.a6':
-    'İnsanlar sizin için önemli soruları sorduğunda yapay zekâ asistanlarının sitenizi kaynak olarak gösterip göstermediği ya da markanızın adını anıp anmadığıdır. SearchUnveil sorularınızı OpenAI, Google Gemini, Anthropic Claude ve Perplexity’ye resmî programlama arayüzleri üzerinden sorar ve sitenizin cevaplarda ne sıklıkla göründüğünü rakiplerinizle yan yana gösterir. Sonuçlar yaklaşıktır: cevaplar günden güne ve kişiden kişiye değişir.',
+    'Yapay zekâ görünürlüğü, bir yanıtta markanızın anılması veya sitenizin kaynak gösterilmesidir. Elinizdeki yanıtları karşılaştırabilirsiniz. Canlı web araması ile dört asistana ayrı ayrı soru sormak farklı işlemlerdir. Sonuçlar zamanla değişebilir.',
   'ui.faq.q7': 'SearchUnveil’in Google Search Console’dan farkı ne?',
   'ui.faq.a7':
     'Search Console size sayıları verir. SearchUnveil onları sizin için okur: neyin değiştiğini, bunu neyin açıklayabileceğini ve sırada neyi kontrol etmeniz gerektiğini her maddenin dayanağıyla birlikte sade bir dille söyler. Ayrıca Search Console’un kapsamadığı sayfa incelemesini ve yapay zekâ cevaplarını da ekler.',
@@ -408,7 +408,7 @@ export const uiTr: UiCatalog = {
     'İngilizce, Türkçe, Almanca, İspanyolca, Fransızca, Arapça ve Çince; hem arayüzde hem de her açıklamada.',
   'ui.faq.q9': 'SearchUnveil’i kim geliştiriyor?',
   'ui.faq.a9':
-    'Atelance. SearchUnveil geliştirme aşamasındadır; analizleri cihazınızda, çerez, analiz aracı ya da izleyici olmadan çalışır.',
+    'SearchUnveil’i Atelance geliştiriyor. Dosyalar cihazınızda incelenir. Çevrimiçi hizmetlere hangi bilgilerin gönderildiğini Verileriniz bölümünde görebilirsiniz.',
   'ui.home.fact.languages': 'dil',
   'ui.home.fact.uploads': 'yüklenen dosya',
   'ui.home.fact.trackers': 'çerez ya da izleyici',
@@ -502,7 +502,7 @@ export const uiTr: UiCatalog = {
   'ui.page.mode.html': 'HTML kodu',
   'ui.page.address': 'Web sitesi adresi',
   'ui.page.address.hint':
-    'Örneğin atelance.com ya da atelance.com/hakkimizda. Sayfayı, sitenin arama motorlarına yönelik kurallarını taşıyan robots.txt dosyasıyla birlikte bir tarayıcı gibi indiririz.',
+    'Yalnızca herkese açık bir adres girin. Sayfayı almak için adres sunucuya iletilir. Özel bağlantı veya erişim anahtarı eklemeyin.',
   'ui.page.address.no-server':
     'Web adresiyle inceleme için SearchUnveil sunucusu gerekir. Bu sürümde HTML kodunu yapıştırabilirsiniz.',
   'ui.page.address.invalid': 'example.com gibi bir web sitesi adresi girin.',
@@ -521,7 +521,7 @@ export const uiTr: UiCatalog = {
     'Bir bilgisayarda {address} adresini tarayıcınızda açın ve kodunu görmek için Ctrl+U’ya (Mac’te ⌥⌘U) basın. Tamamını kopyalayıp “HTML kodu” bölümüne yapıştırın.',
   'ui.page.no-server.switch': 'Bunun yerine HTML yapıştır',
   'ui.page.address.online':
-    'Adres, SearchUnveil’in çevrimiçi sürümüne gönderilir ve yeni sekmede açılır. İncelemenin bu cihazda kalması için HTML kodunu kullanın.',
+    'Çevrimiçi incelemeyi açarsanız adres yeni sekmede SearchUnveil sunucusuna gider. Özel bağlantıları paylaşmayın. Yerel inceleme için HTML kodunu kullanın.',
   'ui.page.no-server.online':
     'SearchUnveil’in çevrimiçi sürümü {address} adresini yeni bir sekmede açıp inceleyebilir.',
   'ui.page.no-server.open': 'SearchUnveil çevrimiçi sürümünde incele',
@@ -694,26 +694,58 @@ export const uiTr: UiCatalog = {
   'ui.mentions.storage-error':
     'Tarayıcı değişiklikleri kaydedemedi. Sayfayı kapatmadan önce kayıtlarınızın yedeğini indirin.',
 
+  'ui.privacy.private-input':
+    'Gönderilmedi. E-posta, telefon, kimlik numarası veya erişim anahtarı gibi özel bilgileri çıkarıp tekrar deneyin.',
+  'ui.privacy.local': 'Bu cihazda',
+  'ui.privacy.online': 'Çevrimiçi işlemler',
+  'ui.privacy.exa': 'Exa gizlilik politikası',
+  'ui.privacy.exa-terms': 'Exa kullanım koşulları',
+  'ui.privacy.host-title': 'Sayfa yüklenirken',
+  'ui.privacy.host':
+    'Barındırma hizmeti sayfaları iletmek ve güvenliği sağlamak için IP adresi, istenen yol, zaman ve tarayıcı bilgilerini işleyebilir. Giriş için gerekli çerezler ve teknik kayıtlar barındırma hizmetinin kurallarına tabidir.',
+  'ui.privacy.sites': 'OpenAI gizlilik politikası',
+  'ui.privacy.router': 'OpenRouter gizlilik politikası',
+  'ui.privacy.services':
+    'Dış bağlantıyı açtığınızda ilgili hizmetin kuralları geçerlidir. Başka bir asistana kendi gönderdiğiniz içerikleri o hizmet işler.',
+  'ui.privacy.scope':
+    'Silme işlemi yalnızca bu tarayıcıdaki SearchUnveil kayıtlarını kapsar. İndirilen dosyaları ve hizmet sağlayıcıların kayıtlarını etkilemez.',
+  'ui.privacy.failed':
+    'Tüm kayıtların silindiği doğrulanamadı. Tarayıcınızın site verileri ayarlarını kontrol edin.',
+  'ui.privacy.contact': 'İletişim ve aydınlatma metni',
+  'ui.privacy.preview':
+    'Bu özel önizlemede veri sorumlusunun kimliği ve başvuru adresi henüz yayımlanmadı. Çevrimiçi alanlara kişisel bilgi girmeyin.',
+  'ui.privacy.rights': 'Haklarınız ve başvuru',
+  'ui.privacy.kvkk':
+    '6698 sayılı Kanun kapsamındaki işlemlerde verilerinizin işlenip işlenmediğini, amacını, bu amaca uygun kullanılıp kullanılmadığını ve yurt içi veya yurt dışındaki alıcıları öğrenebilirsiniz. Düzeltme, koşulları varsa silme veya yok etme ve bu işlemlerin alıcılara bildirilmesini isteyebilirsiniz. Yalnızca otomatik analizle aleyhinize çıkan sonuca itiraz edebilir, hukuka aykırı işlemeden doğan zararınızın giderilmesini talep edebilirsiniz.',
+  'ui.privacy.apply':
+    'Önce ilgili veri sorumlusuna mevzuatta belirtilen yöntemlerden biriyle başvurun. Yanıt süresi en fazla 30 gündür. Kamusal destek sayfalarında kişisel bilgi paylaşmayın.',
+  'ui.privacy.rights-link': 'KVKK kapsamındaki haklar',
+  'ui.privacy.complaint': 'Kurula şikâyet ve süreler',
+  'ui.privacy.usage': 'Kullanım koşulları',
+  'ui.privacy.responsibility':
+    'Yalnızca kullanma yetkiniz olan içerikleri inceleyin. Arama ve yapay zekâ yanıtları hatalı olabilir. Karar vermeden önce özgün kaynağı kontrol edin. Analizler sıralama veya görünürlük garantisi vermez.',
   'ui.privacy.title': 'Verileriniz',
-  'ui.privacy.lead': 'Dosya incelemeleri tarayıcınızda çalışır.',
+  'ui.privacy.lead': 'Hangi bilgiler cihazınızda kalır, hangileri paylaşılır?',
   'ui.privacy.lead.server':
-    'SearchUnveil sayfaları tarayıcınızda inceler. Sunucusu yalnızca siz istediğinizde devreye girer.',
+    'Dosya incelemesi yerel çalışır. Adres ve yapay zekâ kontrolleri sunucu kullanır.',
   'ui.privacy.address':
-    'Adresle inceleme yaptığınızda sunucu, herkese açık o sayfayı ve robots.txt dosyasını indirip tarayıcınıza iletir. Hiçbir şey saklamaz.',
+    'Girilen adres sunucuya iletilir. Sunucu sayfayı ve robots.txt dosyasını ilgili siteden ister. Yalnızca herkese açık adresleri kullanın.',
   'ui.privacy.visibility':
-    'Yapay zekâ görünürlüğü kontrolü bu sunucuda çalışır: yapay zekâ servislerine, onları ileten OpenRouter üzerinden yalnızca sorularınız gider; siteniz ya da markanız asla gitmez. Sunucu cevapları yeniden kullanmak için 24 saat saklar, soruların kaydını tutmaz ve lisans anahtarlarını yalnızca anahtara geri çevrilemeyen karışık bir biçimde (hash) saklar. Önceki kontrolleriniz yalnızca bu cihazda saklanır.',
+    'Lisanslı kontrolde sunucu anahtarı doğrular, kullanımı hesaplar ve form bilgilerini karşılaştırma için işler. OpenRouter, soruyu ve model seçimini, web aramasında ayrıca seçilen ülkeyi ilgili sağlayıcıya iletir. Veriler yurt dışında işlenebilir. Bir yanıt aynı hesapta en fazla 24 saat yeniden kullanılabilir. Tarayıcı, kaydetmeyi seçtiğiniz son 10 raporu ve yalnızca siz isterseniz lisans anahtarını saklar.',
   'ui.privacy.network.server':
-    'Sayfanın güvenlik politikası, yalnızca kendi sunucusuna bağlanmasına izin verir.',
-  'ui.privacy.files': 'Analiz ettiğiniz dosyalar bellekte okunur. Asla saklanmaz veya yüklenmez.',
+    'Bu araç sayfası sadece kendi sunucusuna bağlanır. Canlı arama ayrı bir sayfada çalışır.',
+  'ui.privacy.files':
+    'Search Console dosyaları, HTML ve ZIP içerikleri analiz için sekmenin belleğinde okunur. SearchUnveil bu dosyaları sunucuya yüklemez.',
   'ui.privacy.stored':
-    'Tarayıcınız dil ve tema tercihlerinizi, marka kayıtlarınızı ve varsa önceki görünürlük raporlarınızı saklar. Lisans anahtarınız yalnızca bunu seçerseniz kaydedilir.',
+    'Dil seçiminiz ve kaydettiğiniz marka kayıtları, tekrar kullanabilmeniz için bu sitenin tarayıcı depolamasında siz silene veya tarayıcı temizleyene kadar kalır.',
   'ui.privacy.network':
-    'Bu sayfa yüklendikten sonra arka planda ağ isteği yapamaz. Web adresiyle çevrimiçi inceleme başlatırsanız adres yeni bir sekmede açılır.',
-  'ui.privacy.tracking': 'Çerez, analiz aracı veya izleyici yok.',
-  'ui.privacy.clear': 'SearchUnveil verilerimi sil',
+    'Çevrimiçi inceleme bağlantısını açarsanız girdiğiniz adres yeni sekmede SearchUnveil sunucusuna gider. Adres tarayıcı geçmişinde veya teknik kayıtlarda görünebilir. Özel bağlantıları kullanmayın.',
+  'ui.privacy.tracking':
+    'SearchUnveil reklam veya ziyaretçi analizi çerezleri kullanmaz. Bu tarayıcıyı paylaşan kişiler kayıtlarınıza erişebilir.',
+  'ui.privacy.clear': 'Yerel verilerimi sil',
   'ui.privacy.clear.confirm':
-    'Marka kayıtlarınız, görünürlük geçmişiniz, kayıtlı anahtarınız ve tercihleriniz bu tarayıcıdan silinsin mi?',
-  'ui.privacy.cleared': 'SearchUnveil’in bu tarayıcıda sakladığı her şey silindi.',
+    'Bu tarayıcıdaki dil seçiminiz, marka kayıtlarınız, kayıtlı kontrolleriniz ve varsa lisans anahtarınız silinsin mi?',
+  'ui.privacy.cleared': 'SearchUnveil’in bu tarayıcıdaki kayıtları silindi.',
 
   'ui.not-found.title': 'Sayfa bulunamadı',
   'ui.not-found.back': 'Genel bakışa git',

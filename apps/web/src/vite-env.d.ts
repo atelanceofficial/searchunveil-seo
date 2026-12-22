@@ -6,4 +6,6 @@ interface ImportMetaEnv {
    * standalone file: reviews by address are handed over there. Optional; https:// only.
    */
   readonly VITE_ONLINE_URL?: string;
+  /** Public operator contact and privacy notice. Never include credentials. */
+  readonly VITE_OPERATOR_NOTICE_URL?: string;
 }

@@ -3,7 +3,7 @@
  *
  * Brand references (docs/DESIGN-PRINCIPLES.md): deep blue-black #0B1319, soft ivory #F7F6F0,
  * warm champagne #D6C49E and mist green #A5D5CF. Interface tokens derive from them and are
- * tested for WCAG contrast in both themes (src/styles/contrast.test.ts).
+ * tested for WCAG contrast (src/styles/contrast.test.ts).
  *
  * The satellite globe, gold mark and upright Newsreader echo the repository cover. Body copy uses
  * Instrument Sans. IBM Plex Mono is reserved for code and addresses. Chart hatching keeps
@@ -66,11 +66,7 @@
 }
 
 @layer tokens {
-  /* The open menu inherits the page palette even inside the dark wordmark bar. */
-  :root[data-theme='light'] .site-menu[data-open='true'],
   :root {
-    color-scheme: light;
-
     --font-sans:
       'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans',
       'Helvetica Neue', Arial, 'Noto Sans Arabic', 'Geeza Pro', 'PingFang SC', 'Microsoft YaHei',
@@ -108,110 +104,7 @@
     --page: 87rem;
     --target: 44px;
 
-    /* Colours: the light theme here; the dark theme redefines them below. */
-    --color-canvas: #f3f5f8;
-    --color-surface: #ffffff;
-    --color-surface-sunken: #ecf0f4;
-    --color-border: #d8dfe8;
-    --color-border-strong: #6e7671;
-    --color-text: #0b1319;
-    --color-text-soft: #26303a;
-    --color-text-muted: #3f4a55;
-    --color-text-faint: #5a625d;
-    --color-accent: #7a5a1f;
-    --color-accent-soft: #f2ecdf;
-    --color-gold: #9a7630;
-    /* The light that runs along the mark's threads: gold catching the light. On the letters of
-       the name, whose ink is darker or paler than the mark, it is a deeper gold. */
-    --color-glint: #e7b94f;
-    --color-sheen: #e0a93d;
-    --color-mist: #1f6f66;
-    --color-primary: #0b1319;
-    --color-on-primary: #f3f5f5;
-    --color-focus: #0b1319;
-    --color-attention: #a1301b;
-    --color-attention-soft: #fbe9e4;
-    --color-review: #865500;
-    --color-review-soft: #fbf1db;
-    --color-good: #1b6b5d;
-    --color-good-soft: #e0f2ee;
-    --color-info: #34597d;
-    --color-info-soft: #e6eef6;
-    --color-chart: #7a5a1f;
-    --color-chart-daily: #27698d;
-    --color-band-previous: #e8ebe9;
-    --color-band-recent: #f4eee1;
-    --color-band: #060b13;
-    --color-tick: rgb(11 19 25 / 34%);
-    --color-grid-minor: rgb(11 19 25 / 5%);
-    --color-grid-major: rgb(11 19 25 / 10%);
-    --color-hatch: rgb(31 111 102 / 45%);
-    --shadow:
-      0 1px 0 rgb(10 18 24 / 3%), 0 1px 3px rgb(10 18 24 / 4%),
-      0 24px 48px -30px rgb(10 18 24 / 22%);
-    --shadow-raised:
-      0 1px 0 rgb(10 18 24 / 3%), 0 2px 6px rgb(10 18 24 / 5%),
-      0 32px 64px -34px rgb(10 18 24 / 34%);
-
-    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5l4 4 4-4' fill='none' stroke='%233f4a55' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-
-  :root[data-theme='light'] {
-    color-scheme: light;
-  }
-
-  /*
-   * The dark theme redefines every colour token. It applies to the system setting while no theme
-   * is chosen, to an explicit dark choice, and to any `.tone-dark` part of a light page (the
-   * home page's cover, the footer, the headline finding).
-   */
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
-      color-scheme: dark;
-      --color-canvas: #060b13;
-      --color-surface: #101925;
-      --color-surface-sunken: #0b121d;
-      --color-border: #293442;
-      --color-border-strong: #617c8e;
-      --color-text: #f7f7f5;
-      --color-text-soft: #dce0e6;
-      --color-text-muted: #b8bfc9;
-      --color-text-faint: #a0a8b3;
-      --color-accent: #f3d39a;
-      --color-accent-soft: #1e1c15;
-      --color-gold: #f3d39a;
-      --color-glint: #fff7e4;
-      --color-sheen: #d9ad5c;
-      --color-mist: #8fd0c6;
-      --color-primary: #f3d39a;
-      --color-on-primary: #060b13;
-      --color-focus: #8fd0c6;
-      --color-attention: #f4a593;
-      --color-attention-soft: #33242a;
-      --color-review: #e6c983;
-      --color-review-soft: #2f2a1e;
-      --color-good: #a5d5cf;
-      --color-good-soft: #16302f;
-      --color-info: #a9c6e6;
-      --color-info-soft: #1a2b3b;
-      --color-chart: #f3d39a;
-      --color-chart-daily: #86c6f4;
-      --color-band-previous: #112230;
-      --color-band-recent: #1c2120;
-      --color-band: #070d11;
-      --color-tick: rgb(217 196 154 / 42%);
-      --color-grid-minor: rgb(143 208 198 / 5%);
-      --color-grid-major: rgb(143 208 198 / 10%);
-      --color-hatch: rgb(143 208 198 / 26%);
-      --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 24px 48px -30px rgb(0 0 0 / 75%);
-      --shadow-raised: 0 1px 2px rgb(0 0 0 / 30%), 0 32px 64px -32px rgb(0 0 0 / 85%);
-      --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5l4 4 4-4' fill='none' stroke='%23b9c4c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    }
-  }
-
-  :root[data-theme='dark'],
-  .tone-dark {
-    color-scheme: dark;
+    /* A single palette from the very first paint. */
     --color-canvas: #060b13;
     --color-surface: #101925;
     --color-surface-sunken: #0b121d;
@@ -288,20 +181,11 @@
   }
 
   /* Light text on dark grounds looks heavier without this on macOS. */
-  .tone-dark,
-  :root[data-theme='dark'] body {
+  body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) body {
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-  }
-
-  /* A dark part of a light page takes its own ground and text colour. */
   .tone-dark {
     background-color: var(--color-canvas);
     color: var(--color-text);
@@ -520,6 +404,14 @@
     gap: 0.16rem;
     font-size: 0.94rem;
     max-inline-size: 58ch;
+  }
+  .site-footer__contact {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target);
+    justify-self: start;
+    overflow-wrap: anywhere;
+    text-underline-offset: 0.2em;
   }
   .site-footer__privacy {
     grid-column: 2;
@@ -793,29 +685,6 @@
       min-inline-size: 0;
       border-block-start: 1px solid #b0c6e124;
     }
-    :root[data-theme='light'] .site-menu[data-open='true'] {
-      margin-inline: calc(-1 * var(--gutter));
-      margin-block-end: calc(-1 * var(--space-2));
-      padding-inline: var(--gutter);
-      padding-block-start: 1rem;
-      background: linear-gradient(150deg, #fffdf9, var(--color-canvas));
-      color: var(--color-text);
-      border-block-end: 1px solid var(--color-border);
-    }
-    :root[data-theme='light'] .site-nav a[aria-current='page'] {
-      background: var(--color-accent-soft);
-      box-shadow: inset 0 0 0 1px #a67d3238;
-    }
-    :root[data-theme='light'] .site-nav a:not([aria-current='page']) .icon {
-      color: var(--color-text-muted);
-    }
-    :root[data-theme='light'] .site-menu .preferences {
-      border-block-start-color: var(--color-border);
-    }
-    :root[data-theme='light'] .preferences :is(.preference select, .git-link) {
-      background-color: var(--color-surface);
-      border-color: #9aa5b1;
-    }
     .site-nav a {
       gap: 0.94rem;
       border-radius: 0.92rem;
@@ -843,19 +712,10 @@
     }
     .site-menu .preferences {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
       padding-block-start: 1rem;
       border-block-start: 1px solid #b0c6e124;
-    }
-    /* Let the language keep a whole row when enlarged text would clip the selected name. */
-    @container menu (width < 17.5em) {
-      .site-menu .preferences {
-        grid-template-columns: minmax(0, 1fr) auto;
-      }
-      .preferences .preference:first-child {
-        grid-column: 1 / -1;
-      }
     }
     .preferences .preference {
       display: grid;
@@ -1003,15 +863,10 @@
       min-block-size: var(--target);
       border-radius: 0.65rem;
       cursor: pointer;
-    }
-    .preference:has(select[name='theme']) {
-      min-inline-size: max(3rem, var(--target));
-    }
-    .preference:first-child {
       padding-inline: 0.65rem;
       gap: 0.45rem;
     }
-    .preference:first-child::after {
+    .preference::after {
       content: '';
       inline-size: 0.4rem;
       block-size: 0.4rem;
@@ -1020,7 +875,7 @@
       transform: rotate(45deg) translateY(-0.12rem);
       margin-inline-start: 0.12rem;
     }
-    [dir='rtl'] .preference:first-child::after {
+    [dir='rtl'] .preference::after {
       transform: rotate(-45deg) translateY(-0.12rem);
     }
     .preference:hover {
@@ -2227,7 +2082,7 @@
     letter-spacing: -0.015em;
   }
 
-  /* The headline answers "what happened": a dark plate in both themes. */
+  /* The headline answers "what happened": a dark plate. */
   .headline {
     border-radius: var(--radius-l);
   }
@@ -3171,16 +3026,6 @@
  * inherited text turned black on dark cards. Unlayered and later in the cascade, these win.
  */
 :root {
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
   color-scheme: dark;
 }
 

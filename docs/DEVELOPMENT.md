@@ -68,6 +68,12 @@ A copy without a server, such as the standalone file, can hand reviews by addres
 VITE_ONLINE_URL=https://searchunveil.example npm run build:standalone
 ```
 
+### Operator contact and privacy notice
+
+For a hosted edition, set `VITE_OPERATOR_NOTICE_URL` at build time to the reviewed, publicly readable HTTPS page with the operator's legal contact details, applicable privacy notice and request channel. Provide a direct link without credentials, query parameters or a fragment. The option is public. The browser does not load that page until someone follows the link. The footer and **Your data** both link to it. With no valid URL, the hosted private preview explicitly says the controller's details have not been published.
+
+Confirm the displayed identity, hosting provider, basis for each processing purpose, vendors, cross-border arrangements and request handling before opening access. Verify the link on the rendered page. See [Türkiye launch checks](TURKIYE-YAYIN-KONTROLU.md) for the Turkish operator checklist.
+
 On any machine with Docker:
 
 ```sh
@@ -246,7 +252,7 @@ The animated scenes honor reduced motion and pause off screen. Run the browser s
 
 The original threads used in the social sharing artwork are painted on a canvas by `apps/web/src/art/threads.ts`: each ribbon's spine, width, twist, colours and motion are set at the top of that file, and `components/Threads.tsx` sizes the canvas to the screen's pixels and runs the motion. Lines keep their width in CSS pixels at every size, so they stay sharp on any screen. Where ribbons cross, the one in front hides the strands behind it, as a real ribbon would: fine lines seen through each other would form a bright lattice. The ribbons pass behind the ones listed after them, and a ribbon that crosses itself names the stretch that passes in front (`front`). The ray and both waves are each listed twice, behind the brass and in front of it, each part with the stretch it draws (`visible`), and change over inside the curl (`RAY_THROUGH`, `WAVE_THROUGH`, `TIDE_THROUGH`). Tests check that each changes over clear of the brass however they sway; that where they cross each other inside the curl the same one is always on top (the ray over the sea-green wave, the sea-green wave over the rose one), which the order of their parts and those change-overs decide; that each wave stays on the line it was drawn along; and that its swell travels from where it comes in to where it leaves. Keep a frame cheap: `threads.test.ts` checks that one takes a few hundred strokes at most, that no strand kinks or jumps between frames, that the threads are drawn in from nothing, and that the brass ribbon's crossing stays within its stretch in front however it sways. After changing a ribbon's path, run that test, and draw the link preview pictures again. The logo's mark moves in the same way, with its own geometry in `apps/web/src/art/mark.ts` and its tests in `mark.test.ts`: at rest it must stay exactly the mark, and a play must end as it began. Motion must stay slow, stop while off screen, pause from the button beside it (WCAG 2.2.2), and stay still under `prefers-reduced-motion`.
 
-Keep decoration behind content: it must never carry meaning or pass behind words, and it disappears in forced colors, when more contrast is requested, and in print. Run `npm run test:e2e` afterwards: the accessibility checks cover the home page in both themes.
+Keep decoration behind content: it must never carry meaning or pass behind words, and it disappears in forced colors, when more contrast is requested, and in print. Run `npm run test:e2e` afterwards: the accessibility checks cover the dark home page under both system color preferences.
 
 ### Change what search results and link previews show
 

@@ -8,7 +8,7 @@ export const uiDe: UiCatalog = {
   'ui.live.compare':
     'Der Vergleich der vier Assistenten ist hier nicht verfügbar. Du kannst mit Exa live suchen oder vorhandene Antworten prüfen.',
   'ui.live.privacy':
-    'Wenn du eine Live-Suche startest, werden Frage und Suchsprache direkt an Exa übermittelt. Dateien und die separaten Einträge für Website und Marke bleiben auf diesem Gerät.',
+    'Wenn Sie eine Suche oder die Beispielfrage starten, sendet Ihr Browser die Frage und Suchsprache direkt an Exa Labs in den USA, um Webtreffer abzurufen. Exa sieht Ihre IP-Adresse und kann Anfragen zum Modelltraining nutzen. Die Verarbeitung kann im Ausland erfolgen. Geben Sie keine persönlichen oder vertraulichen Daten ein. Website und Marke aus den separaten Feldern dienen nur als lokale Filter.',
   'ui.setup.works': 'Kompatibel mit',
   'ui.setup.open': 'Schnellstart',
   'ui.setup.close': 'Schließen',
@@ -232,7 +232,8 @@ export const uiDe: UiCatalog = {
     'Beispieldaten. Es wurden keine Fragen an KI-Assistenten gesendet.',
   'ui.visibility.lead':
     'Sehen Sie, ob KI-Assistenten Ihre Website als Quelle nennen oder erwähnen, wenn man ihnen Ihre Fragen stellt.',
-  'ui.visibility.note': 'Läuft auf dem Server von SearchUnveil. Nur Ihre Fragen gehen an die KIs.',
+  'ui.visibility.note':
+    'Bei Onlineprüfungen erhält der SearchUnveil-Server die Formulardaten. OpenRouter leitet Fragen an die ausgewählten Anbieter weiter. Lassen Sie persönliche Daten weg.',
   'ui.visibility.no-server':
     'Diese Version von SearchUnveil arbeitet nur auf Ihrem Gerät. Die automatische Suche ist deaktiviert. Für das Beispiel und eingefügte Antworten brauchen Sie keinen Schlüssel.',
   'ui.visibility.key': 'Lizenzschlüssel',
@@ -277,8 +278,12 @@ export const uiDe: UiCatalog = {
   'ui.visibility.account.trial-ended': 'Ihr kostenloser Test endete am {time}.',
   'ui.visibility.too-large.questions':
     '{questions, plural, one {Diese Prüfung ist für einen Durchlauf zu groß. Mit diesen KIs und Wiederholungen können Sie höchstens # Frage auf einmal stellen.} other {Diese Prüfung ist für einen Durchlauf zu groß. Mit diesen KIs und Wiederholungen können Sie höchstens # Fragen auf einmal stellen.}}',
+  'ui.visibility.history.save': 'In diesem Browser speichern',
+  'ui.visibility.history.saved': 'In diesem Browser gespeichert.',
+  'ui.visibility.key.unsaved':
+    'Der Schlüssel konnte nicht gespeichert werden. Er wird nur auf dieser Seite verwendet.',
   'ui.visibility.history.full':
-    'Dieser Browser hat keinen Platz, um diese Prüfung zu speichern, daher fehlt sie bei den früheren Prüfungen. Laden Sie sie herunter, um sie zu behalten.',
+    'Der Browser konnte diese Prüfung nicht speichern. Laden Sie das Ergebnis herunter.',
   'ui.visibility.problem.site': 'Ihre Website: Geben Sie ihre Adresse ein, etwa beispiel.de.',
   'ui.visibility.problem.brand': 'Der Name Ihrer Marke: höchstens {max} Zeichen.',
   'ui.visibility.problem.questions.required': 'Fragen: Schreiben Sie mindestens eine.',
@@ -334,24 +339,20 @@ export const uiDe: UiCatalog = {
   'ui.visibility.plans.reports': 'PDF- und CSV-Berichte',
   'ui.visibility.yes': 'Ja',
   'ui.visibility.no': 'Nein',
-  'ui.visibility.plans.trial':
-    'Der kostenlose Test dauert 14 Tage: unbegrenzte Seitenprüfungen und Search-Console-Analysen sowie eine Frage, die jeder KI mit ihrem Standardmodell gestellt wird. Er wird einmal pro Person und Zahlungsmittel gewährt.',
-  'ui.visibility.plans.soon': 'Zahlungen werden bald freigeschaltet.',
+  'ui.visibility.plans.soon':
+    'Tarife und Preise sind eine Vorschau. Diese Seite nimmt keine Zahlung entgegen und startet kein Abo oder Probeabo.',
   'ui.visibility.loading': 'Ihr Lizenzschlüssel wird geprüft…',
   'ui.visibility.level.trial':
     'Einfache Prüfungen sind nicht Teil des kostenlosen Tests. Jedes Paket enthält sie.',
   'ui.nav.mentions': 'KI-Erwähnungen',
   'ui.nav.privacy': 'Ihre Daten',
   'ui.language': 'Sprache',
-  'ui.theme': 'Design',
-  'ui.theme.light': 'Hell',
-  'ui.theme.dark': 'Dunkel',
   'ui.footer.built-by': 'SearchUnveil · Entwickelt von Atelance',
   'ui.footer.status': 'In Entwicklung. Keine öffentliche Version.',
   'ui.footer.privacy':
-    'Keine Cookies, kein Tracking, und nach dem Laden der Seite wird nichts mehr gesendet.',
+    'Dateien werden im Browser analysiert. SearchUnveil verwendet keine Werbe- oder Analyse-Cookies.',
   'ui.footer.privacy.server':
-    'Keine Cookies und kein Tracking. Eine Webseite wird nur geladen, wenn Sie sie prüfen lassen, und die Prüfung läuft auf Ihrem Gerät.',
+    'Dateien werden auf Ihrem Gerät geprüft. Onlineprüfungen nutzen den Server.',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.routes': 'Beispielverbindungen auf dem Globus',
@@ -394,7 +395,7 @@ export const uiDe: UiCatalog = {
     'SearchUnveil zeigt, wie Ihre Website gefunden wird. Es erklärt Ihre Daten aus der Google Search Console in klarer Sprache, prüft jede Webseite auf Probleme bei Suche und Barrierefreiheit und zeigt, ob KI-Assistenten wie ChatGPT, Gemini, Claude und Perplexity Ihre Website als Quelle nennen oder Ihre Marke erwähnen.',
   'ui.faq.q2': 'Werden meine Dateien irgendwohin hochgeladen?',
   'ui.faq.a2':
-    'Nein. Search-Console-Exporte, eingefügter Code und HTML-Dateien werden in Ihrem Browser gelesen, auf Ihrem Gerät. Wenn Sie eine Seite über ihre Adresse prüfen, lädt der Server von SearchUnveil diese öffentliche Seite für Sie herunter und speichert nichts.',
+    'Dateien und eingefügter HTML-Code werden im Browser analysiert. Für eine Onlineprüfung übermittelt der Browser die öffentliche Adresse an den Server, der die Seite abruft.',
   'ui.faq.q3': 'Was prüft eine Seitenprüfung?',
   'ui.faq.a3':
     'Den Titel und die Beschreibung, die Menschen in den Suchergebnissen sehen, das Hauptadressen-Tag (canonical), die Sprache der Seite, die Handy-Einstellung, Überschriften, Bildbeschreibungen, Linknamen, strukturierte Daten und Link-Vorschauen. Bei einer Adresse prüft sie außerdem die Antwort des Servers, HTTPS und die robots.txt. Jeder Befund zeigt seine Belege und die Schritte zur Behebung.',
@@ -406,7 +407,7 @@ export const uiDe: UiCatalog = {
     'Wie sich Klicks, Impressionen, Klickrate und durchschnittliche Position in den letzten vier Wochen gegenüber den vier davor verändert haben, Wochentag für Wochentag verglichen; was das erklären könnte; und welche Suchanfragen und Seiten mehr Klicks bekommen könnten. Jeder Punkt zeigt die Zahlen, auf denen er beruht, und was Sie als Nächstes prüfen sollten.',
   'ui.faq.q6': 'Was ist KI-Sichtbarkeit, und wie wird sie gemessen?',
   'ui.faq.a6':
-    'Ob KI-Assistenten Ihre Website als Quelle angeben oder Ihre Marke nennen, wenn Menschen ihnen Fragen stellen, die Ihnen wichtig sind. SearchUnveil stellt Ihre Fragen über die offiziellen Programmierschnittstellen an OpenAI, Google Gemini, Anthropic Claude und Perplexity und zeigt, wie oft Ihre Website in den Antworten erscheint, neben Ihren Mitbewerbern. Die Ergebnisse sind Näherungen: Antworten ändern sich von Tag zu Tag und von Person zu Person.',
+    'KI-Sichtbarkeit zeigt, ob Antworten Ihre Marke nennen oder Ihre Website als Quelle angeben. Vergleichen Sie vorhandene Antworten. Eine Websuche und die Abfrage von vier Assistenten sind separate Funktionen. Die Ergebnisse können sich ändern.',
   'ui.faq.q7': 'Was unterscheidet SearchUnveil von der Google Search Console?',
   'ui.faq.a7':
     'Die Search Console liefert Ihnen die Zahlen. SearchUnveil liest sie für Sie: Es sagt in klarer Sprache, was sich verändert hat, was das erklären könnte und was Sie als Nächstes prüfen sollten, jeweils mit Belegen. Dazu kommt, was die Search Console nicht abdeckt: Seitenprüfungen und KI-Antworten.',
@@ -415,7 +416,7 @@ export const uiDe: UiCatalog = {
     'Auf Englisch, Türkisch, Deutsch, Spanisch, Französisch, Arabisch und vereinfachtem Chinesisch, in der Oberfläche und in jeder Erklärung.',
   'ui.faq.q9': 'Wer entwickelt SearchUnveil?',
   'ui.faq.a9':
-    'Atelance. SearchUnveil ist in Entwicklung; die Analysen laufen auf Ihrem Gerät, ohne Cookies, Analyse-Tools oder Tracker.',
+    'Atelance entwickelt SearchUnveil. Dateien werden auf Ihrem Gerät geprüft. Unter „Ihre Daten“ erfahren Sie, was Onlinedienste erhalten.',
   'ui.home.fact.languages': 'Sprachen',
   'ui.home.fact.uploads': 'hochgeladene Dateien',
   'ui.home.fact.trackers': 'Cookies oder Tracker',
@@ -511,7 +512,7 @@ export const uiDe: UiCatalog = {
   'ui.page.mode.html': 'Eingefügter Code (HTML)',
   'ui.page.address': 'Adresse der Website',
   'ui.page.address.hint':
-    'Zum Beispiel atelance.com oder atelance.com/about. Wir laden die Seite wie ein Browser, zusammen mit ihrer robots.txt (den Regeln der Website für Suchmaschinen).',
+    'Verwenden Sie nur öffentliche Adressen. Der Server erhält die URL zum Abruf der Seite. Geben Sie keine privaten Links oder Schlüssel ein.',
   'ui.page.address.no-server':
     'Für die Prüfung per Adresse braucht SearchUnveil seinen Server, und diese Kopie läuft ohne ihn. Sie können das HTML der Seite trotzdem einfügen.',
   'ui.page.address.invalid': 'Geben Sie eine Website-Adresse ein, etwa example.com.',
@@ -530,7 +531,7 @@ export const uiDe: UiCatalog = {
     'Öffnen Sie {address} an einem Computer in Ihrem Browser und drücken Sie Strg+U (auf dem Mac ⌥⌘U), um den Code zu sehen. Kopieren Sie alles und fügen Sie es unter „Eingefügter Code (HTML)“ ein.',
   'ui.page.no-server.switch': 'Stattdessen HTML einfügen',
   'ui.page.address.online':
-    'Diese Kopie läuft ohne den Server von SearchUnveil und gibt die Adresse an SearchUnveil online weiter, das sie in einem neuen Tab prüft. Sie können auch das HTML der Seite einfügen.',
+    'Die Onlineprüfung sendet die Adresse in einem neuen Tab an den SearchUnveil-Server. Vermeiden Sie private Links. Nutzen Sie HTML für eine lokale Prüfung.',
   'ui.page.no-server.online':
     'SearchUnveil online kann es: Es öffnet {address} in einem neuen Tab und prüft die Seite dort, ohne dass Sie etwas kopieren.',
   'ui.page.no-server.open': 'Bei SearchUnveil online prüfen',
@@ -711,28 +712,58 @@ export const uiDe: UiCatalog = {
   'ui.mentions.storage-error':
     'Dieser Browser hat das Speichern nicht erlaubt. Privates Surfen oder voller Speicher können die Ursache sein. Laden Sie eine Kopie herunter, damit nichts verloren geht.',
 
+  'ui.privacy.private-input':
+    'Nichts gesendet. Entfernen Sie persönliche Angaben wie E-Mail-Adresse, Telefonnummer, Ausweisnummer oder Zugangsschlüssel und versuchen Sie es erneut.',
+  'ui.privacy.local': 'Auf diesem Gerät',
+  'ui.privacy.online': 'Onlinedienste',
+  'ui.privacy.exa': 'Datenschutz bei Exa',
+  'ui.privacy.exa-terms': 'Nutzungsbedingungen von Exa',
+  'ui.privacy.host-title': 'Beim Laden der Website',
+  'ui.privacy.host':
+    'Der Hostinganbieter kann für Betrieb und Sicherheit IP-Adresse, angeforderten Pfad, Zeitpunkt und Browserdaten verarbeiten. Seine Regeln gelten für Anmelde-Cookies und technische Protokolle.',
+  'ui.privacy.sites': 'Datenschutz bei OpenAI',
+  'ui.privacy.router': 'Datenschutz bei OpenRouter',
+  'ui.privacy.services':
+    'Externe Dienste haben eigene Regeln. Wenn Sie einem anderen Assistenten Inhalte senden, verarbeitet dessen Anbieter sie.',
+  'ui.privacy.scope':
+    'Das Löschen betrifft nur SearchUnveil in diesem Browser. Downloads und Daten bei Dienstleistern bleiben erhalten.',
+  'ui.privacy.failed':
+    'Die vollständige Löschung ließ sich nicht bestätigen. Prüfen Sie die Website-Daten im Browser.',
+  'ui.privacy.contact': 'Kontakt und Datenschutzhinweise',
+  'ui.privacy.preview':
+    'In dieser privaten Vorschau sind Identität und Kontaktadresse des Verantwortlichen noch nicht veröffentlicht. Geben Sie in Online-Anfragen keine personenbezogenen Daten ein.',
+  'ui.privacy.rights': 'Rechte und Anfragen',
+  'ui.privacy.kvkk':
+    'Soweit das türkische Gesetz Nr. 6698 gilt, können Sie Auskunft über Verarbeitung, Zwecke, zweckgemäße Nutzung und Empfänger im In- und Ausland verlangen. Sie können die Berichtigung, unter den gesetzlichen Voraussetzungen Löschung oder Vernichtung und die Benachrichtigung der Empfänger verlangen. Sie können nachteiligen Ergebnissen rein automatisierter Analysen widersprechen und bei rechtswidriger Verarbeitung Schadenersatz verlangen.',
+  'ui.privacy.apply':
+    'Wenden Sie sich zuerst auf gesetzlich anerkanntem Weg an den Verantwortlichen. Die Antwortfrist beträgt bis zu 30 Tage. Veröffentlichen Sie keine persönlichen Daten in Supportforen.',
+  'ui.privacy.rights-link': 'Rechte nach türkischem Recht',
+  'ui.privacy.complaint': 'Beschwerden und Fristen',
+  'ui.privacy.usage': 'Nutzungsbedingungen',
+  'ui.privacy.responsibility':
+    'Prüfen Sie nur Inhalte, die Sie nutzen dürfen. Suchergebnisse und KI-Antworten können fehlerhaft sein. Prüfen Sie die Originalquelle. Eine Analyse garantiert weder Rankings noch Sichtbarkeit.',
   'ui.privacy.title': 'Ihre Daten',
-  'ui.privacy.lead': 'SearchUnveil läuft vollständig in Ihrem Browser.',
+  'ui.privacy.lead': 'Welche Daten bleiben auf diesem Gerät, welche werden übermittelt?',
   'ui.privacy.lead.server':
-    'SearchUnveil prüft Seiten in Ihrem Browser. Sein Server hilft nur, wenn Sie darum bitten.',
+    'Dateien werden lokal geprüft. Adress- und KI-Prüfungen nutzen den Server.',
   'ui.privacy.address':
-    'Wenn Sie per Adresse prüfen, lädt der Server diese öffentliche Seite und ihre robots.txt und gibt sie an Ihren Browser weiter. Er speichert nichts.',
+    'Der Server empfängt die Adresse und ruft die Seite sowie robots.txt ab. Nutzen Sie nur öffentliche Adressen.',
   'ui.privacy.visibility':
-    'Die Prüfung der KI-Sichtbarkeit läuft auf diesem Server: Nur Ihre Fragen gehen an die KI-Dienste, über OpenRouter, das sie weiterleitet; nie Ihre Website oder Marke. Der Server behält Antworten 24 Stunden lang, um sie wiederzuverwenden, protokolliert keine Fragen und speichert Lizenzschlüssel nur in unkenntlich gemachter Form (als Hash), aus der sich der Schlüssel nicht zurückgewinnen lässt. Ihre früheren Prüfungen bleiben nur auf diesem Gerät.',
+    'Bei lizenzierten Prüfungen prüft der Server den Schlüssel, zählt die Nutzung und verarbeitet die Formulardaten für den Vergleich. OpenRouter übermittelt dem Anbieter die Frage, die Modellauswahl und bei Websuchen auch das gewählte Land. Die Verarbeitung kann im Ausland erfolgen. Antworten können im selben Konto bis zu 24 Stunden wiederverwendet werden. Der Browser behält die letzten zehn von Ihnen gespeicherten Berichte und nur auf Wunsch den Lizenzschlüssel.',
   'ui.privacy.network.server':
-    'Die Sicherheitsrichtlinie der Seite erlaubt Verbindungen nur zu ihrem eigenen Server.',
+    'Diese Ansicht kann nur den eigenen Server kontaktieren. Die Live-Suche öffnet sich separat.',
   'ui.privacy.files':
-    'Dateien, die Sie analysieren, werden im Arbeitsspeicher gelesen. Sie werden nie gespeichert oder hochgeladen.',
+    'Search Console-Exporte, HTML- und ZIP-Dateien werden im Arbeitsspeicher des Tabs gelesen. SearchUnveil lädt sie nicht hoch.',
   'ui.privacy.stored':
-    'Dieser Browser speichert nur Ihr Protokoll der KI-Erwähnungen, Ihre Sprach- und Designauswahl und, wenn Sie die Prüfung der KI-Sichtbarkeit nutzen, Ihre früheren Prüfungen und den Lizenzschlüssel, den er sich merken soll.',
+    'Ihre Sprachwahl und gespeicherten Erwähnungen bleiben zur erneuten Nutzung im lokalen Speicher dieser Website, bis Sie oder Ihr Browser sie löschen.',
   'ui.privacy.network':
-    'Nachdem die Seite geladen ist, blockiert ihre Sicherheitsrichtlinie jede Netzwerkverbindung. So können Ihre Daten Ihr Gerät nicht verlassen.',
-  'ui.privacy.tracking': 'Es gibt keine Cookies, keine Analyse und keine Tracker.',
-  'ui.privacy.clear': 'Alles löschen, was in diesem Browser gespeichert ist',
+    'Bei einer Onlineprüfung wird die URL in einem neuen Tab an den SearchUnveil-Server gesendet. Sie kann im Browserverlauf oder in Protokollen erscheinen. Verwenden Sie nur öffentliche Links.',
+  'ui.privacy.tracking':
+    'SearchUnveil setzt keine Werbe- oder Analyse-Cookies. Andere Personen mit Zugriff auf diesen Browser können Ihre Einträge lesen.',
+  'ui.privacy.clear': 'Lokale Daten löschen',
   'ui.privacy.clear.confirm':
-    'Ihr Protokoll der Erwähnungen und Ihre Einstellungen aus diesem Browser löschen?',
-  'ui.privacy.cleared':
-    'Alles, was SearchUnveil in diesem Browser gespeichert hatte, wurde gelöscht.',
+    'Sprachwahl, Erwähnungen, Prüfungen und einen eventuell gespeicherten Lizenzschlüssel aus diesem Browser löschen?',
+  'ui.privacy.cleared': 'Die lokalen SearchUnveil-Daten wurden aus diesem Browser gelöscht.',
 
   'ui.not-found.title': 'Seite nicht gefunden',
   'ui.not-found.back': 'Zur Übersicht',

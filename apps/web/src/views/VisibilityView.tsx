@@ -1,3 +1,4 @@
+import { hasPrivateInput } from '../lib/private-input.ts';
 import { LiveSearchLink } from '../components/LiveSearchLink.tsx';
 import { AnswerInspector } from '../components/AnswerInspector.tsx';
 import { SavedVisibility } from '../components/SavedVisibility.tsx';
@@ -150,7 +151,9 @@ export function VisibilityView() {
     };
   }, [attempt]);
   const [draftKey, setDraftKey] = useState('');
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [keyProblem, setKeyProblem] = useState<'save' | 'remove' | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [engines, setEngines] = useState<EngineInfo[]>([]);
   const [problem, setProblem] = useState<string[] | null>(null);
@@ -193,7 +196,8 @@ export function VisibilityView() {
           setProblem(problemOf(t, accountReply));
           if (accountReply.status === 401) {
             setKey(null);
-            removeStored('visibility-key');
+            setRemember(false);
+            if (!removeStored('visibility-key')) setKeyProblem('remove');
           }
           return;
         }
@@ -274,6 +278,16 @@ export function VisibilityView() {
       markInvalid(fields);
       return;
     }
+    const privateFields: PlanField[] = [];
+    if (hasPrivateInput(form.site)) privateFields.push('brand.site');
+    if (hasPrivateInput(form.brand)) privateFields.push('brand.name');
+    if (body.plan.questions.some(hasPrivateInput)) privateFields.push('questions');
+    if (hasPrivateInput(form.competitors)) privateFields.push('competitors');
+    if (privateFields.length) {
+      setProblem([t.t('ui.privacy.private-input')]);
+      markInvalid(privateFields);
+      return;
+    }
     setInvalid(new Set());
     setStage({ kind: 'estimating' });
     const reply = await visibilityApi.estimate(key, body);
@@ -286,8 +300,8 @@ export function VisibilityView() {
     setStage({ kind: 'estimated', estimate: reply.value, values: form });
   };
 
-  // The request is never cut off from here: a stopped check still answers with what it asked,
-  // and a check that ends after the person has left this page is kept with the others.
+  // A stopped check still returns answers already received. A late result must never
+  // put private data back into storage after someone leaves or clears the page.
   const run = async (form: FormValues, agreed: number) => {
     if (key === null) return;
     setProblem(null);
@@ -299,7 +313,7 @@ export function VisibilityView() {
       setProblem(problemOf(t, reply, form.engines.length * form.repeats));
       return;
     }
-    setHistory(keepCheck(reply.value.record));
+    setSaveFailed(false);
     setShown(reply.value.record);
     focusResults();
   };
@@ -344,6 +358,9 @@ export function VisibilityView() {
       {SERVER_BUILD && live && (
         <div class="actions live-connected">
           <LiveSearchLink />
+          <a href={href('privacy')} target="_blank" rel="noopener noreferrer">
+            {t.t('ui.nav.privacy')}
+          </a>
         </div>
       )}
       {SERVER_BUILD && !live && (
@@ -405,7 +422,7 @@ export function VisibilityView() {
             const value = draftKey.trim();
             if (value === '') return;
             setProblem(null);
-            if (remember) writeStored('visibility-key', value);
+            setKeyProblem(remember && !writeStored('visibility-key', value) ? 'save' : null);
             setKey(value);
             setDraftKey('');
           }}
@@ -413,7 +430,10 @@ export function VisibilityView() {
           <div class="field">
             <label for={`${id}-key`}>{t.t('ui.visibility.key')}</label>
             <p id={`${id}-key-hint`} class="hint">
-              {t.t('ui.visibility.key.hint')}
+              {t.t('ui.visibility.key.hint')}{' '}
+              <a href={href('privacy')} target="_blank" rel="noopener noreferrer">
+                {t.t('ui.nav.privacy')}
+              </a>
             </p>
             <input
               id={`${id}-key`}
@@ -502,7 +522,8 @@ export function VisibilityView() {
               class="button button--small"
               disabled={stage.kind === 'running'}
               onClick={() => {
-                removeStored('visibility-key');
+                setKeyProblem(removeStored('visibility-key') ? null : 'remove');
+                setRemember(false);
                 setKey(null);
                 setAccount(null);
                 setEngines([]);
@@ -516,6 +537,11 @@ export function VisibilityView() {
         </section>
       )}
 
+      {keyProblem && (
+        <p class="field-error" role="alert">
+          {t.t(keyProblem === 'save' ? 'ui.visibility.key.unsaved' : 'ui.privacy.failed')}
+        </p>
+      )}
       {problem === null ? null : (
         <div class="alert" role="alert">
           {problem.map((line, index) => (
@@ -814,11 +840,27 @@ export function VisibilityView() {
 
       {shown === null ? null : (
         <VisibilityReport record={shown}>
-          {/* A check missing from the kept ones is one this browser had no room for. */}
-          {history.includes(shown) ? null : (
-            <p class="callout">{t.t('ui.visibility.history.full')}</p>
+          {saveFailed && !history.includes(shown) && (
+            <p class="callout" role="alert">
+              {t.t('ui.visibility.history.full')}
+            </p>
           )}
           <div class="actions">
+            {history.includes(shown) ? (
+              <span role="status">{t.t('ui.visibility.history.saved')}</span>
+            ) : (
+              <button
+                type="button"
+                class="button button--primary"
+                onClick={() => {
+                  const kept = keepCheck(shown);
+                  setHistory(kept);
+                  setSaveFailed(!kept.includes(shown));
+                }}
+              >
+                {t.t('ui.visibility.history.save')}
+              </button>
+            )}
             <button
               type="button"
               class="button"
@@ -904,10 +946,10 @@ export function VisibilityView() {
         <h2 tabIndex={-1} id={`${id}-plans`}>
           {t.t('ui.visibility.plans')}
         </h2>
+        <p class="plan-disclosure">{t.t('ui.visibility.plans.soon')}</p>
         <p>{t.t('ui.visibility.plans.lead')}</p>
         <PlanFinder />
         <PlansTable />
-        <p class="muted">{t.t('ui.visibility.plans.trial')}</p>
       </section>
     </>
   );

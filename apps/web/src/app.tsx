@@ -4,10 +4,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { Wordmark } from './components/BrandMark.tsx';
 import { Icon, type IconName } from './components/Icon.tsx';
 import { Saturn } from './components/Saturn.tsx';
+import { OPERATOR_NOTICE } from './lib/operator-notice.ts';
 import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
 import { href, isHomeSection, ROUTES, useRoute, type Route } from './lib/router.ts';
-import { applyTheme, readTheme, saveTheme, THEMES, type ThemePreference } from './lib/theme.ts';
 import { prepareTool, ToolView } from './views/ToolView.tsx';
 import { Home } from './views/Home.tsx';
 import { NotFound } from './views/NotFound.tsx';
@@ -31,12 +31,7 @@ const NAV_ICONS: Readonly<Record<(typeof ROUTES)[number], IconName>> = {
   privacy: 'shield',
 };
 
-const THEME_LABELS: Readonly<Record<ThemePreference, MessageKey>> = {
-  light: 'ui.theme.light',
-  dark: 'ui.theme.dark',
-};
-
-function View(props: { readonly route: Route; readonly onPreferencesCleared: () => void }) {
+function View(props: { readonly route: Route }) {
   switch (props.route) {
     case 'home':
     case 'setup':
@@ -57,7 +52,7 @@ function View(props: { readonly route: Route; readonly onPreferencesCleared: () 
     case 'mentions':
       return <ToolView key={props.route} route={props.route} />;
     case 'privacy':
-      return <PrivacyView onPreferencesCleared={props.onPreferencesCleared} />;
+      return <PrivacyView />;
     case 'not-found':
       return <NotFound />;
   }
@@ -67,7 +62,6 @@ export function App() {
   const { t, locale, setLocale } = useI18n();
   const destination = useRoute();
   const route = isHomeSection(destination) ? 'home' : destination;
-  const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [menuOpen, setMenuOpen] = useState(false);
   const firstRender = useRef(true);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -171,19 +165,7 @@ export function App() {
 
   // A mobile menu tap should only update the header. The current view still
   // receives language changes and its own state updates directly.
-  const content = useMemo(
-    () => (
-      <View
-        route={destination}
-        onPreferencesCleared={() => {
-          const next = readTheme();
-          setTheme(next);
-          applyTheme(next);
-        }}
-      />
-    ),
-    [destination],
-  );
+  const content = useMemo(() => <View route={destination} />, [destination]);
 
   return (
     <>
@@ -297,27 +279,6 @@ export function App() {
                   ))}
                 </select>
               </label>
-              <label class="preference">
-                <Icon name={theme === 'light' ? 'sun' : 'moon'} class="preference__icon" />
-                <span class="preference__label">{t.t('ui.theme')}</span>
-                <select
-                  name="theme"
-                  title={t.t(THEME_LABELS[theme])}
-                  value={theme}
-                  onChange={(event) => {
-                    const next = THEMES.find((value) => value === event.currentTarget.value);
-                    if (!next) return;
-                    setTheme(next);
-                    saveTheme(next);
-                  }}
-                >
-                  {THEMES.map((value) => (
-                    <option key={value} value={value}>
-                      {t.t(THEME_LABELS[value])}
-                    </option>
-                  ))}
-                </select>
-              </label>
               <a
                 class="git-link"
                 aria-label="GitHub"
@@ -348,6 +309,16 @@ export function App() {
           <div class="site-footer__notes">
             <p>{t.t('ui.footer.status')}</p>
             <p>{t.t(DATA_MODE === 'server' ? 'ui.footer.privacy.server' : 'ui.footer.privacy')}</p>
+            {OPERATOR_NOTICE && (
+              <a
+                class="site-footer__contact"
+                href={OPERATOR_NOTICE}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.t('ui.privacy.contact')}
+              </a>
+            )}
           </div>
           <a class="site-footer__privacy" href={href('privacy')}>
             <Icon name="shield" />

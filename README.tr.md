@@ -50,9 +50,11 @@ Yerel incelemeler tarayıcınızda veya terminalde çalışır. Kod asistanını
 
 **Sayfaya sorulan sorular** cihazınızda, sayfanın metninde aranır. Tarayıcınızda uyumlu bir model zaten yüklüyse ilgili bölümü seçmesini isteyebilirsiniz. Her durumda sayfadaki özgün metni görürsünüz.
 
-**Canlı aramada** sorunuz ve arama dili Exa’ya iletilir. Site adresi ve marka adı için ayrı alanlara yazdıklarınız cihazınızda kalır. Exa ücretsiz aramalara sınır uygular. Çevrimdışı HTML dosyası arama göndermez.
+**Canlı aramayı** siz başlatırsınız. ABD merkezli Exa sorunuzu, arama dilini ve IP adresinizi alır. [Exa’nın politikasına](https://exa.ai/privacy-policy) göre sorgular model eğitiminde kullanılabilir. Kişisel veya gizli bilgi girmeyin. Site adresi ve marka adı için ayrı alanlara yazdıklarınız cihazınızda kalır. Exa ücretsiz aramalara sınır uygular. Çevrimdışı HTML dosyası arama göndermez.
 
 **Yapay zekâ görünürlüğü** bölümünde [örnek raporu](docs/AI-VISIBILITY.md#the-screen) inceleyebilir, yanıtları yapıştırabilir veya kayıtlı raporları cihazınızda açabilirsiniz. Bir bağlantının metinde yer alması, asistanın o kaynağı kullandığını tek başına kanıtlamaz. ChatGPT, Claude, Gemini ve Perplexity’ye ayrı ayrı soru göndermek için sunucu bağlantılarının yapılandırılması gerekir. Fiyatlar taslaktır ve abonelikler henüz satışa açılmadı.
+
+**Verileriniz** bölümünden bu tarayıcıdaki kayıtları silebilirsiniz. Sunucu sürümü, lisans anahtarınızı ve raporlarınızı yalnızca siz isterseniz tarayıcıya kaydeder. [Türkiye için yayına hazırlık listesi](docs/TURKIYE-YAYIN-KONTROLU.md)
 
 <details>
 <summary><strong>Geliştiriciler için derleme ve belgeler</strong></summary>

@@ -20,7 +20,7 @@ The GitHub cover and seven sharing cards reuse the app's fonts, artwork and loca
 | Gold | `#F2CC8C` | One phrase in the main heading, the selected tool and the rolling average |
 | Silver blue | `#C1CAD7` | Supporting text on dark surfaces |
 
-Use the theme tokens in the app. Check actual foreground and background combinations in light and dark modes, including text over artwork.
+Use one dark screen palette even when the device prefers light. Check text and controls over artwork. Preserve forced colors for accessibility and a paper-friendly print layout.
 
 ### Type and spacing
 

@@ -37,8 +37,6 @@
   border-block-end: 1px solid #273441;
 }
 .live-bar,
-.live-actions,
-.live-theme,
 .live-back,
 .live-byline,
 .live-tools,
@@ -78,8 +76,7 @@
 .live-bar .brand__name {
   font-size: clamp(1.26rem, 5.8vw, 1.68rem);
 }
-.live-back,
-.live-theme {
+.live-back {
   color: var(--color-text);
   text-decoration: none;
   min-block-size: 44px;
@@ -92,19 +89,12 @@
   justify-content: center;
   border-radius: 999px;
   border: 1px solid var(--color-border);
-}
-.live-theme {
-  border-color: transparent;
-  color: var(--color-accent);
-}
-.live-back {
   white-space: nowrap;
   padding-inline: 1rem;
 }
 :root[dir='ltr'] .live-back svg {
   transform: scaleX(-1);
 }
-.live-theme:hover,
 .live-back:hover {
   background: #141e2a;
   border-color: #726652;
@@ -303,10 +293,16 @@
 .live-privacy {
   font-size: 0.875rem;
   align-items: flex-start;
-  justify-content: center;
-  max-inline-size: 63ch;
-  margin: 0.84rem auto 0;
+  max-inline-size: none;
+  margin: 0.55rem auto 1.15rem;
+  justify-content: flex-start;
+  text-wrap: pretty;
   gap: 0.55rem;
+}
+.live-privacy a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .live-privacy .icon {
   flex: none;
@@ -347,7 +343,6 @@
   background: var(--color-surface);
   border-color: var(--gilding);
 }
-.live-privacy + .live-notice:empty,
 .live-notice:empty {
   display: none;
 }
@@ -533,9 +528,6 @@
   .live-bar {
     padding-block: 0.7rem;
   }
-  .live-actions {
-    gap: 0.24rem;
-  }
   .live-back {
     padding-inline: 0.7rem;
     gap: 0.4rem;
@@ -601,7 +593,7 @@
     line-height: 1.48;
   }
   .live-privacy {
-    margin-block-start: 0.77rem;
+    margin-block: 0.5rem 0.8rem;
   }
   .live-heading {
     margin-block-end: 1rem;

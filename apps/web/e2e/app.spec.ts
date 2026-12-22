@@ -30,7 +30,7 @@ async function expectAccessible(page: Page): Promise<void> {
   expect(summary).toEqual([]);
 }
 
-/** On narrow screens the language and theme choices sit behind the Menu button. */
+/** On narrow screens the language choice sits behind the Menu button. */
 async function chooseLanguage(page: Page, locale: string): Promise<void> {
   const menu = page.getByRole('button', { name: 'Menu' });
   if (await menu.isVisible()) await menu.click();
@@ -63,9 +63,11 @@ test.afterEach(({ page }) => {
 
 test.describe('overview', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`is accessible in the ${colorScheme} theme`, async ({ page }) => {
+    test(`stays dark and accessible under the ${colorScheme} system setting`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto('/');
+      await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(6, 11, 19)');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'See how your website gets found',
       );
@@ -190,8 +192,10 @@ async function holdAsset(page: Page, pattern: string) {
 }
 
 test.describe('first visit performance', () => {
-  test('paints the saved theme before the app downloads', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' });
+  test('paints dark before the app downloads even with a legacy light preference', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.addInitScript(() => {
       localStorage.setItem('searchunveil:v1:theme', 'light');
     });
@@ -199,13 +203,13 @@ test.describe('first visit performance', () => {
     try {
       await page.goto('/tr/', { waitUntil: 'commit' });
       await expect(page.locator('.hero__title')).toBeVisible();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+      await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
       await expect(page.locator('.signal-readings')).toHaveCount(0);
     } finally {
       release();
     }
     await expect(page.locator('.signal-readings')).toBeAttached();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   });
 
   test('shows the first frame and usable controls before the live map arrives', async ({
@@ -1095,6 +1099,21 @@ test.describe('server version', () => {
     await page.route('**/api/health', (route) => route.fulfill({ json: { fetch: true } }));
   });
 
+  test('keeps a URL with an access token out of page review requests', async ({ page }) => {
+    let sent = 0;
+    await page.route('**/api/page', async (route) => {
+      sent++;
+      await route.abort();
+    });
+    await page.goto('/#/page-review');
+    const address = page.getByLabel('Website address');
+    await address.fill('https://example.com/?token=example');
+    await page.getByRole('button', { name: 'Review page' }).click();
+    await expect(address).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('.field-error')).toContainText('Nothing was sent');
+    expect(sent).toBe(0);
+  });
+
   test('reviews a site by its address and writes the plan, with no API key', async ({ page }) => {
     const requests: unknown[] = [];
     await page.route('**/api/page', async (route) => {
@@ -1383,8 +1402,11 @@ async function visibilityApi(
   return api;
 }
 
-async function enterLicenseKey(page: Page): Promise<void> {
+async function enterLicenseKey(page: Page, remember = false): Promise<void> {
   await page.goto('/#/visibility');
+  const rememberKey = page.getByLabel('Remember it on this device');
+  await expect(rememberKey).not.toBeChecked();
+  if (remember) await rememberKey.check();
   await page.getByLabel('License key').fill(LICENSE_KEY);
   await page.getByRole('button', { name: 'Use this key' }).click();
 }
@@ -1478,13 +1500,13 @@ test.describe('live AI search', () => {
     contentType: 'text/event-stream',
     body: `event: message\ndata: ${message}\n\n`,
   };
-  test('opens with a text heading and keeps the question in place across themes', async ({
+  test('opens with a text heading and stays dark when the system colors change', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 394, height: 659 });
     await page.emulateMedia({ colorScheme: 'light' });
     await page.addInitScript(() => {
-      localStorage.setItem('searchunveil:v1:theme', 'dark');
+      localStorage.setItem('searchunveil:v1:theme', 'light');
     });
     const images: string[] = [];
     page.on('request', (request) => {
@@ -1499,18 +1521,50 @@ test.describe('live AI search', () => {
       await document.fonts.ready;
     });
     const before = await question.boundingBox();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
     await expect(page.locator('.live-heading > h1:first-child')).toBeVisible();
     await expect(
       page.locator('.live-heading img, .live-heading svg, .live-heading canvas'),
     ).toHaveCount(0);
     await expect(page.locator('.live-submit button')).toBeInViewport({ ratio: 1 });
-    await page.locator('.live-theme').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('.live-theme')).toHaveCount(0);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
     await expect(question).toHaveValue('Satürn');
     expect(await question.boundingBox()).toEqual(before);
     expect(images).toEqual([]);
     await expectAccessible(page);
+  });
+
+  test('explains the transfer before submit and keeps apparent personal data local', async ({
+    page,
+  }) => {
+    let sent = 0;
+    await page.route(endpoint, async (route) => {
+      sent++;
+      await route.fulfill(response);
+    });
+    await page.goto('/live/?lang=tr');
+    const privacy = page.locator('.live-privacy');
+    await expect(privacy).toContainText('IP');
+    await expect(privacy).toContainText('eğitim');
+    await expect(privacy.locator('a')).toHaveAttribute('href', '../tr/#privacy');
+    const question = page.locator('#question');
+    await expect(question).toHaveAttribute('aria-describedby', 'live-privacy');
+    await question.fill('demo@example.org');
+    await question.press('Enter');
+    await expect(page.locator('#live-error')).toContainText('Gönderilmedi');
+    await expect(question).toHaveValue('demo@example.org');
+    await expect(question).toHaveAttribute('aria-invalid', 'true');
+    await expect(question).toBeFocused();
+    await expect(page.locator('.live-submit button')).toBeEnabled();
+    await expectAccessible(page);
+    expect(sent).toBe(0);
+    await question.fill('Kamp için çadır seçimi');
+    await expect(page.locator('#live-error')).toHaveCount(0);
+    await page.locator('.live-submit button').click();
+    await expect(page.locator('.live-output')).toBeVisible();
+    expect(sent).toBe(1);
   });
 
   test('returns to the cover and accepts an immediate navigation before hydration', async ({
@@ -1619,9 +1673,7 @@ test.describe('live AI search', () => {
     await page.locator('.live-back').click();
     await expect(page).toHaveURL(/\/tr\/#visibility$/);
   });
-  test('cancels a pending request and keeps RTL and theme controls usable at 320px', async ({
-    page,
-  }) => {
+  test('cancels a pending request and keeps RTL controls usable at 320px', async ({ page }) => {
     let release: () => void = () => undefined;
     const pending = new Promise<void>((resolve) => {
       release = resolve;
@@ -1635,7 +1687,8 @@ test.describe('live AI search', () => {
     await page.setViewportSize({ width: 320, height: 760 });
     await page.goto('/live/?lang=ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await page.locator('.live-theme').click();
+    await expect(page.locator('.live-theme')).toHaveCount(0);
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.locator('.live-example').click();
     await expect(page.locator('.live-shell')).toHaveAttribute('data-busy', 'true');
     await expect.poll(() => submits).toBe(1);
@@ -1696,7 +1749,7 @@ test.describe('AI visibility on the server', () => {
 
   test('asks the AIs only after showing what a check uses, then keeps it', async ({ page }) => {
     const api = await visibilityApi(page);
-    await enterLicenseKey(page);
+    await enterLicenseKey(page, true);
     // Inserted values sit inside direction isolates, so compare the text they contain.
     const plan = page.locator('.visibility-account__facts li').first();
     await expect(plan).toContainText('Your plan:');
@@ -1735,6 +1788,12 @@ test.describe('AI visibility on the server', () => {
     // Starter downloads the check, not the reports of the plans above it.
     await expect(page.getByRole('button', { name: 'Download the check (JSON)' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Download the answers (CSV)' })).toHaveCount(0);
+    expect(
+      await page.evaluate(() => localStorage.getItem('searchunveil:v1:visibility-records')),
+    ).toBeNull();
+    await page.getByRole('button', { name: 'Save in this browser' }).click();
+    await expect(page.getByText('Saved in this browser.')).toBeVisible();
+
     await expect(
       page.getByRole('heading', { name: 'Earlier checks on this device' }),
     ).toBeVisible();
@@ -1770,7 +1829,11 @@ test.describe('AI visibility on the server', () => {
       await askTwoQuestions(page);
       await page.getByRole('button', { name: 'Run the check' }).click();
       await expect(page.getByRole('heading', { name: 'Results', exact: true })).toBeFocused();
+      await page.getByRole('button', { name: 'Save in this browser' }).click();
     }
+    expect(
+      await page.evaluate(() => localStorage.getItem('searchunveil:v1:visibility-key')),
+    ).toBeNull();
 
     const trend = page.getByRole('table', { name: 'Change over time' });
     await expect(trend.getByRole('columnheader')).toHaveText([
@@ -1867,6 +1930,22 @@ test.describe('AI visibility on the server', () => {
       page.getByText('You stopped the check, so these results cover only the answers received'),
     ).toBeVisible();
     expect(api.calls.filter((call) => call.path === 'check')).toHaveLength(1);
+  });
+
+  test('blocks personal details before estimating a licensed check', async ({ page }) => {
+    const api = await visibilityApi(page);
+    await enterLicenseKey(page);
+    await page.getByLabel('Your site').fill('example.org');
+    await page.getByLabel(/Your brand’s name/).fill('Example');
+    const questions = page.getByLabel('Questions', { exact: true });
+    await questions.fill('Email demo@example.org');
+    await page.getByRole('button', { name: 'See how many questions it uses' }).click();
+    await expect(questions).toHaveAttribute('aria-invalid', 'true');
+    await expect(questions).toBeFocused();
+    expect(api.calls.map((call) => call.path)).not.toContain('estimate');
+    expect(
+      await page.evaluate(() => localStorage.getItem('searchunveil:v1:visibility-key')),
+    ).toBeNull();
   });
 
   test('points to what makes a check unusable, without asking the server', async ({ page }) => {
@@ -2373,40 +2452,57 @@ test.describe('inside a host page', () => {
 });
 
 test.describe('appearance', () => {
-  test('offers only light and dark and keeps the menu in sync on reload and reset', async ({
+  test('warns when removal is blocked and never reports a false success', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('searchunveil:v1:mentions', '[]');
+      // Some privacy settings silently ignore deletion.
+      Storage.prototype.removeItem = () => undefined;
+    });
+    await page.goto('/tr/#privacy');
+    const panel = page.locator('.privacy-panel');
+    await expect(panel.locator('a[href="https://exa.ai/privacy-policy"]')).toBeVisible();
+    await expect(panel.locator('a[href*="kvkk.gov.tr"]')).toHaveCount(2);
+    await panel.locator('.button--danger').click();
+    await page.getByRole('dialog').locator('.button--danger').click();
+    await expect(panel.locator('[role=alert]')).toContainText('doğrulanamadı');
+    await expect(panel.locator('[role=status]')).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('searchunveil:v1:mentions'))).toBe('[]');
+    await expectAccessible(page);
+  });
+
+  test('keeps only the language selector and clears legacy preferences on request', async ({
     page,
   }) => {
-    const root = page.locator('html');
-    const theme = page.getByRole('combobox', { name: 'Theme', exact: true });
-    const menu = page.locator('.menu-button');
-    const openMenu = async () => {
-      if (await menu.isVisible()) await menu.click();
-    };
-    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/#privacy');
     await expect(page.locator('.privacy-panel')).toBeVisible();
     await page.evaluate(() => {
-      localStorage.setItem('searchunveil:v1:theme', 'system');
+      localStorage.setItem('searchunveil:v1:theme', 'light');
+      localStorage.setItem('searchunveil:v1:mentions', '[]');
+      localStorage.setItem('searchunveil:v1:visibility-key', 'su_test');
+      localStorage.setItem('searchunveil:v1:visibility-records', '[]');
+      localStorage.setItem('another-app', 'keep');
     });
     await page.reload();
-    await expect(page.locator('.privacy-panel')).toBeVisible();
-    await openMenu();
-    await expect(theme.locator('option')).toHaveText(['Light', 'Dark']);
-    await expect(theme).toHaveValue('dark');
-    await theme.selectOption('light');
-    await expect(root).toHaveCSS('color-scheme', 'light');
-    await page.reload();
-    await expect(page.locator('.privacy-panel')).toBeVisible();
-    await openMenu();
-    await expect(theme).toHaveValue('light');
-    await expect(root).toHaveAttribute('data-theme', 'light');
+    const menu = page.locator('.menu-button');
+    if (await menu.isVisible()) await menu.click();
+    await expect(page.locator('.preferences select')).toHaveCount(1);
+    await expect(page.locator('.preferences select')).toHaveValue('en');
+    await expect(page.locator('select[name="theme"]')).toHaveCount(0);
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
     await page.keyboard.press('Escape');
     await page.locator('.privacy-panel .button--danger').click();
     await page.getByRole('dialog').locator('.button--danger').click();
-    await expect(root).toHaveCSS('color-scheme', 'dark');
-    await openMenu();
-    await expect(theme).toHaveValue('dark');
-    expect(await page.evaluate(() => localStorage.getItem('searchunveil:v1:theme'))).toBeNull();
+    await expect(page.locator('.privacy-panel [role="status"]')).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        Object.keys(localStorage).filter((key) => key.startsWith('searchunveil:v1:')),
+      ),
+    ).toEqual([]);
+    expect(await page.evaluate(() => localStorage.getItem('another-app'))).toBe('keep');
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+    await page.reload();
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   });
 });
 

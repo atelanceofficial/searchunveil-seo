@@ -6,7 +6,7 @@ export const uiZhCN: UiCatalog = {
   'ui.live.intro': '用 Exa 搜索网络，查看回答的来源，确认其中是否包含你的网站。',
   'ui.live.compare': '当前无法同时对比四个助手。你可以用 Exa 实时搜索，也可以分析已有的回答。',
   'ui.live.privacy':
-    '启动实时搜索时，你的问题和搜索语言会直接发送至 Exa。文件和单独填写的网站与品牌信息只留在此设备上。',
+    '发起实时搜索或使用示例问题时，浏览器会将问题和搜索语言直接发送给美国的 Exa Labs，以获取网页结果。Exa 可以看到您的 IP 地址，并可能使用查询来训练模型。数据可能在境外处理。请勿输入个人或机密信息。单独填写的网站和品牌仅用于在此设备上筛选结果。',
   'ui.setup.works': '适用工具',
   'ui.setup.open': '快速开始',
   'ui.setup.close': '关闭',
@@ -197,7 +197,8 @@ export const uiZhCN: UiCatalog = {
   'ui.visibility.example.links': '网站链接',
   'ui.visibility.example.simulated': '数据仅为示例，未向 AI 助手发送任何问题。',
   'ui.visibility.lead': '看看当人们向 AI 助手提出您的问题时，它们是否引用或提到您的网站。',
-  'ui.visibility.note': '在 SearchUnveil 的服务器上运行。只有您的问题会发送给 AI。',
+  'ui.visibility.note':
+    '在线检查时，表单会发送给 SearchUnveil 服务器，问题则由 OpenRouter 转发给选定的服务商。请勿输入个人信息。',
   'ui.visibility.no-server':
     '此版本的 SearchUnveil 仅在你的设备上运行。自动搜索未开启。你可以体验示例或粘贴自己的回答，无需密钥。',
   'ui.visibility.key': '许可证密钥',
@@ -238,8 +239,10 @@ export const uiZhCN: UiCatalog = {
   'ui.visibility.account.trial-ended': '您的免费试用已于 {time} 结束。',
   'ui.visibility.too-large.questions':
     '此检查太大，无法一次完成。使用这些 AI 和提问次数，一次最多可问 {questions} 个问题。',
-  'ui.visibility.history.full':
-    '此浏览器没有空间保存这次检查，因此它不在早期检查之列。请下载以保留。',
+  'ui.visibility.history.save': '保存到此浏览器',
+  'ui.visibility.history.saved': '已保存到此浏览器。',
+  'ui.visibility.key.unsaved': '无法保存密钥，将仅在此页面使用。',
+  'ui.visibility.history.full': '浏览器未能保存本次检查。请下载结果以便保留。',
   'ui.visibility.problem.site': '您的网站：请填写网址，例如 example.com。',
   'ui.visibility.problem.brand': '品牌名称：最多 {max} 个字符。',
   'ui.visibility.problem.questions.required': '问题：请至少填写一个。',
@@ -294,22 +297,16 @@ export const uiZhCN: UiCatalog = {
   'ui.visibility.plans.reports': 'PDF 和 CSV 报告',
   'ui.visibility.yes': '有',
   'ui.visibility.no': '无',
-  'ui.visibility.plans.trial':
-    '免费试用为期 14 天：不限次数的网页检查和 Search Console 分析，以及用标准模型向每个 AI 提出的一个问题。每人每种付款方式仅限一次。',
-  'ui.visibility.plans.soon': '付款功能即将开放。',
+  'ui.visibility.plans.soon': '套餐和价格仅供预览。本页不会收费，也不会开通订阅或试用。',
   'ui.visibility.loading': '正在检查您的许可证密钥…',
   'ui.visibility.level.trial': '免费试用不包括基础检查。所有套餐都包含基础检查。',
   'ui.nav.mentions': 'AI 提及',
   'ui.nav.privacy': '您的数据',
   'ui.language': '语言',
-  'ui.theme': '主题',
-  'ui.theme.light': '浅色',
-  'ui.theme.dark': '深色',
   'ui.footer.built-by': 'SearchUnveil · 由 Atelance 打造',
   'ui.footer.status': '正在开发中，并非公开发布版本。',
-  'ui.footer.privacy': '没有 Cookie，没有访问统计，网页加载后也不会向任何地方发送任何内容。',
-  'ui.footer.privacy.server':
-    '没有 Cookie，也没有访问统计。只有在您要求检查某个网页时才会下载它，检查在您的设备上进行。',
+  'ui.footer.privacy': '文件在浏览器中分析。SearchUnveil 不使用广告或分析类 Cookie。',
+  'ui.footer.privacy.server': '文件在本地分析。在线检查会连接服务器。',
   'ui.page-title': '{page} · SearchUnveil',
 
   'ui.home.routes': '地球上的示例连线',
@@ -348,7 +345,7 @@ export const uiZhCN: UiCatalog = {
     'SearchUnveil 告诉您网站是如何被找到的。它用通俗的语言解释您的 Google Search Console 数据，检查任意网页在搜索和无障碍方面的问题，并查看 ChatGPT、Gemini、Claude 和 Perplexity 等 AI 助手是否引用您的网站或提到您的品牌。',
   'ui.faq.q2': '我的文件会被上传吗？',
   'ui.faq.a2':
-    '不会。Search Console 导出文件、您粘贴的代码和 HTML 文件都在您的浏览器中、在您的设备上读取。当您按网址检查网页时，SearchUnveil 的服务器会替您下载该公开网页，并且不保留任何内容。',
+    '文件和粘贴的 HTML 会在浏览器中分析。通过网址在线检查时，服务器会收到您输入的公开网址并获取该网页。',
   'ui.faq.q3': '网页检查会检查哪些内容？',
   'ui.faq.a3':
     '人们在搜索结果中看到的标题和说明、主地址标记（canonical）、网页语言、手机设置、标题结构、图片说明、链接名称、结构化数据和链接预览。如果提供网址，还会检查服务器的响应、HTTPS 和 robots.txt。每项发现都会显示依据和修复步骤。',
@@ -360,7 +357,7 @@ export const uiZhCN: UiCatalog = {
     '最近四周与之前四周相比（按星期几逐日对应），点击次数、展示次数、点击率和平均排名如何变化；可能的原因是什么；以及哪些搜索词和网页有机会获得更多点击。每一点都会显示所依据的数字，以及下一步该检查什么。',
   'ui.faq.q6': '什么是 AI 可见度？如何衡量？',
   'ui.faq.a6':
-    '指人们向 AI 助手提出您关心的问题时，它们是否把您的网站列为来源，或提到您的品牌。SearchUnveil 通过官方编程接口，把您的问题提交给 OpenAI、Google Gemini、Anthropic Claude 和 Perplexity，并显示您的网站在回答中出现的频率，以及与竞争对手的对比。结果为近似值：回答会因日期和提问者而变化。',
+    'AI 可见度反映回答是否提及品牌或引用您的网站。您可以比较已有的回答。实时网页搜索和分别询问四个助手是两项独立功能。结果可能随时间变化。',
   'ui.faq.q7': 'SearchUnveil 和 Google Search Console 有什么不同？',
   'ui.faq.a7':
     'Search Console 提供数字，SearchUnveil 替您解读：它用通俗的语言说明发生了什么变化、可能的原因，以及下一步该检查什么，并附上每一点的依据。它还提供 Search Console 不涵盖的内容：网页检查和 AI 回答。',
@@ -368,7 +365,7 @@ export const uiZhCN: UiCatalog = {
   'ui.faq.a8': '英语、土耳其语、德语、西班牙语、法语、阿拉伯语和简体中文，界面和每条解释都支持。',
   'ui.faq.q9': 'SearchUnveil 由谁开发？',
   'ui.faq.a9':
-    'Atelance。SearchUnveil 仍在开发中，所有分析都在您的设备上进行，不使用 Cookie、统计分析或跟踪器。',
+    'SearchUnveil 由 Atelance 开发。文件在您的设备上分析。请查看“您的数据”，了解在线服务会收到哪些信息。',
   'ui.home.fact.languages': '种语言',
   'ui.home.fact.uploads': '个上传的文件',
   'ui.home.fact.trackers': '个 Cookie 或跟踪器',
@@ -457,7 +454,7 @@ export const uiZhCN: UiCatalog = {
   'ui.page.mode.html': '粘贴的代码（HTML）',
   'ui.page.address': '网站地址',
   'ui.page.address.hint':
-    '例如 atelance.com 或 atelance.com/about。我们会像浏览器一样下载该网页，以及它的 robots.txt 文件（网站给搜索引擎的规则）。',
+    '仅输入公开网址。服务器会根据您提交的网址获取网页。请勿输入私人链接或访问密钥。',
   'ui.page.address.no-server':
     '按网址检查需要 SearchUnveil 的服务器，而这个副本没有服务器。您仍然可以粘贴网页的 HTML。',
   'ui.page.address.invalid': '请输入网站地址，例如 example.com。',
@@ -475,7 +472,7 @@ export const uiZhCN: UiCatalog = {
     '在电脑上用浏览器打开 {address}，按 Ctrl+U（Mac 上为 ⌥⌘U）查看它的代码。全部复制，然后粘贴到“粘贴的代码（HTML）”中。',
   'ui.page.no-server.switch': '改为粘贴 HTML',
   'ui.page.address.online':
-    '此副本没有 SearchUnveil 的服务器，因此会把网址交给 SearchUnveil 在线版，在新标签页中检查。您也可以粘贴网页的 HTML。',
+    '在线检查将在新标签页中把网址发送给 SearchUnveil 服务器。请勿输入私人链接。使用 HTML 可在本地检查。',
   'ui.page.no-server.online':
     'SearchUnveil 在线版可以：它会在新标签页中打开 {address} 并在那里检查，无需复制任何内容。',
   'ui.page.no-server.open': '在 SearchUnveil 在线版中检查',
@@ -637,23 +634,53 @@ export const uiZhCN: UiCatalog = {
   'ui.mentions.storage-error':
     '这个浏览器不允许我们保存。无痕浏览或存储空间已满都可能导致这种情况。请下载一份副本，以免丢失任何内容。',
 
+  'ui.privacy.private-input':
+    '未发送。请移除电子邮箱、电话号码、身份证件号码或访问密钥等私密信息后重试。',
+  'ui.privacy.local': '在此设备上',
+  'ui.privacy.online': '在线服务',
+  'ui.privacy.exa': 'Exa 隐私政策',
+  'ui.privacy.exa-terms': 'Exa 服务条款',
+  'ui.privacy.host-title': '加载页面时',
+  'ui.privacy.host':
+    '为提供和保护网站，托管服务商可能处理 IP 地址、请求路径、时间及浏览器信息。登录 Cookie 和技术日志适用托管服务商的政策。',
+  'ui.privacy.sites': 'OpenAI 隐私政策',
+  'ui.privacy.router': 'OpenRouter 隐私政策',
+  'ui.privacy.services': '外部服务适用各自的规则。您主动发送给其他助手的内容由该服务处理。',
+  'ui.privacy.scope':
+    '仅清除此浏览器中的 SearchUnveil 数据。已下载的文件和服务商保存的记录不受影响。',
+  'ui.privacy.failed': '无法确认是否已全部删除。请检查浏览器的网站数据设置。',
+  'ui.privacy.contact': '联系方式与隐私声明',
+  'ui.privacy.preview':
+    '此私人预览尚未公布数据控制者的身份和联系方式。请勿在在线请求中输入个人信息。',
+  'ui.privacy.rights': '您的权利与申请',
+  'ui.privacy.kvkk':
+    '若适用土耳其第 6698 号法律，您可询问个人数据是否被处理、处理目的、用途是否符合目的及境内外接收方。您可要求更正、在符合条件时删除或销毁，并要求通知接收方。您可对仅由自动化分析造成的不利结果提出异议，并可就违法处理造成的损失索赔。',
+  'ui.privacy.apply':
+    '请先通过法律规定的途径联系相应的数据控制者。最长答复期限为 30 天。请勿在公开支持页面发布个人信息。',
+  'ui.privacy.rights-link': '土耳其法律规定的权利',
+  'ui.privacy.complaint': '投诉与时限',
+  'ui.privacy.usage': '使用条款',
+  'ui.privacy.responsibility':
+    '仅检查您有权使用的内容。搜索和 AI 回答可能有误。请在决策前核对原始来源。分析不保证排名或可见度。',
   'ui.privacy.title': '您的数据',
-  'ui.privacy.lead': 'SearchUnveil 完全在您的浏览器中运行。',
-  'ui.privacy.lead.server':
-    'SearchUnveil 在您的浏览器中检查网页，只有在您要求时才会用到它的服务器。',
-  'ui.privacy.address':
-    '按网址检查时，服务器会下载该公开网页及其 robots.txt，再传给您的浏览器，不会保存任何内容。',
+  'ui.privacy.lead': '了解哪些信息会留在设备上，哪些会被共享。',
+  'ui.privacy.lead.server': '文件在本地检查。网址和 AI 检查会使用服务器。',
+  'ui.privacy.address': '服务器会收到网址并向相应网站请求页面和 robots.txt。请仅使用公开网址。',
   'ui.privacy.visibility':
-    'AI 可见度检查在此服务器上运行：发送给 AI 服务的只有您的问题（经由负责转发的 OpenRouter），绝不包括您的网站或品牌。服务器会将回答保存 24 小时以便重复使用，不记录问题日志，许可证密钥只以无法还原成密钥的打乱形式（哈希）保存。您之前的检查只保存在此设备上。',
-  'ui.privacy.network.server': '网页的安全策略只允许它连接到自己的服务器。',
-  'ui.privacy.files': '您分析的文件只在内存中读取，绝不会被保存或上传。',
+    '在许可检查中，服务器会验证密钥、统计使用量并处理表单以对比结果。OpenRouter 将问题和所选模型发送给服务商，网页搜索还会发送所选国家或地区。数据可能在境外处理。回答仅供同一账户在 24 小时内重复使用。浏览器只保留您主动保存的最近十份报告，且仅在您要求时保存许可密钥。',
+  'ui.privacy.network.server': '此工具仅能连接自己的服务器。实时搜索在单独页面打开。',
+  'ui.privacy.files':
+    'Search Console 导出文件、HTML 和 ZIP 文件在当前标签页的内存中读取。SearchUnveil 不会上传这些文件。',
   'ui.privacy.stored':
-    '这个浏览器只会保存您的 AI 提及记录、您选择的语言和主题，以及在您使用 AI 可见度检查时，您之前的检查和您要求它记住的许可证密钥。',
-  'ui.privacy.network': '网页加载后，其安全策略会阻止一切网络连接，因此您的数据无法离开您的设备。',
-  'ui.privacy.tracking': '没有 Cookie、统计分析或跟踪器。',
-  'ui.privacy.clear': '删除这个浏览器中保存的所有内容',
-  'ui.privacy.clear.confirm': '要从这个浏览器中删除您的提及记录和偏好设置吗？',
-  'ui.privacy.cleared': 'SearchUnveil 在这个浏览器中保存的所有内容都已删除。',
+    '语言选择和保存的品牌提及记录会留在浏览器为本站分配的本地存储中，以便下次使用，直到您或浏览器将其清除。',
+  'ui.privacy.network':
+    '如果打开在线检查，网址会在新标签页中发送给 SearchUnveil 服务器，可能出现在浏览记录或技术日志中。请勿使用私人链接。',
+  'ui.privacy.tracking':
+    'SearchUnveil 不使用广告或分析类 Cookie。共用此浏览器的人可能看到您的记录。',
+  'ui.privacy.clear': '删除本地数据',
+  'ui.privacy.clear.confirm':
+    '要删除此浏览器中的语言选择、品牌提及、已保存的检查和记住的许可密钥吗？',
+  'ui.privacy.cleared': '此浏览器中的 SearchUnveil 本地记录已删除。',
 
   'ui.not-found.title': '找不到网页',
   'ui.not-found.back': '前往概览',

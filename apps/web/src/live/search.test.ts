@@ -164,3 +164,12 @@ describe('one keyless request', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+it('rejects a private query before any request, including the first one', async () => {
+  const send = vi.fn();
+  vi.stubGlobal('fetch', send);
+  await expect(searchWeb('demo@example.org', 'tr', signal())).rejects.toMatchObject({
+    reason: 'privateInput',
+  });
+  expect(send).not.toHaveBeenCalled();
+});

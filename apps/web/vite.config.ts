@@ -197,7 +197,7 @@ export default defineConfig(({ mode }) => {
                   // never boot the dashboard or import its reports.
                   {
                     name: 'interface',
-                    test: /\/(?:src\/(?:text\/fold\.ts|lib\/(?:i18n\.tsx|theme\.ts)|components\/(?:Icon|BrandMark)\.tsx|styles\/app\.css)|node_modules\/(?:preact\/|@fontsource-variable\/))/,
+                    test: /\/(?:src\/(?:text\/fold\.ts|lib\/i18n\.tsx|components\/(?:Icon|BrandMark)\.tsx|styles\/app\.css)|node_modules\/(?:preact\/|@fontsource-variable\/))/,
                     priority: 10,
                     includeDependenciesRecursively: true,
                   },

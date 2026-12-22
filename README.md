@@ -50,9 +50,11 @@ Local checks run in your browser or terminal. Your coding assistant may share it
 
 **Page questions** use local text search. When a compatible model is already installed in your browser, you can ask it to select a passage. You always see the page’s own words.
 
-**Live web search** sends the question and search language to Exa when you submit. Site and brand fields stay on your device. Exa limits free searches. The offline HTML does not send searches.
+**Live web search** sends your question and search language to US-based Exa when you submit. Exa sees your IP address and [may use queries for model training](https://exa.ai/privacy-policy). Leave out personal and confidential information. Site and brand fields stay on your device. Exa limits free searches. The offline HTML does not send searches.
 
 **AI visibility** lets you [try fictional examples](docs/AI-VISIBILITY.md#the-screen), paste real answers or open saved checks locally. A link in pasted text alone cannot verify a citation. Asking ChatGPT, Claude, Gemini and Perplexity directly requires a separately configured server. Prices are estimates and subscriptions are not yet on sale.
+
+Use **Your data** to delete this browser’s records. The server edition saves reports and a license key in your browser only on request. See the [launch checklist for Türkiye](docs/TURKIYE-YAYIN-KONTROLU.md) in Turkish.
 
 <details>
 <summary><strong>Developer builds and documentation</strong></summary>
