@@ -89,8 +89,12 @@ export function SearchLens({ theme }: { readonly theme: ThemePreference }) {
           src={source}
           fetchPriority="high"
           decoding="sync"
-          onLoad={() => setLoaded(source)}
-          onError={() => setLoaded('')}
+          onLoad={() => {
+            setLoaded(source);
+          }}
+          onError={() => {
+            setLoaded('');
+          }}
         />
         {loaded === source && <Reflections />}
       </div>

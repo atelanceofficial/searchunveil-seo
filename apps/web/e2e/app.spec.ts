@@ -1483,7 +1483,9 @@ test.describe('live AI search', () => {
   }) => {
     await page.setViewportSize({ width: 394, height: 659 });
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-    await page.addInitScript(() => localStorage.setItem('searchunveil:v1:theme', 'dark'));
+    await page.addInitScript(() => {
+      localStorage.setItem('searchunveil:v1:theme', 'dark');
+    });
     const images: string[] = [];
     let release: () => void = () => undefined;
     const hold = new Promise<void>((resolve) => {
