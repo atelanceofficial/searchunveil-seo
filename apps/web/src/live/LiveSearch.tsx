@@ -170,20 +170,20 @@ export function LiveSearch({ locale, copy }: Props) {
           </h1>
           <p>{copy.lead}</p>
         </div>
-        <form
-          class="live-form"
-          autoComplete="off"
-          role="search"
-          aria-label={copy.question}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void search(question);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && busy) cancel();
-          }}
-        >
-          <div class="live-query">
+        <div class="live-form">
+          <form
+            class="live-query"
+            autoComplete="off"
+            role="search"
+            aria-label={copy.question}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void search(question);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && busy) cancel();
+            }}
+          >
             <label for="question">
               <Icon name="review" />
               {copy.question}
@@ -237,7 +237,9 @@ export function LiveSearch({ locale, copy }: Props) {
                 </button>
               )}
             </div>
-          </div>
+          </form>
+          {/* Local filters are deliberately outside the form. Enter here must
+              not repeat a search or use the visitor's free quota. */}
           <details class="live-options">
             <summary>
               <Icon name="globe" />
@@ -249,6 +251,8 @@ export function LiveSearch({ locale, copy }: Props) {
                 {copy.website}
                 <input
                   type="text"
+                  autoComplete="off"
+                  enterkeyhint="done"
                   inputmode="url"
                   autocapitalize="off"
                   spellcheck={false}
@@ -267,6 +271,8 @@ export function LiveSearch({ locale, copy }: Props) {
                 {copy.brand}
                 <input
                   type="text"
+                  autoComplete="off"
+                  enterkeyhint="done"
                   value={brand}
                   placeholder={copy.optional}
                   maxLength={80}
@@ -285,7 +291,7 @@ export function LiveSearch({ locale, copy }: Props) {
             )}
             <p id="local-hint">{copy.local}</p>
           </details>
-        </form>
+        </div>
         <p class="live-privacy" id="live-privacy">
           <Icon name="shield" />
           {copy.privacy}

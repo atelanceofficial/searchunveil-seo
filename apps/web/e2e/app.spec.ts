@@ -1542,7 +1542,10 @@ test.describe('live AI search', () => {
     await expect(page.locator('.live-source h3').last()).toHaveText('<img src=x onerror=alert(1)>');
     await expectAccessible(page);
     await fields.first().fill('no-match.example');
+    await fields.first().press('Enter');
     await fields.last().fill('Local value');
+    await fields.last().press('Enter');
+    await expect(page.locator('.live-shell')).toHaveAttribute('data-busy', 'false');
     await expect(page.locator('.live-stats dd')).toHaveText(['0 / 2', '0 / 2']);
     expect(calls).toHaveLength(1);
     expect(calls[0]).toContain('Kamp çadırı nereden alınır?');
