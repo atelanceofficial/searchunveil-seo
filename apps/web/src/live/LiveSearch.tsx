@@ -7,7 +7,6 @@ import { languageFolder } from '../seo/site.ts';
 import { makeReport } from './answer.ts';
 import { QUESTION_LIMIT, searchWeb, SearchFailure, type FailureReason } from './search.ts';
 import { Results, type SearchResult } from './Results.tsx';
-import { SearchLens } from './SearchLens.tsx';
 import type { LiveText } from './text.ts';
 
 interface Props {
@@ -123,7 +122,6 @@ export function LiveSearch({ locale, copy }: Props) {
       </header>
       <main class="live-main">
         <div class="live-heading">
-          <SearchLens theme={theme} />
           <h1>
             {copy.title}
             {locale === 'zh-CN' ? '' : ' '}

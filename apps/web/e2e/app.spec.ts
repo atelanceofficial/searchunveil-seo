@@ -1478,55 +1478,38 @@ test.describe('live AI search', () => {
     contentType: 'text/event-stream',
     body: `event: message\ndata: ${message}\n\n`,
   };
-  test('reserves the live artwork while the chosen theme loads and keeps the question in place', async ({
+  test('opens with a text heading and keeps the question in place across themes', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 394, height: 659 });
-    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.addInitScript(() => {
       localStorage.setItem('searchunveil:v1:theme', 'dark');
     });
     const images: string[] = [];
-    let release: () => void = () => undefined;
-    const hold = new Promise<void>((resolve) => {
-      release = resolve;
+    page.on('request', (request) => {
+      if (request.resourceType() === 'image' && !request.url().endsWith('/favicon.svg')) {
+        images.push(request.url());
+      }
     });
-    await page.route('**/assets/lens-*.webp', async (route) => {
-      images.push(route.request().url());
-      await hold;
-      await route.fallback();
-    });
-    await page.goto('/live/?lang=tr', { waitUntil: 'domcontentloaded' });
+    await page.goto('/live/?lang=tr');
     const question = page.locator('#question');
-    const art = page.locator('.live-lens img');
-    const lights = page.locator('.lens-light');
     await question.fill('Satürn');
     await page.evaluate(async () => {
       await document.fonts.ready;
     });
     const before = await question.boundingBox();
-    try {
-      await expect(lights).toHaveCount(0);
-      await expect(page.locator('.live-submit button')).toBeInViewport({ ratio: 1 });
-      await expect(art).toHaveAttribute('src', /lens-night-/);
-      await expect.poll(() => images.length).toBe(1);
-    } finally {
-      release();
-    }
-    await expect(lights).toHaveCount(1);
-    await expect(lights).toBeHidden();
-    await expect(art).toHaveJSProperty('naturalWidth', 1800);
-    expect(await question.boundingBox()).toEqual(before);
-    expect(images).toHaveLength(1);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('.live-heading > h1:first-child')).toBeVisible();
+    await expect(
+      page.locator('.live-heading img, .live-heading svg, .live-heading canvas'),
+    ).toHaveCount(0);
+    await expect(page.locator('.live-submit button')).toBeInViewport({ ratio: 1 });
     await page.locator('.live-theme').click();
-    await expect(art).toHaveAttribute('src', /lens-day-/);
-    await expect(lights).toHaveCount(1);
-    await expect(lights).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expect(question).toHaveValue('Satürn');
     expect(await question.boundingBox()).toEqual(before);
-    expect(images).toHaveLength(2);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect(lights).toBeVisible();
+    expect(images).toEqual([]);
     await expectAccessible(page);
   });
 
