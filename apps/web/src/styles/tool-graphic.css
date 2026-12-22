@@ -1,0 +1,114 @@
+@layer components {
+  .tool-graphic {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+  .tool-detail__figure:has(.tool-graphic) {
+    isolation: isolate;
+    overflow: hidden;
+    color: #dfeaf7;
+    background:
+      radial-gradient(ellipse at 50% 48%, #437ab350, transparent 74%),
+      radial-gradient(ellipse at 78% 42%, #36597e26, transparent 57%),
+      linear-gradient(165deg, #0a1523, #0b1726 59%, #080f1a);
+  }
+  .tool-detail__figure:has(.tool-graphic)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(
+        128deg,
+        transparent 8%,
+        #7ac3ff0b 22%,
+        transparent 36%,
+        #8bc9ff08 38%,
+        transparent 42%
+      ),
+      radial-gradient(ellipse at top, #70b9f11f, transparent 60%);
+    mask-image: linear-gradient(black, transparent 88%);
+  }
+  .tool-graphic text {
+    font-family: inherit;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .page-heading__art:has(.tool-graphic) {
+    aspect-ratio: 2;
+  }
+  @media (max-width: 47rem) {
+    .page-heading__art:has(.tool-graphic) {
+      inline-size: min(100%, 23rem);
+    }
+  }
+  @media (max-width: 51.999rem) {
+    .tool-detail__figure:has(.tool-graphic) {
+      block-size: clamp(10.625rem, 47.5vw, 16rem);
+    }
+  }
+  @media (min-width: 52rem) {
+    .tool-detail__figure:has(.tool-graphic) {
+      min-block-size: clamp(15.5rem, 22.5vw, 22rem);
+    }
+  }
+  .tool-graphic .mention-card__brand {
+    font-family: var(--font-editorial);
+    letter-spacing: -0.035em;
+  }
+  .tool-detail__figure .motion-toggle {
+    inset-block-end: clamp(0.4rem, 1vw, 0.95rem);
+    inset-inline-end: clamp(0.4rem, 1vw, 0.95rem);
+    inline-size: 2rem;
+    block-size: 2rem;
+    color: #dae5ef;
+    border-color: #adc6dc61;
+    background: #0a1524d1;
+    opacity: 0.86;
+  }
+  .tool-detail__figure .tool-graphic[data-kind='visibility'] + .motion-toggle {
+    inset-block-start: clamp(0.4rem, 1vw, 0.95rem);
+    inset-block-end: auto;
+  }
+  .tool-detail__figure .tool-graphic[data-kind='mentions'] + .motion-toggle {
+    inset: clamp(0.4rem, 1vw, 0.95rem) clamp(0.4rem, 1vw, 0.95rem) auto auto;
+    background: #0a1220d6;
+    color: #fff2db;
+  }
+  .tool-detail__figure .motion-toggle:is(:hover, :focus-visible) {
+    opacity: 1;
+    color: #ffe3b6;
+    border-color: currentColor;
+  }
+  .tool-graphic[data-art='waiting'] {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .tool-graphic[data-art='fallback'] {
+    display: grid;
+    place-items: center;
+  }
+  .tool-graphic[data-art='fallback'] .icon {
+    inline-size: 4rem;
+    block-size: 4rem;
+    color: var(--color-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tool-graphic[data-art='ready'],
+    .tool-graphic[data-art='ready'] + .motion-toggle {
+      animation: tool-reveal 220ms ease-out both;
+    }
+    @keyframes tool-reveal {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+  @media (forced-colors: active), (prefers-contrast: more), print {
+    .tool-detail__figure:has(.tool-graphic) {
+      display: none;
+    }
+  }
+}

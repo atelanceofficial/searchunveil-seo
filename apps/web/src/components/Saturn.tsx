@@ -1,0 +1,149 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { saturnLight } from '../art/saturn.ts';
+import { useReducedMotion } from '../lib/motion.ts';
+import { useSceneImages } from '../lib/scene-images.ts';
+import daylight from '../art/hubble-saturn.jpg';
+import rings from '../art/saturn.jpg';
+import '../styles/saturn.css';
+
+// Use three paths for the entire field, with identical positions in the static and live views.
+function starlight(count: number, seed: number) {
+  let state = seed;
+  const next = () => (state = (state * 16807) % 2147483647) / 2147483647;
+  return Array.from(
+    { length: count },
+    () => `M${String(Math.round(next() * 1200))} ${String(Math.round(next() * 340))}h.01`,
+  ).join('');
+}
+
+const dust = starlight(320, 8329);
+const ice = starlight(108, 946);
+const amber = starlight(43, 2303);
+const sunlightThreshold = 0.72;
+
+/** Hubble's 2019 cloud belts inside Cassini's backlit rings. The light brightens once. */
+export function Saturn() {
+  const frame = useRef<HTMLDivElement>(null);
+  const photos = useSceneImages(frame);
+  // Cassini alone is a complete, backlit planet if the daylight photo failed.
+  const exposure = !photos ? 'waiting' : !photos[0] ? 'missing' : photos[1] ? 'day' : 'night';
+  const surface = useRef<HTMLCanvasElement>(null);
+  const iceLight = useRef<HTMLCanvasElement>(null);
+  const elapsed = useRef(0);
+  const [active, setActive] = useState(false);
+  const [light, setLight] = useState<ReturnType<typeof saturnLight>>(null);
+  const reduced = useReducedMotion();
+  const playing = active && !reduced;
+
+  useEffect(() => {
+    const node = frame.current;
+    if (!node || exposure !== 'day' || !('IntersectionObserver' in window)) return;
+    let visible = false;
+    const update = () => {
+      setActive(visible && !document.hidden);
+    };
+    document.addEventListener('visibilitychange', update);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // A direct link can deliver the initial and final scroll positions in one batch.
+        const latest = entries.at(-1);
+        if (!latest) return;
+        visible = latest.intersectionRatio >= 0.02;
+        if (latest.intersectionRatio >= sunlightThreshold) node.dataset['arrived'] = 'true';
+        update();
+      },
+      { threshold: [0.02, sunlightThreshold] },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [exposure]);
+
+  useEffect(() => {
+    const atmosphere = surface.current;
+    const band = iceLight.current;
+    if (!playing || !atmosphere || !band) {
+      setLight(null);
+      return;
+    }
+    const resize = new ResizeObserver(() => {
+      const draw = saturnLight(atmosphere, band);
+      draw?.(elapsed.current);
+      setLight(() => draw);
+    });
+    resize.observe(band);
+    return () => {
+      resize.disconnect();
+    };
+  }, [playing]);
+
+  useEffect(() => {
+    if (!playing || !light) return;
+    let last = 0,
+      frameId = 0;
+    const tick = (stamp: number) => {
+      if (stamp - last >= 1000 / 24 - 1) {
+        if (last) elapsed.current += Math.min(0.1, (stamp - last) / 1000);
+        last = stamp;
+        light(elapsed.current);
+      }
+      frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [playing, light]);
+
+  return (
+    <div
+      ref={frame}
+      class="saturn"
+      data-exposure={exposure}
+      aria-hidden="true"
+      data-moving={playing ? 'yes' : 'no'}
+    >
+      <svg
+        class="saturn__sky"
+        viewBox="0 0 1200 340"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+        stroke-linecap="round"
+      >
+        <path d={dust} stroke="#a6c5fa" stroke-width=".8" opacity=".4" />
+        <path d={ice} stroke="#d4e7ff" stroke-width="1.1" opacity=".58" />
+        <path d={amber} stroke="#ffde9e" stroke-width="1.25" opacity=".7" />
+      </svg>
+      <div class="saturn__camera">
+        <div class="saturn__portrait">
+          <img
+            class="saturn__rings"
+            loading="lazy"
+            decoding="async"
+            width="2766"
+            height="1364"
+            data-src={rings}
+            alt=""
+          />
+          <div class="saturn__globe">
+            <div class="saturn__belts">
+              <img
+                loading="lazy"
+                decoding="async"
+                width="2560"
+                height="1828"
+                data-src={daylight}
+                alt=""
+              />
+            </div>
+            <canvas ref={surface} class="saturn__atmosphere" />
+          </div>
+          <canvas ref={iceLight} class="saturn__ice" />
+          <div class="saturn__sun" />
+        </div>
+      </div>
+    </div>
+  );
+}

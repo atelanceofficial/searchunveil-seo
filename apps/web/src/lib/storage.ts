@@ -1,12 +1,12 @@
 /**
- * Browser storage for the little SearchUnveil keeps: the AI mention log, two preferences and, in
+ * Browser storage for the little SearchUnveil keeps: the AI mention log, a language preference and, in
  * the server build, earlier AI visibility checks and a license key the person chose to remember.
  * Storage can be missing or refuse writes (private browsing, full quota, blocked site data),
  * so every access is guarded and failures are reported instead of thrown.
  */
 
 const PREFIX = 'searchunveil:v1:';
-const KEYS = ['locale', 'theme', 'mentions', 'visibility-key', 'visibility-records'] as const;
+const KEYS = ['locale', 'mentions', 'visibility-key', 'visibility-records'] as const;
 
 export type StorageKey = (typeof KEYS)[number];
 
@@ -38,15 +38,28 @@ export function writeStored(key: StorageKey, value: string): boolean {
   }
 }
 
-export function removeStored(key: StorageKey): void {
+function removeVerified(target: Storage, name: string): boolean {
   try {
-    storage()?.removeItem(PREFIX + key);
+    target.removeItem(name);
+    return target.getItem(name) === null;
   } catch {
-    // Nothing stored that we could remove.
+    return false;
   }
 }
 
-/** Deletes everything SearchUnveil stored in this browser. */
-export function clearStored(): void {
-  for (const key of KEYS) removeStored(key);
+export function removeStored(key: StorageKey): boolean {
+  const target = storage();
+  return target !== null && removeVerified(target, PREFIX + key);
+}
+
+/** Clear this application's records only, including the retired appearance setting.
+ * Continue after a failed removal, but only report success after verification. */
+export function clearStored(): boolean {
+  const target = storage();
+  if (target === null) return false;
+  let cleared = true;
+  for (const key of [...KEYS, 'theme']) {
+    if (!removeVerified(target, PREFIX + key)) cleared = false;
+  }
+  return cleared;
 }

@@ -168,7 +168,7 @@ describe('reading an OpenRouter answer', () => {
     });
   });
 
-  it('falls back to Perplexity’s citations, then its search results', () => {
+  it('uses explicit citations but never treats every search result as cited', () => {
     const plain = {
       choices: [
         {
@@ -194,9 +194,31 @@ describe('reading an OpenRouter answer', () => {
     };
     expect(readOpenRouterResponse(results)).toEqual({
       text: 'Cevap',
-      sources: ['https://c.example/'],
+      sources: [],
       cost: null,
     });
+  });
+
+  it('resolves only referenced pages and recognizes citations attached to content blocks', () => {
+    const search_results = [
+      { url: 'https://uncited.example/' },
+      { url: 'https://source.example/' },
+    ];
+    const cited = { choices: [{ message: { content: 'See [2] and [2].' } }], search_results };
+    expect(readOpenRouterResponse(cited)?.sources).toEqual(['https://source.example/']);
+    const content = [
+      {
+        type: 'text',
+        text: 'Example',
+        annotations: [
+          { type: 'url_citation', url_citation: { url: 'https://block.example' } },
+          { type: 'tool', url: 'https://ignored.example' },
+        ],
+      },
+    ];
+    expect(
+      readOpenRouterResponse({ choices: [{ message: { content } }], search_results })?.sources,
+    ).toEqual(['https://block.example']);
   });
 
   it('finds no answer in an error, an empty reply or something else', () => {
@@ -261,6 +283,17 @@ describe('OpenRouterProvider', () => {
     });
     expect(JSON.stringify(calls[0]?.init.body)).not.toMatch(/ornekspor|Örnek Spor/);
     expect(overspent).toEqual([['claude-haiku-5.5', 0.25]]);
+  });
+
+  it('does not reuse returned source metadata for a basic check', async () => {
+    const provider = new OpenRouterProvider({
+      apiKey: 'k',
+      fetch: fakeFetch(() => json(RESPONSE)).fetcher,
+    });
+    expect(await provider.ask({ ...REQUEST, level: 'basic' }, signal)).toMatchObject({
+      ok: true,
+      sources: [],
+    });
   });
 
   it('reports a failure instead of throwing, unless the person stopped the check', async () => {

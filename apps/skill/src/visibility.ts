@@ -37,6 +37,7 @@ import {
   type VisibilityRecord,
 } from '@searchunveil/core';
 import { InputError } from './errors.ts';
+import { pairedInsights } from '../../web/src/lib/paired-insights.ts';
 import { plain, table, type Words } from './text.ts';
 
 /**
@@ -356,6 +357,19 @@ export function reportMarkdown(record: VisibilityRecord, provider: ProviderInfo,
     );
   });
 
+  if (report.gaps.length > 0) {
+    parts.push(`### ${t.t('ui.gap.title')}`);
+    parts.push(
+      table(
+        [t.t('ui.visibility.col.question'), t.t('ui.visibility.results')],
+        report.gaps.map(({ question, answers, misses, site, occurrences }) => [
+          question,
+          t.t('ui.gap.detail', { answers, misses, site, count: occurrences }),
+        ]),
+      ),
+    );
+    parts.push(t.t('ui.inspect.next'));
+  }
   if (report.otherSources.length > 0) {
     parts.push(`### ${t.t('visibility.other-sources')}`);
     parts.push(
@@ -448,6 +462,17 @@ export function trendMarkdown(records: readonly VisibilityRecord[], t: Words): s
       products: list(trend.families.map((family) => AI_PRODUCTS[family] ?? family)),
     }),
   );
+  if (records.length === 2 && records[0] && records[1]) {
+    const result = pairedInsights(records[0], records[1], t);
+    parts.push(`### ${t.t('ui.pair.title')}`);
+    if (result.error !== null) parts.push(result.error);
+    else {
+      parts.push(result.basis, result.dates.join(' → '));
+      for (const metric of result.measures)
+        parts.push(`- ${metric.label} · ${metric.before} → ${metric.after} (${metric.difference})`);
+      if (result.rows.length) parts.push(table(result.columns, result.rows));
+    }
+  }
   if (trend.skipped > 0) parts.push(t.t('visibility.trend.skipped', { count: trend.skipped }));
   return plain(parts.join('\n\n'));
 }

@@ -1,0 +1,350 @@
+@layer components {
+  .site-main > .principles {
+    inline-size: 100%;
+    margin-block-start: 0;
+    background: #05090e;
+    overflow: hidden;
+    isolation: isolate;
+    border-block: 1px solid #8796b129;
+  }
+  .principles__inner {
+    max-inline-size: var(--page);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    min-block-size: clamp(31rem, 42vw, 39rem);
+  }
+  .principles__copy {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(3.5rem, 6vw, 6rem);
+    align-self: center;
+  }
+  .principles h2 {
+    font-size: clamp(2.35rem, 4.3vw, 3.875rem);
+    font-weight: 390;
+    line-height: 1.065;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
+    margin-block-end: 2.2rem;
+  }
+  .principles__list li {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 1.5vw, 1.5rem);
+    padding-block: 1.3rem;
+    border-block-start: 1px solid #bcc5d333;
+    font-size: clamp(1.05rem, 1.47vw, 1.24rem);
+    color: #e0e6eb;
+    line-height: 1.48;
+  }
+  .principles__list li:last-child {
+    padding-block-end: 0;
+  }
+  .principles__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.875rem;
+    aspect-ratio: 1;
+    flex: none;
+    border: 1px solid #edc38263;
+    background: radial-gradient(ellipse at 38% 0%, #f9c97619, transparent);
+    border-radius: 50%;
+    color: #ffdc9d;
+  }
+  .galaxy {
+    min-width: 0;
+    position: relative;
+    margin: 0;
+    display: grid;
+    align-items: end;
+    justify-items: end;
+  }
+  .galaxy__field {
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0;
+    inline-size: 155%;
+    inset-inline-start: -27%;
+    overflow: hidden;
+    mask-image: radial-gradient(ellipse 50% 68% at center, #000 57%, transparent 100%);
+  }
+  .galaxy__scene,
+  .galaxy__depth {
+    position: absolute;
+    inset: -5%;
+    inline-size: 110%;
+    block-size: 110%;
+  }
+  .galaxy__scene img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: saturate(1.32) contrast(1.09) brightness(1.075);
+  }
+  .galaxy__scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 23% 18% at 50.5% 47.7%, #ffedb977, #ff932834 48%, transparent),
+      radial-gradient(ellipse at 48% 52%, transparent 18%, #1046a22b 42%, transparent 75%);
+    mix-blend-mode: screen;
+  }
+  .galaxy__depth .galaxy__star {
+    filter: drop-shadow(0 0 5px #addbff);
+  }
+  .galaxy figcaption {
+    display: flex;
+    position: relative;
+    gap: 1rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #c1cbd9;
+    padding-block: 2rem;
+    text-align: right;
+    align-items: center;
+    text-shadow:
+      0 1px 4px #000,
+      0 0 8px #000;
+    background: radial-gradient(ellipse at center, #05090ed6, transparent 76%);
+  }
+  [dir='rtl'] .galaxy figcaption {
+    text-align: left;
+  }
+  .galaxy figcaption a {
+    white-space: nowrap;
+    color: inherit;
+    text-underline-offset: 0.22em;
+  }
+  .galaxy figcaption div > a {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    color: #ffdb99;
+    letter-spacing: 0.075em;
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .galaxy figcaption a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+  .galaxy figcaption a .icon {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+  .galaxy .motion-toggle {
+    position: relative;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+  .galaxy[data-art='waiting'] .galaxy__field {
+    opacity: 0;
+  }
+  .galaxy[data-art='fallback'] .galaxy__scene {
+    display: none;
+  }
+  @media (scripting: none) {
+    .galaxy[data-art='waiting'] .galaxy__field {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .galaxy__field {
+      transition: opacity 260ms ease-out;
+    }
+    .galaxy {
+      --space-motion: paused;
+    }
+    .galaxy[data-moving='yes'] {
+      --space-motion: running;
+    }
+    .galaxy__scene {
+      animation: galactic-drift 28s ease-in-out -10s alternate infinite var(--space-motion);
+    }
+    .galaxy__scene::after {
+      animation: core-glow 7s ease-in-out -5s alternate infinite var(--space-motion);
+    }
+    .galaxy__depth {
+      animation: star-parallax 26s ease-in-out -8s alternate infinite var(--space-motion);
+    }
+    .galaxy__depth:last-child {
+      animation:
+        star-parallax 16s ease-in-out -7s alternate-reverse infinite var(--space-motion),
+        core-glow 3s ease-in-out -1s alternate infinite var(--space-motion);
+    }
+  }
+  @keyframes galactic-drift {
+    from {
+      transform: rotate(-4deg) scale(0.946);
+    }
+    to {
+      transform: rotate(8deg) scale(1.095);
+    }
+  }
+  @keyframes core-glow {
+    from {
+      opacity: 0.42;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes star-parallax {
+    from {
+      transform: translate(-1.8%, 1.6%) scale(1);
+    }
+    to {
+      transform: translate(2.6%, -2.2%) scale(1.14);
+    }
+  }
+  /* Keep the arms clear of long text even on compact landscape screens. */
+  @media (min-width: 53.001rem) {
+    .galaxy__field::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, #05090e 6%, #05090ec7 17%, transparent 27%);
+    }
+    [dir='rtl'] .galaxy__field::after {
+      transform: scaleX(-1);
+    }
+  }
+
+  @media (max-width: 53rem) {
+    .principles__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .principles__copy {
+      padding-block: 0 3rem;
+    }
+    .principles h2 {
+      text-align: center;
+      margin-block-end: 1.8rem;
+      font-size: min(14vw, clamp(2.35rem, 10.7vw, 3.2rem));
+    }
+    .principles__list {
+      max-inline-size: 34rem;
+      margin-inline: auto;
+    }
+    .principles__list li {
+      padding-block: 1rem;
+    }
+    .principles__icon {
+      inline-size: 2.5rem;
+    }
+
+    /* Portrait crop. Show both arms diagonally and fade all four edges of the original plate. */
+    .galaxy {
+      grid-row: 1;
+      min-block-size: min(calc(101vw + 3.5rem), 36rem);
+      justify-items: stretch;
+    }
+    .galaxy__field {
+      inline-size: 100vw;
+      inset-inline-start: calc(50% - 50vw);
+      inset-block: 0;
+      background:
+        radial-gradient(ellipse 68% 51% at 58% 44%, #15457980, #08234677 54%, transparent),
+        radial-gradient(ellipse 52% 32% at 18% 53%, #35153e73, transparent);
+      mask-image: linear-gradient(transparent, #000 8%, #000 82%, transparent);
+    }
+    .galaxy__scene {
+      inset: auto;
+      top: 47%;
+      left: 50%;
+      translate: -50% -50%;
+      rotate: -52deg;
+      inline-size: min(167vw, 53rem);
+      block-size: auto;
+      aspect-ratio: 2260 / 1290;
+      mask-image: radial-gradient(ellipse 51% 51%, #000 62%, #000e 76%, transparent);
+    }
+    .galaxy__scene img {
+      filter: saturate(1.36) brightness(1.055) contrast(1.09);
+    }
+    .galaxy__field::before,
+    .galaxy__field::after {
+      position: absolute;
+      pointer-events: none;
+      content: '';
+      inset: 0;
+    }
+    .galaxy__field::before {
+      background:
+        radial-gradient(ellipse 26% 62% at 52% 50%, #5087e1, transparent),
+        radial-gradient(ellipse 13% 32% at 60% 24%, #a9855c69, transparent);
+      opacity: 0.56;
+      transform: rotate(46deg);
+      filter: blur(12px);
+    }
+    .galaxy__field::after {
+      mix-blend-mode: screen;
+      background:
+        radial-gradient(ellipse 42% 0.32% at 49.8% 46.8%, #fff7d479, #eda44142 27%, transparent),
+        radial-gradient(ellipse 35% 6% at 50% 47%, #ffc77847, transparent);
+    }
+    .galaxy figcaption,
+    [dir='rtl'] .galaxy figcaption {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      pointer-events: none;
+      text-align: start;
+      background: none;
+    }
+    .galaxy figcaption a,
+    .galaxy .motion-toggle {
+      pointer-events: auto;
+    }
+    .galaxy figcaption div > a {
+      position: absolute;
+      left: 0;
+      top: 1.5rem;
+      max-inline-size: calc(100% - var(--target) - 0.65rem);
+      white-space: normal;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+    }
+    .galaxy .motion-toggle {
+      position: absolute;
+      top: 0.72rem;
+      right: 0;
+      left: auto;
+      opacity: 1;
+    }
+    .galaxy__depth {
+      inline-size: 176%;
+      left: -38%;
+    }
+  }
+  @media (max-width: 53rem) and (prefers-reduced-motion: no-preference) {
+    .galaxy__scene {
+      animation: portrait-drift 22s ease-in-out -8s alternate infinite var(--space-motion);
+    }
+    .galaxy__field::after {
+      animation: core-glow 5s ease-in-out -1s alternate infinite var(--space-motion);
+    }
+  }
+  @keyframes portrait-drift {
+    from {
+      transform: rotate(-7deg) scale(0.94);
+    }
+    to {
+      transform: rotate(10deg) scale(1.1);
+    }
+  }
+  @media print, (forced-colors: active), (prefers-contrast: more) {
+    .galaxy {
+      display: none;
+    }
+    .principles__inner {
+      display: block;
+    }
+  }
+}

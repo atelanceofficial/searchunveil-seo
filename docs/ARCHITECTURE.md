@@ -107,18 +107,19 @@ Seven languages ship together: English, Spanish, German, French, Turkish, Simpli
 
 | Concern | Control in the prototype |
 | :--- | :--- |
-| Data leaving the device | The static and standalone builds have no server: their Content Security Policy sets `connect-src 'none'`, and a browser test proves a `fetch` is refused. The server build allows `connect-src 'self'` only, also checked by a browser test. The interface's privacy statements change with the build. |
+| Data leaving the device | The static analysis pages and standalone HTML set `connect-src 'none'`. The server analysis pages use `connect-src 'self'`. Both hosted builds include a separate `/live/` entry whose only allowed connection is `https://mcp.exa.ai/mcp`. It receives no report data. The standalone build has no live entry. Browser tests check the policies. |
 | Server-side request forgery | Only `http`/`https` on standard ports; every resolved address must be public (loopback, private, link-local and cloud metadata, carrier-grade NAT, documentation, benchmarking, multicast and reserved ranges refused, also inside IPv6); the checked address is pinned for the connection; redirects re-checked; deadline and size limits; tests run against local servers and fake DNS answers. |
 | Use of the API by other sites | JSON requests only, and the `Origin` must be the app's own; no cross-origin headers are sent. |
 | Abuse | At most 20 page fetches a minute per visitor. AI visibility requests: 60 a minute per address and 6 checks a minute per subscriber, a daily limit on calls to the AI services for the server, each plan's fair-use limit of questions a day, a largest check, and an emergency switch (`AI_CALLS_DISABLED`). |
 | API keys | People never need one ([ADR 0007](adr/0007-no-api-keys.md)). The server's keys for the AI services live only in its environment; subscribers' license keys are kept only as hashes ([ADR 0011](adr/0011-ai-visibility-on-our-server.md)). |
+| Live web search | The separate `apps/web/src/live` page makes one explicit `web_search_exa` request per submission with a fixed language instruction and the question. It omits credentials and referrers and rejects redirects. Responses are size and time limited. Source excerpts are rendered as plain text. The optional domain and brand checks run locally. |
 | AI visibility check | Only the question, with the country, the language and the model, goes to an AI service: never the site or the brand. The server keeps subscribers, usage counts, daily totals and answers for 24 hours, keeps no log of questions, and returns each check's record without keeping it. |
 | Malicious archives | Limits on entries, directory size and compression ratio; overlap detection; streaming inflation that stops at the declared size; CRC-32 verification. |
 | Large or malformed files | Size alone is never refused: archives are read from their directory and text streams through the parsers, so memory holds only what an analysis keeps. Explicit limits for rows, columns, field length and pages held whole are reported instead of silently truncated. |
 | Pasted HTML | Parsed with `DOMParser` into an inert document (no scripts, no resource loading; verified in a browser test) through the only Trusted Types policy the page allows. |
 | Cross-site scripting | No `innerHTML`; Preact escapes text; Trusted Types are required for any HTML sink. |
 | Spreadsheet formula injection | Exported CSV neutralizes cells that begin with `=`, `+`, `-`, `@` and their full-width forms. |
-| Stored data | Only the AI mention log and two preferences, in this browser's storage, with a "delete everything" control. The server build also keeps the last ten AI visibility checks there, and the license key if the person asks. |
+| Stored data | This browser keeps the language preference and AI mention log. In the server edition, people can save up to ten reports locally and separately opt into remembering a license key. **Your data** verifies that all SearchUnveil keys were removed on request. |
 | Single-file build | The standalone file carries the same policy: its inline script and styles are allowed only by their SHA-256 hashes, and `connect-src 'none'` still applies. A browser test opens it from disk. |
 | Supply chain | Exact versions, a lockfile, a 14-day release cooldown, no dependency install scripts, CI actions pinned to commit SHAs. See [ADR 0004](adr/0004-dependency-and-supply-chain-policy.md). |
 | Hidden characters in source | A repository check rejects invisible and bidirectional control characters ("Trojan Source"). |
@@ -131,7 +132,7 @@ The interface targets WCAG 2.2 AA:
 
 - Landmarks, one `h1` per view, focus moved to the new heading after navigation, a skip link, and a polite live region for status changes.
 - Status is always shown with an icon and words, never by color alone.
-- Color tokens are tested for contrast in both themes (text at least 4.5:1, interface parts at least 3:1).
+- Color tokens are tested for contrast in the dark palette (text at least 4.5:1, interface parts at least 3:1).
 - Charts include a text description and a table of the same numbers.
 - Logical CSS properties mirror the layout for Arabic; `forced-colors`, `prefers-contrast` and `prefers-reduced-motion` are respected; touch targets are at least 44 pixels.
 - Decorative patterns sit behind content, never carry meaning, and are hidden from assistive technology; see the [visual language](DESIGN-PRINCIPLES.md#how-the-prototype-uses-it).
@@ -147,7 +148,7 @@ Automated checks find many problems but not all of them. Manual screen reader te
 | Property-based tests (fast-check) | CSV round trips; numbers, percentages and decimals formatted by `Intl` in every supported locale are read back exactly. |
 | Scenario tests | Realistic exports end to end, including the story in the README. |
 | Catalog integrity | Keys, placeholders, plural branches and rendered findings in all seven languages. |
-| Design tokens | WCAG contrast of every token pair in both themes, read from the stylesheet. |
+| Design tokens | WCAG contrast of every token pair in the dark palette, read from the stylesheet. |
 | Browser tests (Playwright) | Production build with its real security policy: flows, keyboard, focus, axe-core, reflow, blocked network requests. |
 | Server tests | Address checks for every reserved range, fetching through local servers (redirects, compression, encodings, robots.txt, limits, timeouts), request validation, origin and rate limits. |
 

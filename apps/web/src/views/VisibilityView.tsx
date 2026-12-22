@@ -1,3 +1,8 @@
+import { hasPrivateInput } from '../lib/private-input.ts';
+import { LiveSearchLink } from '../components/LiveSearchLink.tsx';
+import { AnswerInspector } from '../components/AnswerInspector.tsx';
+import { SavedVisibility } from '../components/SavedVisibility.tsx';
+import { Icon } from '../components/Icon.tsx';
 import {
   dateTime,
   DEFAULT_PRICING,
@@ -12,12 +17,16 @@ import {
 import { useEffect, useId, useMemo, useState } from 'preact/hooks';
 import { DataTable } from '../components/DataTable.tsx';
 import { PageHeading } from '../components/PageHeading.tsx';
+import { PlanFinder } from '../components/PlanFinder.tsx';
 import { PlansTable } from '../components/PlansTable.tsx';
 import { RESULTS_HEADING_ID, VisibilityReport } from '../components/VisibilityReport.tsx';
+import { VisibilityExample } from '../components/VisibilityExample.tsx';
+import { WrappingSelect } from '../components/WrappingSelect.tsx';
 import { VisibilityTrend } from '../components/VisibilityTrend.tsx';
 import { downloadText } from '../lib/download.ts';
 import { useI18n, type AppTranslator } from '../lib/i18n.tsx';
-import { SERVER_BUILD } from '../lib/server-api.ts';
+import { href } from '../lib/router.ts';
+import { SERVER_BUILD, serverHealth } from '../lib/server-api.ts';
 import { readStored, removeStored, writeStored } from '../lib/storage.ts';
 import {
   visibilityApi,
@@ -121,9 +130,30 @@ function focusResults(): void {
 export function VisibilityView() {
   const { t, locale } = useI18n();
   const id = useId();
-  const [key, setKey] = useState<string | null>(() => readStored('visibility-key'));
+  const [key, setKey] = useState<string | null>(() =>
+    SERVER_BUILD ? readStored('visibility-key') : null,
+  );
+  const [connection, setConnection] = useState<'checking' | 'available' | 'disabled' | 'unknown'>(
+    SERVER_BUILD ? 'checking' : 'disabled',
+  );
+  const [attempt, retry] = useState(0);
+  const live = connection === 'available';
+  const [localDraft, keepDraft] = useState(false);
+  useEffect(() => {
+    if (!SERVER_BUILD) return;
+    let current = true;
+    void serverHealth(attempt > 0).then((status) => {
+      if (current)
+        setConnection(!status ? 'unknown' : status.visibility ? 'available' : 'disabled');
+    });
+    return () => {
+      current = false;
+    };
+  }, [attempt]);
   const [draftKey, setDraftKey] = useState('');
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [keyProblem, setKeyProblem] = useState<'save' | 'remove' | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [engines, setEngines] = useState<EngineInfo[]>([]);
   const [problem, setProblem] = useState<string[] | null>(null);
@@ -150,16 +180,24 @@ export function VisibilityView() {
   // A new key, or one remembered from before: whose it is, and what the server offers. Only a
   // new key asks again; the translator merely words an error.
   useEffect(() => {
-    if (key === null) return;
+    if (!live || key === null) return;
     let current = true;
     void Promise.all([visibilityApi.account(key), visibilityApi.engines(key)]).then(
       ([accountReply, enginesReply]) => {
         if (!current) return;
+        if (
+          (!accountReply.ok && accountReply.error === 'not-configured') ||
+          (!enginesReply.ok && enginesReply.error === 'not-configured')
+        ) {
+          setConnection('disabled');
+          return;
+        }
         if (!accountReply.ok) {
           setProblem(problemOf(t, accountReply));
           if (accountReply.status === 401) {
             setKey(null);
-            removeStored('visibility-key');
+            setRemember(false);
+            if (!removeStored('visibility-key')) setKeyProblem('remove');
           }
           return;
         }
@@ -171,7 +209,7 @@ export function VisibilityView() {
     return () => {
       current = false;
     };
-  }, [key]);
+  }, [key, live]);
 
   // Each AI is asked, with its standard model, until the person chooses otherwise; their choices
   // stay when they switch between full and basic checks, wherever they still apply.
@@ -240,6 +278,16 @@ export function VisibilityView() {
       markInvalid(fields);
       return;
     }
+    const privateFields: PlanField[] = [];
+    if (hasPrivateInput(form.site)) privateFields.push('brand.site');
+    if (hasPrivateInput(form.brand)) privateFields.push('brand.name');
+    if (body.plan.questions.some(hasPrivateInput)) privateFields.push('questions');
+    if (hasPrivateInput(form.competitors)) privateFields.push('competitors');
+    if (privateFields.length) {
+      setProblem([t.t('ui.privacy.private-input')]);
+      markInvalid(privateFields);
+      return;
+    }
     setInvalid(new Set());
     setStage({ kind: 'estimating' });
     const reply = await visibilityApi.estimate(key, body);
@@ -252,8 +300,8 @@ export function VisibilityView() {
     setStage({ kind: 'estimated', estimate: reply.value, values: form });
   };
 
-  // The request is never cut off from here: a stopped check still answers with what it asked,
-  // and a check that ends after the person has left this page is kept with the others.
+  // A stopped check still returns answers already received. A late result must never
+  // put private data back into storage after someone leaves or clears the page.
   const run = async (form: FormValues, agreed: number) => {
     if (key === null) return;
     setProblem(null);
@@ -265,7 +313,7 @@ export function VisibilityView() {
       setProblem(problemOf(t, reply, form.engines.length * form.repeats));
       return;
     }
-    setHistory(keepCheck(reply.value.record));
+    setSaveFailed(false);
     setShown(reply.value.record);
     focusResults();
   };
@@ -295,13 +343,78 @@ export function VisibilityView() {
 
   return (
     <>
-      <PageHeading lead={t.t('ui.visibility.lead')} note={t.t('ui.visibility.note')}>
-        {t.t('ui.nav.visibility')}
-      </PageHeading>
+      {SERVER_BUILD ? (
+        <PageHeading
+          illustration="visibility"
+          lead={t.t('ui.visibility.lead')}
+          note={t.t(live ? 'ui.visibility.note' : 'ui.app.local')}
+        >
+          {t.t('ui.nav.visibility')}
+        </PageHeading>
+      ) : (
+        <VisibilityExample plansId={id + '-plans'} />
+      )}
 
+      {SERVER_BUILD && live && (
+        <div class="actions live-connected">
+          <LiveSearchLink />
+          <a href={href('privacy')} target="_blank" rel="noopener noreferrer">
+            {t.t('ui.nav.privacy')}
+          </a>
+        </div>
+      )}
+      {SERVER_BUILD && !live && (
+        <div class="panel ai-connection">
+          <p role="status">
+            {t.t(
+              connection === 'checking'
+                ? 'ui.app.loading'
+                : connection === 'unknown'
+                  ? 'ui.trial.unknown'
+                  : 'ui.live.compare',
+            )}
+          </p>
+          <div class="actions">
+            <LiveSearchLink />
+            <a class="button" href={href('ai-check')}>
+              <Icon name="demo" />
+              {t.t('ui.trial.open')}
+            </a>
+            {connection !== 'checking' && (
+              <button
+                type="button"
+                class="button"
+                onClick={() => {
+                  setConnection('checking');
+                  retry((n) => n + 1);
+                }}
+              >
+                {t.t('ui.trial.retry')}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {!SERVER_BUILD ? (
-        <p class="callout">{t.t('ui.visibility.no-server')}</p>
-      ) : key === null ? (
+        <>
+          <AnswerInspector />
+          <SavedVisibility />
+        </>
+      ) : !live || key === null || localDraft ? (
+        <details
+          class="panel local-tools"
+          open={!live || localDraft}
+          onInput={() => {
+            keepDraft(true);
+          }}
+        >
+          <summary>{t.t('ui.inspect.title')}</summary>
+          <AnswerInspector />
+          <SavedVisibility />
+        </details>
+      ) : null}
+
+      {!live ? null : key === null ? (
         <form
           class="panel form"
           onSubmit={(event) => {
@@ -309,7 +422,7 @@ export function VisibilityView() {
             const value = draftKey.trim();
             if (value === '') return;
             setProblem(null);
-            if (remember) writeStored('visibility-key', value);
+            setKeyProblem(remember && !writeStored('visibility-key', value) ? 'save' : null);
             setKey(value);
             setDraftKey('');
           }}
@@ -317,7 +430,10 @@ export function VisibilityView() {
           <div class="field">
             <label for={`${id}-key`}>{t.t('ui.visibility.key')}</label>
             <p id={`${id}-key-hint`} class="hint">
-              {t.t('ui.visibility.key.hint')}
+              {t.t('ui.visibility.key.hint')}{' '}
+              <a href={href('privacy')} target="_blank" rel="noopener noreferrer">
+                {t.t('ui.nav.privacy')}
+              </a>
             </p>
             <input
               id={`${id}-key`}
@@ -406,7 +522,8 @@ export function VisibilityView() {
               class="button button--small"
               disabled={stage.kind === 'running'}
               onClick={() => {
-                removeStored('visibility-key');
+                setKeyProblem(removeStored('visibility-key') ? null : 'remove');
+                setRemember(false);
                 setKey(null);
                 setAccount(null);
                 setEngines([]);
@@ -420,6 +537,11 @@ export function VisibilityView() {
         </section>
       )}
 
+      {keyProblem && (
+        <p class="field-error" role="alert">
+          {t.t(keyProblem === 'save' ? 'ui.visibility.key.unsaved' : 'ui.privacy.failed')}
+        </p>
+      )}
       {problem === null ? null : (
         <div class="alert" role="alert">
           {problem.map((line, index) => (
@@ -428,7 +550,7 @@ export function VisibilityView() {
         </div>
       )}
 
-      {SERVER_BUILD && key !== null && account !== null ? (
+      {live && key !== null && account !== null ? (
         // The page checks the plan itself, so every problem is listed at once, in the person's
         // language, rather than one at a time in the browser's.
         <form
@@ -571,20 +693,17 @@ export function VisibilityView() {
                       <span class="visually-hidden">
                         {t.t('ui.visibility.model', { ai: standard.label })}
                       </span>
-                      <select
+                      <WrappingSelect
                         value={models[family] ?? standard.id}
                         disabled={asked[family] !== true}
-                        onChange={(event) => {
-                          const chosen = event.currentTarget.value;
+                        onValueChange={(chosen) => {
                           setModels((current) => ({ ...current, [family]: chosen }));
                         }}
-                      >
-                        {options.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.model?.split('/').pop() ?? option.id}
-                          </option>
-                        ))}
-                      </select>
+                        options={options.map((option) => ({
+                          value: option.id,
+                          label: option.model?.split('/').pop() ?? option.id,
+                        }))}
+                      />
                     </label>
                   )}
                 </div>
@@ -721,11 +840,27 @@ export function VisibilityView() {
 
       {shown === null ? null : (
         <VisibilityReport record={shown}>
-          {/* A check missing from the kept ones is one this browser had no room for. */}
-          {history.includes(shown) ? null : (
-            <p class="callout">{t.t('ui.visibility.history.full')}</p>
+          {saveFailed && !history.includes(shown) && (
+            <p class="callout" role="alert">
+              {t.t('ui.visibility.history.full')}
+            </p>
           )}
           <div class="actions">
+            {history.includes(shown) ? (
+              <span role="status">{t.t('ui.visibility.history.saved')}</span>
+            ) : (
+              <button
+                type="button"
+                class="button button--primary"
+                onClick={() => {
+                  const kept = keepCheck(shown);
+                  setHistory(kept);
+                  setSaveFailed(!kept.includes(shown));
+                }}
+              >
+                {t.t('ui.visibility.history.save')}
+              </button>
+            )}
             <button
               type="button"
               class="button"
@@ -807,12 +942,14 @@ export function VisibilityView() {
         </section>
       )}
 
-      <section class="panel" aria-labelledby={`${id}-plans`}>
-        <h2 id={`${id}-plans`}>{t.t('ui.visibility.plans')}</h2>
+      <section class="panel visibility-plans" aria-labelledby={`${id}-plans`}>
+        <h2 tabIndex={-1} id={`${id}-plans`}>
+          {t.t('ui.visibility.plans')}
+        </h2>
+        <p class="plan-disclosure">{t.t('ui.visibility.plans.soon')}</p>
         <p>{t.t('ui.visibility.plans.lead')}</p>
+        <PlanFinder />
         <PlansTable />
-        <p class="muted">{t.t('ui.visibility.plans.trial')}</p>
-        <p class="muted">{t.t('ui.visibility.plans.soon')}</p>
       </section>
     </>
   );

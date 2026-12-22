@@ -180,6 +180,8 @@ export const es: CoreCatalog = {
     'Esta exportación no tiene datos diarios, así que no se pueden mostrar tendencias.',
   'gsc.note.short-range':
     'Esta exportación abarca {days, plural, one {# día} other {# días}}: demasiado poco para comparar dos periodos.',
+  'gsc.note.unreliable':
+    'Revise los datos diarios antes de comparar los periodos. Faltan fechas o hay cifras incoherentes.',
   'gsc.note.missing-days':
     '{count, plural, one {# día no tiene datos} other {# días no tienen datos}}',
   'gsc.note.missing-days.summary':
@@ -214,7 +216,7 @@ export const es: CoreCatalog = {
   'page.head.broken':
     '{count, plural, one {# etiqueta importante está} other {# etiquetas importantes están}} en la parte equivocada del código de la página',
   'page.head.broken.summary':
-    'El principio del código de la página, la sección <head>, contiene las etiquetas para los buscadores. Antes de {count, plural, one {esta etiqueta} other {estas etiquetas}} aparece algo que pertenece a la página visible, así que los navegadores cierran el <head> antes de tiempo y los buscadores {count, plural, one {la ignoran} other {las ignoran}}.',
+    'El navegador cerró el <head> antes de tiempo al encontrar contenido visible. Los buscadores pueden omitir algunas de las etiquetas siguientes. Google también lee las etiquetas robots del <body>.',
   'page.head.noscript':
     '{count, plural, one {# etiqueta puede ignorarse} other {# etiquetas pueden ignorarse}} por un bloque noscript',
   'page.head.noscript.summary':
@@ -225,18 +227,19 @@ export const es: CoreCatalog = {
     'Mueve el bloque noscript al final de la sección <head>, después de las etiquetas importantes.',
   'page.robots.noindex': 'La página pide a los buscadores que no la muestren en los resultados',
   'page.robots.noindex.summary':
-    'Las páginas con una etiqueta noindex nunca aparecen en los resultados de búsqueda. Es lo correcto para páginas privadas o duplicadas, y un error caro en cualquier otra.',
+    'Cuando el rastreador indicado lea esta regla, deberá excluir la página de sus resultados. Una etiqueta robots se aplica a todos los rastreadores que la admiten.',
   'page.check.robots':
-    'Si esta página debe aparecer en los buscadores, quita noindex de la etiqueta robots en su sección <head>, o desactiva «ocultar a los buscadores» en los ajustes de tu sitio.',
+    'Si quieres que la página aparezca en las búsquedas, comprueba si las etiquetas indicadas contienen noindex o none. Revisa tanto el <head> como el <body>.',
   'page.robots.nofollow': 'La página pide a los buscadores que no sigan sus enlaces',
   'page.robots.nofollow.summary':
     'Los buscadores no usarán los enlaces de esta página para encontrar tus otras páginas.',
   'page.robots.limited': 'La página limita cómo pueden mostrarla los buscadores',
   'page.robots.limited.summary':
     'Reglas como nosnippet o max-snippet cambian cuánto de la página aparece en los resultados de búsqueda.',
-  'page.robots.indexable': 'Nada en el código de la página la oculta a los buscadores',
+  'page.robots.indexable':
+    'Ninguna etiqueta robots del HTML pide excluir la página de las búsquedas',
   'page.robots.indexable.summary':
-    'No encontramos ninguna etiqueta noindex. Una instrucción así también puede venir de la configuración de tu servidor o de tu archivo robots.txt, que el código de la página no muestra.',
+    'El servidor aún puede enviar noindex en la cabecera X-Robots-Tag. El archivo robots.txt regula el rastreo por separado.',
   'page.title.why':
     'El título es el enlace azul en el que la gente hace clic en los resultados de búsqueda, y el nombre de la página en la pestaña del navegador.',
   'page.check.title':
@@ -435,10 +438,10 @@ export const es: CoreCatalog = {
     '1. En tus menús, enlaces, mapa del sitio y en la etiqueta de dirección principal de la página (canonical), usa la dirección final: {url}\n2. Haz que cada dirección antigua lleve allí directamente, en un solo paso.',
   'analyst.do.noindex': 'Deja que los buscadores muestren la página',
   'analyst.do.noindex.how':
-    '1. Busca la etiqueta robots en la sección `<head>`, al principio del código de la página, o la opción «ocultar a los buscadores» en los ajustes de tu sitio.\n2. Cambia la etiqueta por {snippet}, o desactiva la opción.',
+    '1. Comprueba que la página deba aparecer en las búsquedas.\n2. Quita `noindex` de las etiquetas afectadas. Si aparece `none`, cámbialo por `nofollow` para mantener la restricción de los enlaces, o quita `none` para eliminar ambas restricciones.',
   'analyst.do.nofollow': 'Decide si los buscadores deben seguir los enlaces de esta página',
   'analyst.do.nofollow.how':
-    'Si quieres que los buscadores sigan los enlaces de esta página, quita nofollow de la etiqueta robots en la sección `<head>`, al principio del código de la página.',
+    'Para permitir que los rastreadores sigan los enlaces, quita `nofollow` de las etiquetas afectadas. Sustituye `none` por `noindex` si la página debe seguir fuera de las búsquedas.',
   'analyst.do.head': 'Devuelve las etiquetas importantes al principio del código',
   'analyst.do.head.how':
     '1. Busca el elemento que se nombra abajo como prueba.\n2. Sácalo del `<head>` y llévalo a la página visible (el `<body>`), debajo de las etiquetas title, meta y link.',

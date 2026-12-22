@@ -15,6 +15,7 @@ import {
   type VisibilityRecord,
 } from './record.ts';
 import { cellStatus, presenceRate, visibilityReport } from './report.ts';
+import { pairedVisibility } from './paired.ts';
 import { visibilityTrend } from './trend.ts';
 
 const PROVIDER = {
@@ -119,6 +120,41 @@ describe('visibilityReport', () => {
     ]);
   });
 
+  it('shows questions where another source appeared without us, excluding failures and co-citations', () => {
+    expect(report.gaps).toEqual([
+      {
+        question: sample.plan.questions[1],
+        answers: 6,
+        misses: 6,
+        site: 'rakip.com.tr',
+        occurrences: 6,
+      },
+      {
+        question: sample.plan.questions[0],
+        answers: 5,
+        misses: 2,
+        site: 'xn--kou-tza.example',
+        occurrences: 2,
+      },
+    ]);
+    const repeated = check(({ attempt }) =>
+      answered('text', attempt === 1 ? ['other.net/1', 'www.other.net/2'] : ['not a URL']),
+    );
+    expect(visibilityReport(repeated).gaps[0]).toMatchObject({
+      answers: 6,
+      misses: 2,
+      site: 'other.net',
+      occurrences: 2,
+    });
+  });
+
+  it('does not infer sources from a basic check, even from an older stored record', () => {
+    const basic = visibilityReport({ ...sample, level: 'basic' });
+    expect(basic.totals[0]).toMatchObject({ cited: 0, named: 2 });
+    expect(basic.gaps).toEqual([]);
+    expect(basic.otherSources).toEqual([]);
+  });
+
   it('counts calls and failures, and is always approximate', () => {
     expect(report.calls).toEqual({
       planned: 12,
@@ -192,6 +228,28 @@ describe('visibility records', () => {
       ['visibility.unsupported-version', { version: 2 }],
     ]);
     const field = (name: string) => [['visibility.invalid-field', { field: name }]];
+    expect(codes(changed({ version: 0 }))).toEqual([['visibility.invalid-format', {}]]);
+    expect(codes(changed({ level: 'unknown' }))).toEqual(field('level'));
+    expect(codes(changed({ startedAt: '2026-02-30T09:00:00Z' }))).toEqual(field('startedAt'));
+    expect(codes(changed({ finishedAt: '2026-01-01T00:00:00Z' }))).toEqual(field('finishedAt'));
+    expect(codes(changed({ engines: [...sample.engines, ...sample.engines] }))).toEqual(
+      field('engines'),
+    );
+    for (const item of [{ model: ' ' }, { id: '' }, { label: 'a'.repeat(513) }]) {
+      expect(codes(changed({ engines: sample.engines.map((e) => ({ ...e, ...item })) }))).toEqual(
+        field('engines'),
+      );
+    }
+    for (const bad of [
+      { questions: ['Q1', 'Q1', 'Q2'] },
+      { questions: ['', 'Q1'] },
+      { questions: Array(51).fill('repeated') },
+      { engines: [...TEST_PLAN.engines, ...TEST_PLAN.engines] },
+      { brand: { ...TEST_PLAN.brand, aliases: Array(6).fill('one') } },
+      { competitors: Array(7).fill(TEST_PLAN.brand) },
+    ]) {
+      expect(codes(changed({ plan: { ...TEST_PLAN, ...bad } }))).toEqual(field('plan'));
+    }
     expect(codes(changed({ startedAt: 'yesterday' }))).toEqual(field('startedAt'));
     expect(codes(changed({ finishedAt: 1 }))).toEqual(field('finishedAt'));
     expect(codes(changed({ provider: { id: 'x' } }))).toEqual(field('provider'));
@@ -268,6 +326,7 @@ describe('visibility records', () => {
       cost: 0.01,
     });
     expect(readAnswer(null)).toBeNull();
+    expect(readAnswer({ ok: true, text: 'old', sources: [], cachedAt: 'invalid' })).toBeNull();
     expect(readAnswer({ ok: true, text: 'a' })).toBeNull();
   });
 });
@@ -325,5 +384,67 @@ describe('visibilityTrend', () => {
       brands: [],
       skipped: 0,
     });
+  });
+});
+
+describe('pairedVisibility', () => {
+  const recent = {
+    ...sample,
+    startedAt: '2026-11-25T09:00:00.000Z',
+    finishedAt: '2026-11-25T09:02:00.000Z',
+  };
+  it('weights identical question and model pairs equally despite unequal repeats', () => {
+    // The old total is 5/11. Every repeat of the 2 visible cells is still visible
+    // here, but the newer total is 2/4. Both balanced estimates must be 50%.
+    const short = { ...recent, answers: recent.answers.filter((a) => a.attempt === 1) };
+    expect(pairedVisibility(short, sample)).toMatchObject({
+      kind: 'matched',
+      pairs: 4,
+      earlier: { answers: 11, presence: 0.5, citations: 0.25 },
+      later: { answers: 4, presence: 0.5, citations: 0.25 },
+      changes: [],
+    });
+  });
+  it('uses the newer name and skips cache hits, failures and changed models', () => {
+    const old = {
+      ...sample,
+      plan: { ...sample.plan, brand: { site: 'ornekspor.com', name: 'Old name' } },
+    };
+    const next = {
+      ...recent,
+      engines: recent.engines.map((e) => (e.id === 'pplx' ? { ...e, model: 'new model' } : e)),
+      answers: recent.answers.map((a) => ({
+        ...a,
+        answer:
+          a.attempt === 1
+            ? { ...answered('Örnek Spor'), cachedAt: sample.startedAt }
+            : answered('No brands here.'),
+      })),
+    };
+    const delta = pairedVisibility(old, next);
+    expect(delta).toMatchObject({
+      kind: 'matched',
+      pairs: 2,
+      earlier: { answers: 5, presence: 0.5 },
+      later: { answers: 4, presence: 0 },
+      changes: [
+        { earlier: { question: sample.plan.questions[0], present: 2 }, later: { present: 0 } },
+      ],
+    });
+  });
+  it('never scores links without web search and refuses unrelated, duplicated or empty checks', () => {
+    expect(
+      pairedVisibility({ ...sample, level: 'basic' }, { ...recent, level: 'basic' }),
+    ).toMatchObject({ kind: 'matched', earlier: { citations: null }, later: { citations: null } });
+    expect(pairedVisibility(sample, sample)).toEqual({ kind: 'same' });
+    expect(pairedVisibility(sample, { ...recent, answers: [] })).toEqual({ kind: 'empty' });
+    for (const record of [
+      { ...recent, level: 'basic' as const },
+      { ...recent, plan: { ...sample.plan, country: 'US' } },
+      { ...recent, plan: { ...sample.plan, language: 'de' } },
+      { ...recent, provider: { ...sample.provider, id: 'other' } },
+      { ...recent, plan: { ...sample.plan, brand: { name: '', site: 'other.example' } } },
+    ])
+      expect(pairedVisibility(sample, record)).toEqual({ kind: 'scope' });
   });
 });

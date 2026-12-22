@@ -10,11 +10,12 @@
  * (jsdom), loaded through Vite, so the pages say exactly what the app shows. SITE_URL names the
  * address the pages are published at; by default, SearchUnveil online.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { createServer } from 'vite';
+import { createServer, type Manifest } from 'vite';
 
 /** What src/prerender.tsx offers this script (it is loaded through Vite, so typed here). */
 interface Prerender {
@@ -24,6 +25,7 @@ interface Prerender {
     readonly site: string;
     readonly template: string;
     readonly updated: string;
+    readonly assets: ReadonlyMap<string, string>;
   }): Promise<readonly { readonly path: string; readonly content: string }[]>;
 }
 
@@ -34,6 +36,33 @@ if (folder === undefined) {
 const web = fileURLToPath(new URL('..', import.meta.url));
 const out = path.resolve(web, folder);
 const template = await readFile(path.join(out, 'index.html'), 'utf8');
+const language = (await readFile(path.join(out, 'language.js'), 'utf8')).replaceAll('\r\n', '\n');
+
+/** Only the root document needs to redirect to a saved language before paint. */
+function inlineLanguage(html: string): string {
+  const source = '<script src="./language.js"></script>';
+  const script = language;
+  const policy = "script-src 'self'";
+  const meta = /<meta http-equiv="Content-Security-Policy"[^>]*>/;
+  if (
+    !html.includes(source) ||
+    !meta.exec(html)?.[0].includes(policy) ||
+    /<\/script/i.test(script)
+  ) {
+    throw new Error('Unexpected language script or script policy.');
+  }
+  const hash = createHash('sha256').update(script).digest('base64');
+  return html
+    .replace(source, '')
+    .replace(policy, () => `${policy} 'sha256-${hash}'`)
+    .replace(meta, (tag) => `${tag}\n    <script>${script}</script>`);
+}
+
+const manifestPath = path.join(out, 'prerender-assets.json');
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as Manifest;
+const assets = new Map(
+  Object.entries(manifest).map(([source, entry]) => ['/' + source, entry.file]),
+);
 
 // The day the pages were built; SOURCE_DATE_EPOCH (seconds) fixes it for reproducible builds.
 const epoch = process.env['SOURCE_DATE_EPOCH'];
@@ -113,12 +142,16 @@ const vite = await createServer({
 try {
   const prerender = (await vite.ssrLoadModule('/src/prerender.tsx')) as Prerender;
   const site = prerender.siteAddress(process.env['SITE_URL'] ?? prerender.SEARCHUNVEIL_ONLINE);
-  const files = await prerender.buildSite({ site, template, updated });
+  const files = await prerender.buildSite({ site, template, updated, assets });
   for (const file of files) {
     const target = path.join(out, file.path);
     await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, file.content);
+    await writeFile(
+      target,
+      file.path === 'index.html' ? inlineLanguage(file.content) : file.content,
+    );
   }
+  await unlink(manifestPath);
   process.stdout.write(
     `Language pages for ${site}: ${files.map((file) => file.path).join(', ')}\n`,
   );

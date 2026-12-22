@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Reads the color tokens straight from app.css and checks WCAG 2.2 contrast in both themes,
+ * Reads the color tokens straight from app.css and checks WCAG 2.2 contrast,
  * so a palette change cannot quietly make text unreadable.
  */
 
@@ -23,21 +23,21 @@ function hexTokens(source: string): Map<string, string> {
   return result;
 }
 
-const LIGHT = hexTokens(block(':root'));
-const DARK = hexTokens(block('.tone-dark'));
-const DARK_BY_SYSTEM = hexTokens(block(":root:not([data-theme='light'])"));
+const palette = hexTokens(block(':root'));
 
-function tokens(theme: 0 | 1): Map<string, string> {
-  return theme === 0 ? LIGHT : new Map([...LIGHT, ...DARK]);
-}
-
-describe('theme blocks', () => {
-  it('redefines every colour for the dark theme', () => {
-    expect([...DARK.keys()].sort()).toEqual([...LIGHT.keys()].sort());
+describe('screen palette', () => {
+  it('uses the same dark ground for every system setting', () => {
+    expect(palette.get('color-canvas')).toBe('#060b13');
+    expect(css).not.toMatch(/prefers-color-scheme|data-theme/);
   });
 
-  it('gives the system dark setting and the explicit dark choice the same colours', () => {
-    expect(DARK_BY_SYSTEM).toEqual(DARK);
+  it('uses dark native controls even before JavaScript loads', () => {
+    for (const template of ['../../index.html', '../../live/index.html']) {
+      expect(readFileSync(new URL(template, import.meta.url), 'utf8')).toContain(
+        '<meta name="color-scheme" content="dark"',
+      );
+    }
+    expect(css).toMatch(/:root\s*\{\s*color-scheme:\s*dark;/);
   });
 });
 
@@ -97,12 +97,7 @@ const PAIRS: readonly (readonly [string, string, number])[] = [
   ['color-text-muted', 'color-band-recent', 4.5],
 ];
 
-describe.each([
-  ['light', 0],
-  ['dark', 1],
-] as const)('%s theme', (_, theme) => {
-  const palette = tokens(theme);
-
+describe('dark palette', () => {
   it('defines every token the checks need', () => {
     for (const [foreground, background] of PAIRS) {
       expect(palette.has(foreground), foreground).toBe(true);
@@ -124,15 +119,13 @@ describe('contrast', () => {
 });
 
 describe('dark-only surfaces', () => {
-  // The footer is an ink band in both themes, so its text always uses the dark tokens.
-  const dark = tokens(1);
   it.each([
     ['color-text', 4.5],
     ['color-text-muted', 4.5],
     ['color-gold', 3],
   ] as const)('%s on the footer band reaches %d:1', (foreground, minimum) => {
     expect(
-      contrast(dark.get(foreground) ?? '', dark.get('color-band') ?? ''),
+      contrast(palette.get(foreground) ?? '', palette.get('color-band') ?? ''),
     ).toBeGreaterThanOrEqual(minimum);
   });
 });

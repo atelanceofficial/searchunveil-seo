@@ -68,6 +68,12 @@ A copy without a server, such as the standalone file, can hand reviews by addres
 VITE_ONLINE_URL=https://searchunveil.example npm run build:standalone
 ```
 
+### Operator contact and privacy notice
+
+For a hosted edition, set `VITE_OPERATOR_NOTICE_URL` at build time to the reviewed, publicly readable HTTPS page with the operator's legal contact details, applicable privacy notice and request channel. Provide a direct link without credentials, query parameters or a fragment. The option is public. The browser does not load that page until someone follows the link. The footer and **Your data** both link to it. With no valid URL, the hosted private preview explicitly says the controller's details have not been published.
+
+Confirm the displayed identity, hosting provider, basis for each processing purpose, vendors, cross-border arrangements and request handling before opening access. Verify the link on the rendered page. See [Türkiye launch checks](TURKIYE-YAYIN-KONTROLU.md) for the Turkish operator checklist.
+
 On any machine with Docker:
 
 ```sh
@@ -148,6 +154,10 @@ Without `--yes`, a script prints the request it would send and stops. With it, i
 - the cost the service reports;
 - the shape of the response: its parts' types, never their content.
 
+## Install the skill
+
+The app's **Install skill** dialog downloads a self-contained ZIP for Claude Code, Cursor or Codex. See [installation and updates](AGENT-SETUP.md). The web dev and build scripts prepare the package before Vite runs. Hosted builds serve it as a hashed asset. The offline HTML embeds it as a data URL. Rebuild after changing the skill or analysis engine to refresh the packaged copy.
+
 ## Build the skill package
 
 ```sh
@@ -171,7 +181,7 @@ Try the command line without building: `node apps/skill/src/main.ts --help`. [AD
 | `npm run format` | Format code with Prettier (Markdown is formatted by hand). |
 | `npm run build:standalone` | One self-contained file, `apps/web/dist-standalone/searchunveil.html`, that opens in a browser without a server. |
 | `npm run build:server` / `npm run serve` | The server build (`apps/web/dist-server`, allowed to connect to its own server only) / build it and start the server. |
-| `npm run build` | The static build (`apps/web/dist`). Like the server build, it writes one page per language with `robots.txt`, `sitemap.xml` and `llms.txt` ([SEO](SEO.md)). |
+| `npm run build` | The static build (`apps/web/dist`). Like the server build, it writes the separate [live search page](AI-VISIBILITY.md#live-web-search) and one overview per language with `robots.txt`, `sitemap.xml` and `llms.txt` ([SEO](SEO.md)). |
 | `npm run social --workspace @searchunveil/web` | Draw each language's link preview picture again, into `apps/web/public/social/`. |
 | `npm run build:skill` | The skill package for AI assistants: `apps/skill/dist/searchunveil-skill.zip`. |
 | `npm run check:links` | Check that every cited source still resolves (needs network access). |
@@ -222,9 +232,27 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 
 ### Change the cover art
 
-The threads on the cover are painted on a canvas by `apps/web/src/art/threads.ts`: each ribbon's spine, width, twist, colours and motion are set at the top of that file, and `components/Threads.tsx` sizes the canvas to the screen's pixels and runs the motion. Lines keep their width in CSS pixels at every size, so they stay sharp on any screen. Where ribbons cross, the one in front hides the strands behind it, as a real ribbon would: fine lines seen through each other would form a bright lattice. The ribbons pass behind the ones listed after them, and a ribbon that crosses itself names the stretch that passes in front (`front`). The ray and both waves are each listed twice, behind the brass and in front of it, each part with the stretch it draws (`visible`), and change over inside the curl (`RAY_THROUGH`, `WAVE_THROUGH`, `TIDE_THROUGH`). Tests check that each changes over clear of the brass however they sway; that where they cross each other inside the curl the same one is always on top (the ray over the sea-green wave, the sea-green wave over the rose one), which the order of their parts and those change-overs decide; that each wave stays on the line it was drawn along; and that its swell travels from where it comes in to where it leaves. Keep a frame cheap: `threads.test.ts` checks that one takes a few hundred strokes at most, that no strand kinks or jumps between frames, that the threads are drawn in from nothing, and that the brass ribbon's crossing stays within its stretch in front however it sways. After changing a ribbon's path, run that test, and draw the link preview pictures again. The logo's mark moves in the same way, with its own geometry in `apps/web/src/art/mark.ts` and its tests in `mark.test.ts`: at rest it must stay exactly the mark, and a play must end as it began. Motion must stay slow, stop while off screen, pause from the button beside it (WCAG 2.2.2), and stay still under `prefers-reduced-motion`.
+The home page projects the globe in `apps/web/src/art/globe.ts` and draws an interstellar dust field in `art/sky.ts`. Daylight, city lights and clouds use local images with [credits](../apps/web/src/art/earth/credits.txt). Routes in `art/routes.ts` use spherical interpolation. Keep endpoints on the surface and hide arcs behind the globe.
 
-Keep decoration behind content: it must never carry meaning or pass behind words, and it disappears in forced colors, when more contrast is requested, and in print. Run `npm run test:e2e` afterwards: the accessibility checks cover the home page in both themes.
+Open `#showcase` to inspect the comparison in `art/signal.ts`. The ticks use the current period from the sample report, with an independent scale per metric. The percentage labels are HTML and use the same formatting as the metric tiles. On right-to-left pages, mirror the ring so the colors still match the labels.
+
+Open `#saturn` to inspect the footer. Two canvas layers in `art/saturn.ts` add changing light over the fixed photographs. The gas layer follows latitude. The ice layer follows elliptical projections of circular orbits. Its inner radii move faster. The periods are compressed for display. When changing the crop in `styles/saturn.css`, check the limb and the ring occlusion against the original 2766 × 1364 camera frame. Keep the Cassini fallback usable when the other photograph fails to load.
+
+The acanthus in `styles/engraving.css` uses a one-pixel difference between two instances of one local texture. Check both color schemes and keep text, buttons and the globe, comparison and Saturn scenes clear.
+
+The local images `art/page-inspection.webp`, `art/assistant-sources.webp` and `art/mention-cards.webp` are orthographic renders in a 600 × 300 coordinate system. Keep them at 2:1. The browser draws the type, logos and highlights as vectors. If the frames move, check the projection in `components/PageInspection.tsx` and the four centers in `components/AssistantThought.tsx` against the buttons in `components/VisibilityExample.tsx`. Test small screens and right-to-left reading order.
+
+Open `#tools` to test the four preview buttons. Press the current button again to close its preview. No other panel should open. Verify touch and keyboard activation and make sure the button stays clear of the fixed header.
+
+Open `#tools/mentions` or `#mentions` to see the same illustrative entry. The text and the glint follow the front card in `components/MentionCards.tsx`. Keep the sample separate from saved entries. The form shows dates in the selected language and uses the browser’s date control for editing.
+
+`lib/scene-images.ts` waits for the images in each scene to decode. Keep the initial waiting state in the HTML as well as the app. Preserve the final dimensions while waiting, and test with one late image, a broken one and rapid changes between tools.
+
+The animated scenes honor reduced motion and pause off screen. Run the browser suite after changing rendering or playback. Run `node scripts/brand/github-cover.js` after building the standalone app to update the repository cover.
+
+The original threads used in the social sharing artwork are painted on a canvas by `apps/web/src/art/threads.ts`: each ribbon's spine, width, twist, colours and motion are set at the top of that file, and `components/Threads.tsx` sizes the canvas to the screen's pixels and runs the motion. Lines keep their width in CSS pixels at every size, so they stay sharp on any screen. Where ribbons cross, the one in front hides the strands behind it, as a real ribbon would: fine lines seen through each other would form a bright lattice. The ribbons pass behind the ones listed after them, and a ribbon that crosses itself names the stretch that passes in front (`front`). The ray and both waves are each listed twice, behind the brass and in front of it, each part with the stretch it draws (`visible`), and change over inside the curl (`RAY_THROUGH`, `WAVE_THROUGH`, `TIDE_THROUGH`). Tests check that each changes over clear of the brass however they sway; that where they cross each other inside the curl the same one is always on top (the ray over the sea-green wave, the sea-green wave over the rose one), which the order of their parts and those change-overs decide; that each wave stays on the line it was drawn along; and that its swell travels from where it comes in to where it leaves. Keep a frame cheap: `threads.test.ts` checks that one takes a few hundred strokes at most, that no strand kinks or jumps between frames, that the threads are drawn in from nothing, and that the brass ribbon's crossing stays within its stretch in front however it sways. After changing a ribbon's path, run that test, and draw the link preview pictures again. The logo's mark moves in the same way, with its own geometry in `apps/web/src/art/mark.ts` and its tests in `mark.test.ts`: at rest it must stay exactly the mark, and a play must end as it began. Motion must stay slow, stop while off screen, pause from the button beside it (WCAG 2.2.2), and stay still under `prefers-reduced-motion`.
+
+Keep decoration behind content: it must never carry meaning or pass behind words, and it disappears in forced colors, when more contrast is requested, and in print. Run `npm run test:e2e` afterwards: the accessibility checks cover the dark home page under both system color preferences.
 
 ### Change what search results and link previews show
 

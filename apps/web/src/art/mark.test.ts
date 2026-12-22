@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AT_REST, lightAt, pathOf, PLAY, pointsAt, THREADS, turnAt } from './mark.ts';
+import { AT_REST, lightAt, pathOf, PLAY, STROKES, THREADS, progressAt } from './mark.ts';
 
 /** A thread's points as pairs. */
 const pairs = (points: readonly number[]) =>
@@ -10,7 +10,7 @@ const gap = (a: readonly number[], b: readonly number[], i: number) =>
 
 describe('the mark', () => {
   it('rests as three threads side by side, inside its square', () => {
-    const [left = [], middle = [], right = []] = pointsAt(0);
+    const [left = [], middle = [], right = []] = STROKES;
     expect(THREADS.map((thread) => thread.offset)).toEqual([-2.7, 0, 2.7]);
     for (const [x = 0, y = 0] of [...pairs(left), ...pairs(middle), ...pairs(right)]) {
       expect(x).toBeGreaterThan(0);
@@ -24,49 +24,66 @@ describe('the mark', () => {
     }
   });
 
-  it('ends a play as it began: the outer threads, alike, have traded places', () => {
-    const [left = [], middle = [], right = []] = pointsAt(0);
-    const [after0 = [], after1 = [], after2 = []] = pointsAt(PLAY);
-    for (let i = 0; i < middle.length / 2; i++) {
-      expect(gap(after0, right, i)).toBeLessThan(1e-9);
-      expect(gap(after1, middle, i)).toBeLessThan(1e-9);
-      expect(gap(after2, left, i)).toBeLessThan(1e-9);
-    }
-    expect(THREADS[0].width).toBe(THREADS[2].width);
+  it('leaves room for the full width of every stroke', () => {
+    let margin = Infinity;
+    STROKES.forEach((thread, index) => {
+      const halfWidth = (THREADS[index]?.width ?? 0) / 2;
+      for (const value of thread)
+        margin = Math.min(margin, value - halfWidth, 32 - value - halfWidth);
+    });
+    expect(margin).toBeGreaterThan(0.5);
   });
 
-  it('draws the threads together into one point where the turn is, and apart elsewhere', () => {
-    const time = PLAY / 2;
-    expect(turnAt(time)).toBeCloseTo(0.5, 5);
-    const [left = [], middle = [], right = []] = pointsAt(time);
-    const centre = (middle.length / 2 - 1) / 2;
-    expect(gap(left, middle, centre)).toBeLessThan(0.01);
-    expect(gap(right, middle, centre)).toBeLessThan(0.01);
-    expect(gap(left, middle, 0)).toBeCloseTo(2.7, 1);
-    expect(gap(left, middle, middle.length / 2 - 1)).toBeCloseTo(2.7, 1);
-  });
-
-  it('moves a little from one frame to the next, never jumping', () => {
-    for (let time = 0; time < PLAY; time += 1 / 60) {
-      const now = pointsAt(time).flat();
-      const next = pointsAt(time + 1 / 60).flat();
-      let step = 0;
-      for (let i = 0; i < now.length; i += 2) {
-        step = Math.max(
-          step,
-          Math.hypot((next[i] ?? 0) - (now[i] ?? 0), (next[i + 1] ?? 0) - (now[i + 1] ?? 0)),
-        );
+  it('keeps the bends symmetric and the inner strokes moving forward', () => {
+    const [outside = [], spine = [], inside = []] = STROKES;
+    for (let i = 0; i < spine.length; i += 2) {
+      const opposite = spine.length - 2 - i;
+      for (const axis of [0, 1]) {
+        expect((inside[i + axis] ?? 0) + (outside[opposite + axis] ?? 0)).toBeCloseTo(32, 5);
       }
-      // In the mark's units: under a pixel where the mark is drawn at its usual size.
-      expect(step, `at ${time.toFixed(2)} s`).toBeLessThan(1);
+      if (i < 2) continue;
+      const dx = (spine[i] ?? 0) - (spine[i - 2] ?? 0);
+      const dy = (spine[i + 1] ?? 0) - (spine[i - 1] ?? 0);
+      for (const stroke of [inside, outside]) {
+        const ux = (stroke[i] ?? 0) - (stroke[i - 2] ?? 0);
+        const uy = (stroke[i + 1] ?? 0) - (stroke[i - 1] ?? 0);
+        expect(dx * ux + dy * uy).toBeGreaterThan(0);
+      }
     }
   });
 
-  it('lights the turn only while it plays, brightest in the middle of the S', () => {
+  it('moves the highlight along the same path in either half of the play', () => {
+    for (let i = 0; i <= 120; i++) {
+      const t = (PLAY * i) / 120;
+      expect(progressAt(t) + progressAt(PLAY - t)).toBeCloseTo(1, 8);
+      const first = lightAt(t);
+      const second = lightAt(PLAY - t);
+      expect(first.x + second.x).toBeCloseTo(32, 5);
+      expect(first.y + second.y).toBeCloseTo(32, 5);
+      expect(first.glow).toBeCloseTo(second.glow, 5);
+    }
+  });
+
+  it('does not let the light leave the strokes', () => {
+    const middle = STROKES[1] ?? [];
+    for (let i = 0; i <= 120; i++) {
+      const { x, y } = lightAt((PLAY * i) / 120);
+      const distance = Math.min(...pairs(middle).map(([a = 0, b = 0]) => Math.hypot(x - a, y - b)));
+      expect(distance).toBeLessThan(0.5);
+    }
+  });
+
+  it('keeps the light moving forward through both bends', () => {
+    for (let i = 1; i <= 120; i++) {
+      expect(progressAt((PLAY * i) / 120)).toBeGreaterThan(progressAt((PLAY * (i - 1)) / 120));
+    }
+  });
+
+  it('lights the mark only while it plays, brightest in the middle of the S', () => {
     expect(lightAt(0).glow).toBe(0);
     expect(lightAt(PLAY).glow).toBe(0);
     expect(lightAt(PLAY / 2).glow).toBe(1);
-    const [, middle = []] = pointsAt(0);
+    const [, middle = []] = STROKES;
     const centre = (middle.length / 2 - 1) / 2;
     expect(lightAt(PLAY / 2).x).toBeCloseTo(middle[2 * centre] ?? 0, 5);
     expect(lightAt(PLAY / 2).y).toBeCloseTo(middle[2 * centre + 1] ?? 0, 5);

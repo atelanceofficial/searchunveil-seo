@@ -1,6 +1,7 @@
 import { DiagnosticCollector, diagnostic, failure, success, type Result } from '../diagnostics.ts';
 import {
   ANSWER_FAILURES,
+  VISIBILITY_LIMITS,
   callCount,
   normalizePlan,
   validatePlan,
@@ -58,6 +59,12 @@ export interface VisibilityRecord {
   readonly answers: readonly RecordedAnswer[];
 }
 
+function validTime(value: unknown): value is string {
+  if (typeof value !== 'string' || !TIMESTAMP.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 19) === value.slice(0, 19);
+}
+
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -80,7 +87,9 @@ export function readAnswer(value: unknown): Answer | null {
     const sources = value['sources'];
     if (typeof text !== 'string' || !Array.isArray(sources)) return null;
     const cachedAt = value['cachedAt'];
-    const reused = typeof cachedAt === 'string' && TIMESTAMP.test(cachedAt) ? { cachedAt } : {};
+    // A malformed cache marker must never elevate an old answer to a fresh one.
+    if (cachedAt !== undefined && !validTime(cachedAt)) return null;
+    const reused = cachedAt !== undefined ? { cachedAt } : {};
     return {
       ok: true,
       text: text.slice(0, ANSWER_LIMITS.textLength),
@@ -194,12 +203,17 @@ export function readPlan(value: unknown): VisibilityPlan | null {
   };
 }
 
+// These labels are repeated across every answer in a table or comparison. Keep
+// them bounded before expanding the record, including records opened in the CLI.
+const identifier = (value: unknown): value is string =>
+  isText(value) && value.length <= 512 && value.trim() !== '';
+
 /** An engine in the shape a record keeps it, or `null` when `value` is not one. */
 export function readEngine(value: unknown): AnswerEngine | null {
   if (!isObject(value)) return null;
   const { id, label, family, model, pricePerCall } = value;
-  if (!isText(id) || !isText(label) || !isText(family)) return null;
-  if (model !== undefined && !isText(model)) return null;
+  if (!identifier(id) || !identifier(label) || !identifier(family)) return null;
+  if (model !== undefined && !identifier(model)) return null;
   const price =
     pricePerCall === null ||
     (typeof pricePerCall === 'number' && Number.isFinite(pricePerCall) && pricePerCall >= 0)
@@ -216,7 +230,10 @@ export function readEngine(value: unknown): AnswerEngine | null {
 function readProvider(value: unknown): ProviderInfo | null {
   if (!isObject(value)) return null;
   const { id, label, currency, chargesFailedCalls } = value;
-  return isText(id) && isText(label) && isText(currency) && typeof chargesFailedCalls === 'boolean'
+  return identifier(id) &&
+    identifier(label) &&
+    identifier(currency) &&
+    typeof chargesFailedCalls === 'boolean'
     ? { id, label, currency, chargesFailedCalls }
     : null;
 }
@@ -237,7 +254,7 @@ export function parseVisibilityRecord(text: string): Result<VisibilityRecord> {
     return failure([diagnostic('visibility.invalid-format', 'error')]);
   }
   const version = data['version'];
-  if (typeof version !== 'number' || !Number.isInteger(version)) {
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     return failure([diagnostic('visibility.invalid-format', 'error')]);
   }
   if (version > VISIBILITY_RECORD_VERSION) {
@@ -247,17 +264,47 @@ export function parseVisibilityRecord(text: string): Result<VisibilityRecord> {
   const invalid = (field: string) =>
     failure([diagnostic('visibility.invalid-field', 'error', { field })]);
   const { startedAt, finishedAt } = data;
-  if (!isText(startedAt) || !TIMESTAMP.test(startedAt)) return invalid('startedAt');
-  if (!isText(finishedAt) || !TIMESTAMP.test(finishedAt)) return invalid('finishedAt');
+  if (data['level'] !== undefined && data['level'] !== 'basic' && data['level'] !== 'full')
+    return invalid('level');
+  if (!validTime(startedAt)) return invalid('startedAt');
+  if (!validTime(finishedAt) || Date.parse(finishedAt) < Date.parse(startedAt))
+    return invalid('finishedAt');
   const provider = readProvider(data['provider']);
   if (provider === null) return invalid('provider');
   const listed = data['engines'];
-  const engines = Array.isArray(listed) ? listed.map(readEngine) : [null];
+  if (!Array.isArray(listed) || listed.length > VISIBILITY_LIMITS.engines)
+    return invalid('engines');
+  const engines = listed.map(readEngine);
   if (engines.includes(null)) return invalid('engines');
   const offered = engines.filter((engine) => engine !== null);
-  const read = readPlan(data['plan']);
+  if (new Set(offered.map((engine) => engine.id)).size !== offered.length)
+    return invalid('engines');
+  const rawPlan = data['plan'];
+  // Saved plans are already normalized. Do not let a duplicate or empty question
+  // silently move subsequent answers to a different question index.
+  if (!isObject(rawPlan)) return invalid('plan');
+  const within = (value: unknown, max: number): value is unknown[] =>
+    Array.isArray(value) && value.length <= max;
+  const { questions, engines: selected, competitors } = rawPlan;
+  if (
+    !within(questions, VISIBILITY_LIMITS.questions) ||
+    !within(selected, VISIBILITY_LIMITS.engines) ||
+    !within(competitors, VISIBILITY_LIMITS.competitors) ||
+    [rawPlan['brand'], ...competitors].some(
+      (item: unknown) =>
+        !isObject(item) ||
+        (item['aliases'] !== undefined && !within(item['aliases'], VISIBILITY_LIMITS.aliases)),
+    )
+  )
+    return invalid('plan');
+  const read = readPlan(rawPlan);
   if (read === null || validatePlan(read, offered).length > 0) return invalid('plan');
   const plan = normalizePlan(read);
+  if (
+    plan.questions.length !== read.questions.length ||
+    plan.engines.length !== read.engines.length
+  )
+    return invalid('plan');
   const entries = data['answers'];
   if (!Array.isArray(entries) || entries.length > callCount(plan)) return invalid('answers');
 

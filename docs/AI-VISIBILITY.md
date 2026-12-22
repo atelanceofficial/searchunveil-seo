@@ -1,13 +1,35 @@
 # AI visibility check
 
-Does an AI answer cite your site, name your brand, or leave you out? This check asks AI answer engines the questions your customers ask, then reads every answer for your site and your competitors'.
+SearchUnveil distinguishes a link to your site, an unlinked name or address, and no match.
 
-**Where it stands:** early prototype, phase 1 of 5.
+**Try it locally.** Open **Quick start → Browser → Try the AI answer check** or go to `#ai-check`. Four fictional replies include three mentions of Atlas Outdoor and two links to its site. Remove either link. The same analyzer that reads pasted replies now finds three mentions and one link. Restore it to repeat the test. This exercise never requests an AI answer, consumes quota or creates a saved record.
 
-- **Built and tested without real AI calls:** the engine (`packages/core/src/visibility`), plans and quotas, and a first provider, Perplexity, on SearchUnveil's own server (`apps/server/src/visibility`).
-- **Not built yet:** the other AI services and the screens.
+**Check a real answer.** Choose **Analyze my own replies** and enter your site. Select the assistant that answered. If you need a question, open **Need an answer to check?** and edit the example. Copy the question and open the assistant. You decide what to send. Return with the full response and its links, paste it and choose **Analyze replies**. Opening an assistant sends no prompt or site data in the link. If the clipboard also contains a formatted answer, the app can suggest missing link destinations. Review and add them before analyzing. Without your confirmation, only the plain text counts.
+
+**Ask multiple assistants.** The server build checks availability before showing license entry. It requires [a configured provider](DEVELOPMENT.md#ai-visibility-check-on-the-server) and a license with remaining quota. If the service is unavailable, you can use the local form or retry. A server returning `503 not-configured` has no active provider. Keep provider credentials on the server. The browser-only builds make no API requests. The provider integrations are tested with recorded responses. The [roadmap](#roadmap) lists the remaining launch work.
 
 [ADR 0009](adr/0009-ai-visibility-check.md) and [ADR 0011](adr/0011-ai-visibility-on-our-server.md) record the decisions.
+
+## Live web search
+
+On the web, choose **Live AI search** on the cover or in **Quick start → Browser**. Enter a question and choose **Search live**, or tap **Try this search** to run the example immediately. There is no sign-in or API key for this search.
+
+The browser calls [Exa’s search tool](https://exa.ai/docs/reference/exa-mcp) when you submit. [Exa](https://exa.ai/docs/reference/how-exa-works) retrieves relevant web pages. SearchUnveil selects complete sentences from the returned highlights and links each short answer to its source. If the excerpts do not contain a usable answer, inspect the listed pages directly. Check original sources for context and freshness.
+
+- The live page sends the question, a fixed instruction for the selected language and a request for up to six results. As with any direct web request, Exa sees network information such as the visitor’s IP address. [Exa’s privacy policy](https://exa.ai/privacy-policy) describes use of queries for model training. Leave private data out of the question. Local checks stop some common contact details and tokens before transmission. They cannot catch all personal or confidential data.
+- **Check my site and brand** runs in the browser. A site match uses the host or a subdomain. The separate brand count covers visible titles and quoted excerpts. Each matching result counts once per measure. Editing either field needs no new request. These results tell you what Exa found for this question. They cannot establish what any individual assistant cited.
+- The browser keeps the result in memory. **Copy results** includes the question, evidence and public source links. The local site and brand fields are excluded.
+- The preview uses Exa’s documented keyless access, subject to free rate limits. There is no background search, automatic retry or paid fallback. Cancel stops waiting in the browser. It cannot undo a request already received by Exa. For public, high-volume service, arrange provider access before scaling and keep any private credentials on a server.
+- The standalone HTML remains offline. The separate four-assistant workflow below still uses the configured provider and its own quotas.
+
+## Start locally
+
+Paste one answer per assistant to the same question. The browser can compare ChatGPT, Claude, Gemini and Perplexity without sending a prompt. The command `visibility inspect --site example.com --brand "Example Outdoor" --answers reply.txt` reads one saved text file.
+
+- An explicit HTTP or HTTPS link to your site counts as a link. A name or bare domain alone counts as a mention. A link in copied prose does not prove that a model consulted the page.
+- Repeated paths are counted once per answer. Query strings and fragments are removed from the displayed links. Only the host is shown for another site. Links are never fetched. A brand buried in the path or query of an unrelated address does not count.
+- You can download a summary without the raw replies. Opening a draft in the mention log lets you verify the date, assistant and source before saving. Nothing is saved to that log automatically.
+- You can also open one or two saved SearchUnveil JSON checks, up to 8 MiB each, in the browser. They are read in memory. See [how the comparison works](#saving-checks-and-following-them-over-time).
 
 ## What the person gives
 
@@ -23,7 +45,7 @@ Does an AI answer cite your site, name your brand, or leave you out? This check 
 
 ## On SearchUnveil's server
 
-Checks run on SearchUnveil's own server, with its own keys for the AI services, through their official APIs only. People pay a monthly subscription. They never pay a fee per question and never need an API key.
+A configured server holds the provider credentials. Users supply a SearchUnveil license key. The plan calculator previews proposed monthly prices. Subscriptions are not yet on sale.
 
 ### Two levels
 
@@ -115,9 +137,9 @@ Every message is written in all seven languages.
 An answer depends on the question, the AI and its model, the country and the language, and not on whose site is checked against it.
 
 - **What makes the key:** `answerCacheKey` (`cache.ts`) builds it from the normalized question (case, accents, punctuation and spacing ignored), the AI and model, the country, the language, the level, and which repeat it is. Repeats exist because answers vary, so a second asking reuses an earlier second asking, never the first.
-- **Who it serves:** an answer from the last 24 hours serves everyone who asks the same thing. Each person's site and brand are matched separately, on their own copy.
+- **Who it serves:** each subscriber has a separate scope for estimates and checks. Only a repeat within that account can reuse an answer. The server applies the account boundary before looking up the hashed key.
 - **Counting:** whether reused answers count against the quota is a setting, `cachedAnswersCount`. They don't count by default.
-- **Where it lives:** in memory for now, with hashed keys. It can be replaced by a shared store.
+- **Where it lives:** in server memory with hashed keys. An expiry timer also clears idle entries. Restarting clears all entries.
 
 ### License keys
 
@@ -157,6 +179,8 @@ What is measured is what each AI answers with its own web search, so the request
 - **Each call is capped:** the answer's length (2,000 tokens, any thinking included, with little thinking asked for), Claude's searches (2 for its standard model, 1 for the other; other AIs have no such setting), and the tool loop's cost (`stop_server_tools_when`, `OPENROUTER_MAX_COST_PER_CALL`). A call that costs more than that is reported to the operator.
 - **Cost:** what OpenRouter reports a call cost (`usage.cost`) is added up by day for the operator and taken out of the record the subscriber gets.
 
+For full checks, OpenRouter source parsing prefers URL citation annotations, then explicit citations, then numbered references to search results. Basic checks ignore source lists even when a saved file contains them.
+
 The models that can be offered are listed in `OPENROUTER_MODELS`, each AI's standard model first. The first is the one a check starts with, and the only one on the free trial. The plans are priced for the worst case of these, so any other model stops the server from starting.
 
 | AI | Standard model | The other model a plan can choose |
@@ -175,7 +199,7 @@ One approved test question for each AI confirms the request and the reading of i
 `PerplexityProvider` (`apps/server/src/visibility/perplexity.ts`) asks Perplexity's Agent API, `POST https://api.perplexity.ai/v1/responses`. That API took over from Sonar Chat Completions on 27 September 2026.
 
 - **Request:** each one carries the model (`sonar` by default; `sonar-pro` can be chosen), the question, a `web_search` tool with the country (`user_location.country`), and the language (`language_preference`). It also carries `store: false`, so Perplexity does not keep the response. Nothing else is sent.
-- **Answer:** the text comes from the response's `output_text` parts. The sources come in the numbered order of its `search_results`, which the answer's [1], [2]… cite. Without them, the citations in the text are used, then the older top-level lists.
+- **Answer:** the text comes from the response's `output_text` parts. Only results with numbered references in the answer, such as `[1, 3]` or `【2】`, count as sources. The parser uses result IDs when present. Without a numbered match it tries citation annotations, explicit citations and then referenced top-level results. Unreferenced search candidates are excluded.
 - **Cost:** what Perplexity reports a call cost (`usage.cost.total_cost`) is added up by day for the operator. It is taken out of the record the subscriber gets.
 - **Failures:**
   - 401 and 403 mean the server's key is not accepted.
@@ -197,11 +221,11 @@ The field names follow the types in Perplexity's official SDK, `@perplexity-ai/p
 
 ### Privacy
 
-- **Sent to an AI service:** only the question, with the country, the language and the model. The person's site and brand are never sent: matching happens on SearchUnveil's side.
+- **Sent to an AI service:** the OpenRouter request contains the question and the selected model. Web searches also include the search country. The separate site and brand fields stay with SearchUnveil for matching. Anything typed into a question travels with it.
 - **Kept by the server:** subscribers (with hashed keys), how many questions each used in each period, daily totals of calls and reported spending, and answers for 24 hours.
 - **Not kept:** the server keeps no log of questions and no copy of the check's record. The record goes back to the subscriber.
-- **Kept in the browser:** the last ten checks, on the person's device only, and the license key if they ask the page to remember it. The privacy page's "delete everything" removes both.
-- **The static app** still sends nothing anywhere. [ADR 0011](adr/0011-ai-visibility-on-our-server.md) explains how this changes [ADR 0001](adr/0001-local-first-processing.md) for this one feature.
+- **Kept in the browser:** only the last ten checks explicitly saved in this browser. Remembering the license key is a separate choice, off by default. **Your data → Delete local data** clears both and checks whether removal succeeded.
+- **The static dashboard** analyzes files locally. A separate [live page](#live-web-search) contacts Exa on request. [ADR 0011](adr/0011-ai-visibility-on-our-server.md) explains how this changes [ADR 0001](adr/0001-local-first-processing.md) for this one feature.
 
 ## How answers are read
 
@@ -234,6 +258,7 @@ Matching rules (`match.ts`):
 - a **question × engine table** for each brand, with how many answers cited it, named it or left it out, and its best and average place among the sources;
 - **totals** for each brand, and totals by engine and by question, such as "You appear in 4 of 6 answers; Rakip appears in 5";
 - the **sites cited instead**: the sites other than the brands that the answers cite most, counted once per answer;
+- up to three **questions where other sites were cited** in a full check. A miss is a successful answer with at least one valid source and none on the tracked site. Each such answer counts once, including answers that mention the brand without citing it. The denominator is all successful answers to the question. The most frequent outside host is counted once per missed answer. Inspect the original reply before deciding to update your page.
 - **calls**: planned, made, answered, reused from the last 24 hours, failed and cut off, with the reasons for failure;
 - the check's **level**, so a basic check always says that the AIs did not search the web.
 
@@ -250,6 +275,15 @@ A check is kept as a **record**, a versioned JSON format (`searchunveil.ai-visib
 - **Reading one back:** `parseVisibilityRecord` refuses a file whose plan is damaged. It leaves out damaged or repeated answers, and says which.
 
 `visibilityTrend` follows each brand from check to check, such as week by week. It compares checks only on what they share: the questions every check asked, and the AI products every check asked them of. Checks for another site, country, language or level than the latest one are left out and counted.
+
+For **two files**, the browser and `visibility trend earlier.json later.json` also calculate a stricter comparison. The site, country, language, provider and check level must match. The start times must differ. The comparison uses the newer brand name and aliases to read both checks.
+
+1. Match questions after Unicode and whitespace normalization, retaining case and accents. Require the same AI family and model, falling back to engine ID if no model is recorded.
+2. Keep only question and model combinations with a fresh successful reply in each file. Failed, missing and cached answers are excluded.
+3. Calculate the rate for each combination separately and average the rates with equal weight. An extra repeat of one question cannot give that question more influence.
+4. Show up to three changes, ordered first by the absolute change in citation rate, then by presence. Basic checks compare presence only.
+
+The result describes the shared sample. It can differ from totals that include repeated or cached answers, or from a longer historical series grouped by product.
 
 ## Who asks the questions
 
@@ -291,18 +325,26 @@ An example in English:
 
 ## The screen
 
-The server build of the web app has an AI visibility page.
+Every build includes [local answer analysis and saved reports](#start-locally). Hosted builds also include [live web search](#live-web-search). A configured server adds the multi-assistant comparison described below.
 
-1. **The license key.** The person enters it once, and the page can remember it on the device. The page shows the plan, what is left this month and today, and when a free trial ends.
+1. **The license key.** The person enters it and may choose to remember it on the device. The page shows the plan, what is left this month and today, and when a free trial ends.
 2. **The check.** The site, the brand's name, the questions, competitors, the kind of check, the AIs to ask (with the model of each on a plan), the country, the language, and how many times each question is asked. On the free trial, each AI answers with its standard model, and the page says that models and basic checks come with the plans.
 3. **What it uses, before anything is asked.** The page first checks the plan itself: the site's address, the questions, at least one AI, the country and the language. It lists every problem at once, in the person's language, and marks each field. Then "See what it uses" asks the server for the estimate and shows its notice; a check too large for one run is refused there, with how many questions fit. The fields are locked while the notice is shown. The check starts only with "Run the check", which sends the number of questions agreed to.
 4. **Stopping.** "Stop" asks the server to make no new call. The answers already received are shown, and only their questions count.
 5. **The report.** How often the brand appeared, by AI and by question, how competitors fared, which sites were cited instead, and how many answers came back, were reused or failed, and why they failed. It is always marked approximate.
 6. **Downloads.** Every check as JSON. On plans with reports, also every answer as CSV and the report saved as PDF. The CSV has one row per call, with each brand's presence in that very answer, and cells a spreadsheet can't run as formulas. The PDF is the browser's own "save as PDF", with print styles that keep the report alone.
-7. **Earlier checks and changes over time.** The last ten checks stay on the device, never on the server. A check too large for the browser's storage is not kept, and the page says so; the earlier ones stay. Once two checks of the same site, country and language can be compared, a table shows how each brand's presence changed, on the questions and AIs they share.
+7. **Earlier checks and changes over time.** Choose **Save in this browser** after a check to keep it on this device. The history holds up to ten saved reports. If storage is unavailable, download the result instead. Once two checks of the same site, country and language can be compared, a table shows how each brand's presence changed, on the questions and AIs they share.
 8. **Plans.** The four plans side by side, read from the same pricing the server enforces.
 
-The static build shows only the plans and says that the check runs on SearchUnveil's server: it still sends nothing anywhere.
+In the static and offline builds, `#tools/visibility` previews the four assistants. `#visibility` opens an interactive sample with ten fictional answers per assistant. Select a logo by touch, mouse or arrow key. Home and End select the first and last assistants. Expand the comparison to see all four together. The sample stays outside account history and never uses a provider, quota or subscription.
+
+Use `#compare` for a second, independent demonstration. Two fictional reports, 28 days apart, each contain two questions and four assistants. Eight matching pairs give equal weight to each combination. Open a change to see the contributing replies side by side. Uploaded files replace the examples. Selecting a saved report or opening the demo does not put it into account history.
+
+The comparison download includes the dates, sample size, rates and most changed questions, without the original answer text. It marks fictional results as examples. A viewer can expand the original text in the browser, where it is shown as plain text. A source label omits query strings and fragments. The original text may still contain personal information, so check it before sharing a screen or screenshot.
+
+Both the sample and the report show the number of answers featuring the brand and the number citing its site. The first count includes the second. Unanswered requests are excluded. One segment represents one answer for up to twelve answers. A continuous bar represents larger sets. Basic checks omit the citation gauge.
+
+The most cited page counts each path once per answer on the brand’s domain and subdomains. The display removes `www.`, query strings and fragments. When pages tie, the first one cited appears. These display labels are plain text. The original sources remain in the check file.
 
 ## The skill
 

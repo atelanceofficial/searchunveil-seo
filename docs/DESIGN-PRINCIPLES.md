@@ -1,101 +1,81 @@
 # Design principles
 
-> **Design direction · Work in progress**
->
-> These principles guide SearchUnveil's identity and intended interface. The cover art in this repository is real; the product UI described below is not yet released.
+SearchUnveil helps readers see what changed, check the evidence and choose one next step. Its visual identity comes from a three-line S, a gold and ivory wordmark and the changing light over Earth.
 
-## The idea
+## Reading order
 
-**Make complex information feel clear.**
-
-A user should be able to understand what SearchUnveil is for, what a chart shows, and what to do next without reading a manual.
-
-## What the experience should feel like
-
-| Principle | What it means |
-| :--- | :--- |
-| **Clarity** | Use short sentences, familiar words, and descriptive headings. |
-| **Calm confidence** | Prioritize useful information over decoration or loud claims. |
-| **Visual order** | Make the most important action and finding easy to spot. |
-| **Honest feedback** | Explain loading, errors, missing data, and uncertainty. |
-| **Accessibility** | Never rely on color alone; support keyboard and screen reader users. |
-| **Respect for attention** | Avoid unnecessary motion, popups, and crowded dashboards. What moves, moves slowly, can be paused, and stays still when less motion is asked for. |
+1. Start with a question a site owner would ask. Offer a page audit and a sample report on the first screen.
+2. Keep each tool’s preview, explanation and action together. On a phone, expand the preview directly below its control.
+3. Give the finding before the details. Name the selected metric, period, daily value and rolling average. Keep the full table available.
+4. Identify fictional data, planned prices and limits on AI coverage where readers encounter them.
 
 ## Visual direction
 
-The cover uses the letter shapes and engraved lines of the original gold SearchUnveil wordmark. The outlines stay still while the pattern moves inside the letters. The phone layout gives the wordmark room to read at a glance. Both layouts show a still image when a reader prefers reduced motion. [Original animation](../assets/searchunveil-approved-wordmark.gif) · [Cover rendering script](../scripts/render_cover.py)
+The GitHub cover and seven sharing cards reuse the app's fonts, artwork and localized headings. Build the sharing cards with `npm run social --workspace @searchunveil/web`, then run `node scripts/brand/github-cover.js` with Playwright Chromium installed. Both use the standalone HTML file and work without a preview server.
 
-| Role | Reference tone | Hex |
-| :--- | :--- | :--- |
-| Dark canvas | Deep blue-black | `#0B1319` |
-| Main text on dark | Soft ivory | `#F7F6F0` |
-| Accent | Warm champagne | `#D6C49E` |
-| Secondary detail | Mist green | `#A5D5CF` |
+| Role | Reference | Use |
+| --- | --- | --- |
+| Sky | `#050A12` | The dark side of the cover, underneath the copy |
+| Ivory | `#FDFAF4` | Primary text on the cover |
+| Gold | `#F2CC8C` | One phrase in the main heading, the selected tool and the rolling average |
+| Silver blue | `#C1CAD7` | Supporting text on dark surfaces |
 
-These are **brand references**, not final app color tokens. Interactive interface colors must be tested for contrast in every state. A good visual impression does not replace accessibility tests.
+Use one dark screen palette even when the device prefers light. Check text and controls over artwork. Preserve forced colors for accessibility and a paper-friendly print layout.
 
-### How the prototype uses it
+### Type and spacing
 
-The interface is an observing instrument at night: the cover's deep blue-black, brass for what matters, mist green for data. In the light theme, pages sit on a warm ivory ground with white surfaces; the cover, the sample section, the headline finding and the footer stay night blue.
+| Role | Setting |
+| --- | --- |
+| Page and section titles | Upright Newsreader with a gold phrase on the cover. Size titles to the available column. |
+| Controls and explanations | Instrument Sans. Reserve spaced capitals for short labels. |
+| Figures | Tabular digits in columns and daily readings. Scale long numbers inside their tiles. |
+| Code | IBM Plex Mono. Soft wrap long paths without changing copied commands. |
 
-One family, Instrument Sans, sets every Latin word, using its width axis the way an editorial magazine uses its cuts. It is bundled with the app under the SIL Open Font License, so every device renders the same letters:
-
-| Voice | Setting | Where |
-| :--- | :--- | :--- |
-| **Display** | Condensed (78–86% width), close-set, tighter as it grows | The home title, page and section titles, card titles and large figures. |
-| **Emphasis** | Condensed italic in brass | The one word the home title turns on ("found", "bulunduğunu"), marked in each language's message. |
-| **Text** | Full width, weight 430 | Everything people read: sentences, buttons, form fields, chart labels. |
-| **Label** | 13 px capitals, spaced 0.1 em | Short names engraved like an instrument's scale: tool names, metric names, column headings. |
-| **Code** | IBM Plex Mono | HTML, addresses and other values people may copy. |
-
-Typography rules:
-
-- Nothing people need to read is smaller than 13 pixels or lighter than the text weight. Spaced capitals are kept for short names; a sentence is never set in them.
-- Every text colour reaches 4.5:1 against what is really behind it, including placeholders and unavailable buttons, which use quieter colours instead of transparency.
-- The home title is sized to its own column, so whole phrases stay together on any screen.
-- Figures in tables and readouts are tabular, so they line up; large figures are proportional.
-- The page's ground, text colour and colour scheme sit outside the stylesheet's cascade layers. A page that wraps the app with its own reset, as the artifact preview does, therefore cannot turn text black on the dark theme; a browser test checks this.
-- Arabic and Chinese keep their own system typefaces at every level, without condensed widths, negative spacing, capitals or italics; the home title's word stands out in brass alone.
+Bundle the fonts locally. Arabic and Simplified Chinese use system typefaces and natural spacing. Keep the application background and foreground explicit when the page runs inside a wrapper.
 
 | Element | Where it appears | What it is for |
 | :--- | :--- | :--- |
-| **Mark** | Header, footer, favicon | Three fine gold threads running together as one S, unbroken from end to end; the gaps between them let the ground show through. In the header, the name's S is Instrument Sans's own S split into the same three threads, in the text's colour, and drawn heavier so that with its gaps it is as dark as the rest of the name; its top end sweeps out like its bottom end (`scripts/brand/initial-s.py` draws it). Where a screen has fewer than about one and a half device pixels to the CSS pixel, threads that fine would blur, so the plain S stands in. "Built by Atelance" sits beneath the name, in English in every language, as part of the logo. The mark moves as the cover's ribbons do (`apps/web/src/art/mark.ts`): when it first comes into view, after each move to another page, and when the pointer or the keyboard comes to it, a half-turn rolls down the S, its threads drawing together into one point, crossing and opening out again, with a soft light riding on the turn; the name's S beside it, and the footer's great S when the footer's mark plays, catch the light after it. Each play is over in under two seconds, nothing repeats on its own, and nothing moves for anyone who asks for less motion. At rest the mark is as it has always been. |
-| **Threads** | The home page's cover, the sample section's far corner | Six ribbons of fine threads, painted at the screen's own resolution so every line stays sharp (`apps/web/src/art/threads.ts`): a brass one that curls once beside the title; a wave of sea-green light, turquoise where it comes in and paling to sea foam, that rises from the lower left, passes behind the curl and up through it, crosses over its far side and leaves at the top; its warm answer, a wave of rose light, coral in the curl and lilac as it runs away, that comes in at the top, passes behind the curl's crown into it and under the sea-green wave, crosses over its near side and steps down to leave at the right, each wave with a slow swell travelling along it; a slender ray of pale light that comes down from the left and threads through the curl, behind its far side and in front of its near side, as wide as the brass over the golden ratio squared, with 8 strands to the brass's 21 and the mist's 13; a narrower mist one that crosses them; and a faint violet one far behind. Each ribbon turns about itself, so its strands gather into a bright point and open out again; strands on the near side of a turn are brighter and a little heavier. They never pass behind words, and fade before the page's edge. On the cover they are drawn in as the page opens, a spark at each strand's tip, then move slowly: the turns roll along the ribbons, the bands breathe and sway, and now and then a soft light runs along them. A small brass ring in the art's corner pauses and plays them; they stop while off screen, and stay still, with no button, for anyone who asks their device for less motion. The sample section's corner shows the curl still. |
-| **Wordmark** | The foot of every page | The whole name, as wide as the page's column, its S drawn in threads at a size every screen can show. Its box is trimmed to the capitals and the baseline, and it rests on a margin that grows with the letters, so it is never cut by the page's edge. Decorative: the line above it names the product. |
-| **Header** | Every page | Stays at the top of the screen as the page scrolls, with the way to every page and the language and theme choices always at hand. Once the page has moved, a soft shadow sets it apart; its ground stays solid. Whatever the page scrolls to, or moves the focus to, comes to rest below it, and on a phone its open menu scrolls within the screen. |
-| **Ruler** | Under the cover and every page title, along the footer | Marks where content begins, like the scale on an instrument. |
-| **Graph paper** | The drop zone | A sheet for data to land on, with a heavier line every fifth square. |
-| **Hatching** | The chart's earlier period, the sample data label | Tells the two periods apart without relying on colour. |
-| **Dark plates** | The cover, the sample section, the headline finding, the footer | These stay dark in both themes, so the threads always shine on night blue. |
+| **Mark** | Header, footer, favicon | A single S drawn with three gold threads is the initial of SearchUnveil. The rest of Search is gold, and Unveil is solid white at every size. The two bends of the S have matching tangents, and the view box leaves room for the full stroke through every frame. A light follows the fixed drawing unless the person prefers reduced motion. |
+| **Globe** | Home | [The renderer](../apps/web/src/art/globe.ts) projects NASA Blue Marble and Black Marble imagery onto a tilted sphere. The atmosphere and sunlight are simulated. A separate cloud texture moves slightly faster. The sky includes simulated interstellar dust. Optional city links follow great circles, fade at the horizon and carry no traffic data. Readers can hide them even on a paused globe. Drag horizontally or use the arrow keys to turn the planet. Vertical swipes still scroll the page. [Imagery credits](../apps/web/src/art/earth/credits.txt) travel with every build. |
+| **Sample comparison** | Sample report | The gold and blue halves of the ring show impressions and clicks. Each tick represents one day in the current period, scaled to the peak for that metric. Read the changes as text beside the illustration and the dates in the report. Only the light and particles move. |
+| **Engraved leaves** | Tool list, explainer, FAQ and work areas | One acanthus illustration casts a fine highlight along the edge of each leaf. Keep the pattern out of the globe, sample report and footer. Omit it in print and when someone requests higher contrast. |
+| **Tool list** | After the cover | Open a tool to see its preview, description and action together. Press the same button again to close it. The plus and minus signs stay visible on every screen size. The Search Console preview compares two 28-day periods. Its blue line shows daily clicks or impressions and the gold line shows the trailing seven-day average. Select a date by pointer, touch or keyboard to inspect both values. The page inspection (`#tools/page-review`) follows a scan across a miniature of the site. The AI visibility preview (`#tools/visibility`) connects the four assistants to the same example source. The mention log (`#tools/mentions`) shows a sample entry with the assistant, brand and source clearly labeled. All three animated illustrations have a shared pause setting and stop off screen. On narrow screens the chosen preview appears below its button. |
+| **NGC 1300** | How SearchUnveil works | [Hubble’s photograph](https://science.nasa.gov/asset/hubble/barred-spiral-galaxy-ngc-1300/) moves gently behind the section. A dedicated portrait crop keeps its bright core above the text on phones. The NASA/Hubble label links to the 2005 release. Full credits travel with the HTML. |
+| **Live AI search** | Search page | Start with the heading and question field. Keep the space above the title free of illustrations and animations. The search action should be visible without scrolling on phones. |
+| **Agent setup** | Below the cover | The three marks open the installer with a matching command and example prompt. Icons from Simple Icons are bundled locally. |
+| **Wordmark** | The foot of every page | The large footer uses the same wordmark as the header. The text above it also names the product, so assistive technology can skip the decorative repetition. |
+| **Header** | Every page | Keep the active route visible. Leave room below the fixed navigation for keyboard focus, anchor links and dialogs. |
+| **Page illustrations** | Work areas | Keep the Search Console bars and gold curve. The page scan, assistant connections and light on the sample entry settle within 4.2 seconds of visible time. The static AI visibility page turns the four logos into keyboard-accessible tabs for a clearly labeled, fictional report. Keep file instructions and the drop area together. On wide screens they sit side by side. |
+| **Periods** | The report chart | A diagonal pattern and labels distinguish the earlier period. Dates and values also appear in the table. |
+| **Saturn** | Footer | [Hubble’s 2019 cloud bands](https://science.nasa.gov/asset/hubble/saturn-2019/) fill the globe inside [Cassini’s backlit rings](https://images.nasa.gov/details/PIA08329). A single elliptical edge follows the disc above and below the foreground rings. Both exposures appear together once decoded. Keep both ends of the rings in frame. The camera follows the scroll and sunlight glints once. Moving light suggests atmospheric winds and the quicker orbits of the inner rings. Keep the outline and direction of sunlight fixed as the bands drift. Both image credits travel with the HTML. |
 
-Rules for every decorative element:
+### Motion and access
 
-- Decoration stays behind content and never carries meaning on its own.
-- Status is always an icon and words, then colour; the chart's periods also have labels and hatching.
-- No glows, gradients on text, glass effects, accent rails on cards or looping motion. The one light allowed is the soft one that runs along the threads now and then, on the cover and through the logo's S.
-- Text colours are tested for contrast in both themes and on the dark plates.
-- Decoration disappears in forced-colour modes, when more contrast is requested, and in print.
-
-Figures use tabular numbers so that columns line up, and a metric's number shrinks to fit its tile rather than wrapping.
+- Readers can pause the globe, sample comparison, galaxy and animated tool previews independently. Keep the Saturn illustration free of overlay controls. Suspend work outside the viewport.
+- Respect reduced motion from the first frame. Keep manual rotation, route selection and chart inspection available.
+- Use words and symbols as well as color for status. Keep decoration separate from values and supporting evidence.
+- Check text, focus, print and forced colors with illustrations hidden. Each result should still be understandable.
 
 ## Writing rules
 
-1. Lead with the answer, not the method.
+1. Lead with the answer. Explain the method close to the supporting evidence.
 2. Keep one main idea per sentence.
 3. Use familiar terms before introducing technical terms.
 4. Explain the meaning of metrics near the metric itself.
 5. Say *planned*, *experimental*, or *available* precisely.
 6. Describe a limitation before it can mislead someone.
 
-**Prefer:** “Your pages appeared in search more often.”
+**Prefer** “Your pages appeared in search more often.”
 
-**Avoid:** “A significant increase in cumulative search engine impression volume has been detected.”
+**Avoid** “A significant increase in cumulative search engine impression volume has been detected.”
 
 The [writing guide](WRITING.md) shows how findings and steps are worded, with the words we use for technical terms in every language.
 
 ## Charts and data
 
-Each chart should include:
+The tool preview covers two 28-day periods. The full report covers all available days. The demo has 90 days, including both comparison periods. Selecting a metric changes the series, description, range control and table together.
+
+A useful chart includes the following information.
 
 - A title that describes the question it answers.
 - Clear axis labels, units, and date range.
@@ -103,7 +83,7 @@ Each chart should include:
 - An accessible text summary or table.
 - A visible empty state for missing or incomplete data.
 
-Use progressive disclosure: show the important point first, with deeper detail available on demand.
+Readers can tap or hover over a date, use the arrow keys, jump with Home and End, or read every row in the table.
 
 ## Responsive experience
 
@@ -111,9 +91,9 @@ Start design reviews with a narrow mobile viewport, then test larger screens. Av
 
 ## Language and localization
 
-Seven languages are planned: English, Spanish, German, French, Turkish, Simplified Chinese, and Arabic.
+The app supports English, Spanish, German, French, Turkish, Simplified Chinese and Arabic.
 
-- Translate meaning, not just individual words.
+- Preserve the meaning of each full sentence.
 - Review headings, buttons, and error messages in context.
 - Leave enough room for longer text.
 - Design Arabic screens with proper right-to-left flow.
@@ -121,7 +101,7 @@ Seven languages are planned: English, Spanish, German, French, Turkish, Simplifi
 
 ## Quality checklist
 
-Before approving a screen, ask:
+Review each screen against these questions.
 
 - Can a first-time visitor explain it after one read?
 - Is the next action obvious?
@@ -135,5 +115,5 @@ If the answer is no, simplify and test again.
 
 ---
 
-**SearchUnveil · An Atelance project**  
+**SearchUnveil · An Atelance project**<br>
 Return to the [project overview](../README.md).

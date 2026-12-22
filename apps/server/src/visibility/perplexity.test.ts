@@ -116,7 +116,26 @@ describe('reading a Perplexity response', () => {
         output_text: 'Cevap.',
         search_results: [{ url: 'https://b.example/' }],
       }),
-    ).toMatchObject({ sources: ['https://b.example/'] });
+    ).toMatchObject({ sources: [] });
+  });
+
+  it('distinguishes cited numbers from results the assistant did not reference', () => {
+    const output = [
+      {
+        type: 'search_results',
+        results: [
+          { id: 3, url: 'https://c.example' },
+          { id: 1, url: 'https://a.example' },
+          { id: 2, url: 'https://b.example' },
+        ],
+      },
+    ];
+    expect(readPerplexityResponse({ output, output_text: 'See [2, 3] and [2].' })?.sources).toEqual(
+      ['https://b.example', 'https://c.example'],
+    );
+    expect(readPerplexityResponse({ output, output_text: 'No evidence here.' })?.sources).toEqual(
+      [],
+    );
   });
 
   it('finds no answer in a failed, empty or strange response', () => {

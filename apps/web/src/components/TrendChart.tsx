@@ -1,10 +1,9 @@
 import { decimal, percent, text, type DailyPoint, type PeriodComparison } from '@searchunveil/core';
 import { niceTicks, seriesFor, type ChartMetric } from './chart-math.ts';
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
 import { DataTable } from './DataTable.tsx';
 
-const METRICS: readonly ChartMetric[] = ['clicks', 'impressions', 'ctr', 'position'];
 const LABELS: Readonly<Record<ChartMetric, MessageKey>> = {
   clicks: 'metric.clicks',
   impressions: 'metric.impressions',
@@ -12,7 +11,7 @@ const LABELS: Readonly<Record<ChartMetric, MessageKey>> = {
   position: 'metric.position',
 };
 
-const HEIGHT = 260;
+const HEIGHT = 246;
 const MARGIN = { top: 28, right: 16, bottom: 32, left: 56 } as const;
 
 function path(
@@ -40,7 +39,7 @@ function useWidth(fallback: number) {
     const element = ref.current;
     if (element === null) return undefined;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry !== undefined) setWidth(Math.max(280, Math.round(entry.contentRect.width)));
+      if (entry !== undefined) setWidth(Math.max(160, Math.round(entry.contentRect.width)));
     });
     observer.observe(element);
     return () => {
@@ -52,21 +51,28 @@ function useWidth(fallback: number) {
 
 export function TrendChart(props: {
   readonly points: readonly DailyPoint[];
+  readonly metric: ChartMetric;
+  readonly help: string;
   readonly comparison: PeriodComparison | null;
 }) {
   const { t, locale } = useI18n();
   const id = useId();
-  const [metric, setMetric] = useState<ChartMetric>('clicks');
+  const { metric } = props;
+  const [cursor, inspect] = useState<number | null>(null);
+  const input = useRef<HTMLInputElement>(null);
   const { ref, width } = useWidth(640);
   const { points, comparison } = props;
   const series = useMemo(() => seriesFor(points, metric), [points, metric]);
 
   /** Exact values for the table; compact ones (1.2K) only where axis labels need the room. */
-  const formatValue = (value: number) => {
-    if (metric === 'ctr') return t.value(percent(value));
-    if (metric === 'position') return t.value(decimal(value, 1));
-    return t.value(Number.isInteger(value) ? value : decimal(value, 1));
-  };
+  const formatValue = useCallback(
+    (value: number) => {
+      if (metric === 'ctr') return t.value(percent(value));
+      if (metric === 'position') return t.value(decimal(value, 1));
+      return t.value(Number.isInteger(value) ? value : decimal(value, 1));
+    },
+    [metric, t],
+  );
   const formatAxis = (value: number) =>
     metric === 'clicks' || metric === 'impressions'
       ? new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(
@@ -95,6 +101,13 @@ export function TrendChart(props: {
     const share = (value - yMin) / (yMax - yMin || 1);
     return inverted ? MARGIN.top + share * plotHeight : MARGIN.top + (1 - share) * plotHeight;
   };
+  const traces = useMemo(
+    () => ({
+      daily: path(series.daily, x, y),
+      mean: path(series.average, x, y),
+    }),
+    [series, width, yMin, yMax, inverted, points.length],
+  );
   const halfStep = points.length <= 1 ? 0 : plotWidth / (points.length - 1) / 2;
   const indexOf = (date: string) => points.findIndex((p) => p.date === date);
   const bands =
@@ -116,7 +129,7 @@ export function TrendChart(props: {
         ].filter((band) => band.from >= 0 && band.to >= band.from);
   // On narrow screens, fewer dates and no labels inside the bands, so nothing overlaps;
   // the legend names the periods instead.
-  const compact = width < 480;
+  const compact = width < 510;
   const xTicks = [
     ...new Set(
       (compact ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((f) =>
@@ -128,34 +141,69 @@ export function TrendChart(props: {
   const last = points.at(-1)?.date ?? '';
   const lastAverage = series.average.findLastIndex((value) => value !== null);
   const metricName = t.t(LABELS[metric]);
-  const title = t.t('ui.chart.title', { metric: text(metricName) });
+  const dailyLabel = t.t(`ui.chart.daily.${metric}`);
+  const title = t.t('ui.chart.title', {
+    metric: text(locale === 'tr' ? metricName.toLocaleLowerCase('tr') : metricName),
+  });
+
+  const lastIndex = points.length - 1;
+  const selected = Math.max(0, Math.min(cursor ?? lastIndex, lastIndex));
+  const date = t.value({ kind: 'date', value: points[selected]?.date ?? last });
+  const reading = (value: number | undefined | null) =>
+    value === null || value === undefined ? '–' : formatValue(value);
+  const daily = series.daily[selected];
+  const mean = series.average[selected];
+  const meanLabel = t.t('ui.chart.average');
+  // Moving the cursor only needs a new reading. Reuse the table and the two SVG paths.
+  const table = useMemo(
+    () => (
+      <DataTable
+        caption={title}
+        columns={[
+          { label: t.t('ui.table.date') },
+          { label: dailyLabel, numeric: true },
+          { label: meanLabel, numeric: true },
+        ]}
+        rows={points.map((point, i) => {
+          const daily = series.daily[i] ?? null;
+          const average = series.average[i] ?? null;
+          return [
+            t.value({ kind: 'date', value: point.date }),
+            daily === null ? '–' : formatValue(daily),
+            average === null ? '–' : formatValue(average),
+          ];
+        })}
+      />
+    ),
+    [title, t, dailyLabel, meanLabel, points, series, formatValue],
+  );
+  const incomplete = points[selected]?.incomplete ? ', ' + t.t('ui.chart.incomplete') : '';
+  const readout = `${date}, ${dailyLabel} ${reading(daily)}, ${meanLabel} ${reading(mean)}${incomplete}`;
+  const chooseDay = (clientX: number) => {
+    const bounds = input.current?.getBoundingClientRect();
+    if (!bounds?.width) return;
+    const share = Math.min(1, Math.max(0, (clientX - bounds.left) / bounds.width));
+    inspect(Math.round(lastIndex * share));
+  };
 
   return (
     <figure class="chart" aria-labelledby={`${id}-title`}>
-      <div class="chart__header">
-        <figcaption id={`${id}-title`} class="chart__title">
-          {title}
-          {inverted ? <span class="chart__note"> · {t.t('ui.chart.lower-better')}</span> : null}
-        </figcaption>
-        <fieldset class="segmented">
-          <legend class="visually-hidden">{t.t('ui.chart.metric')}</legend>
-          {METRICS.filter(
-            (option) => option !== 'position' || points.some((point) => point.position !== null),
-          ).map((option) => (
-            <label key={option} class="segmented__option">
-              <input
-                type="radio"
-                name={`${id}-metric`}
-                value={option}
-                checked={metric === option}
-                onChange={() => {
-                  setMetric(option);
-                }}
-              />
-              <span>{t.t(LABELS[option])}</span>
-            </label>
-          ))}
-        </fieldset>
+      <figcaption id={`${id}-title`} class="chart__title">
+        {title}
+        {inverted ? <span class="chart__note"> · {t.t('ui.chart.lower-better')}</span> : null}
+      </figcaption>
+      <p class="chart__help">{props.help}</p>
+      <div class="chart__readings">
+        <time dateTime={points[selected]?.date}>{date}</time>
+        <span>
+          <span class="legend legend--daily">{dailyLabel}</span> <bdi>{reading(daily)}</bdi>
+        </span>
+        <span>
+          <span class="legend legend--average">{meanLabel}</span> <bdi>{reading(mean)}</bdi>
+        </span>
+        {points[selected]?.incomplete ? (
+          <span class="legend legend--incomplete">{t.t('ui.chart.incomplete')}</span>
+        ) : null}
       </div>
       <div ref={ref} class="chart__canvas">
         <svg
@@ -225,7 +273,11 @@ export function TrendChart(props: {
           {xTicks.map((i) => (
             <text
               key={i}
-              class="chart__axis"
+              class={
+                i === 0 || i === points.length - 1
+                  ? 'chart__axis'
+                  : 'chart__axis chart__axis--inner'
+              }
               x={x(i)}
               y={HEIGHT - 10}
               text-anchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}
@@ -233,9 +285,9 @@ export function TrendChart(props: {
               {dayFormat.format(Date.parse(points[i]?.date ?? first))}
             </text>
           ))}
-          <path class="chart__daily" d={path(series.daily, x, y)} />
-          <path class="chart__average" d={path(series.average, x, y)} />
-          {lastAverage < 0 ? null : (
+          <path class="chart__daily" d={traces.daily} />
+          <path class="chart__average" d={traces.mean} />
+          {lastAverage < 0 || cursor !== null ? null : (
             <g>
               <circle
                 class="chart__end"
@@ -253,39 +305,82 @@ export function TrendChart(props: {
               </circle>
             ) : null;
           })}
+          {cursor === null ? null : (
+            <g aria-hidden="true">
+              <line
+                class="chart__cursor"
+                x1={x(selected)}
+                x2={x(selected)}
+                y1={MARGIN.top}
+                y2={HEIGHT - MARGIN.bottom}
+              />
+              {[daily, mean].map((v, i) =>
+                v === null || v === undefined ? null : (
+                  <circle
+                    key={i}
+                    class={i === 0 ? 'chart__point' : 'chart__end'}
+                    cx={x(selected)}
+                    cy={y(v)}
+                    r="5"
+                  />
+                ),
+              )}
+            </g>
+          )}
         </svg>
+        <input
+          type="range"
+          min={0}
+          max={lastIndex}
+          value={selected}
+          ref={input}
+          aria-label={dailyLabel}
+          aria-valuetext={readout}
+          style={{ left: MARGIN.left, top: MARGIN.top, width: plotWidth, height: plotHeight }}
+          onInput={(event) => {
+            inspect(event.currentTarget.valueAsNumber);
+          }}
+          onMouseDown={(event) => {
+            event.preventDefault();
+          }}
+          onPointerDown={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            chooseDay(event.clientX);
+          }}
+          onPointerMove={(event) => {
+            chooseDay(event.clientX);
+          }}
+          onPointerCancel={() => {
+            inspect(null);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === 'mouse' && !event.currentTarget.matches(':focus-visible'))
+              inspect(null);
+          }}
+          onFocus={() => {
+            inspect(selected);
+          }}
+          onBlur={() => {
+            inspect(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') inspect(null);
+          }}
+        />
       </div>
       <p class="chart__legend">
-        <span class="legend legend--average">{t.t('ui.chart.average')}</span>
-        <span class="legend legend--daily">{t.t('ui.chart.daily')}</span>
         {bands.map((band) => (
           <span key={band.key} class={`legend legend--${band.key}`}>
             {band.label}
           </span>
         ))}
-        {points.some((p) => p.incomplete) ? (
+        {points.some((p) => p.incomplete) && !points[selected]?.incomplete ? (
           <span class="legend legend--incomplete">{t.t('ui.chart.incomplete')}</span>
         ) : null}
       </p>
       <details class="chart__table">
         <summary>{t.t('ui.chart.table')}</summary>
-        <DataTable
-          caption={title}
-          columns={[
-            { label: t.t('ui.table.date') },
-            { label: t.t('ui.chart.daily'), numeric: true },
-            { label: t.t('ui.chart.average'), numeric: true },
-          ]}
-          rows={points.map((point, i) => {
-            const daily = series.daily[i] ?? null;
-            const average = series.average[i] ?? null;
-            return [
-              t.value({ kind: 'date', value: point.date }),
-              daily === null ? '–' : formatValue(daily),
-              average === null ? '–' : formatValue(average),
-            ];
-          })}
-        />
+        {table}
       </details>
     </figure>
   );

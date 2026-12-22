@@ -248,6 +248,63 @@ describe('analyzeSearchConsole: opportunities', () => {
     expect(rules(report)).not.toContain('gsc.opportunity.low-ctr.query');
   });
 
+  it('compares a high-traffic query with the other queries, excluding its own clicks and impressions', async () => {
+    const report = await analyze([
+      queriesFile([
+        ['dominant', 500, 10_000, 2.1],
+        ...Array.from({ length: 5 }, (_, i) => [`peer ${i}`, 40, 200, 2] as const),
+      ]),
+    ]);
+    const result = report.findings.find((f) => f.rule === 'gsc.opportunity.low-ctr.query');
+    expect(result?.table?.rows).toHaveLength(1);
+    expect(result?.table?.rows[0]?.[0]).toBe('dominant');
+    expect(result?.table?.rows[0]?.[4]).toMatchObject({ kind: 'percent', value: 0.2 });
+  });
+
+  it('requires five other rows and 1,000 other impressions for a benchmark', async () => {
+    for (const [peers, impressions] of [
+      [4, 250],
+      [5, 199],
+    ] as const) {
+      const report = await analyze([
+        queriesFile([
+          ['dominant', 0, 10_000, 2.1],
+          ...Array.from({ length: peers }, (_, i) => [`peer ${i}`, 40, impressions, 2] as const),
+        ]),
+      ]);
+      expect(rules(report)).not.toContain('gsc.opportunity.low-ctr.query');
+    }
+  });
+
+  it('never treats the same average position as both inside and outside the top ten', async () => {
+    const report = await analyze([
+      queriesFile([
+        ['inside', 0, 200, 10],
+        ['outside', 0, 200, 10.1],
+        ...Array.from({ length: 5 }, (_, i) => [`peer ${i}`, 20, 200, 9.6] as const),
+      ]),
+    ]);
+    const keysFor = (rule: string) =>
+      report.findings.find((f) => f.rule === rule)?.table?.rows.map(([key]) => key);
+    expect(keysFor('gsc.opportunity.low-ctr.query')).toEqual(['inside']);
+    expect(keysFor('gsc.opportunity.near-top.query')).toEqual(['outside']);
+  });
+
+  it('keeps a bad page count out of the CTR benchmark for valid pages', async () => {
+    const report = await analyze([
+      csvFile(
+        'Pages.csv',
+        ['Top pages', 'Clicks', 'Impressions', 'Position'],
+        [
+          ...Array.from({ length: 6 }, (_, i) => [`https://example.com/${i}`, 10, 200, 3]),
+          ['https://example.com/bad-count', 500, 100, 3],
+        ],
+      ),
+    ]);
+    expect(report.topPages).toHaveLength(7);
+    expect(rules(report)).not.toContain('gsc.opportunity.low-ctr.page');
+  });
+
   it('finds queries just below the top ten, most searched first', async () => {
     const report = await analyze([
       queriesFile([

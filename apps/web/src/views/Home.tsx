@@ -1,39 +1,26 @@
+import { HAS_LIVE_SEARCH, LiveSearchLink } from '../components/LiveSearchLink.tsx';
 import {
   analyzeSearchConsole,
   importSearchConsole,
-  LOCALES,
-  MENTION_CERTAINTY,
-  MENTION_KINDS,
-  percent,
-  reviewHtml,
-  STATUS_ORDER,
-  type FindingStatus,
   type SearchConsoleReport,
 } from '@searchunveil/core';
-import { Fragment, type ComponentChildren } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
-import { seriesFor } from '../components/chart-math.ts';
-import { FindingCard } from '../components/FindingCard.tsx';
+import { useEffect, useState } from 'preact/hooks';
+import { prepareTool } from './ToolView.tsx';
+import { Wordmark } from '../components/BrandMark.tsx';
+import { Evidence } from '../components/FindingCard.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
-import { Sparkline } from '../components/Sparkline.tsx';
-import { StatusBadge } from '../components/StatusBadge.tsx';
-import { Threads } from '../components/Threads.tsx';
-import { TrendChart } from '../components/TrendChart.tsx';
+import { AgentSetup } from '../components/AgentSetup.tsx';
+import { Galaxy } from '../components/Galaxy.tsx';
+import { Globe, Sky } from '../components/Globe.tsx';
+import { Signal } from '../components/Signal.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
-import { parseInertHtml } from '../lib/inert-html.ts';
-import { useReducedMotion, useThreadsPaused } from '../lib/motion.ts';
-import { href, type ROUTES } from '../lib/router.ts';
+import { useReducedMotion, useArtPaused } from '../lib/motion.ts';
+import { ToolLibrary } from '../components/ToolLibrary.tsx';
+import { href, SECTION_HEADINGS, type HomeSection } from '../lib/router.ts';
 import { useLocalToday } from '../lib/today.ts';
 import { FAQ } from '../seo/faq.ts';
-import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from '../samples/page.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
-
-const TOOL_NAMES: readonly MessageKey[] = [
-  'ui.nav.search-console',
-  'ui.nav.page-review',
-  'ui.nav.mentions',
-];
 
 const PRINCIPLES: readonly { readonly icon: IconName; readonly text: MessageKey }[] = [
   { icon: 'lock', text: 'ui.home.principle.local' },
@@ -61,266 +48,324 @@ function useSampleReport(today: string): SearchConsoleReport | null {
   return report;
 }
 
-/** How the sample page's findings divide between the four statuses. */
-function useSampleCounts(): Readonly<Record<FindingStatus, number>> | null {
-  return useMemo(() => {
-    const result = reviewHtml(SAMPLE_PAGE_HTML, parseInertHtml, { url: SAMPLE_PAGE_URL });
-    return result.ok ? result.value.counts : null;
-  }, []);
-}
-
-function ToolCard(props: {
-  readonly route: (typeof ROUTES)[number];
-  readonly icon: IconName;
-  readonly name: MessageKey;
-  readonly title: MessageKey;
-  readonly text: MessageKey;
-  readonly action: MessageKey;
-  readonly children: ComponentChildren;
-}) {
-  const { t } = useI18n();
-  return (
-    <li class="tool">
-      <p class="tool__name">
-        <span class="tool__icon">
-          <Icon name={props.icon} />
-        </span>
-        {t.t(props.name)}
-      </p>
-      {/* A glimpse of the tool's real output on sample data; the words beside it explain it. */}
-      <div class="tool__preview" aria-hidden="true">
-        {props.children}
-      </div>
-      <h2 class="tool__title">{t.t(props.title)}</h2>
-      <p class="tool__text">{t.t(props.text)}</p>
-      <a class="tool__action" href={href(props.route)}>
-        {t.t(props.action)}
-        <Icon name="arrow" class="icon--inline icon--directional" />
-      </a>
-    </li>
-  );
-}
-
 /**
  * A title with the word it turns on marked between asterisks, as each language's message marks it:
- * that word is set apart, in brass italics where the script has them.
+ * that word is set apart, in a warmer colour.
  */
 function emphasized(text: string) {
   return text
     .split(/\*([^*]+)\*/)
-    .map((part, index) => (index % 2 === 1 ? <em key={index}>{part}</em> : part));
+    .map((part, index) =>
+      index % 2 === 0 ? (
+        part
+      ) : part === 'SearchUnveil' ? (
+        <Wordmark key={index} />
+      ) : (
+        <em key={index}>{part}</em>
+      ),
+    );
 }
 
-export function Home() {
+export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   const { t } = useI18n();
   const report = useSampleReport(useLocalToday());
-  const counts = useSampleCounts();
-  const reducedMotion = useReducedMotion();
-  const [paused, setPaused] = useThreadsPaused();
-  const impressions = report?.comparison?.impressions ?? null;
-  const recentStart =
-    report?.comparison === null || report?.comparison === undefined
-      ? -1
-      : report.series.findIndex((p) => p.date === report.comparison?.current.start);
-  const totalFindings =
-    counts === null ? 0 : STATUS_ORDER.reduce((sum, status) => sum + counts[status], 0);
+  // For a shared link to a lower section, the initial scroll briefly passes
+  // through the cover. Keep its still frame until someone comes back up.
+  const [visited, setVisited] = useState(section === 'home');
+  const liveCover = visited || section === 'home';
+  useEffect(() => {
+    if (visited) return;
+    const cover = document.querySelector('.hero');
+    if (!cover || section === 'home' || !('IntersectionObserver' in window)) {
+      setVisited(true);
+      return;
+    }
+    let away = false;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) away = true;
+        else if (away) setVisited(true);
+      }
+    });
+    observer.observe(cover);
+    const wake = () => {
+      setVisited(true);
+    };
+    cover.addEventListener('pointerdown', wake);
+    cover.addEventListener('focusin', wake);
+    return () => {
+      observer.disconnect();
+      cover.removeEventListener('pointerdown', wake);
+      cover.removeEventListener('focusin', wake);
+    };
+  }, [visited, section]);
+  const initialTool =
+    (['page-review', 'visibility', 'mentions'] as const).find(
+      (tool) => section === `tools/${tool}`,
+    ) ?? 'search-console';
+  // Wait for the sample to render before following a section link.
+  const ready = report !== null;
+  useEffect(() => {
+    if (section === 'home' || section === 'setup' || !ready) return;
+    let active = true;
+    void document.fonts.ready.then(() => {
+      if (!active) return;
+      const heading = document.getElementById(SECTION_HEADINGS[section]);
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      if (section === 'saturn') {
+        // On short screens the signature and the rings should both be visible.
+        heading.scrollIntoView({ block: 'end' });
+        return;
+      }
+      if (initialTool !== 'search-console') {
+        // The button sits above the preview on phones and beside it on wider screens.
+        const control = document.getElementById('choose-' + initialTool);
+        const previewTop = heading.getBoundingClientRect().top;
+        const top = Math.min(previewTop, control?.getBoundingClientRect().top ?? previewTop);
+        const header = document.querySelector('.site-header');
+        window.scrollBy({ top: top - (header?.getBoundingClientRect().bottom ?? 0) - 16 });
+        return;
+      }
+      heading.closest('section')?.scrollIntoView({ block: 'start' });
+    });
+    return () => {
+      active = false;
+    };
+  }, [section, ready, initialTool]);
 
+  // Fetch the engraving only when a section that uses it is in sight.
+  // The standalone document already contains its texture.
+  useEffect(() => {
+    const main = document.querySelector('main');
+    if (!main || !document.documentElement.dataset['pageLocale']) return;
+    const reveal = () => {
+      main.dataset['engraving'] = 'ready';
+    };
+    if (!('IntersectionObserver' in window)) {
+      reveal();
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        reveal();
+        observer.disconnect();
+      }
+    });
+    for (const section of main.querySelectorAll('#library-heading, .principles__list, .faq h2')) {
+      observer.observe(section);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  const reducedMotion = useReducedMotion();
+  const [paused, setPaused] = useArtPaused('globe');
+  const [connections, setConnections] = useState(true);
+  const [signalPaused, setSignalPaused] = useArtPaused('signal');
+  const signalLabel = t.t(signalPaused ? 'ui.home.signal.play' : 'ui.home.signal.pause');
   return (
     <>
-      {/* The cover: the title beside threads of light, on the deep blue-black of the night sky. */}
       <section class="hero tone-dark" aria-labelledby="home-title">
+        {liveCover && <Sky />}
         <div class="hero__inner">
           <div class="hero__copy">
-            <p class="hero__label">
-              {TOOL_NAMES.map((name, index) => (
-                <Fragment key={name}>
-                  {index === 0 ? null : ' '}
-                  {/* A no-break space keeps each dot on the line of the name before it. */}
-                  <span class="hero__label-item">
-                    {t.t(name)}
-                    {index < TOOL_NAMES.length - 1 ? '\u00A0·' : null}
-                  </span>
-                </Fragment>
-              ))}
-            </p>
+            {HAS_LIVE_SEARCH ? (
+              <LiveSearchLink placement="cover" />
+            ) : (
+              <p class="hero__label">
+                <Icon name="orbit" />
+                {t.t('ui.home.eyebrow')}
+              </p>
+            )}
             <h1 id="home-title" class="hero__title" tabIndex={-1} data-page-heading>
               {emphasized(t.t('ui.home.title'))}
             </h1>
             <p class="hero__lead">{t.t('ui.home.lead')}</p>
-            <p class="local-note">
-              <Icon name="lock" />
-              {t.t('ui.app.local')}
-            </p>
-          </div>
-          {/* Ribbons of fine threads beside the title: drawn in as the page opens, then moving
-              slowly, with a button to pause them; still for anyone who asks for less motion. */}
-          <div class="hero__art">
-            <div class="hero__threads" aria-hidden="true">
-              <Threads mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'} />
-            </div>
-            {reducedMotion ? null : (
-              <button
-                type="button"
-                class="motion-toggle"
-                aria-label={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
-                title={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
-                onClick={() => {
-                  setPaused(!paused);
+            <div class="actions hero__actions">
+              <a
+                class="button button--primary"
+                href={href('page-review')}
+                onPointerEnter={() => {
+                  prepareTool('page-review');
+                }}
+                onFocus={() => {
+                  prepareTool('page-review');
                 }}
               >
-                <Icon name={paused ? 'play' : 'pause'} />
-              </button>
-            )}
+                <Icon name="scan" />
+                {t.t('ui.home.audit')}
+              </a>
+              <a
+                class="button"
+                href={href('sample')}
+                onPointerEnter={() => {
+                  prepareTool('sample');
+                }}
+                onFocus={() => {
+                  prepareTool('sample');
+                }}
+              >
+                <Icon name="demo" />
+                {t.t('ui.home.demo')}
+              </a>
+            </div>
+            <a class="local-note" href={href('privacy')}>
+              <Icon name="shield" />
+              {t.t('ui.app.local')}
+            </a>
           </div>
-          {/* Facts about how it works, read like the dials of an instrument. */}
-          <dl class="facts">
-            <div class="fact">
-              <dt>{t.t('ui.home.fact.languages')}</dt>
-              <dd>{t.value(LOCALES.length)}</dd>
+          <div class="hero__art">
+            <div class="hero__globe">
+              <Globe
+                deferred={!liveCover}
+                connections={connections}
+                mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'}
+              />
             </div>
-            <div class="fact">
-              <dt>{t.t('ui.home.fact.uploads')}</dt>
-              <dd>{t.value(0)}</dd>
+            <div class="earth-controls">
+              {' '}
+              <span class="globe-help" aria-hidden="true">
+                <svg
+                  viewBox="0 0 30 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.25"
+                >
+                  <circle cx="15" cy="10" r="8.25" />
+                  <path d="M7 6C-3 8 1 14 15 14S33 8 23 6M12 11l3 3-3 3" />
+                </svg>
+                {t.t('ui.home.drag')}
+              </span>
+              <button
+                class="routes-toggle"
+                type="button"
+                aria-pressed={connections}
+                aria-label={t.t('ui.home.routes')}
+                title={t.t('ui.home.routes')}
+                onClick={() => {
+                  setConnections(!connections);
+                }}
+              >
+                <Icon name="routes" />
+              </button>
+              {reducedMotion ? null : (
+                <button
+                  type="button"
+                  class="motion-toggle"
+                  aria-label={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
+                  title={t.t(paused ? 'ui.home.motion.play' : 'ui.home.motion.pause')}
+                  onClick={() => {
+                    setPaused(!paused);
+                  }}
+                >
+                  <Icon name={paused ? 'play' : 'pause'} />
+                </button>
+              )}
             </div>
-            <div class="fact">
-              <dt>{t.t('ui.home.fact.trackers')}</dt>
-              <dd>{t.value(0)}</dd>
-            </div>
-            <div class="fact">
-              <dt>{t.t('ui.home.fact.device')}</dt>
-              <dd>{t.value(percent(1))}</dd>
-            </div>
-          </dl>
+          </div>
+          <AgentSetup
+            key={section === 'setup' ? 'linked' : 'inline'}
+            startOpen={section === 'setup'}
+          />
         </div>
       </section>
 
-      <ul class="tools" role="list">
-        <ToolCard
-          route="search-console"
-          icon="chart"
-          name="ui.nav.search-console"
-          title="ui.home.gsc.title"
-          text="ui.home.gsc.text"
-          action="ui.home.gsc.action"
-        >
-          {report === null ? null : (
-            <div class="preview-trend">
-              <Sparkline
-                values={seriesFor(report.series, 'impressions').average}
-                highlightFrom={recentStart > 0 ? recentStart : undefined}
-              />
-              {impressions?.relativeChange === null || impressions === null ? null : (
-                <p class="preview-trend__readout">
-                  <span class="preview-trend__value">
-                    {t.value(percent(impressions.relativeChange, true))}
-                  </span>
-                  <span class="readout">{t.t('metric.impressions')}</span>
-                </p>
-              )}
-            </div>
-          )}
-        </ToolCard>
-        <ToolCard
-          route="page-review"
-          icon="page"
-          name="ui.nav.page-review"
-          title="ui.home.page.title"
-          text="ui.home.page.text"
-          action="ui.home.page.action"
-        >
-          {counts === null || totalFindings === 0 ? null : (
-            <div class="preview-findings">
-              <div class="preview-findings__bar">
-                {STATUS_ORDER.map((status) =>
-                  counts[status] === 0 ? null : (
-                    <span
-                      key={status}
-                      class={`preview-findings__part preview-findings__part--${status}`}
-                      style={{ flexGrow: counts[status] }}
-                    />
-                  ),
-                )}
-              </div>
-              <ul class="preview-findings__legend" role="list">
-                {STATUS_ORDER.map((status) => (
-                  <li key={status}>
-                    <StatusBadge status={status} />
-                    <strong>{t.value(counts[status])}</strong>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </ToolCard>
-        <ToolCard
-          route="mentions"
-          icon="quote"
-          name="ui.nav.mentions"
-          title="ui.home.mentions.title"
-          text="ui.home.mentions.text"
-          action="ui.home.mentions.action"
-        >
-          <div class="preview-log">
-            {MENTION_KINDS.map((kind) => (
-              <span key={kind} class="tag">
-                {t.t(`mentions.kind.${kind}`)}
-              </span>
-            ))}
-            {MENTION_CERTAINTY.map((certainty) => (
-              <span
-                key={certainty}
-                class={certainty === 'uncertain' ? 'tag tag--uncertain' : 'tag'}
-              >
-                {t.t(`mentions.certainty.${certainty}`)}
-              </span>
-            ))}
-          </div>
-        </ToolCard>
-      </ul>
-
+      <ToolLibrary
+        key={initialTool}
+        initialTool={initialTool}
+        heading={emphasized(t.t('ui.home.choose'))}
+        report={report}
+      />
       {report?.headline === null || report?.headline === undefined ? null : (
         <section class="showcase tone-dark" aria-labelledby="showcase-title">
-          {/* The cover's curl again, still and quiet, in the plate's far corner. */}
-          <div class="showcase__threads" aria-hidden="true">
-            <Threads mode="still" />
-          </div>
           <div class="showcase__inner">
-            <div class="showcase__head">
-              <p class="hero__label">{t.t('ui.gsc.sample.badge')}</p>
-              <h2 id="showcase-title">{t.t('ui.home.showcase.title')}</h2>
-              <p class="showcase__text">{t.t('ui.home.showcase.text')}</p>
-            </div>
-            <div class="showcase__grid">
-              <div class="headline">
-                <FindingCard finding={report.headline} />
+            <div class="showcase__intro">
+              <div class="showcase__head">
+                <p class="hero__label">
+                  <Icon name="chart" />
+                  {t.t('ui.gsc.sample.badge')}
+                </p>
+                <h2 id="showcase-title" tabIndex={-1}>
+                  {emphasized(t.t('ui.home.showcase.title'))}
+                </h2>
+                <p class="showcase__text">{t.t('ui.home.showcase.text')}</p>
               </div>
-              <MetricTiles report={report} />
+              <div class="showcase__art">
+                <Signal
+                  report={report}
+                  mode={reducedMotion ? 'still' : signalPaused ? 'paused' : 'moving'}
+                />
+                {reducedMotion ? null : (
+                  <button
+                    type="button"
+                    class="motion-toggle"
+                    aria-label={signalLabel}
+                    title={signalLabel}
+                    onClick={() => {
+                      setSignalPaused(!signalPaused);
+                    }}
+                  >
+                    <Icon name={signalPaused ? 'play' : 'pause'} />
+                  </button>
+                )}
+              </div>
             </div>
-            {report.series.length > 1 ? (
-              <TrendChart points={report.series} comparison={report.comparison} />
-            ) : null}
+            <div class="showcase__summary">
+              <h3>{t.message(report.headline.title)}</h3>
+              <Evidence finding={report.headline} />
+            </div>
+            <MetricTiles report={report} />
+            <a
+              class="button showcase__open"
+              href={href('sample')}
+              onPointerEnter={() => {
+                prepareTool('sample');
+              }}
+              onFocus={() => {
+                prepareTool('sample');
+              }}
+            >
+              <Icon name="chart" />
+              {t.t('ui.home.report')}
+            </a>
           </div>
         </section>
       )}
 
-      <section class="principles" aria-labelledby="principles-title">
-        <h2 id="principles-title">{t.t('ui.home.principles')}</h2>
-        <ul class="principles__list" role="list">
-          {PRINCIPLES.map((principle) => (
-            <li key={principle.text}>
-              <span class="principles__icon">
-                <Icon name={principle.icon} />
-              </span>
-              <span>{t.t(principle.text)}</span>
-            </li>
-          ))}
-        </ul>
+      <section class="principles tone-dark" aria-labelledby="principles-title">
+        <div class="principles__inner">
+          <div class="principles__copy">
+            <h2 id="principles-title" tabIndex={-1}>
+              {emphasized(t.t('ui.home.principles'))}
+            </h2>
+            <ul class="principles__list" role="list">
+              {PRINCIPLES.map((principle) => (
+                <li key={principle.text}>
+                  <span class="principles__icon">
+                    <Icon name={principle.icon} />
+                  </span>
+                  <span>{t.t(principle.text)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Galaxy reduced={reducedMotion} />
+        </div>
       </section>
 
       {/* Plain answers to what people ask about SearchUnveil, the same words as the page's
           structured data. */}
       <section class="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">{t.t('ui.faq.title')}</h2>
+        <div class="faq__intro">
+          <h2 id="faq-title">{t.t('ui.faq.title')}</h2>
+          <a class="button faq__tools" href={href('tools')}>
+            <Icon name="tools" />
+            {t.t('ui.home.explore')}
+          </a>
+        </div>
         <div class="faq__list">
           {FAQ.map(([question, answer]) => (
             <details key={question} class="faq__item">

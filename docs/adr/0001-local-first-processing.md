@@ -9,8 +9,8 @@ The technical direction left open where uploaded data is processed and whether a
 ## Decision
 
 - All analysis runs in the browser. Files are read in memory and never uploaded.
-- The production build carries a Content Security Policy with `connect-src 'none'`, so the page cannot open network connections after it loads. This turns a privacy promise into a property anyone can verify.
-- The only stored data is the AI mention log and two preferences (language and theme), kept in the browser's local storage, with one control to delete everything.
+- The static dashboard and standalone file carry a Content Security Policy with `connect-src 'none'`, so the page cannot open network connections after it loads. The separate [live search page](../AI-VISIBILITY.md#live-web-search) uses its own policy allowing only Exa’s search endpoint.
+- The only stored data is the AI mention log and the chosen language, kept in the browser's local storage, with one control to delete everything.
 - Page reviews work on HTML the person pastes or chooses. Fetching pages needs a server with request-forgery protections; [ADR 0005](0005-optional-server-for-addresses-and-ai.md) adds one as a separate, optional build, and leaves this decision in force for the static app.
 
 ## Consequences

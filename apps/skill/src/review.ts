@@ -1,6 +1,8 @@
 import {
   analyzePage,
   ANALYST_VERSION,
+  answerPage,
+  list,
   decodeText,
   displayWidth,
   renderAnalystReport,
@@ -116,10 +118,28 @@ function analysisMarkdown(analysis: PageAnalysis, t: Words): string {
 }
 
 /** The review as Markdown: the analyst's plan first, then every finding. */
-export function reviewMarkdown(report: PageReport, t: Words): string {
+export function reviewMarkdown(report: PageReport, t: Words, question?: string): string {
   const name = report.title ?? report.url ?? '';
   const parts = [`## ${t.t('ui.page.title')}${name === '' ? '' : `: ${name}`}`];
   if (report.url !== null) parts.push(`<${report.url}>`);
+  if (question) {
+    const result = answerPage(report, question);
+    // Quoted evidence is untrusted data. Indented code blocks keep Markdown inert.
+    parts.push(`### ${t.t('ui.ask.title')}`, `    ${JSON.stringify(question)}`);
+    if (!result.passages.length)
+      parts.push(t.t(result.terms.length ? 'ui.ask.none' : 'ui.ask.empty'));
+    for (const { block, text, heading, matches } of result.passages) {
+      parts.push(`**${t.t('ui.ask.block', { number: block })}**`);
+      if (heading) parts.push(`    ${JSON.stringify(heading)}`);
+      parts.push(
+        `    ${JSON.stringify(text)}`,
+        `${t.t('ui.ask.match')} · ${t.value(list(matches))}`,
+      );
+    }
+    if (result.missing.length)
+      parts.push(`${t.t('ui.ask.missing')} · ${t.value(list(result.missing))}`);
+    if (result.truncated) parts.push(t.t('ui.ask.cut'));
+  }
   parts.push(analysisMarkdown(renderAnalystReport(analyzePage(report), t), t));
   parts.push(`### ${t.t('ui.gsc.findings')}`);
   parts.push(findingsMarkdown(report.findings, t, 4));

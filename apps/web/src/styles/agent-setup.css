@@ -1,0 +1,470 @@
+@layer components {
+  .agent-setup {
+    position: relative;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 6.5rem;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-block-start: 1px solid rgb(185 203 221 / 16%);
+    color: var(--color-text);
+  }
+
+  .agent-setup > button,
+  .agent-setup__tools button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--target);
+    border: 0;
+    border-radius: var(--radius-s);
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    line-height: 1.3;
+    transition:
+      background 180ms,
+      color 180ms,
+      border-color 180ms;
+  }
+
+  .agent-setup__label {
+    font-size: var(--text-sm);
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+    font-weight: 520;
+    color: var(--color-text-muted);
+  }
+
+  .agent-setup__tools {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  @container cover (width > 47em) {
+    .agent-setup__tools button {
+      padding-inline: clamp(1.4rem, 3vw, 3.1rem);
+      position: relative;
+    }
+    .agent-setup__tools button + button::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      block-size: 1.5em;
+      border-inline-start: 1px solid #a9c0d52e;
+    }
+  }
+  .agent-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    white-space: nowrap;
+    font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+    font-weight: 560;
+    letter-spacing: -0.035em;
+  }
+
+  .agent-name svg {
+    inline-size: 1.35em;
+    block-size: 1.35em;
+  }
+
+  .agent-setup__tools button:is(:hover, :focus-visible) {
+    color: #f3d49b;
+  }
+
+  .agent-setup .agent-setup__install {
+    gap: 0.6rem;
+    background: linear-gradient(120deg, #ffe5b60e, #ffe5b603);
+    padding-inline: 1.12rem;
+    border: 1px solid rgb(243 212 155 / 34%);
+    color: #f3d49b;
+    font-weight: 560;
+    font-size: 0.9375rem;
+  }
+
+  .agent-setup__install:is(:hover, :focus-visible) {
+    border-color: currentColor;
+    background: rgb(243 212 155 / 8%);
+  }
+
+  .agent-setup .icon {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    flex: none;
+  }
+
+  @container cover (width <= 47em) {
+    .agent-setup {
+      display: grid;
+      container: agents / inline-size;
+      min-inline-size: 0;
+      grid-template-columns: minmax(0, 1fr) fit-content(58%);
+      padding-block: 1.125rem 1.5rem;
+    }
+
+    .agent-setup__tools {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+    .agent-setup__label,
+    .agent-setup__install {
+      overflow-wrap: anywhere;
+    }
+    @container agents (width < 17.5em) {
+      .agent-setup__label,
+      .agent-setup__install {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+      .agent-setup__tools .agent-name {
+        white-space: normal;
+      }
+      .agent-setup__tools button {
+        min-inline-size: 0;
+      }
+    }
+  }
+
+  @container cover (width <= 28em) {
+    .agent-setup__tools .agent-name {
+      flex-direction: column;
+      font-size: var(--text-base);
+    }
+
+    .agent-setup__tools button {
+      flex: 1;
+    }
+
+    .agent-setup__tools .agent-name svg {
+      inline-size: 1.625rem;
+      block-size: 1.625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .agent-setup__tools .agent-name {
+      transition:
+        color 0.24s ease,
+        translate 0.24s ease;
+    }
+    .agent-setup__tools button:is(:hover, :focus-visible) .agent-name {
+      translate: 0 -2px;
+    }
+  }
+  /* The download is embedded in the standalone app. The dialog is mounted on demand. */
+  html:has(.agent-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .agent-dialog {
+    inline-size: min(41rem, 100% - 1.375rem);
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 1.75rem);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    color: var(--color-text);
+    background: radial-gradient(ellipse at 4% 0%, #bc924619, transparent 52%), var(--color-surface);
+    box-shadow:
+      inset 0 1px #ffffff20,
+      0 2rem 5rem #0006;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    scroll-padding: 1rem;
+  }
+  .agent-dialog::backdrop {
+    background: rgb(1 5 11 / 72%);
+    backdrop-filter: blur(8px);
+  }
+  .agent-dialog__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.125rem;
+    padding: clamp(1rem, 4vw, 1.875rem);
+    container: installer/inline-size;
+  }
+  .agent-dialog header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .agent-dialog header h2 {
+    font-size: clamp(1.42rem, 5.2vw, 1.9rem);
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+  }
+  .agent-dialog :is(header, .agent-dialog__tools) button {
+    border: 1px solid transparent;
+    border-radius: 0.875rem;
+    background: transparent;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.5rem;
+    min-block-size: var(--target);
+    min-inline-size: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    font-weight: 560;
+    cursor: pointer;
+  }
+  .agent-dialog header button {
+    flex: none;
+    inline-size: var(--target);
+    border-color: var(--color-border);
+    border-radius: 50%;
+  }
+  .agent-dialog :is(header, .agent-dialog__tools) button:is(:hover, :focus-visible) {
+    background: rgb(140 155 175 / 12%);
+    color: var(--color-text);
+  }
+  .agent-dialog__tools {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.2rem;
+    padding: 0.25rem;
+    background: rgb(127 152 180 / 7%);
+    border: 1px solid var(--color-border);
+    border-radius: 1.15rem;
+  }
+  .agent-dialog__tools button[aria-pressed='true'] {
+    background: linear-gradient(145deg, #deb27626, #daa54c0c);
+    border-color: color-mix(in srgb, var(--color-accent) 62%, transparent);
+    color: var(--color-accent);
+  }
+  .agent-dialog__tools .agent-name {
+    font-size: inherit;
+    gap: 0.4rem;
+    white-space: normal;
+    letter-spacing: -0.015em;
+  }
+  .agent-dialog__tools .agent-name svg {
+    height: 1.18rem;
+    width: 1.18rem;
+  }
+  .agent-dialog p {
+    line-height: 1.53;
+    color: var(--color-text-soft);
+    margin: 0;
+  }
+  .setup-browser,
+  .setup-project,
+  .setup-confirm,
+  .setup-prompt,
+  .setup-download,
+  .setup-choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+  .setup-browser h3 {
+    font-weight: 560;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    letter-spacing: -0.028em;
+  }
+  .setup-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.62rem;
+  }
+  .setup-choices .button:first-child,
+  .setup-choices .live-link ~ .button:last-child {
+    grid-column: 1/-1;
+  }
+  .agent-dialog .button {
+    inline-size: 100%;
+    min-inline-size: 0;
+    white-space: normal;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.32;
+    padding: 0.82rem 0.9rem;
+  }
+  .agent-dialog .button:disabled {
+    opacity: 0.64;
+    cursor: wait;
+  }
+  .setup-project .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+  .agent-dialog .agent-dialog__note {
+    display: flex;
+    align-items: center;
+    gap: 0.57rem;
+    font-size: 0.917rem;
+    color: var(--color-text-muted);
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+  .agent-dialog__note a {
+    text-decoration: underline;
+    text-underline-offset: 0.19em;
+  }
+  .setup-message:not(:empty),
+  .setup-confirm bdi {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #7faab016;
+    padding: 0.85rem;
+    border-radius: 0.9rem;
+    color: var(--color-text);
+  }
+  .setup-prompt [role='status']:empty,
+  .setup-message:empty {
+    display: none;
+  }
+  .setup-message svg,
+  .setup-confirm svg {
+    color: var(--color-accent);
+  }
+  .setup-prompt {
+    gap: 0.5rem;
+  }
+  .setup-prompt [role='status'],
+  .setup-prompt p {
+    font-size: 0.9375rem;
+  }
+  .setup-prompt blockquote {
+    margin: 0;
+    border-inline-start: 2px solid var(--color-accent);
+    background: linear-gradient(95deg, #d6a55818, transparent);
+    padding: 0.5rem 0.82rem;
+    font-size: 1.02rem;
+    line-height: 1.49;
+    user-select: all;
+  }
+  .setup-project details {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .setup-project summary {
+    min-block-size: var(--target);
+    padding-block: 0.62rem;
+    cursor: pointer;
+    color: var(--color-accent);
+    font-weight: 550;
+  }
+  .zip-guide {
+    color: var(--color-text-soft);
+    font-size: 0.975rem;
+    line-height: 1.5;
+  }
+  .zip-steps {
+    padding-inline-start: 1.5rem;
+    margin: 0;
+  }
+  .zip-steps li {
+    padding-inline-start: 0.25rem;
+  }
+  .zip-steps li + li {
+    margin-block-start: 0.44rem;
+  }
+  .zip-steps li::marker {
+    color: var(--color-accent);
+    font-weight: 650;
+  }
+  .zip-guide .zip-example,
+  .zip-path,
+  .zip-protect {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .zip-guide .zip-example {
+    flex-wrap: wrap;
+    margin-block: 0.78rem;
+    justify-content: space-between;
+    padding: 0.6rem 0.85rem;
+    background: rgb(131 174 216 / 6%);
+    border: 1px solid var(--color-border);
+    border-radius: 0.78rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+  .zip-path {
+    color: var(--color-text);
+    font-weight: 550;
+    font-size: 0.98rem;
+    flex-wrap: wrap;
+  }
+  .zip-path .icon,
+  .zip-path bdi:last-child,
+  .zip-protect .icon {
+    color: var(--color-accent);
+  }
+  .zip-guide .zip-protect {
+    align-items: flex-start;
+    font-size: 0.92rem;
+  }
+  .zip-protect .icon {
+    flex: none;
+    margin-block-start: 0.2em;
+  }
+  .zip-help {
+    font-size: 0.925rem;
+  }
+  .zip-help ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-block: 0.5rem;
+    padding-inline-start: 1.3rem;
+  }
+  @container installer (width < 35rem) {
+    .agent-dialog__tools {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container installer (width < 26rem) {
+    .setup-choices,
+    .setup-project .actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .agent-dialog__tools button,
+    .agent-dialog__tools .agent-name {
+      font-size: 0.875rem;
+      padding-inline: 0.12rem;
+      gap: 0.3rem;
+    }
+  }
+  @container installer (width < 16rem) {
+    .agent-dialog__tools {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .agent-dialog[open] {
+      animation: agent-enter 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    @keyframes agent-enter {
+      from {
+        transform: translateY(0.75rem);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .agent-dialog__tools button[aria-pressed='true'] {
+      border-color: Highlight;
+      text-decoration: underline;
+    }
+  }
+
+  @media print {
+    .agent-setup {
+      display: none;
+    }
+  }
+}

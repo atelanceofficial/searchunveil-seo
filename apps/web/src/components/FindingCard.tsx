@@ -1,10 +1,26 @@
-import type { Finding } from '@searchunveil/core';
+import { referenceUrl, type Finding } from '@searchunveil/core';
 import { useId } from 'preact/hooks';
 import { useI18n } from '../lib/i18n.tsx';
 import { DataTable } from './DataTable.tsx';
 import { Icon } from './Icon.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { Value } from './Value.tsx';
+
+export function Evidence({ finding }: { readonly finding: Finding }) {
+  const { t } = useI18n();
+  return finding.evidence.length === 0 ? null : (
+    <dl class="evidence" aria-label={t.t('ui.finding.evidence')}>
+      {finding.evidence.map((item, i) => (
+        <div key={i} class="evidence__item">
+          <dt>{t.message(item.label)}</dt>
+          <dd>
+            <Value value={item.value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 /**
  * One finding: the answer first, then its evidence, then what to do. Limitations and sources
@@ -19,27 +35,18 @@ export function FindingCard(props: { readonly finding: Finding }) {
 
   return (
     <article class="finding" data-status={finding.status} aria-labelledby={id}>
-      <div class="finding__head">
-        <StatusBadge status={finding.status} />
-        <h3 id={id} class="finding__title">
-          {title}
-        </h3>
+      <div class="finding__overview">
+        <div class="finding__head">
+          <StatusBadge status={finding.status} />
+          <h3 id={id} class="finding__title">
+            {title}
+          </h3>
+        </div>
+        {finding.summary === undefined ? null : (
+          <p class="finding__summary">{t.message(finding.summary)}</p>
+        )}
+        <Evidence finding={finding} />
       </div>
-      {finding.summary === undefined ? null : (
-        <p class="finding__summary">{t.message(finding.summary)}</p>
-      )}
-      {finding.evidence.length === 0 ? null : (
-        <dl class="evidence" aria-label={t.t('ui.finding.evidence')}>
-          {finding.evidence.map((item, i) => (
-            <div key={i} class="evidence__item">
-              <dt>{t.message(item.label)}</dt>
-              <dd>
-                <Value value={item.value} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
       {finding.table === undefined ? null : (
         <DataTable
           caption={title}
@@ -82,7 +89,11 @@ export function FindingCard(props: { readonly finding: Finding }) {
               <ul class="sources">
                 {finding.references.map((reference) => (
                   <li key={reference.url}>
-                    <a href={reference.url} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={referenceUrl(reference, t.locale)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {t.message(reference.title)}
                       <Icon name="external" class="icon--inline" />
                       <span class="visually-hidden"> {t.t('ui.finding.new-tab')}</span>

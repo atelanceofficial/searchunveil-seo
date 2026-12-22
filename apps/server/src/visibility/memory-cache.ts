@@ -12,7 +12,8 @@ import {
  * entries go first when it is full; everything goes when the server restarts.
  */
 export class MemoryAnswerCache implements AnswerCache {
-  readonly #entries = new Map<string, CachedAnswer>();
+  readonly #entries = new Map<string, { value: CachedAnswer; expires: number }>();
+  #timer: NodeJS.Timeout | null = null;
   readonly #maxEntries: number;
   readonly #ttlMs: number;
 
@@ -29,22 +30,47 @@ export class MemoryAnswerCache implements AnswerCache {
     const id = hash(key);
     const entry = this.#entries.get(id);
     if (entry === undefined) return Promise.resolve(null);
-    if (now.getTime() - Date.parse(entry.storedAt) >= this.#ttlMs) {
+    if (
+      performance.now() >= entry.expires ||
+      now.getTime() - Date.parse(entry.value.storedAt) >= this.#ttlMs
+    ) {
       this.#entries.delete(id);
       return Promise.resolve(null);
     }
-    return Promise.resolve(entry);
+    return Promise.resolve(entry.value);
   }
 
   set(key: string, answer: Extract<Answer, { ok: true }>, now: Date): Promise<void> {
     const id = hash(key);
     this.#entries.delete(id);
-    this.#entries.set(id, { answer, storedAt: now.toISOString() });
+    this.#entries.set(id, {
+      value: { answer, storedAt: now.toISOString() },
+      expires: performance.now() + this.#ttlMs,
+    });
     for (const oldest of this.#entries.keys()) {
       if (this.#entries.size <= this.#maxEntries) break;
       this.#entries.delete(oldest);
     }
+    if (this.#timer === null) this.#scheduleExpiry();
     return Promise.resolve();
+  }
+
+  // All entries have the same TTL and updates move to the end. One unreferenced
+  // timer releases expired answers even when nobody asks the same question again.
+  #scheduleExpiry(): void {
+    const now = performance.now();
+    for (const [id, entry] of this.#entries) {
+      const delay = entry.expires - now;
+      if (delay <= 0) {
+        this.#entries.delete(id);
+        continue;
+      }
+      this.#timer = setTimeout(() => {
+        this.#timer = null;
+        this.#scheduleExpiry();
+      }, Math.ceil(delay)).unref();
+      break;
+    }
   }
 }
 

@@ -8,7 +8,7 @@
 import { REFERENCES } from '../packages/core/src/references.ts';
 
 const TIMEOUT_MS = 20_000;
-const RETRY_WITH_GET = new Set([403, 405, 501]);
+const RETRY_WITH_GET = new Set([403, 404, 405, 501]);
 
 async function problemWith(url: string): Promise<string | null> {
   for (const method of ['HEAD', 'GET'] as const) {
@@ -20,7 +20,7 @@ async function problemWith(url: string): Promise<string | null> {
         headers: { 'user-agent': 'SearchUnveil link check' },
       });
       if (response.ok) return null;
-      // Some sites refuse HEAD requests; try once more with GET before reporting.
+      // Some help centers return 404 for HEAD but serve the article on GET.
       if (method === 'GET' || !RETRY_WITH_GET.has(response.status)) {
         return `HTTP ${response.status}`;
       }

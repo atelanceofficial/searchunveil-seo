@@ -1,0 +1,255 @@
+@layer components {
+  .tool-detail__figure:has(.library-chart) {
+    grid-template-rows: auto;
+    block-size: auto;
+    min-block-size: clamp(16.875rem, 24vw, 19rem);
+    align-items: stretch;
+  }
+
+  .library-chart {
+    display: grid;
+    grid-template-rows: auto auto minmax(5.9rem, 1fr) auto auto;
+    gap: 0.5rem;
+    padding: 1.125rem clamp(1rem, 2.45vw, 2.4rem) 1rem;
+    min-inline-size: 0;
+    color: #b8c8d8;
+    font-size: 0.825rem;
+    line-height: 1.28;
+    font-variant-numeric: tabular-nums;
+    background:
+      radial-gradient(ellipse at 90% 50%, #2b527138, transparent 55%),
+      linear-gradient(160deg, #0a151f33, #060d1540);
+  }
+
+  .library-chart__controls,
+  .library-chart__reading,
+  .library-chart__legend,
+  .library-chart__dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    justify-content: space-between;
+  }
+
+  .library-chart__controls > span {
+    text-transform: uppercase;
+    letter-spacing: 0.075em;
+    font-size: 0.75rem;
+    font-weight: 580;
+    color: #d3dfec;
+  }
+  .library-chart__controls > div {
+    display: flex;
+    align-items: stretch;
+    background: #050d16b8;
+    border: 1px solid #869fb540;
+    padding: 0.18rem;
+    border-radius: 2rem;
+  }
+  .library-chart__controls button {
+    background: transparent;
+    padding: 0.38rem clamp(0.52rem, 0.84vw, 0.88rem);
+    min-block-size: 2rem;
+    border: 1px solid transparent;
+    border-radius: 2rem;
+    font-weight: 540;
+    line-height: 1.16;
+    cursor: pointer;
+  }
+  .library-chart__controls button:hover {
+    color: white;
+  }
+  .library-chart__controls button[aria-pressed='true'] {
+    color: #ffe3ac;
+    border-color: #ffdaa84f;
+    background: linear-gradient(135deg, #f7cc8340, #f7cc8314);
+    box-shadow: inset 0 1px #ffe2ba0d;
+  }
+
+  .library-chart__summary {
+    color: #bccbdb;
+  }
+  .library-chart__reading {
+    justify-content: flex-start;
+    font-size: 0.95rem;
+    margin-block-end: 0.32rem;
+  }
+  .library-chart__reading strong {
+    font-size: clamp(2.25rem, 3.1vw, 2.95rem);
+    line-height: 1;
+    color: #fff;
+    font-weight: 530;
+    letter-spacing: -0.044em;
+  }
+  .library-chart__change {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.23rem;
+    color: #ffbbb1;
+    font-weight: 530;
+    background: #ff9d9515;
+    border-radius: 0.55rem;
+    padding: 0.25rem 0.44rem;
+  }
+  .library-chart__change svg {
+    inline-size: 0.85em;
+    block-size: 0.85em;
+  }
+  .library-chart__change[data-positive='true'] {
+    color: #8de7cb;
+    background: #5fe6c016;
+  }
+  .library-chart__change[data-positive='false'] svg {
+    transform: scaleY(-1);
+  }
+  .library-chart__pane,
+  .library-chart__dates {
+    padding: 0;
+    margin-left: 2.5rem;
+  }
+  .library-chart__tick {
+    position: absolute;
+    right: calc(100% + 0.55rem);
+    transform: translateY(-50%);
+    color: #a9bdd0;
+    font-size: 0.735rem;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .library-chart__pane {
+    position: relative;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    cursor: crosshair;
+  }
+  .library-chart__pane input[type='range'] {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    block-size: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .library-chart__pane:has(input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .library-chart__plot {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+  .library-chart__point {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    border-radius: 50%;
+    background: #fff6d7;
+    color: #ffcf78;
+    box-shadow:
+      0 0 0 4px #ffcd7726,
+      0 0 6px 1px currentColor,
+      0 0 18px 3px #ffac4540;
+  }
+  .library-chart__point--blue {
+    background: #d1f2ff;
+    color: #6ecaff;
+    box-shadow:
+      0 0 0 3px #69c9ff38,
+      0 0 8px 1px currentColor;
+  }
+  .library-chart__dates {
+    font-size: 0.77rem;
+    line-height: 1.4;
+    color: #a9bdd0;
+  }
+  .library-chart__dates b {
+    font-weight: 590;
+    color: white;
+  }
+  .library-chart__legend {
+    justify-content: center;
+    column-gap: 1.3rem;
+  }
+  .library-chart__mean,
+  .library-chart__daily {
+    display: inline-flex;
+    gap: 0.37rem;
+    align-items: center;
+  }
+  .library-chart__daily::before,
+  .library-chart__mean::before {
+    content: '';
+    flex: 0 0 1rem;
+    height: 0.125rem;
+    border-radius: 0.5rem;
+    background: #ffda92;
+  }
+  .library-chart__daily::before {
+    background: #90c6ed;
+    height: 0.55rem;
+    border-radius: 0;
+    clip-path: polygon(0 68%, 31% 15%, 62% 61%, 100% 0, 100% 30%, 62% 92%, 31% 46%, 0 100%);
+  }
+  .library-chart__comet {
+    opacity: 0;
+    stroke-dasharray: 0.027 1.1;
+    filter: drop-shadow(0 0 5px #ffb758);
+  }
+  @media (max-width: 27rem) {
+    .library-chart {
+      font-size: 0.78rem;
+    }
+    .library-chart__controls > span {
+      letter-spacing: 0.03em;
+    }
+    .library-chart__legend {
+      column-gap: 0.85rem;
+    }
+  }
+  @media (max-width: 22rem) {
+    .library-chart {
+      padding-inline: 0.78rem;
+    }
+    .library-chart__controls button {
+      padding-inline: 0.34rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .library-chart[data-entered] .library-chart__series {
+      mask-image: linear-gradient(to right, black 40%, #0005 60%);
+      mask-size: 250% 100%;
+      animation: library-unfold 1.15s cubic-bezier(0.22, 0.32, 0.4, 0.94) both;
+    }
+    .library-chart[data-entered] .library-chart__comet {
+      animation: library-light 1.45s cubic-bezier(0.22, 0.32, 0.4, 0.94) 0.14s both;
+    }
+    @keyframes library-unfold {
+      from {
+        mask-position: 100% 0;
+      }
+      to {
+        mask-position: 0 0;
+      }
+    }
+    @keyframes library-light {
+      from {
+        stroke-dashoffset: 0.05;
+        opacity: 0;
+      }
+      10%,
+      75% {
+        opacity: 1;
+      }
+      to {
+        stroke-dashoffset: -1;
+        opacity: 0;
+      }
+    }
+  }
+}

@@ -38,10 +38,20 @@ describe('parseRobots', () => {
     expect(robots.groups.map((g) => g.agents)).toEqual([['a'], ['b']]);
   });
 
+  it('keeps user agents together across sitemaps and unsupported directives', () => {
+    const robots = parseRobots(
+      'User-agent: Googlebot\nSitemap: https://example.com/map.xml\nCrawl-delay: 10\nUser-agent: Bingbot\nDisallow: /',
+    );
+    expect(robots.sitemaps).toEqual(['https://example.com/map.xml']);
+    expect(robotsAllows(robots, 'Googlebot', '/shop')).toBe(false);
+  });
+
   it('ignores rules before any group and reads only the first 500 KiB', () => {
     expect(parseRobots('Disallow: /\n').groups).toEqual([]);
     const padded = `User-agent: *\n${'#'.repeat(ROBOTS_MAX_CHARS)}\nDisallow: /`;
     expect(parseRobots(padded).groups[0]?.rules).toEqual([]);
+    const multibyte = `User-agent: *\n#${'ü'.repeat(ROBOTS_MAX_CHARS / 2)}\nDisallow: /`;
+    expect(parseRobots(multibyte).groups[0]?.rules).toEqual([]);
   });
 });
 
@@ -83,6 +93,42 @@ describe('robotsAllows', () => {
   it('uses a crawler’s own group instead of the * group', () => {
     expect(robotsAllows(robots, 'Googlebot-Image', '/photos/a.jpg')).toBe(false);
     expect(robotsAllows(robots, 'googlebot-image', '/')).toBe(false);
+  });
+
+  it('keeps groups for distinct products separate and merges repeated names', () => {
+    const robots = parseRobots(
+      [
+        'User-agent: Google',
+        'Disallow: /shop',
+        'User-agent: Googlebot/2.1',
+        'Disallow: /cart',
+        'User-agent: Googlebot*',
+        'Disallow: /pay',
+        'User-agent: Googlebot-Image',
+        'Disallow: /photos',
+      ].join('\n'),
+    );
+    expect(robotsAllows(robots, 'Googlebot', '/shop')).toBe(true);
+    expect(robotsAllows(robots, 'Googlebot', '/cart')).toBe(false);
+    expect(robotsAllows(robots, 'Googlebot', '/pay')).toBe(false);
+    expect(robotsAllows(robots, 'Googlebot-Image', '/cart')).toBe(true);
+  });
+
+  it('compares encoded and plain UTF-8 rules at equal specificity', () => {
+    const robots = parseRobots('User-agent: *\nDisallow: /%C3%BCr%C3%BCn\nAllow: /ürün/public');
+    expect(robotsAllows(robots, 'Googlebot', '/ürün/public')).toBe(true);
+    expect(robotsAllows(robots, 'Googlebot', '/ürün/private')).toBe(false);
+  });
+
+  it('reads encoded wildcards literally and evaluates complete path suffixes', () => {
+    const robots = parseRobots(
+      'User-agent: *\nDisallow: /sale/%2A$\nDisallow: /a*b*c$\nDisallow: /a*a$',
+    );
+    expect(robotsAllows(robots, 'Googlebot', '/sale/new')).toBe(true);
+    expect(robotsAllows(robots, 'Googlebot', '/sale/%2A')).toBe(false);
+    expect(robotsAllows(robots, 'Googlebot', '/abcc')).toBe(false);
+    expect(robotsAllows(robots, 'Googlebot', '/abc?ref=test')).toBe(true);
+    expect(robotsAllows(robots, 'Googlebot', '/a')).toBe(true);
   });
 
   it('lets Allow win a tie and allows everything without rules', () => {

@@ -67,6 +67,14 @@ describe('value formatting', () => {
     const en = createTranslator('en', {});
     expect(en.value(percent(0.0523))).toBe('5.2%');
     expect(en.value(percent(0.25))).toBe('25%');
+    const report = createTranslator('en', { result: 'Appeared in {rate} of the answers.' });
+    expect(report.t('result', { rate: percent(1 / 8, false, 2) })).toBe(
+      'Appeared in 12.5% of the answers.',
+    );
+    expect(report.t('result', { rate: percent(1 / 2, false, 2) })).toBe(
+      'Appeared in 50% of the answers.',
+    );
+    expect(report.value(percent(1 / 3, false, 2))).toBe('33.33%');
     expect(en.value(percent(0.12, true))).toBe('+12%');
     expect(en.value(percent(-0.034, true))).toBe('-3.4%');
     expect(createTranslator('tr', {}).value(percent(0.25))).toBe('%25');

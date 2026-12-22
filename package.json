@@ -2,7 +2,7 @@
   "name": "searchunveil",
   "version": "0.1.0",
   "private": true,
-  "description": "SearchUnveil: understand how your website gets found. An early, local-first prototype by Atelance.",
+  "description": "Audit pages, explain Google Search Console data and track AI mentions. Get evidence for each fix in your browser, Claude Code, Cursor or Codex.",
   "license": "UNLICENSED",
   "type": "module",
   "workspaces": [
@@ -18,6 +18,7 @@
     "build:standalone": "npm run build:standalone --workspace @searchunveil/web",
     "build:server": "npm run build:server --workspace @searchunveil/web",
     "build:skill": "npm run build --workspace @searchunveil/skill",
+    "skill:install": "npm run build:skill && node apps/skill/dist/searchunveil/scripts/searchunveil.mjs install",
     "serve": "npm run build:server && npm run start --workspace @searchunveil/server",
     "preview": "npm run preview --workspace @searchunveil/web",
     "test": "vitest run",

@@ -52,17 +52,35 @@ export function takeLinkedAddress(): string | null {
 
 export interface ServerHealth {
   readonly fetch: boolean;
+  readonly visibility: boolean;
 }
 
 let health: Promise<ServerHealth | null> | undefined;
 
 /** What the server offers, asked once per page load; `null` without a server. */
-export function serverHealth(): Promise<ServerHealth | null> {
+export function serverHealth(retry = false): Promise<ServerHealth | null> {
   if (!SERVER_BUILD) return Promise.resolve(null);
-  health ??= fetch('./api/health', { headers: { accept: 'application/json' } })
+  if (retry) health = undefined;
+  if (health) return health;
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, 35_000);
+  health = fetch('./api/health', {
+    headers: { accept: 'application/json' },
+    cache: 'no-store',
+    signal: controller.signal,
+  })
     .then(async (response) => (response.ok ? ((await response.json()) as unknown) : null))
-    .then((value) => (isRecord(value) ? { fetch: value['fetch'] === true } : null))
-    .catch(() => null);
+    .then((value) =>
+      isRecord(value)
+        ? { fetch: value['fetch'] === true, visibility: value['visibility'] === true }
+        : null,
+    )
+    .catch(() => null)
+    .finally(() => {
+      clearTimeout(timer);
+    });
   return health;
 }
 

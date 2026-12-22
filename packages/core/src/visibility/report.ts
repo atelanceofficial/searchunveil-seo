@@ -61,6 +61,16 @@ export interface SourceCount {
   readonly answers: number;
 }
 
+/** Answers citing other sites but not this one. One vote per host and answer.
+ * "answers" includes successful, source-free answers for a conservative denominator. */
+export interface CitationGap {
+  readonly question: string;
+  readonly answers: number;
+  readonly misses: number;
+  readonly site: string;
+  readonly occurrences: number;
+}
+
 export interface CallSummary {
   readonly planned: number;
   readonly made: number;
@@ -89,6 +99,7 @@ export interface VisibilityReport {
   readonly byQuestion: readonly (readonly Tally[])[];
   /** The sites the answers cited most, other than the brands': who is cited instead. */
   readonly otherSources: readonly SourceCount[];
+  readonly gaps: readonly CitationGap[];
   readonly calls: CallSummary;
   /** `basic`: answered without web search, so sources say nothing; `full`: with web search. */
   readonly level: CheckLevel;
@@ -145,6 +156,11 @@ export function visibilityReport(record: VisibilityRecord): VisibilityReport {
   const engineIndex = new Map(engines.map((engine, index) => [engine.id, index]));
   const counts = plan.questions.map(() => engines.map(() => brands.map(emptyCounts)));
   const others = new Map<string, number>();
+  const opportunities = plan.questions.map(() => ({
+    answers: 0,
+    misses: 0,
+    hosts: new Map<string, number>(),
+  }));
   const failures = new Map<AnswerFailure, number>();
   let answered = 0;
 
@@ -155,23 +171,37 @@ export function visibilityReport(record: VisibilityRecord): VisibilityReport {
     }
     answered++;
     const cell = counts[question]?.[engineIndex.get(engine) ?? -1];
-    matchers.forEach((match, b) => {
+    const observed = record.level === 'full' ? answer : { text: answer.text, sources: [] };
+    let ownCitation = false;
+    for (const [b, match] of matchers.entries()) {
       const group = cell?.[b];
-      if (group === undefined) return;
-      const found = match(answer);
+      if (group === undefined) continue;
+      const found = match(observed);
       group.answers++;
       if (found.presence === 'named') group.named++;
       if (found.presence === 'cited' && found.position !== null) {
+        if (b === 0) ownCitation = true;
         group.cited++;
         group.positions.push(found.position);
       }
-    });
-    const cited = new Set<string>();
-    for (const source of answer.sources) {
-      const host = siteKey(source);
-      if (host !== null && !keys.some((key) => onSite(host, key))) cited.add(host);
     }
-    for (const host of cited) others.set(host, (others.get(host) ?? 0) + 1);
+    const cited = new Set<string>();
+    for (const source of observed.sources) {
+      const host = siteKey(source);
+      if (host !== null) cited.add(host);
+    }
+    for (const host of cited) {
+      if (!keys.some((key) => onSite(host, key))) others.set(host, (others.get(host) ?? 0) + 1);
+    }
+    const opportunity = opportunities[question];
+    if (opportunity !== undefined) {
+      opportunity.answers++;
+      if (!ownCitation && cited.size > 0) {
+        opportunity.misses++;
+        for (const host of cited)
+          opportunity.hosts.set(host, (opportunity.hosts.get(host) ?? 0) + 1);
+      }
+    }
   }
 
   const interrupted = failures.get('stopped') ?? 0;
@@ -188,6 +218,18 @@ export function visibilityReport(record: VisibilityRecord): VisibilityReport {
     byQuestion: counts.map((row) =>
       brands.map((_, b) => tally(row.flatMap((cell) => cell[b] ?? []))),
     ),
+    gaps: opportunities
+      .flatMap(({ answers, misses, hosts }, q) => {
+        const top = [...hosts].sort(
+          ([siteA, a], [siteB, b]) => b - a || siteA.localeCompare(siteB, 'en'),
+        )[0];
+        const question = plan.questions[q];
+        return top && question !== undefined
+          ? [{ question, answers, misses, site: top[0], occurrences: top[1] }]
+          : [];
+      })
+      .sort((a, b) => b.misses - a.misses || b.occurrences - a.occurrences)
+      .slice(0, 3),
     otherSources: [...others.entries()]
       .map(([site, answers]) => ({ site, answers }))
       .sort((a, b) => b.answers - a.answers || a.site.localeCompare(b.site))

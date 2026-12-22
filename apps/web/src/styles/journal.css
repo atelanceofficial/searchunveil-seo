@@ -1,0 +1,220 @@
+@layer components {
+  .mention-form.panel {
+    border-block-start-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
+    background-image: radial-gradient(
+      ellipse 55% 15rem at 7% 0%,
+      color-mix(in srgb, var(--color-accent) 7%, transparent),
+      transparent
+    );
+  }
+  .mention-form__heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.3rem;
+    padding-block-end: 1.25rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+  /* Leave most of the shared row to the title. On its own line the date fills the row. */
+  .mention-form__heading h2 {
+    flex-grow: 4;
+  }
+  .mention-form__heading h2,
+  .mention__head strong {
+    display: flex;
+    min-inline-size: 0;
+    gap: 0.62em;
+    align-items: center;
+  }
+  .mention-form__heading h2 .icon {
+    flex: none;
+    inline-size: 1.67em;
+    block-size: 1.67em;
+    padding: 0.36em;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 38%, transparent);
+    border-radius: 50%;
+    color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  }
+  .mention-form__heading .field {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    flex-wrap: wrap;
+  }
+  .mention-date {
+    flex: 1 1 11.5rem;
+    /* Keep the preferred width stable when the localized date gives way to the picker. */
+    inline-size: 15rem;
+    max-inline-size: 100%;
+    min-inline-size: min(100%, 11.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mention-date input,
+  .mention-date time {
+    grid-area: 1 / 1;
+  }
+  /* Stretch the native picker's outer edges to the same track as the date and icon.
+     A percentage width can leave its padding outside the track on mobile. */
+  .mention-date input[type='date'] {
+    inline-size: auto;
+    max-inline-size: 100%;
+    justify-self: stretch;
+    margin: 0;
+  }
+  /* Use the app's date format at rest. Editing, touch and focus stay native. */
+  .mention-date time {
+    display: none;
+  }
+  @media (forced-colors: none) {
+    .mention-date input:not(:focus) + time {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding-inline: 1rem;
+      margin: 1px;
+      border-radius: 0.76rem;
+      pointer-events: none;
+      background-color: var(--color-surface-sunken);
+      font-variant-numeric: tabular-nums;
+    }
+    .mention-date .icon {
+      flex: none;
+      color: var(--color-accent);
+    }
+  }
+  .mention-form__heading .field-error {
+    flex-basis: 100%;
+  }
+  .mention-assistants {
+    container: assistant-field / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 2.25fr) minmax(16rem, 1fr);
+    align-items: stretch;
+    gap: 0.78rem;
+    min-inline-size: 0;
+  }
+  .mention-choices {
+    display: grid;
+    container: assistants / inline-size;
+    min-inline-size: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.57rem;
+  }
+  .mention-choices button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.52rem;
+    padding: 0.55rem 0.4rem;
+    min-block-size: 3rem;
+    font-size: 0.97rem;
+    letter-spacing: -0.015em;
+    font-weight: 550;
+    border-radius: 0.82rem;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    background: linear-gradient(156deg, var(--color-surface), var(--color-surface-sunken));
+    cursor: pointer;
+  }
+  .mention-choices button:is(:hover, :focus-visible) {
+    border-color: var(--color-accent);
+  }
+  .mention-choices button[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+    color: var(--color-accent);
+  }
+  .assistant-mark {
+    inline-size: 1.36em;
+    block-size: 1.36em;
+    flex: none;
+    fill: currentColor;
+  }
+  .assistant-mark[data-logo='claude'] {
+    color: light-dark(#ad4722, #ff9873);
+  }
+  .assistant-mark[data-logo='gemini'] {
+    color: light-dark(#265cca, #98bbff);
+  }
+  .assistant-mark[data-logo='perplexity'] {
+    color: light-dark(#007571, #6ee5dc);
+  }
+  .mention-list .mention {
+    position: relative;
+    padding: clamp(1.2rem, 2.5vw, 2rem);
+    border-radius: 1.2rem;
+  }
+  .mention__head {
+    padding-block-end: 1rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .mention__head strong {
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+  .mention__head time {
+    margin-inline-end: auto;
+    font-size: 0.93rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .mention article blockquote {
+    margin-inline: 0;
+    padding: 0.8rem 1.15rem;
+    border-inline-start: 2px solid var(--color-accent);
+    font-size: 1.13rem;
+    line-height: 1.55;
+    color: var(--color-text);
+    background: linear-gradient(
+      106deg,
+      color-mix(in srgb, var(--color-accent) 6%, transparent),
+      transparent
+    );
+    overflow-wrap: anywhere;
+  }
+  .mention article .actions {
+    margin-block-start: 1.2rem;
+  }
+  @media (max-width: 61rem) {
+    .mention-assistants {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 40rem) {
+    .mention-choices {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mention-form__heading .field {
+      flex-basis: 100%;
+    }
+    .mention-choices button {
+      gap: 0.42rem;
+      font-size: 0.91rem;
+      min-inline-size: 0;
+    }
+    .mention__head strong {
+      flex-basis: 100%;
+    }
+  }
+  @container assistant-field (width < 11em) {
+    .mention-assistants input[type='text'] {
+      padding-inline: 0.5rem;
+    }
+  }
+  @container assistants (width < 14.75em) {
+    .mention-choices button {
+      flex-direction: column;
+      overflow-wrap: anywhere;
+      padding-inline: 0.12rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .mention-choices button[aria-pressed='true'] {
+      border: 3px solid Highlight;
+    }
+  }
+}

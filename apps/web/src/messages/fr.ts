@@ -1,9 +1,224 @@
 import type { UiCatalog } from './en.ts';
 
 export const uiFr: UiCatalog = {
+  // Analysis and evidence
+  'ui.live.open': 'Recherche IA en direct',
+  'ui.live.intro':
+    'Recherchez sur le Web avec Exa. Consultez les sources de la réponse et vérifiez si votre site en fait partie.',
+  'ui.live.compare':
+    'La comparaison de quatre assistants est indisponible. Lancez une recherche en direct avec Exa ou examinez vos réponses existantes.',
+  'ui.live.privacy':
+    'Quand vous lancez une recherche ou la question d’exemple, votre navigateur envoie la question et la langue à Exa Labs aux États-Unis pour obtenir des résultats. Exa voit votre adresse IP et peut utiliser les requêtes pour entraîner ses modèles. Le traitement peut se faire à l’étranger. Évitez toute donnée personnelle ou confidentielle. Les champs de site et de marque servent uniquement au filtrage sur cet appareil.',
+  'ui.setup.works': 'Compatible avec',
+  'ui.setup.open': 'Démarrage rapide',
+  'ui.setup.close': 'Fermer',
+  'ui.setup.choose': 'Où utiliser SearchUnveil ?',
+  'ui.setup.web': 'Navigateur',
+  'ui.setup.immediate': 'Sans installation',
+  'ui.setup.start':
+    'Choisissez une action. Pour ajouter SearchUnveil à un projet, sélectionnez votre assistant en haut.',
+  'ui.setup.pick-note':
+    'Choisissez le dossier que vous ouvrez avec {app}. Vous confirmerez avant tout ajout.',
+  'ui.setup.pick': 'Choisir le dossier du projet',
+  'ui.setup.another': 'Choisir un autre dossier',
+  'ui.setup.confirm':
+    'Ajouter les trois fichiers de SearchUnveil pour {app} dans ce dossier ? Les fichiers existants seront conservés.',
+  'ui.setup.add': 'Ajouter au projet',
+  'ui.setup.cancel': 'Annuler',
+  'ui.setup.writing': 'Ajout et vérification des fichiers…',
+  'ui.setup.installed': 'Ajout terminé. Les trois fichiers ont été vérifiés.',
+  'ui.setup.existing': 'Cette version est déjà installée dans votre projet.',
+  'ui.setup.conflict':
+    'Une autre copie existe. Elle reste intacte. Vérifiez-la ou choisissez un autre projet.',
+  'ui.setup.failed': 'Installation non vérifiée. Vérifiez les permissions ou utilisez le ZIP.',
+  'ui.setup.denied': 'Accès au dossier indisponible. Utilisez le ZIP ci-dessous.',
+  'ui.setup.zip': 'Télécharger le ZIP pour {app}',
+  'ui.setup.unzip':
+    'Ouvrez le fichier ZIP téléchargé et copiez le dossier {folder} qu’il contient.',
+  'ui.setup.paste':
+    'Sur votre ordinateur, ouvrez le dossier qui contient les fichiers de votre site. Collez-y le dossier copié.',
+  'ui.setup.location': 'Exemple',
+  'ui.setup.site': 'Mon site',
+  'ui.setup.protect':
+    'Si le système propose de remplacer un fichier ou un dossier, choisissez Annuler.',
+  'ui.setup.find': 'Le dossier est introuvable ?',
+  'ui.setup.hidden': 'Si le dossier extrait semble vide, affichez les fichiers cachés.',
+  'ui.setup.windows':
+    'Windows · Dans l’Explorateur de fichiers, choisissez Afficher → Afficher → Éléments masqués.',
+  'ui.setup.mac': 'Mac · Dans le Finder, appuyez sur ⌘ + Maj + point (.).',
+  'ui.setup.linux': 'Linux · Dans le gestionnaire de fichiers, appuyez sur Ctrl + H.',
+  'ui.setup.alternative': 'Utiliser un ZIP',
+  'ui.setup.original': 'Télécharger le paquet d’origine',
+  'ui.setup.original-note':
+    'Le ZIP personnalisé n’a pas pu être chargé. Enregistrez l’original dans le projet et demandez à {app} d’installer SearchUnveil à partir du ZIP.',
+  'ui.setup.try': 'Ouvrez ensuite une nouvelle discussion dans {app} et écrivez',
+  'ui.setup.prompt':
+    'Analyse ma page d’accueil avec SearchUnveil. Que dois-je corriger en premier et pourquoi ?',
+  'ui.setup.copy': 'Copier le message',
+  'ui.setup.copied': 'Message copié. Collez-le dans votre assistant.',
+  'ui.setup.manual': 'Copiez le message sélectionné sur votre appareil.',
+  'ui.setup.node': 'Pour analyser avec votre assistant, votre ordinateur doit disposer de',
+  'ui.inspect.linked': 'Examiner les liens du texte collé',
+  'ui.inspect.add-links': 'Ajouter les liens à la réponse',
+  'ui.trial.note':
+    'Une réponse peut citer une marque sans lien. Si un lien apparaît, vérifiez dans la réponse originale si l’assistant l’a utilisé comme source.',
+  'ui.trial.open': 'Tester l’analyse des réponses',
+  'ui.trial.title': 'Analyse des réponses IA',
+  'ui.trial.back': 'Revenir à l’exemple',
+  'ui.trial.question': 'Où acheter une tente pour mon premier camping ?',
+  'ui.trial.mentioned': 'Réponses avec la marque',
+  'ui.trial.links': 'Réponses avec lien vers le site',
+  'ui.trial.select': 'Choisissez un assistant pour lire l’exemple.',
+  'ui.trial.openai': 'Le guide Atlas Outdoor explique comment choisir la taille de la tente.',
+  'ui.trial.claude': 'Essayez la tente en magasin chez Atlas Outdoor avant de l’acheter.',
+  'ui.trial.gemini': 'Un magasin de camping près de chez vous peut vous montrer le montage.',
+  'ui.trial.perplexity': 'Comparez les tentes deux places chez Atlas Outdoor.',
+  'ui.trial.remove': 'Retirer le lien de l’exemple',
+  'ui.trial.restore': 'Rétablir le lien',
+  'ui.trial.need': 'Vous n’avez pas encore de réponse ?',
+  'ui.trial.write': 'Posez une question de client sans nommer votre marque.',
+  'ui.trial.ask':
+    'Où me conseilles-tu d’acheter ma première tente ? Ajoute les liens de tes sources.',
+  'ui.trial.copy': 'Copier la question',
+  'ui.trial.visit': 'Ouvrir {app}',
+  'ui.trial.copied': 'Question copiée.',
+  'ui.trial.manual': 'Copiez la question sélectionnée.',
+  'ui.trial.return':
+    'Collez et envoyez la question dans l’assistant. Copiez la réponse et ses liens ici. Aucun texte n’est transmis à l’ouverture.',
+  'ui.trial.retry': 'Vérifier la connexion',
+  'ui.trial.unknown': 'Recherche inaccessible. Vous pouvez toujours analyser les réponses collées.',
+  'ui.inspect.title': 'Analyser vos réponses',
+  'ui.inspect.intro':
+    'Choisissez un assistant et collez sa réponse. Changez d’assistant pour comparer les réponses à la même question. Les textes restent sur cet appareil.',
+  'ui.inspect.answer': 'Réponse de {name}',
+  'ui.inspect.ready': 'Réponse ajoutée',
+  'ui.inspect.run': 'Analyser les réponses',
+  'ui.inspect.clear': 'Effacer les réponses',
+  'ui.inspect.invalid': 'Indiquez une adresse valide comme example.com.',
+  'ui.inspect.empty': 'Collez au moins une réponse.',
+  'ui.inspect.results': 'Contenu des réponses',
+  'ui.inspect.cited': 'Lien vers votre site',
+  'ui.inspect.named': 'Nom ou adresse uniquement',
+  'ui.inspect.absent': 'Aucune correspondance',
+  'ui.inspect.others': 'Autres sites liés',
+  'ui.inspect.note':
+    'Seuls les liens HTTP ou HTTPS explicites sont comptés. Vérifiez leur usage dans la réponse d’origine. Relisez le brouillon avant de l’enregistrer.',
+  'ui.inspect.draft': 'Vérifier dans le journal de marque',
+  'ui.inspect.limit':
+    'Cette réponse dépasse les limites d’analyse. Certains passages ou liens ont été ignorés.',
+  'ui.inspect.next':
+    'Vérifiez si votre page répond directement à la question et donne un exemple vérifiable.',
+  'ui.inspect.open': 'Ouvrir ou comparer des rapports enregistrés',
+  'ui.inspect.close': 'Fermer le rapport',
+  'ui.gap.title': 'Quand les assistants ont-ils cité uniquement d’autres sites ?',
+  'ui.gap.detail':
+    'Sur {answers} réponses, {misses} ne citaient que d’autres sites. Le plus fréquent était {site} ({count} réponses).',
+  'ui.drivers.title': 'Comment le total des clics a-t-il évolué ?',
+  'ui.drivers.volume': 'Part des impressions',
+  'ui.drivers.rate': 'Part du taux de clics',
+  'ui.drivers.net': 'Écart net de clics',
+  'ui.drivers.bridge':
+    'Avec le taux de clics précédent ({rate}), les {impressions} impressions auraient donné environ {expected} clics. Vous en avez reçu {actual}.',
+  'ui.drivers.method':
+    'Le calcul fait varier les impressions puis le taux de clics. À lui seul, il ne prouve pas la cause de l’évolution.',
+  'ui.drivers.sensitive':
+    'Sans les journées du {before} et du {after}, l’écart de clics disparaît ou s’inverse.',
+  'ui.drivers.days': 'Principaux écarts à jour de semaine égal',
+  'ui.drivers.scenario': 'Tester un autre taux de clics',
+  'ui.drivers.assumption': 'Taux de clics simulé',
+  'ui.drivers.simulation':
+    'Pour {impressions} impressions, cela donnerait {clicks} clics ({delta} par rapport au résultat réel). Il s’agit d’une simulation.',
+  'ui.drivers.reset': 'Utiliser le taux précédent',
+  'ui.focus.title': 'Par où commencer ?',
+  'ui.focus.scope':
+    'La sélection porte sur tout l’export. Les tableaux distincts ne relient pas chaque requête à une page.',
+  'ui.focus.benchmark':
+    'Le taux de clics est de {rate}. La moyenne des {peers} autres lignes de position similaire, pondérée par les impressions, est de {typical}. Vérifiez le titre et l’extrait au regard de l’intention de recherche.',
+  'ui.focus.zero':
+    'Il y a eu des impressions sans clic. Examinez les résultats par appareil et pays dans Search Console avant de modifier la page.',
+  'ui.focus.near':
+    'La position moyenne est de {position}. Vérifiez que la page répond dès le début et que des pages connexes y renvoient.',
+  'ui.focus.download': 'Télécharger l’analyse (.txt)',
+  'ui.focus.check': 'Chercher dans une page',
+  'ui.focus.queued': 'Ajoutez le code HTML de la page pour trouver les passages sur ce sujet.',
+  'ui.ask.title': 'Trouver des éléments sur la page',
+  'ui.ask.hint':
+    'Posez la question dans la langue de la page. Les extraits les plus pertinents et leurs titres vous permettent de vérifier la réponse.',
+  'ui.ask.label': 'Question ou expression à chercher',
+  'ui.ask.submit': 'Trouver les passages',
+  'ui.ask.empty': 'Indiquez un sujet ou un produit précis.',
+  'ui.ask.none':
+    'Aucun passage assez proche. Essayez les mots de la page ou ajoutez une réponse directe si le sujet est pertinent.',
+  'ui.ask.found': 'Passages les plus pertinents',
+  'ui.ask.block': 'Bloc de texte {number}',
+  'ui.ask.match': 'Correspondances dans le passage ou le titre',
+  'ui.ask.missing': 'Introuvable dans les passages analysés',
+  'ui.ask.more': 'Autres passages',
+  'ui.ask.cut':
+    'Seul le début de cette longue page a été analysé. La suite peut contenir des passages pertinents.',
+  'ui.ask.verify': 'Vérifier avec l’IA de l’appareil',
+  'ui.ask.verifying': 'Vérification des passages sur cet appareil…',
+  'ui.ask.chosen': 'L’IA de l’appareil a retenu ce passage',
+  'ui.ask.declined': 'L’IA de l’appareil n’a pas trouvé de réponse directe dans ces passages.',
+  'ui.ask.offline':
+    'La vérification complémentaire est indisponible. Les extraits originaux restent consultables.',
+  'ui.pair.input':
+    'Ouvrez un rapport de visibilité SearchUnveil ou sélectionnez deux fichiers JSON à comparer. Chaque fichier peut peser jusqu’à 8 Mo. Les fichiers restent dans cet onglet.',
+  'ui.pair.title': 'Mêmes questions et mêmes modèles',
+  'ui.pair.answers': 'Réponses · {count}',
+  'ui.pair.read': 'Comparer les réponses d’origine',
+  'ui.pair.unchanged': 'Les taux mesurés restent les mêmes pour chaque paire.',
+  'ui.pair.basis':
+    'Les {pairs} couples question et modèle communs ont le même poids. Seules les réponses nouvelles et valides comptent. Les taux peuvent varier fortement avec peu de réponses.',
+  'ui.pair.scope':
+    'Sélectionnez des rapports portant sur le même site, pays, langue, fournisseur et niveau d’analyse.',
+  'ui.pair.same':
+    'Les deux rapports ont la même heure de début. Choisissez deux analyses distinctes.',
+  'ui.pair.empty':
+    'Aucune question n’a reçu une réponse nouvelle du même modèle dans les deux rapports.',
+  'ui.pair.movers': 'Principaux changements dans les réponses',
+  'ui.pair.select': 'Rapport à afficher',
+  'ui.pair.change': '{value} points de pourcentage',
+  'ui.inspect.start': 'Analyser mes réponses',
+  'ui.inspect.export': 'Télécharger le comparatif',
+  'ui.inspect.privacy':
+    'Les réponses collées et les rapports importés restent dans cet onglet. Sur demande, un modèle local peut choisir un passage. Il reçoit seulement la question et jusqu’à trois extraits avec leurs titres.',
+  'ui.gap.proof': 'Voir une réponse et sa source',
+  'ui.rev.start': 'Comparer avec ma prochaine modification',
+  'ui.rev.hint':
+    'La première analyse reste dans cet onglet. Modifiez le HTML ou ouvrez la nouvelle version et relancez l’analyse avec la même adresse.',
+  'ui.rev.stop': 'Terminer la comparaison',
+  'ui.rev.title': 'Qu’est-ce qui a changé dans le HTML ?',
+  'ui.rev.scope':
+    'Utilisez la même adresse pour les deux versions ou laissez les deux champs vides.',
+  'ui.rev.note':
+    'La comparaison porte sur le HTML. Une alerte peut disparaître avec la suppression d’un élément. Vérifiez le résultat sur la page en ligne.',
+  'ui.rev.added': 'Nouvelles alertes',
+  'ui.rev.gone': 'Alertes disparues',
+  'ui.rev.remaining': 'Alertes persistantes',
+  'ui.rev.stable':
+    'Aucune alerte nouvelle ou disparue. Le nombre d’éléments concernés a pu changer.',
+  'ui.pair.try': 'Comparer deux rapports d’exemple',
+  'ui.pair.heading': 'Évolution de la visibilité dans l’IA',
+  'ui.pair.intro':
+    'Comparez les mentions de votre marque et les liens vers votre site à deux dates.',
+  'ui.pair.returns': 'Quel est le délai de retour ?',
+  'ui.pair.shipping': 'Où trouver mon étiquette de retour gratuite ?',
+  'ui.pair.returnsOwn':
+    'Example Outdoor accepte les retours dans les 14 jours suivant la livraison.',
+  'ui.pair.returnsElse': 'Le délai varie selon la boutique. Consultez ses conditions de retour.',
+  'ui.pair.shippingOwn':
+    'Chez Example Outdoor, ouvrez votre commande et choisissez « Demander un retour » pour obtenir l’étiquette gratuite.',
+  'ui.pair.shippingElse': 'Consultez la rubrique des retours dans l’historique de vos commandes.',
+  'ui.rev.loading': 'Lecture de {file}…',
+  'ui.rev.loaded': 'Prêt pour l’analyse · {file}',
+  'ui.rev.failed':
+    'Impossible de charger {file}. Choisissez un autre fichier HTML ou modifiez le code avant l’analyse.',
   'ui.app.tagline': 'Comprenez comment votre site est trouvé.',
   'ui.app.preview': 'Aperçu anticipé',
   'ui.app.local': 'Vos fichiers restent sur cet appareil.',
+  'ui.app.unavailable': 'Impossible de charger cet outil.',
+  'ui.app.reload': 'Recharger la page',
   'ui.app.loading': 'Chargement de SearchUnveil…',
   'ui.noscript':
     'SearchUnveil fonctionne dans votre navigateur et a besoin de JavaScript. Vos fichiers ne quittent jamais votre appareil.',
@@ -14,12 +229,25 @@ export const uiFr: UiCatalog = {
   'ui.nav.search-console': 'Search Console',
   'ui.nav.page-review': 'Examen de page',
   'ui.nav.visibility': 'Visibilité dans l’IA',
+  'ui.visibility.example.title': 'Visibilité dans *l’IA*',
+  'ui.visibility.example.open': 'Voir l’exemple de rapport',
+  'ui.visibility.example.demo': 'Exemple de rapport',
+  'ui.visibility.example.select': 'Choisissez un assistant',
+  'ui.visibility.example.answers': '{count} réponses simulées',
+  'ui.visibility.metric.visible': 'Réponses où la marque apparaît',
+  'ui.visibility.metric.citations': 'Réponses avec un lien vers le site',
+  'ui.visibility.metric.page': 'Page la plus citée',
+  'ui.visibility.example.compare': 'Comparer les quatre assistants',
+  'ui.visibility.example.brand': 'Visibilité',
+  'ui.visibility.example.links': 'Liens',
+  'ui.visibility.example.simulated':
+    'Données simulées. Aucune question n’a été envoyée aux assistants.',
   'ui.visibility.lead':
     'Voyez si les assistants d’IA citent ou nomment votre site quand on leur pose vos questions.',
   'ui.visibility.note':
-    'Fonctionne sur le serveur de SearchUnveil. Seules vos questions sont envoyées aux IA.',
+    'Les données du formulaire sont envoyées au serveur SearchUnveil. OpenRouter transmet les questions aux fournisseurs choisis. Évitez les données personnelles.',
   'ui.visibility.no-server':
-    'Cette copie de SearchUnveil fonctionne uniquement sur votre appareil, elle ne peut donc pas interroger les IA. La vérification de visibilité dans l’IA fonctionne sur le serveur de SearchUnveil, avec une formule ou l’essai gratuit.',
+    'Cette version de SearchUnveil fonctionne uniquement sur votre appareil. La recherche automatique est désactivée. Testez l’exemple ou collez vos réponses sans clé.',
   'ui.visibility.key': 'Clé de licence',
   'ui.visibility.key.hint':
     'La clé reçue avec votre formule ou votre essai gratuit. Elle commence par su_.',
@@ -62,8 +290,12 @@ export const uiFr: UiCatalog = {
   'ui.visibility.account.trial-ended': 'Votre essai gratuit s’est terminé le {time}.',
   'ui.visibility.too-large.questions':
     '{questions, plural, one {Cette vérification est trop grande pour une seule fois. Avec ces IA et ces répétitions, posez # question au plus à la fois.} other {Cette vérification est trop grande pour une seule fois. Avec ces IA et ces répétitions, posez # questions au plus à la fois.}}',
+  'ui.visibility.history.save': 'Enregistrer dans ce navigateur',
+  'ui.visibility.history.saved': 'Enregistré dans ce navigateur.',
+  'ui.visibility.key.unsaved':
+    'La clé n’a pas pu être enregistrée. Elle ne sera utilisée que sur cette page.',
   'ui.visibility.history.full':
-    'Ce navigateur n’a plus de place pour garder cette vérification, elle ne figure donc pas parmi les précédentes. Téléchargez-la pour la conserver.',
+    'Le navigateur n’a pas pu enregistrer cette vérification. Téléchargez le résultat pour le conserver.',
   'ui.visibility.problem.site': 'Votre site\u00A0: écrivez son adresse, par exemple exemple.fr.',
   'ui.visibility.problem.brand': 'Le nom de votre marque\u00A0: {max} caractères au plus.',
   'ui.visibility.problem.questions.required': 'Questions\u00A0: écrivez-en au moins une.',
@@ -121,43 +353,52 @@ export const uiFr: UiCatalog = {
   'ui.visibility.plans.reports': 'Rapports PDF et CSV',
   'ui.visibility.yes': 'Oui',
   'ui.visibility.no': 'Non',
-  'ui.visibility.plans.trial':
-    'L’essai gratuit dure 14 jours\u00A0: examens de page et analyses Search Console illimités, et une question posée à chaque IA avec son modèle standard. Il est accordé une fois par personne et par moyen de paiement.',
-  'ui.visibility.plans.soon': 'Les paiements ouvrent bientôt.',
+  'ui.visibility.plans.soon':
+    'Les offres et les tarifs sont présentés à titre indicatif. Cette page ne prélève aucun paiement et ne lance ni abonnement ni essai.',
   'ui.visibility.loading': 'Vérification de votre clé de licence…',
   'ui.visibility.level.trial':
     'Les vérifications de base ne font pas partie de l’essai gratuit. Toutes les formules les incluent.',
   'ui.nav.mentions': 'Mentions par l’IA',
   'ui.nav.privacy': 'Vos données',
   'ui.language': 'Langue',
-  'ui.theme': 'Thème',
-  'ui.theme.system': 'Comme l’appareil',
-  'ui.theme.light': 'Clair',
-  'ui.theme.dark': 'Sombre',
   'ui.footer.built-by': 'SearchUnveil · Conçu par Atelance',
   'ui.footer.status': 'En développement. Ce n’est pas une version publique.',
   'ui.footer.privacy':
-    'Aucun cookie, aucune mesure d’audience, et rien n’est envoyé nulle part une fois la page chargée.',
+    'Les fichiers sont analysés dans le navigateur. SearchUnveil n’utilise aucun cookie publicitaire ou de mesure d’audience.',
   'ui.footer.privacy.server':
-    'Aucun cookie, aucune mesure d’audience. Une page web n’est téléchargée que lorsque vous demandez à l’examiner, et l’examen se fait sur votre appareil.',
+    'Les fichiers sont analysés localement. Les vérifications en ligne utilisent le serveur.',
   'ui.page-title': '{page} · SearchUnveil',
 
+  'ui.home.routes': 'Trajets illustratifs sur le globe',
+  'ui.home.report': 'Ouvrir le rapport complet',
+  'ui.home.explore': 'Voir les outils',
+  'ui.home.rotate': 'Faire tourner la Terre',
+  'ui.home.drag': 'Glissez pour faire tourner',
+  'ui.home.tools': 'Outils',
+  'ui.home.choose': 'Que souhaitez-vous *explorer* ?',
+  'ui.home.visibility.title': 'Les IA citent-elles mon site ?',
+  'ui.home.eyebrow': 'SEO et visibilité dans l’IA',
+  'ui.home.audit': 'Analyser une page',
+  'ui.home.demo': 'Voir un exemple',
+  'ui.home.visibility':
+    'Comparez les mentions et les citations de quatre assistants IA. Découvrez le contenu des futurs abonnements.',
+  'ui.home.plans': 'Voir les offres',
   'ui.home.title': 'Voyez comment votre site est *trouvé*',
   'ui.home.lead':
-    'Commencez par vos données de la recherche Google, l’une de vos pages ou les réponses d’IA qui vous mentionnent. Chaque résultat dit ce qu’il signifie et ce qu’il faut faire ensuite.',
+    'Comprenez les évolutions dans Google, corrigez les problèmes de vos pages et suivez les mentions de votre marque dans les réponses des IA.',
   'ui.home.gsc.title': 'Comment mon site se comporte-t-il dans la recherche Google\u202F?',
   'ui.home.gsc.text':
-    'Ouvrez le fichier que vous téléchargez depuis la Google Search Console pour voir, expliqué simplement, comment vos clics et vos apparitions dans Google ont évolué.',
+    'Voyez combien de fois votre site est apparu sur Google et combien de clics il a reçus. Sélectionnez une date sur le graphique pour voir les chiffres du jour.',
   'ui.home.gsc.action': 'Analyser une exportation',
   'ui.home.page.title': 'Ma page est-elle facile à trouver\u202F?',
   'ui.home.page.text':
-    'Saisissez une adresse pour voir ce qui rend une page difficile à trouver dans les moteurs de recherche, ou difficile à utiliser.',
+    'Vérifiez le HTML d’une page ou le ZIP de votre site. Chaque recommandation s’appuie sur un constat précis.',
   'ui.home.page.action': 'Examiner une page',
   'ui.home.mentions.title': 'Où l’IA a-t-elle mentionné mon site\u202F?',
   'ui.home.mentions.text':
     'Quand un assistant d’IA nomme votre site ou renvoie vers lui, notez-le ici et retrouvez vos notes résumées par assistant et par mois.',
   'ui.home.mentions.action': 'Ouvrir le journal',
-  'ui.home.principles': 'Comment fonctionne SearchUnveil',
+  'ui.home.principles': 'Comment fonctionne *SearchUnveil*',
   'ui.home.principle.local':
     'Chaque examen se fait dans votre navigateur, et les fichiers que vous choisissez ne sont jamais envoyés.',
   'ui.home.principle.evidence': 'Chaque constat montre les éléments sur lesquels il repose.',
@@ -169,7 +410,7 @@ export const uiFr: UiCatalog = {
     'SearchUnveil montre comment votre site est trouvé. Il explique simplement vos données de la Google Search Console, examine n’importe quelle page web pour repérer les problèmes de recherche et d’accessibilité, et vérifie si des assistants d’IA comme ChatGPT, Gemini, Claude et Perplexity citent votre site ou nomment votre marque.',
   'ui.faq.q2': 'Mes fichiers sont-ils envoyés quelque part\u202F?',
   'ui.faq.a2':
-    'Non. Les exportations de la Search Console, le code que vous collez et les fichiers HTML sont lus dans votre navigateur, sur votre appareil. Quand vous examinez une page par son adresse, le serveur de SearchUnveil télécharge cette page publique pour vous et ne garde rien.',
+    'Les fichiers et le code HTML collé sont analysés dans le navigateur. Pour examiner une page en ligne, le serveur reçoit son adresse publique et la télécharge.',
   'ui.faq.q3': 'Que vérifie l’examen d’une page\u202F?',
   'ui.faq.a3':
     'Le titre et la description que les gens voient dans les résultats de recherche, la balise d’adresse principale (canonical), la langue de la page, le réglage pour téléphones, les titres, les descriptions d’images, les noms des liens, les données structurées et les aperçus de liens. Pour une adresse, il vérifie aussi la réponse du serveur, le HTTPS et le fichier robots.txt. Chaque constat montre ses preuves et les étapes pour corriger.',
@@ -181,7 +422,7 @@ export const uiFr: UiCatalog = {
     'Comment les clics, les impressions, le taux de clics et la position moyenne ont évolué sur les quatre dernières semaines par rapport aux quatre précédentes, jour de semaine par jour de semaine\u202F; ce qui peut l’expliquer\u202F; et quelles recherches et pages pourraient obtenir plus de clics. Chaque point montre les chiffres sur lesquels il repose et ce qu’il faut vérifier ensuite.',
   'ui.faq.q6': 'Qu’est-ce que la visibilité dans l’IA, et comment la mesurer\u202F?',
   'ui.faq.a6':
-    'C’est le fait que des assistants d’IA citent votre site comme source, ou nomment votre marque, quand on leur pose les questions qui comptent pour vous. SearchUnveil pose vos questions à OpenAI, Google Gemini, Anthropic Claude et Perplexity par leurs interfaces de programmation officielles et montre à quelle fréquence votre site apparaît dans leurs réponses, à côté de vos concurrents. Les résultats sont approximatifs\u00A0: les réponses changent d’un jour à l’autre et d’une personne à l’autre.',
+    'La visibilité IA indique si une réponse mentionne votre marque ou cite votre site. Vous pouvez comparer vos réponses existantes. La recherche web est distincte de la consultation de quatre assistants. Les résultats peuvent varier.',
   'ui.faq.q7': 'En quoi SearchUnveil diffère-t-il de la Google Search Console\u202F?',
   'ui.faq.a7':
     'La Search Console vous donne les chiffres. SearchUnveil les lit pour vous\u00A0: il dit simplement ce qui a changé, ce qui peut l’expliquer et ce qu’il faut vérifier ensuite, avec les preuves de chaque point. Il ajoute ce que la Search Console ne couvre pas\u00A0: l’examen des pages et les réponses des IA.',
@@ -190,21 +431,27 @@ export const uiFr: UiCatalog = {
     'En anglais, turc, allemand, espagnol, français, arabe et chinois simplifié, pour l’interface comme pour chaque explication.',
   'ui.faq.q9': 'Qui développe SearchUnveil\u202F?',
   'ui.faq.a9':
-    'Atelance. SearchUnveil est en développement, et ses analyses se font sur votre appareil, sans cookies, mesure d’audience ni traceurs.',
+    'Atelance développe SearchUnveil. Les fichiers sont analysés sur votre appareil. La rubrique Vos données précise ce que reçoivent les services en ligne.',
   'ui.home.fact.languages': 'langues',
   'ui.home.fact.uploads': 'fichiers envoyés',
   'ui.home.fact.trackers': 'cookies ou traceurs',
   'ui.home.fact.device': 'des analyses de fichiers et de pages se font sur votre appareil',
-  'ui.home.showcase.title': 'Ce que montre l’export d’exemple',
+  'ui.home.showcase.title': 'Ce que *montre* l’export d’exemple',
   'ui.home.showcase.text':
     'Un site fictif, example.com, analysé dans votre navigateur. Ses dates suivent le calendrier\u00A0: comme dans une vraie exportation, la dernière période se termine quelques jours avant aujourd’hui.',
   'ui.meta.title': 'SearchUnveil\u00A0: votre site vu par la recherche et l’IA',
   'ui.meta.description':
     'Comprenez vos données de la Search Console en mots simples, examinez vos pages pour la recherche et l’accessibilité, et voyez si les IA citent votre site.',
   'ui.meta.image-alt':
-    'SearchUnveil\u00A0: voyez comment votre site est trouvé\u202F; à côté, des rubans de fins fils d’or sur bleu nuit.',
-  'ui.home.motion.pause': 'Mettre en pause le mouvement des fils',
-  'ui.home.motion.play': 'Relancer le mouvement des fils',
+    'SearchUnveil — Voyez comment votre site est trouvé. Des arcs dorés relient les villes de la planète bleue.',
+  'ui.home.motion.pause': 'Suspendre le globe',
+  'ui.home.motion.play': 'Animer le globe',
+  'ui.home.galaxy.play': 'Lire l’animation de la galaxie',
+  'ui.home.galaxy.pause': 'Mettre en pause l’animation de la galaxie',
+  'ui.home.tool.pause': 'Mettre l’animation de l’outil en pause',
+  'ui.home.tool.play': 'Relancer l’animation de l’outil',
+  'ui.home.signal.pause': 'Mettre l’animation de comparaison en pause',
+  'ui.home.signal.play': 'Relancer l’animation de comparaison',
 
   'ui.file.choose-one': 'Choisir un fichier',
   'ui.file.drop': 'ou faites glisser les fichiers ici',
@@ -216,6 +463,7 @@ export const uiFr: UiCatalog = {
   'ui.gsc.report': 'Vos données Search Console',
   'ui.gsc.lead':
     'Voyez combien de fois votre site est apparu dans Google, combien de clics il a reçus et ce qui a changé.',
+  'ui.gsc.instructions': 'Exporter vos données de performances',
   'ui.gsc.step.report': 'Ouvrez le rapport sur les performances dans Google Search Console.',
   'ui.gsc.step.dates': 'Laissez la période sur les 3 derniers mois.',
   'ui.gsc.step.export':
@@ -226,6 +474,8 @@ export const uiFr: UiCatalog = {
   'ui.gsc.sample': 'Essayer avec des données d’exemple',
   'ui.gsc.sample.note':
     'Pas de fichier\u202F? Voyez comment cela fonctionne avec les données fictives d’un site d’exemple.',
+  'ui.gsc.sample.title': 'Rapport Search Console d’exemple',
+  'ui.gsc.sample.own': 'Ouvrir mes fichiers',
   'ui.gsc.sample.badge': 'Données d’exemple',
   'ui.gsc.reading': 'Lecture de vos fichiers…',
   'ui.gsc.ready': 'Analyse prête.',
@@ -250,8 +500,12 @@ export const uiFr: UiCatalog = {
   'ui.chart.description':
     '{metric} pour chaque jour du {start} au {end}. La ligne la plus épaisse montre la moyenne sur 7 jours.',
   'ui.chart.metric': 'Afficher',
+  'ui.chart.daily.impressions': 'Impressions par jour',
+  'ui.chart.daily.clicks': 'Clics par jour',
+  'ui.chart.comparison': 'Total sur {days} jours comparé aux {days} précédents',
   'ui.chart.average': 'Moyenne sur 7 jours',
-  'ui.chart.daily': 'Chaque jour',
+  'ui.chart.daily.ctr': 'Taux de clics quotidien',
+  'ui.chart.daily.position': 'Position moyenne par jour',
   'ui.chart.lower-better': 'Plus le nombre est petit, mieux c’est',
   'ui.chart.incomplete': 'Peut-être incomplet',
   'ui.chart.table': 'Afficher les chiffres dans un tableau',
@@ -274,7 +528,7 @@ export const uiFr: UiCatalog = {
   'ui.page.mode.html': 'Du code collé (HTML)',
   'ui.page.address': 'Adresse du site',
   'ui.page.address.hint':
-    'Par exemple atelance.com ou atelance.com/a-propos. Nous téléchargeons la page comme le fait un navigateur, avec son fichier robots.txt (les règles du site pour les moteurs de recherche).',
+    'Saisissez une adresse publique. Le serveur reçoit cette URL pour télécharger la page. Évitez les liens privés et les clés d’accès.',
   'ui.page.address.no-server':
     'L’examen par adresse nécessite le serveur de SearchUnveil, et cette copie fonctionne sans lui. Vous pouvez toujours coller le HTML de la page.',
   'ui.page.address.invalid': 'Saisissez l’adresse d’un site, par exemple example.com.',
@@ -293,7 +547,7 @@ export const uiFr: UiCatalog = {
     'Sur un ordinateur, ouvrez {address} dans votre navigateur et appuyez sur Ctrl+U (⌥⌘U sur Mac) pour afficher son code. Copiez-le en entier, puis collez-le sous «\u202FDu code collé (HTML)\u202F».',
   'ui.page.no-server.switch': 'Coller le HTML à la place',
   'ui.page.address.online':
-    'Cette copie fonctionne sans le serveur de SearchUnveil\u00A0: elle transmet l’adresse à SearchUnveil en ligne, qui l’examine dans un nouvel onglet. Vous pouvez aussi coller le HTML de la page.',
+    'L’examen en ligne envoie l’adresse au serveur SearchUnveil dans un nouvel onglet. Évitez les liens privés. Utilisez le HTML pour un examen local.',
   'ui.page.no-server.online':
     'SearchUnveil en ligne le peut\u00A0: il ouvre {address} dans un nouvel onglet et l’examine là-bas, sans rien copier.',
   'ui.page.no-server.open': 'Examiner sur SearchUnveil en ligne',
@@ -415,14 +669,17 @@ export const uiFr: UiCatalog = {
   'ui.site.skipped': 'Pages qui n’ont pas pu être examinées',
   'ui.site.again': 'Examiner un autre site',
 
+  'ui.mentions.sample': 'Exemple',
+  'ui.mentions.source': 'Source',
+  'ui.mentions.local': 'Les entrées restent dans ce navigateur.',
   'ui.mentions.title': 'Journal des mentions par l’IA',
   'ui.mentions.lead':
-    'Notez quand un assistant IA mentionne ou cite votre site. Les entrées sont enregistrées uniquement dans ce navigateur.',
+    'Enregistrez une réponse qui mentionne votre marque. Si elle contient un lien vers votre site, ajoutez l’adresse de la page citée.',
   'ui.mentions.add': 'Ajouter une mention',
   'ui.mentions.edit-title': 'Modifier la mention',
   'ui.mentions.observedOn': 'Date de l’observation',
   'ui.mentions.assistant': 'Assistant IA',
-  'ui.mentions.assistant.hint': 'Par exemple ChatGPT, Gemini ou Perplexity.',
+  'ui.mentions.assistant.hint': 'Autre assistant',
   'ui.mentions.kind': 'Type',
   'ui.mentions.citedUrl': 'Page de votre site citée',
   'ui.mentions.citedUrl.hint': 'Obligatoire si la réponse renvoyait vers votre site.',
@@ -467,28 +724,58 @@ export const uiFr: UiCatalog = {
   'ui.mentions.storage-error':
     'Ce navigateur ne nous a pas permis d’enregistrer. La navigation privée ou un stockage plein peuvent en être la cause. Téléchargez une copie pour ne rien perdre.',
 
+  'ui.privacy.private-input':
+    'Aucun envoi. Retirez les données privées, par exemple les adresses e-mail, numéros de téléphone ou de pièce d’identité et clés d’accès, puis réessayez.',
+  'ui.privacy.local': 'Sur cet appareil',
+  'ui.privacy.online': 'Services en ligne',
+  'ui.privacy.exa': 'Confidentialité chez Exa',
+  'ui.privacy.exa-terms': 'Conditions d’utilisation d’Exa',
+  'ui.privacy.host-title': 'Au chargement de la page',
+  'ui.privacy.host':
+    'Pour fournir et sécuriser le site, l’hébergeur peut traiter l’adresse IP, le chemin demandé, l’heure et des informations sur le navigateur. Les cookies de connexion et les journaux techniques relèvent de sa politique.',
+  'ui.privacy.sites': 'Confidentialité chez OpenAI',
+  'ui.privacy.router': 'Confidentialité chez OpenRouter',
+  'ui.privacy.services':
+    'Chaque service externe applique ses propres règles et traite les contenus que vous décidez de lui envoyer.',
+  'ui.privacy.scope':
+    'Seules les données SearchUnveil de ce navigateur sont effacées. Les fichiers téléchargés et les données des prestataires ne sont pas concernés.',
+  'ui.privacy.failed':
+    'L’effacement complet n’a pas pu être confirmé. Vérifiez les paramètres de données du site dans le navigateur.',
+  'ui.privacy.contact': 'Contact et notice de confidentialité',
+  'ui.privacy.preview':
+    'L’identité et les coordonnées du responsable du traitement ne sont pas encore publiées dans cet aperçu privé. Ne saisissez pas de données personnelles dans les requêtes en ligne.',
+  'ui.privacy.rights': 'Vos droits et vos demandes',
+  'ui.privacy.kvkk':
+    'Si la loi turque n° 6698 s’applique, vous pouvez demander si vos données sont traitées, à quelles fins, si leur usage y correspond et qui les reçoit dans le pays ou à l’étranger. Vous pouvez demander leur rectification, sous conditions leur effacement ou destruction, et la notification des destinataires. Vous pouvez contester les conséquences défavorables d’une analyse exclusivement automatisée et demander réparation en cas de traitement illicite.',
+  'ui.privacy.apply':
+    'Adressez-vous d’abord au responsable du traitement par un moyen prévu par la loi. Le délai de réponse est de 30 jours maximum. Évitez de publier des données personnelles sur les forums d’aide.',
+  'ui.privacy.rights-link': 'Droits en droit turc',
+  'ui.privacy.complaint': 'Réclamations et délais',
+  'ui.privacy.usage': 'Conditions d’utilisation',
+  'ui.privacy.responsibility':
+    'Analysez uniquement des contenus que vous êtes autorisé à utiliser. Les recherches et réponses IA peuvent comporter des erreurs. Vérifiez la source d’origine. L’analyse ne garantit ni le classement ni la visibilité.',
   'ui.privacy.title': 'Vos données',
-  'ui.privacy.lead': 'SearchUnveil fonctionne entièrement dans votre navigateur.',
+  'ui.privacy.lead': 'Quelles données restent sur cet appareil et lesquelles sont partagées ?',
   'ui.privacy.lead.server':
-    'SearchUnveil examine les pages dans votre navigateur. Son serveur n’intervient qu’à votre demande.',
+    'L’analyse des fichiers est locale. Les contrôles d’URL et d’IA utilisent le serveur.',
   'ui.privacy.address':
-    'Quand vous examinez une adresse, le serveur télécharge cette page publique et son fichier robots.txt, puis les transmet à votre navigateur. Il ne garde rien.',
+    'Le serveur reçoit votre adresse web et demande la page et le fichier robots.txt au site. Utilisez des URL publiques uniquement.',
   'ui.privacy.visibility':
-    'La vérification de visibilité dans l’IA fonctionne sur ce serveur\u00A0: seules vos questions sont envoyées aux services d’IA, via OpenRouter qui les transmet, jamais votre site ni votre marque. Le serveur garde les réponses 24 heures pour les réutiliser, ne journalise pas les questions et ne conserve les clés de licence que sous une forme brouillée (hachage) qui ne permet pas de retrouver la clé. Vos vérifications précédentes restent uniquement sur cet appareil.',
+    'Pour les contrôles sous licence, le serveur vérifie la clé, comptabilise l’usage et traite le formulaire pour comparer les résultats. OpenRouter transmet la question, le choix du modèle et, pour la recherche web, le pays sélectionné au fournisseur. Le traitement peut avoir lieu à l’étranger. Une réponse peut resservir sur le même compte pendant 24 heures au maximum. Le navigateur conserve les dix derniers rapports que vous choisissez d’enregistrer et la clé uniquement si vous le demandez.',
   'ui.privacy.network.server':
-    'La politique de sécurité de la page ne l’autorise à se connecter qu’à son propre serveur.',
+    'Cet outil ne peut se connecter qu’à son propre serveur. La recherche en direct s’ouvre séparément.',
   'ui.privacy.files':
-    'Les fichiers que vous analysez sont lus en mémoire. Ils ne sont jamais enregistrés ni envoyés.',
+    'Les exports Search Console et les fichiers HTML et ZIP sont traités en mémoire dans cet onglet. SearchUnveil ne les envoie pas au serveur.',
   'ui.privacy.stored':
-    'Ce navigateur enregistre uniquement votre journal des mentions par l’IA, vos choix de langue et de thème et, si vous utilisez la vérification de visibilité dans l’IA, vos vérifications précédentes et la clé de licence que vous lui avez demandé de mémoriser.',
+    'Le choix de langue et les mentions enregistrées restent dans le stockage local de ce site pour les retrouver plus tard, jusqu’à leur effacement par vous ou votre navigateur.',
   'ui.privacy.network':
-    'Une fois la page chargée, sa politique de sécurité bloque toute connexion réseau\u202F: vos données ne peuvent pas quitter votre appareil.',
-  'ui.privacy.tracking': 'Aucun cookie, aucune mesure d’audience, aucun traceur.',
-  'ui.privacy.clear': 'Supprimer tout ce qui est enregistré dans ce navigateur',
+    'Si vous ouvrez l’examen en ligne, l’URL est envoyée au serveur SearchUnveil dans un nouvel onglet. Elle peut apparaître dans l’historique ou les journaux techniques. Évitez les liens privés.',
+  'ui.privacy.tracking':
+    'SearchUnveil n’utilise aucun cookie publicitaire ou de mesure d’audience. Les autres personnes qui partagent ce navigateur peuvent lire vos données.',
+  'ui.privacy.clear': 'Effacer les données locales',
   'ui.privacy.clear.confirm':
-    'Supprimer votre journal des mentions et vos préférences de ce navigateur\u202F?',
-  'ui.privacy.cleared':
-    'Tout ce que SearchUnveil avait enregistré dans ce navigateur a été supprimé.',
+    'Effacer de ce navigateur la langue choisie, les mentions, les contrôles enregistrés et toute clé mémorisée ?',
+  'ui.privacy.cleared': 'Les données locales de SearchUnveil ont été effacées de ce navigateur.',
 
   'ui.not-found.title': 'Page introuvable',
   'ui.not-found.back': 'Aller à la vue d’ensemble',

@@ -417,11 +417,22 @@ export class VisibilityService {
     };
   }
 
+  /** Use the same account boundary for quota estimates and actual answers. Otherwise
+   * even a price estimate can reveal that another subscriber asked this question. */
+  #answersFor(subscriber: Subscriber): AnswerCache {
+    const scoped = (key: string) => JSON.stringify([subscriber.id, key]);
+    return {
+      get: (key, now) => this.#cache.get(scoped(key), now),
+      set: (key, answer, now) => this.#cache.set(scoped(key), answer, now),
+    };
+  }
+
   /**
    * What the cache holds for a plan now: the questions every chosen AI has answered, which need
    * no call at all, and the single answers, each a call not made.
    */
   async #cached(
+    cache: AnswerCache,
     plan: VisibilityPlan,
     level: CheckLevel,
     now: Date,
@@ -431,7 +442,7 @@ export class VisibilityService {
     let calls = 0;
     for (const request of requestsOf(plan)) {
       const key = answerCacheKey({ ...request, model: models.get(request.engine), level });
-      if ((await this.#cache.get(key, now)) === null) {
+      if ((await cache.get(key, now)) === null) {
         missing.add(JSON.stringify([request.question, request.attempt]));
       } else calls++;
     }
@@ -452,7 +463,7 @@ export class VisibilityService {
     const quota = quotaFor(subscriber.subscription, input.level, this.#pricing, now);
     const used = await this.#store.used(subscriber.id, quota.period.id);
     const totals = await this.#store.day(dayPeriod(now).id, subscriber.id);
-    const cached = await this.#cached(input.plan, input.level, now);
+    const cached = await this.#cached(this.#answersFor(subscriber), input.plan, input.level, now);
     const estimate = estimateQuestions(
       input.plan,
       quota,
@@ -630,7 +641,10 @@ export class VisibilityService {
     try {
       const outcome = await runVisibilityCheck(
         input.plan,
-        cachingProvider(guarded, this.#cache, { level: input.level, now: this.#now }),
+        cachingProvider(guarded, this.#answersFor(subscriber), {
+          level: input.level,
+          now: this.#now,
+        }),
         {
           confirm: () => true,
           signal,

@@ -4,12 +4,12 @@ import {
   dateTime,
   list,
   message,
-  percent,
   presenceRate,
   visibilityTrend,
   type VisibilityRecord,
 } from '@searchunveil/core';
 import { useMemo } from 'preact/hooks';
+import { visibilityRate } from '../lib/paired-insights.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { DataTable } from './DataTable.tsx';
 
@@ -48,7 +48,7 @@ export function VisibilityTrend(props: { readonly records: readonly VisibilityRe
           ...brand.points.map((point) => {
             if (point === null) return t.message(message('visibility.trend.not-checked'));
             const rate = presenceRate(point);
-            return rate === null ? '—' : t.value(percent(rate));
+            return rate === null ? '—' : visibilityRate(rate, t);
           }),
         ])}
       />
