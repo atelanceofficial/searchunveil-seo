@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { SEARCH_ENDPOINT } from './src/live/endpoint.ts';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
  * The production Content Security Policy, delivered as a meta tag so it travels with the
  * static files to any host.
  *
- * In the static and standalone builds, `connect-src 'none'` is the privacy guarantee made
+ * In the static analysis pages and the standalone build, `connect-src 'none'` is the privacy guarantee made
  * verifiable: once loaded, the page cannot send data anywhere. Trusted Types restrict HTML parsing to one named policy, used only to
  * parse pasted pages into inert documents. (The development server needs a looser policy
  * for hot reloading, so the tag is added to builds only.)
@@ -20,10 +22,10 @@ const SHARED_POLICY = [
 ];
 
 /**
- * The hosted policy. The server build (`--mode server`, served by `apps/server`) may connect to
+ * Only the separate live search document may call Exa. The server build (`--mode server`, served by `apps/server`) may connect to
  * its own origin and nowhere else: it asks its server to fetch pages and to run the AI analysis.
  */
-function hostedPolicy(server: boolean): string {
+function hostedPolicy(server: boolean, live: boolean): string {
   return [
     "default-src 'none'",
     "script-src 'self'",
@@ -31,7 +33,7 @@ function hostedPolicy(server: boolean): string {
     "img-src 'self' data:",
     "font-src 'self'",
     "manifest-src 'self'",
-    server ? "connect-src 'self'" : "connect-src 'none'",
+    live ? `connect-src ${SEARCH_ENDPOINT}` : server ? "connect-src 'self'" : "connect-src 'none'",
     ...SHARED_POLICY,
   ].join('; ');
 }
@@ -67,8 +69,8 @@ function contentSecurityPolicy(server: boolean): Plugin {
   return {
     name: 'searchunveil:content-security-policy',
     apply: 'build',
-    transformIndexHtml(html) {
-      return withPolicy(html, hostedPolicy(server));
+    transformIndexHtml(html, context) {
+      return withPolicy(html, hostedPolicy(server, context.path === '/live/index.html'));
     },
   };
 }
@@ -184,9 +186,21 @@ export default defineConfig(({ mode }) => {
           // Keep the overview and its static dependencies together. Lazy tools
           // otherwise split tiny common helpers into many first-visit requests.
           rolldownOptions: {
+            input: {
+              index: fileURLToPath(new URL('index.html', import.meta.url)),
+              live: fileURLToPath(new URL('live/index.html', import.meta.url)),
+            },
             output: {
               codeSplitting: {
                 groups: [
+                  // Keep shared UI out of the analysis entry. Visiting /live/ must
+                  // never boot the dashboard or import its reports.
+                  {
+                    name: 'interface',
+                    test: /\/(?:src\/(?:text\/fold\.ts|lib\/(?:i18n\.tsx|theme\.ts)|components\/(?:Icon|BrandMark)\.tsx|styles\/app\.css)|node_modules\/(?:preact\/|@fontsource-variable\/))/,
+                    priority: 10,
+                    includeDependenciesRecursively: true,
+                  },
                   {
                     name: 'overview',
                     test: /\/src\/main\.tsx$/,

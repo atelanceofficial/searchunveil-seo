@@ -1,4 +1,4 @@
-import { siteAddress } from '../audit/review.ts';
+import { siteAddress } from '../audit/address.ts';
 import { fold } from '../text/fold.ts';
 import { normalizedHost, readLinks } from './links.ts';
 import type { Brand } from './plan.ts';

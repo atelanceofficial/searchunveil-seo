@@ -1,3 +1,4 @@
+import { HAS_LIVE_SEARCH } from '../components/LiveSearchLink.tsx';
 import { useState } from 'preact/hooks';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { Icon } from '../components/Icon.tsx';
@@ -36,6 +37,12 @@ export function PrivacyView({
             <Icon name="assistant" />
             {t.t('ui.inspect.privacy')}
           </li>
+          {HAS_LIVE_SEARCH && (
+            <li>
+              <Icon name="review" />
+              {t.t('ui.live.privacy')}
+            </li>
+          )}
           {mode === 'server' ? (
             <li>
               <Icon name="globe" />

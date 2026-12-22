@@ -1,4 +1,4 @@
-import { siteAddress } from '../audit/review.ts';
+import { siteAddress } from '../audit/address.ts';
 
 /** The visible words and URL hosts are separate evidence. A name inside a referrer,
  * path, query or another site's hostname isn't a mention. Never follow the links. */

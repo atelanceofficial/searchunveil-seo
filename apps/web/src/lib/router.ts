@@ -53,6 +53,9 @@ export function useRoute(): Route {
       setRoute(parseRoute(window.location.hash));
     };
     window.addEventListener('hashchange', update);
+    // The pre-rendered links are usable before effects run. Catch a navigation
+    // between the initial render and the moment the listener is attached.
+    update();
     return () => {
       window.removeEventListener('hashchange', update);
     };

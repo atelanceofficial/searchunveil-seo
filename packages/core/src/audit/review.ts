@@ -11,6 +11,7 @@ import {
 import { code, list, message } from '../i18n/message.ts';
 import { resolveLimits, type InputLimits } from '../limits.ts';
 import { REFERENCES } from '../references.ts';
+import { normalizeUrl } from './address.ts';
 import { reviewHttp, type HttpFacts } from './http.ts';
 import {
   extractPageContent,
@@ -19,6 +20,8 @@ import {
   type Heading,
   type PageSnapshot,
 } from './snapshot.ts';
+
+export { siteAddress, normalizeUrl } from './address.ts';
 
 /**
  * Reviews one page's HTML for common search and accessibility issues.
@@ -244,35 +247,6 @@ function hostOf(url: string | null): string | null {
   if (url === null) return null;
   try {
     return new URL(url).host.toLowerCase().replace(/^www\./, '');
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Reads a web address the way people type it, such as `example.com` or `www.example.com/shop`,
- * adding `https://` when no scheme is given. Returns the normalized address, or `null` when the
- * text cannot be a website's address (single words such as `localhost` are not).
- */
-export function siteAddress(input: string): string | null {
-  const text = input.trim();
-  if (text === '' || /\s/.test(text)) return null;
-  const absolute = /^[a-z][a-z0-9+.-]*:\/\//i.test(text)
-    ? text
-    : `https://${text.replace(/^\/+/, '')}`;
-  const url = normalizeUrl(absolute);
-  if (url === null) return null;
-  const host = new URL(url).hostname;
-  return host.includes('.') || host.startsWith('[') ? url : null;
-}
-
-/** An absolute http(s) URL without credentials, normalized; otherwise `null`. */
-export function normalizeUrl(value: string, base?: string): string | null {
-  try {
-    const url = new URL(value, base);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
-    if (url.username !== '' || url.password !== '') return null;
-    return url.href;
   } catch {
     return null;
   }

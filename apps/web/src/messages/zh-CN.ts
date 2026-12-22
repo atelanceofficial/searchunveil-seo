@@ -2,6 +2,11 @@ import type { UiCatalog } from './en.ts';
 
 export const uiZhCN: UiCatalog = {
   // Analysis and evidence
+  'ui.live.open': '实时 AI 搜索',
+  'ui.live.intro': '用 Exa 搜索网络，查看回答的来源，确认其中是否包含你的网站。',
+  'ui.live.compare': '当前无法同时对比四个助手。你可以用 Exa 实时搜索，也可以分析已有的回答。',
+  'ui.live.privacy':
+    '启动实时搜索时，你的问题和搜索语言会直接发送至 Exa。文件和单独填写的网站与品牌信息只留在此设备上。',
   'ui.setup.works': '适用工具',
   'ui.setup.open': '快速开始',
   'ui.setup.close': '关闭',
@@ -58,7 +63,6 @@ export const uiZhCN: UiCatalog = {
   'ui.trial.copied': '问题已复制。',
   'ui.trial.manual': '请手动复制选中的问题。',
   'ui.trial.return': '将问题粘贴至助手并发送，再把回答和链接粘贴到下方。打开助手不会传送文本。',
-  'ui.trial.off': '此处未启用自动搜索。你可以试用示例，或粘贴助手的回答，无需密钥。',
   'ui.trial.retry': '检查连接',
   'ui.trial.unknown': '无法连接搜索服务。仍可分析粘贴的回答。',
   'ui.inspect.title': '分析自己的回答',

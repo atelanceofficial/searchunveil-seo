@@ -1,3 +1,4 @@
+import { HAS_LIVE_SEARCH, LiveSearchLink } from '../components/LiveSearchLink.tsx';
 import {
   analyzeSearchConsole,
   importSearchConsole,
@@ -169,10 +170,14 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
         {liveCover && <Sky />}
         <div class="hero__inner">
           <div class="hero__copy">
-            <p class="hero__label">
-              <Icon name="orbit" />
-              {t.t('ui.home.eyebrow')}
-            </p>
+            {HAS_LIVE_SEARCH ? (
+              <LiveSearchLink placement="cover" />
+            ) : (
+              <p class="hero__label">
+                <Icon name="orbit" />
+                {t.t('ui.home.eyebrow')}
+              </p>
+            )}
             <h1 id="home-title" class="hero__title" tabIndex={-1} data-page-heading>
               {emphasized(t.t('ui.home.title'))}
             </h1>

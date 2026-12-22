@@ -159,6 +159,8 @@ try {
         : file.content,
     );
   }
+  const livePage = path.join(out, 'live', 'index.html');
+  await writeFile(livePage, beforePaint(await readFile(livePage, 'utf8'), false));
   await unlink(manifestPath);
   process.stdout.write(
     `Language pages for ${site}: ${files.map((file) => file.path).join(', ')}\n`,

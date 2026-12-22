@@ -1,3 +1,4 @@
+import { HAS_LIVE_SEARCH, LiveSearchLink } from './LiveSearchLink.tsx';
 import { useId, useState } from 'preact/hooks';
 import { href } from '../lib/router.ts';
 import { useI18n } from '../lib/i18n.tsx';
@@ -112,9 +113,15 @@ export function VisibilityExample({ plansId }: { readonly plansId: string }) {
           {tail}
         </h1>
         <p class="lead">{t.t('ui.visibility.lead')}</p>
-        <p class="hint ai-status">{t.t('ui.visibility.no-server')}</p>
+        <p class="hint ai-status">
+          {t.t(HAS_LIVE_SEARCH ? 'ui.live.intro' : 'ui.visibility.no-server')}
+        </p>
         <div class="actions local-choices">
-          <a class="button button--primary trial-start" href={href('ai-check')}>
+          <LiveSearchLink />
+          <a
+            class={HAS_LIVE_SEARCH ? 'button trial-start' : 'button button--primary trial-start'}
+            href={href('ai-check')}
+          >
             <Icon name="demo" />
             {t.t('ui.trial.open')}
           </a>

@@ -6,9 +6,21 @@ SearchUnveil distinguishes a link to your site, an unlinked name or address, and
 
 **Check a real answer.** Choose **Analyze my own replies** and enter your site. Select the assistant that answered. If you need a question, open **Need an answer to check?** and edit the example. Copy the question and open the assistant. You decide what to send. Return with the full response and its links, paste it and choose **Analyze replies**. Opening an assistant sends no prompt or site data in the link. If the clipboard also contains a formatted answer, the app can suggest missing link destinations. Review and add them before analyzing. Without your confirmation, only the plain text counts.
 
-**Run an automated check.** The server build checks availability before showing license entry. It requires [a configured provider](DEVELOPMENT.md#ai-visibility-check-on-the-server) and a license with remaining quota. If the service is unavailable, you can use the local form or retry. A server returning `503 not-configured` has no active provider. Keep provider credentials on the server. The browser-only builds make no API requests. The provider integrations are tested with recorded responses. The [roadmap](#roadmap) lists the remaining launch work.
+**Ask multiple assistants.** The server build checks availability before showing license entry. It requires [a configured provider](DEVELOPMENT.md#ai-visibility-check-on-the-server) and a license with remaining quota. If the service is unavailable, you can use the local form or retry. A server returning `503 not-configured` has no active provider. Keep provider credentials on the server. The browser-only builds make no API requests. The provider integrations are tested with recorded responses. The [roadmap](#roadmap) lists the remaining launch work.
 
 [ADR 0009](adr/0009-ai-visibility-check.md) and [ADR 0011](adr/0011-ai-visibility-on-our-server.md) record the decisions.
+
+## Live web search
+
+On the web, choose **Live AI search** on the cover or in **Quick start → Browser**. Enter a question and choose **Search live**, or tap **Try this search** to run the example immediately. There is no sign-in or API key for this search.
+
+The browser calls [Exa’s search tool](https://exa.ai/docs/reference/exa-mcp) when you submit. [Exa](https://exa.ai/docs/reference/how-exa-works) retrieves relevant web pages. SearchUnveil selects complete sentences from the returned highlights and links each short answer to its source. If the excerpts do not contain a usable answer, inspect the listed pages directly. Check original sources for context and freshness.
+
+- The live page sends the question, a fixed instruction for the selected language and a request for up to six results. As with any direct web request, Exa sees network information such as the visitor’s IP address. Leave private data out of the question.
+- **Check my site and brand** runs in the browser. A site match uses the host or a subdomain. The separate brand count covers visible titles and quoted excerpts. Each matching result counts once per measure. Editing either field needs no new request. These results tell you what Exa found for this question. They cannot establish what any individual assistant cited.
+- The browser keeps the result in memory. **Copy results** includes the question, evidence and public source links. The local site and brand fields are excluded.
+- The preview uses Exa’s documented keyless access, subject to free rate limits. There is no background search, automatic retry or paid fallback. Cancel stops waiting in the browser. It cannot undo a request already received by Exa. For public, high-volume service, arrange provider access before scaling and keep any private credentials on a server.
+- The standalone HTML remains offline. The separate four-assistant workflow below still uses the configured provider and its own quotas.
 
 ## Start locally
 
@@ -313,7 +325,7 @@ An example in English:
 
 ## The screen
 
-Every build includes [local answer analysis and saved reports](#start-locally). The server build adds live checks when configured.
+Every build includes [local answer analysis and saved reports](#start-locally). Hosted builds also include [live web search](#live-web-search). A configured server adds the multi-assistant comparison described below.
 
 1. **The license key.** The person enters it once, and the page can remember it on the device. The page shows the plan, what is left this month and today, and when a free trial ends.
 2. **The check.** The site, the brand's name, the questions, competitors, the kind of check, the AIs to ask (with the model of each on a plan), the country, the language, and how many times each question is asked. On the free trial, each AI answers with its standard model, and the page says that models and basic checks come with the plans.

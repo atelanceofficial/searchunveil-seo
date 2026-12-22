@@ -5,6 +5,13 @@
  */
 const messages = {
   // Analysis and evidence
+  'ui.live.open': 'Live AI search',
+  'ui.live.intro':
+    'Search the web with Exa. See the sources behind the answer and check whether your site appears among them.',
+  'ui.live.compare':
+    'The four-assistant comparison is unavailable here. You can search live with Exa or check replies you already have.',
+  'ui.live.privacy':
+    'When you start a live search, your question and search language go directly to Exa. Files and values entered in the separate site and brand fields stay on this device.',
   'ui.setup.works': 'Works with',
   'ui.setup.open': 'Quick start',
   'ui.setup.close': 'Close',
@@ -69,8 +76,6 @@ const messages = {
   'ui.trial.manual': 'Copy the selected question with your device.',
   'ui.trial.return':
     'Paste and send the question in your assistant. Bring the answer and its links back here. Opening the assistant sends no text.',
-  'ui.trial.off':
-    'Automatic search is unavailable here. Try the example or check answers you paste. No key is needed.',
   'ui.trial.retry': 'Check connection',
   'ui.trial.unknown': 'Couldn’t reach the search service. You can still check pasted answers.',
   'ui.inspect.title': 'Check your own answers',

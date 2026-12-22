@@ -1,3 +1,4 @@
+import { HAS_LIVE_SEARCH, LiveSearchLink } from './components/LiveSearchLink.tsx';
 import { LOCALE_INFO, LOCALES, isLocale, text } from '@searchunveil/core';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Wordmark } from './components/BrandMark.tsx';
@@ -260,6 +261,11 @@ export function App() {
                     </a>
                   </li>
                 ))}
+                {menuOpen && HAS_LIVE_SEARCH && (
+                  <li>
+                    <LiveSearchLink placement="menu" />
+                  </li>
+                )}
                 {menuOpen && (
                   <li>
                     <a href={href('setup')} aria-haspopup="dialog">

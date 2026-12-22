@@ -1,3 +1,4 @@
+import { HAS_LIVE_SEARCH, LiveSearchLink } from './LiveSearchLink.tsx';
 import { SKILL_CLIENTS } from '@searchunveil/core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { brandMarks } from '../art/brand-marks.ts';
@@ -330,7 +331,12 @@ export function AgentSetup({ startOpen }: { readonly startOpen: boolean }) {
                 <h3>{t.t('ui.setup.immediate')}</h3>
                 <p>{t.t('ui.setup.start')}</p>
                 <div class="setup-choices">
-                  <a class="button button--primary" href={href('ai-check')} onClick={close}>
+                  <LiveSearchLink from="setup" />
+                  <a
+                    class={HAS_LIVE_SEARCH ? 'button' : 'button button--primary'}
+                    href={href('ai-check')}
+                    onClick={close}
+                  >
                     <Icon name="assistant" />
                     {t.t('ui.trial.open')}
                   </a>

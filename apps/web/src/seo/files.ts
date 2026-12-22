@@ -60,7 +60,7 @@ export function llmsTxt(site: string, words: PageWords, tools: readonly ToolWord
     '',
     `> ${words.description}`,
     '',
-    `${PRODUCT} is made by ${MAKER.name} and is in development. Search Console exports, HTML files, pasted AI replies and saved checks are analyzed in the browser without tracking. Local tools explain how impressions and click rate affect clicks, find passages in a page, compare edited HTML and measure mentions and links for matching questions and models. Live page requests and live AI checks need a configured server. Visibility results are approximate and describe only the replies analyzed.`,
+    `${PRODUCT} is made by ${MAKER.name} and is in development. Search Console exports, HTML files, pasted AI replies and saved checks are analyzed in the browser without tracking. Local tools explain how impressions and click rate affect clicks, find passages in a page, compare edited HTML and measure mentions and links for matching questions and models. Live AI search retrieves web results with Exa on request, quotes source text and checks site and brand matches locally. Page downloads and direct multi-assistant comparisons need a configured server. Visibility results are approximate and describe only the replies analyzed.`,
     '',
     '## Tools',
     '',

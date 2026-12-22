@@ -331,3 +331,23 @@
     }
   }
 }
+
+@layer components {
+  .tool-detail__content .live-link {
+    color: var(--color-on-primary);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  .tool-detail__content .live-link + .button {
+    margin-block-start: 0.65rem;
+    display: flex;
+    inline-size: fit-content;
+  }
+  @media (max-width: 40rem) {
+    .tool-detail__content .live-link,
+    .tool-detail__content .live-link + .button {
+      inline-size: 100%;
+      justify-content: center;
+    }
+  }
+}

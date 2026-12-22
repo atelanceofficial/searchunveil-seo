@@ -441,3 +441,39 @@
     }
   }
 }
+
+@layer components {
+  .cover-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.62rem;
+    color: #f8daaa;
+    background: linear-gradient(110deg, #f2c37f16, #f1cd9607);
+    border: 1px solid #f3cd8f59;
+    border-radius: 2rem;
+    padding: 0.64rem 1rem;
+    min-block-size: 44px;
+    text-decoration: none;
+    font-weight: 575;
+    font-size: 0.96rem;
+    letter-spacing: 0.006em;
+    line-height: 1.35;
+    max-inline-size: 100%;
+  }
+  .cover-search:hover,
+  .cover-search:focus-visible {
+    background-color: #ffdc9c0b;
+    border-color: #edc888ad;
+  }
+  .cover-search .icon {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+  }
+  @media (max-width: 31rem) {
+    .cover-search {
+      padding-inline: 0.86rem;
+      gap: 0.46rem;
+      font-size: 0.91rem;
+    }
+  }
+}

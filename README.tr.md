@@ -16,6 +16,7 @@
 
 **Tarayıcıda kurulum, hesap veya anahtar gerekmez.** SearchUnveil’i açın ve **Kolay başlangıç → Tarayıcı** yolunu izleyin.
 
+- **Canlı yapay zekâ araması** ile soru sorun veya örnek soruyu tek dokunuşla arayın. [Exa](docs/AI-VISIBILITY.md#live-web-search) web’de arama yapar. Yanıtın kaynağını açabilir, sonuçlarda sitenizin ve markanızın geçip geçmediğini kontrol edebilirsiniz. API anahtarı gerekmez.
 - **Yanıt analizini dene** ile dört temsili yanıtta marka adını ve site bağlantılarını karşılaştırın. Bir bağlantıyı kaldırıp sayıların nasıl değiştiğine bakın.
 - **Kendi yanıtlarımı incele** ile sitenizin adresini girip bir veya daha fazla asistanın yanıtını yapıştırın. Yanıtınız yoksa bir müşteri sorusu kopyalayıp seçtiğiniz asistana kendiniz gönderebilirsiniz.
 - **Örnek raporu gör** ile dosya seçmeden Search Console raporunu inceleyin.
@@ -49,7 +50,9 @@ Yerel incelemeler tarayıcınızda veya terminalde çalışır. Kod asistanını
 
 **Sayfaya sorulan sorular** cihazınızda, sayfanın metninde aranır. Tarayıcınızda uyumlu bir model zaten yüklüyse ilgili bölümü seçmesini isteyebilirsiniz. Her durumda sayfadaki özgün metni görürsünüz.
 
-**Yapay zekâ görünürlüğü** bölümünde [örnek raporu](docs/AI-VISIBILITY.md#the-screen) inceleyebilir, yanıtları yapıştırabilir veya kayıtlı raporları cihazınızda açabilirsiniz. Bir bağlantının metinde yer alması, asistanın o kaynağı kullandığını tek başına kanıtlamaz. Canlı sorgular için yapılandırılmış bir sunucu gerekir. Fiyatlar taslaktır ve abonelikler henüz satışa açılmadı.
+**Canlı aramada** sorunuz ve arama dili Exa’ya iletilir. Site adresi ve marka adı için ayrı alanlara yazdıklarınız cihazınızda kalır. Exa ücretsiz aramalara sınır uygular. Çevrimdışı HTML dosyası arama göndermez.
+
+**Yapay zekâ görünürlüğü** bölümünde [örnek raporu](docs/AI-VISIBILITY.md#the-screen) inceleyebilir, yanıtları yapıştırabilir veya kayıtlı raporları cihazınızda açabilirsiniz. Bir bağlantının metinde yer alması, asistanın o kaynağı kullandığını tek başına kanıtlamaz. ChatGPT, Claude, Gemini ve Perplexity’ye ayrı ayrı soru göndermek için sunucu bağlantılarının yapılandırılması gerekir. Fiyatlar taslaktır ve abonelikler henüz satışa açılmadı.
 
 <details>
 <summary><strong>Geliştiriciler için derleme ve belgeler</strong></summary>

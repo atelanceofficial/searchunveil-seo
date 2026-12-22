@@ -1,3 +1,4 @@
+import { LiveSearchLink } from '../components/LiveSearchLink.tsx';
 import { AnswerInspector } from '../components/AnswerInspector.tsx';
 import { SavedVisibility } from '../components/SavedVisibility.tsx';
 import { Icon } from '../components/Icon.tsx';
@@ -340,6 +341,11 @@ export function VisibilityView() {
         <VisibilityExample plansId={id + '-plans'} />
       )}
 
+      {SERVER_BUILD && live && (
+        <div class="actions live-connected">
+          <LiveSearchLink />
+        </div>
+      )}
       {SERVER_BUILD && !live && (
         <div class="panel ai-connection">
           <p role="status">
@@ -348,10 +354,11 @@ export function VisibilityView() {
                 ? 'ui.app.loading'
                 : connection === 'unknown'
                   ? 'ui.trial.unknown'
-                  : 'ui.trial.off',
+                  : 'ui.live.compare',
             )}
           </p>
           <div class="actions">
+            <LiveSearchLink />
             <a class="button" href={href('ai-check')}>
               <Icon name="demo" />
               {t.t('ui.trial.open')}

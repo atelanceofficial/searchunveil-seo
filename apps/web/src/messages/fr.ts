@@ -2,6 +2,13 @@ import type { UiCatalog } from './en.ts';
 
 export const uiFr: UiCatalog = {
   // Analysis and evidence
+  'ui.live.open': 'Recherche IA en direct',
+  'ui.live.intro':
+    'Recherchez sur le Web avec Exa. Consultez les sources de la réponse et vérifiez si votre site en fait partie.',
+  'ui.live.compare':
+    'La comparaison de quatre assistants est indisponible. Lancez une recherche en direct avec Exa ou examinez vos réponses existantes.',
+  'ui.live.privacy':
+    'Quand vous lancez une recherche en direct, votre question et la langue sont transmises à Exa. Vos fichiers et les champs du site et de la marque restent sur cet appareil.',
   'ui.setup.works': 'Compatible avec',
   'ui.setup.open': 'Démarrage rapide',
   'ui.setup.close': 'Fermer',
@@ -66,8 +73,6 @@ export const uiFr: UiCatalog = {
   'ui.trial.manual': 'Copiez la question sélectionnée.',
   'ui.trial.return':
     'Collez et envoyez la question dans l’assistant. Copiez la réponse et ses liens ici. Aucun texte n’est transmis à l’ouverture.',
-  'ui.trial.off':
-    'La recherche automatique est désactivée ici. Essayez l’exemple ou collez les réponses de votre assistant sans clé.',
   'ui.trial.retry': 'Vérifier la connexion',
   'ui.trial.unknown': 'Recherche inaccessible. Vous pouvez toujours analyser les réponses collées.',
   'ui.inspect.title': 'Analyser vos réponses',

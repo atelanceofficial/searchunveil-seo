@@ -1,6 +1,6 @@
 # Use SearchUnveil in your editor
 
-**For the browser alone, open SearchUnveil and choose Quick start → Browser.** You can try an AI answer check or an example Search Console report right away. The offline HTML works on a computer without a server.
+**For the browser alone, open SearchUnveil and choose Quick start → Browser.** The hosted app offers **Live AI search** without an API key. You can also check a saved answer or try a sample Search Console report. The offline HTML works on a computer without a server.
 
 ## Add to a project without commands
 
@@ -95,4 +95,4 @@ node .agents/skills/searchunveil/scripts/searchunveil.mjs review "./index.html" 
 
 A saved page or export is processed by the local command. Your coding assistant may send its context, including command output, to its own provider. For sensitive data, run the command directly in a terminal. A public page review requests the URL and the site's robots.txt. The reviewer reads served HTML without running page JavaScript.
 
-The optional [AI visibility workflow](../apps/skill/skill/references/visibility-check.md) can score existing answers locally. Live checks require connected answer tools. Their providers may charge separately. The skill instructs the assistant to show the estimate and wait for explicit approval before any paid call. Installing the skill starts no subscription.
+The optional [AI visibility workflow](../apps/skill/skill/references/visibility-check.md) can score existing answers locally. Asking assistants through the skill requires connected answer tools. Their providers may charge separately. The skill instructs the assistant to show the estimate and wait for explicit approval before any paid call. Installing the skill starts no subscription.

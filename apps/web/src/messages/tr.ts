@@ -2,6 +2,13 @@ import type { UiCatalog } from './en.ts';
 
 export const uiTr: UiCatalog = {
   // Analysis and evidence
+  'ui.live.open': 'Canlı yapay zekâ araması',
+  'ui.live.intro':
+    'Exa ile internette arayın. Yanıtta kullanılan kaynakları ve sitenizin bu kaynaklar arasında olup olmadığını görün.',
+  'ui.live.compare':
+    'Dört asistana aynı anda soru gönderme özelliği kapalı. Exa ile canlı arama yapabilir veya elinizdeki yanıtları inceleyebilirsiniz.',
+  'ui.live.privacy':
+    'Canlı aramayı başlattığınızda sorunuz ve arama dili doğrudan Exa’ya gider. Dosyalarınız ve ayrı alanlara yazdığınız site ve marka bilgileri gönderilmez.',
   'ui.setup.works': 'Uyumlu araçlar',
   'ui.setup.open': 'Kolay başlangıç',
   'ui.setup.close': 'Kapat',
@@ -68,8 +75,6 @@ export const uiTr: UiCatalog = {
   'ui.trial.manual': 'Seçili soruyu cihazınızdan kopyalayın.',
   'ui.trial.return':
     'Asistanı açtığınızda sorunuz otomatik gönderilmez. Soruyu sohbete yapıştırıp gönderin. Aldığınız yanıtı bağlantılarıyla birlikte aşağıya yapıştırın.',
-  'ui.trial.off':
-    'Burada otomatik arama kapalı. Örnek analizi deneyebilir veya asistanınızdan aldığınız yanıtı yapıştırabilirsiniz. Anahtar gerekmez.',
   'ui.trial.retry': 'Bağlantıyı kontrol et',
   'ui.trial.unknown': 'Arama hizmetine ulaşılamadı. Yapıştırdığınız yanıtları inceleyebilirsiniz.',
   'ui.inspect.title': 'Kendi yanıtlarınızı inceleyin',

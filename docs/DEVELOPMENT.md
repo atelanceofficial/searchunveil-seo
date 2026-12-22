@@ -175,7 +175,7 @@ Try the command line without building: `node apps/skill/src/main.ts --help`. [AD
 | `npm run format` | Format code with Prettier (Markdown is formatted by hand). |
 | `npm run build:standalone` | One self-contained file, `apps/web/dist-standalone/searchunveil.html`, that opens in a browser without a server. |
 | `npm run build:server` / `npm run serve` | The server build (`apps/web/dist-server`, allowed to connect to its own server only) / build it and start the server. |
-| `npm run build` | The static build (`apps/web/dist`). Like the server build, it writes one page per language with `robots.txt`, `sitemap.xml` and `llms.txt` ([SEO](SEO.md)). |
+| `npm run build` | The static build (`apps/web/dist`). Like the server build, it writes the separate [live search page](AI-VISIBILITY.md#live-web-search) and one overview per language with `robots.txt`, `sitemap.xml` and `llms.txt` ([SEO](SEO.md)). |
 | `npm run social --workspace @searchunveil/web` | Draw each language's link preview picture again, into `apps/web/public/social/`. |
 | `npm run build:skill` | The skill package for AI assistants: `apps/skill/dist/searchunveil-skill.zip`. |
 | `npm run check:links` | Check that every cited source still resolves (needs network access). |

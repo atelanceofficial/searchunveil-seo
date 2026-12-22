@@ -16,6 +16,7 @@
 
 **Open SearchUnveil and choose Quick start → Browser.** There’s nothing to install. Local checks need no account or API key.
 
+- **Live AI search** opens a web search with [Exa](docs/AI-VISIBILITY.md#live-web-search). Enter a question or run the example in one tap. Open the source behind the excerpt and optionally check your site and brand. No API key is needed.
 - **Try the AI answer check** to compare mentions and links in four fictional replies. Remove a link to see which count changes.
 - **Analyze my own replies** lets you enter your domain and paste one or more answers. If you need an answer, copy a customer question and send it to your chosen assistant yourself.
 - **View sample report** opens a Search Console report without asking for files.
@@ -49,7 +50,9 @@ Local checks run in your browser or terminal. Your coding assistant may share it
 
 **Page questions** use local text search. When a compatible model is already installed in your browser, you can ask it to select a passage. You always see the page’s own words.
 
-**AI visibility** lets you [try fictional examples](docs/AI-VISIBILITY.md#the-screen), paste real answers or open saved checks locally. A link in pasted text alone cannot verify a citation. Live checks require a configured server. Prices are estimates and subscriptions are not yet on sale.
+**Live web search** sends the question and search language to Exa when you submit. Site and brand fields stay on your device. Exa limits free searches. The offline HTML does not send searches.
+
+**AI visibility** lets you [try fictional examples](docs/AI-VISIBILITY.md#the-screen), paste real answers or open saved checks locally. A link in pasted text alone cannot verify a citation. Asking ChatGPT, Claude, Gemini and Perplexity directly requires a separately configured server. Prices are estimates and subscriptions are not yet on sale.
 
 <details>
 <summary><strong>Developer builds and documentation</strong></summary>

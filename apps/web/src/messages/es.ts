@@ -2,6 +2,13 @@ import type { UiCatalog } from './en.ts';
 
 export const uiEs: UiCatalog = {
   // Analysis and evidence
+  'ui.live.open': 'Búsqueda con IA en vivo',
+  'ui.live.intro':
+    'Busca en la web con Exa. Consulta las fuentes de la respuesta y comprueba si incluyen tu sitio.',
+  'ui.live.compare':
+    'La comparación de cuatro asistentes no está disponible. Puedes buscar en vivo con Exa o revisar respuestas que ya tengas.',
+  'ui.live.privacy':
+    'Al iniciar una búsqueda en vivo, tu pregunta y el idioma se envían directamente a Exa. Los archivos y los datos de los campos de sitio y marca se quedan en tu dispositivo.',
   'ui.setup.works': 'Compatible con',
   'ui.setup.open': 'Inicio rápido',
   'ui.setup.close': 'Cerrar',
@@ -65,8 +72,6 @@ export const uiEs: UiCatalog = {
   'ui.trial.manual': 'Copia la pregunta seleccionada.',
   'ui.trial.return':
     'Pega y envía la pregunta en el asistente. Trae aquí la respuesta con sus enlaces. Al abrir el asistente no se envía texto.',
-  'ui.trial.off':
-    'La búsqueda automática está desactivada. Prueba el ejemplo o pega las respuestas de tu asistente sin clave.',
   'ui.trial.retry': 'Comprobar conexión',
   'ui.trial.unknown': 'No se pudo conectar con la búsqueda. Puedes analizar respuestas pegadas.',
   'ui.inspect.title': 'Analiza tus respuestas',

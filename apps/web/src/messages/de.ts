@@ -2,6 +2,13 @@ import type { UiCatalog } from './en.ts';
 
 export const uiDe: UiCatalog = {
   // Analysis and evidence
+  'ui.live.open': 'Live-KI-Suche',
+  'ui.live.intro':
+    'Durchsuche das Web mit Exa. Sieh dir die Quellen der Antwort an und prüfe, ob deine Website dabei ist.',
+  'ui.live.compare':
+    'Der Vergleich der vier Assistenten ist hier nicht verfügbar. Du kannst mit Exa live suchen oder vorhandene Antworten prüfen.',
+  'ui.live.privacy':
+    'Wenn du eine Live-Suche startest, werden Frage und Suchsprache direkt an Exa übermittelt. Dateien und die separaten Einträge für Website und Marke bleiben auf diesem Gerät.',
   'ui.setup.works': 'Kompatibel mit',
   'ui.setup.open': 'Schnellstart',
   'ui.setup.close': 'Schließen',
@@ -67,8 +74,6 @@ export const uiDe: UiCatalog = {
   'ui.trial.manual': 'Kopieren Sie die markierte Frage.',
   'ui.trial.return':
     'Fügen Sie die Frage beim Assistenten ein und senden Sie sie. Kopieren Sie die Antwort mit Links hierher. Beim Öffnen wird kein Text gesendet.',
-  'ui.trial.off':
-    'Die automatische Suche ist hier deaktiviert. Testen Sie das Beispiel oder fügen Sie Antworten ein. Dafür ist kein Schlüssel nötig.',
   'ui.trial.retry': 'Verbindung prüfen',
   'ui.trial.unknown': 'Suche nicht erreichbar. Eingefügte Antworten lassen sich weiterhin prüfen.',
   'ui.inspect.title': 'Eigene Antworten prüfen',

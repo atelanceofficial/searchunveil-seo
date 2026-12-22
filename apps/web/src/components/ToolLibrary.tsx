@@ -1,3 +1,4 @@
+import { HAS_LIVE_SEARCH, LiveSearchLink } from './LiveSearchLink.tsx';
 import type { SearchConsoleReport } from '@searchunveil/core';
 import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -151,7 +152,14 @@ export function ToolLibrary(props: {
                     </div>
                     <div class="tool-detail__content">
                       <h3>{t.t(entry.title)}</h3>
-                      <p>{t.t(entry.text)}</p>
+                      <p>
+                        {t.t(
+                          entry.id === 'visibility' && HAS_LIVE_SEARCH
+                            ? 'ui.live.intro'
+                            : entry.text,
+                        )}
+                      </p>
+                      {entry.id === 'visibility' && <LiveSearchLink from="tools/visibility" />}
                       <a class="button" href={href(entry.id)}>
                         <Icon name={entry.icon} />
                         {t.t(entry.action)}

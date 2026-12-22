@@ -378,7 +378,11 @@ test.describe('tool previews', () => {
       await expect(source.locator('[data-link]')).toBeVisible();
     }
     await expect(art.locator('[data-thought-dot]')).toHaveCount(3);
-    await expect(preview.locator('a')).toHaveAttribute('href', '#visibility');
+    await expect(preview.locator('a[href="#visibility"]')).toBeVisible();
+    await expect(preview.locator('.live-link')).toHaveAttribute(
+      'href',
+      '../live/?lang=tr#tools/visibility',
+    );
     await page.goto('/tr/#tools');
     await expect(page.locator('#choose-search-console')).toHaveAttribute('aria-expanded', 'true');
   });
@@ -1429,14 +1433,15 @@ test.describe('AI visibility', () => {
     expect(api).toEqual([]);
   });
 
-  test('explains that the check needs the server, and shows the plans', async ({ page }) => {
+  test('offers live search and a local check alongside the plans', async ({ page }) => {
     await page.goto('/#/visibility');
     await expect(page.getByRole('heading', { level: 1, name: 'AI visibility' })).toBeVisible();
-    await expect(
-      page.getByText('This copy of SearchUnveil works on your device only'),
-    ).toBeVisible();
     await expect(page.locator('.visibility-intro .ai-status')).toContainText(
-      'Automatic search is unavailable here.',
+      'Search the web with Exa',
+    );
+    await expect(page.getByRole('link', { name: 'Live AI search' })).toHaveAttribute(
+      'href',
+      './live/?lang=en',
     );
     await expect(page.getByRole('link', { name: 'Try the AI answer check' })).toHaveAttribute(
       'href',
@@ -1446,6 +1451,165 @@ test.describe('AI visibility', () => {
     const plans = page.getByRole('table', { name: 'Plans' });
     await expect(plans.getByRole('columnheader', { name: 'Unlimited' })).toBeVisible();
     await expect(plans.getByRole('cell', { name: 'No limit' }).first()).toBeVisible();
+    await expectAccessible(page);
+  });
+});
+
+test.describe('live AI search', () => {
+  const endpoint = 'https://mcp.exa.ai/mcp';
+  // No external network in CI. Exercise the same SSE frame and CORS policy as the live tool.
+  const headers = { 'Access-Control-Allow-Origin': '*' };
+  const answer = 'Örnek Spor mağazası kamp çadırı satıyor.';
+  const message = JSON.stringify({
+    jsonrpc: '2.0',
+    id: 1,
+    result: {
+      content: [
+        {
+          type: 'text',
+          text: `Title: Çadır seçimi\nURL: https://shop.example.com/guide?utm_source=test\nHighlights:\n${answer}\n\nTitle: <img src=x onerror=alert(1)>\nURL: https://another.example/post\nHighlights:\nKamp çadırı seçerken mevsimi dikkate alın.`,
+        },
+      ],
+    },
+  });
+  const response = {
+    status: 200,
+    headers,
+    contentType: 'text/event-stream',
+    body: `event: message\ndata: ${message}\n\n`,
+  };
+  test('returns to the cover and accepts an immediate navigation before hydration', async ({
+    page,
+  }) => {
+    await page.goto('/tr/');
+    const link = page.locator('.cover-search');
+    await expect(link).toHaveAttribute('href', '../live/?lang=tr#home');
+    await link.click();
+    await expect(page).toHaveURL(/\/live\/\?lang=tr#home$/);
+    await page.locator('.live-back').click();
+    await expect(link).toBeVisible();
+    await expect(page).toHaveURL(/\/tr\/#home$/);
+    await page.goto('/tr/#visibility');
+    await expect(page.locator('.visibility-intro .live-link')).toBeVisible();
+  });
+
+  test('opens from quick start, searches once and checks the brand locally', async ({ page }) => {
+    const calls: string[] = [];
+    const foreign: string[] = [];
+    await page.route(endpoint, async (route) => {
+      calls.push(route.request().postData() ?? '');
+      await route.fulfill(response);
+    });
+    page.on('request', (r) => {
+      if (
+        r.url() !== endpoint &&
+        new URL(r.url()).origin !== new URL(page.url()).origin &&
+        r.resourceType() !== 'document'
+      )
+        foreign.push(r.url());
+    });
+    await page.goto('/tr/#setup');
+    const button = page.getByRole('dialog').getByRole('link', { name: 'Canlı yapay zekâ araması' });
+    await expect(button).toHaveAttribute('href', '../live/?lang=tr#setup');
+    await button.click();
+    await expect(page).toHaveURL(/\/live\/\?lang=tr#setup$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
+      'content',
+      /connect-src https:\/\/mcp\.exa\.ai\/mcp;/,
+    );
+    await expect(
+      page.locator('input[type=password],.site-main,script[src*="overview-"]'),
+    ).toHaveCount(0);
+    const q = page.locator('#question');
+    await page.locator('.live-options summary').click();
+    const fields = page.locator('.live-fields input');
+    await fields.first().fill('example.com');
+    await fields.last().fill('Örnek Spor');
+    await q.fill('Kamp çadırı nereden alınır?');
+    expect(calls).toEqual([]);
+    await q.press('Enter');
+    await expect(page.locator('.live-output')).toBeFocused();
+    await expect(page.locator('.live-answer blockquote')).toHaveText(answer);
+    await expect(page.locator('.live-citation')).toHaveAttribute(
+      'href',
+      'https://shop.example.com/guide',
+    );
+    await expect(page.locator('.live-citation')).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(page.locator('.live-stats dd')).toHaveText(['1 / 2', '1 / 2']);
+    await expect(page.locator('.live-sources li')).toHaveCount(2);
+    await expect(page.locator('.live-sources img')).toHaveCount(0);
+    await expect(page.locator('.live-source h3').last()).toHaveText('<img src=x onerror=alert(1)>');
+    await expectAccessible(page);
+    await fields.first().fill('no-match.example');
+    await fields.last().fill('Local value');
+    await expect(page.locator('.live-stats dd')).toHaveText(['0 / 2', '0 / 2']);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain('Kamp çadırı nereden alınır?');
+    expect(calls[0]).not.toMatch(/Örnek Spor|example\.com|Local value/);
+    expect(foreign).toEqual([]);
+    await q.fill('Başka bir soru');
+    await expect(page.locator('.live-output')).toHaveCount(0);
+    await page.reload();
+    await expect(q).toHaveValue('');
+    await expect(fields.first()).toHaveValue('');
+    expect(calls).toHaveLength(1);
+  });
+  test('offers a one-tap search, handles rate limits honestly and lets people retry', async ({
+    page,
+  }) => {
+    allowConsole(page, /status of 429/);
+    let count = 0;
+    await page.route(endpoint, async (route) => {
+      count++;
+      await route.fulfill(
+        count === 1 ? { status: 429, headers, body: 'Too many requests' } : response,
+      );
+    });
+    await page.goto('/live/?lang=tr');
+    await page.locator('.live-example').click();
+    await expect(page.getByRole('alert')).toContainText('ücretsiz arama sınırına');
+    await expect(page.locator('.live-sources')).toHaveCount(0);
+    expect(count).toBe(1);
+    await page.locator('.live-submit button').click();
+    await expect(page.locator('.live-sources li')).toHaveCount(2);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect(count).toBe(2);
+    await page.locator('.live-tools button').last().click();
+    await expect(page.locator('#question')).toBeFocused();
+    await expect(page.locator('.live-output')).toHaveCount(0);
+    await page.locator('.live-back').click();
+    await expect(page).toHaveURL(/\/tr\/#visibility$/);
+  });
+  test('cancels a pending request and keeps RTL and theme controls usable at 320px', async ({
+    page,
+  }) => {
+    let release: () => void = () => undefined;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let submits = 0;
+    await page.route(endpoint, async (route) => {
+      submits++;
+      await pending;
+      await route.fulfill(response);
+    });
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.goto('/live/?lang=ar');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.locator('.live-theme').click();
+    await page.locator('.live-example').click();
+    await expect(page.locator('.live-shell')).toHaveAttribute('data-busy', 'true');
+    await expect.poll(() => submits).toBe(1);
+    await page.locator('.live-submit button').click();
+    release();
+    await expect(page.locator('.live-shell')).toHaveAttribute('data-busy', 'false');
+    await page.locator('.live-options summary').click();
+    await expect(page.locator('.live-output,[role="alert"]')).toHaveCount(0);
+    expect(submits).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
     await expectAccessible(page);
   });
 });
@@ -1472,11 +1636,15 @@ test.describe('AI visibility on the server', () => {
     );
     await page.goto('/#visibility');
     await expect(page.locator('.ai-connection')).toContainText(
-      'Automatic search is unavailable here',
+      'The four-assistant comparison is unavailable here',
     );
     await expect(page.getByLabel('License key')).toHaveCount(0);
     await expect(page.locator('.answer-inspector')).toBeVisible();
-    await expect(page.locator('.ai-connection a')).toHaveAttribute('href', /#ai-check$/);
+    await expect(page.locator('.ai-connection a[href="#ai-check"]')).toBeVisible();
+    await expect(page.locator('.ai-connection .live-link')).toHaveAttribute(
+      'href',
+      './live/?lang=en',
+    );
     await expectAccessible(page);
     const localAnswer = page.locator('.answer-inspector textarea').last();
     await localAnswer.fill('An unfinished answer');

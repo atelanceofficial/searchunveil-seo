@@ -1,3 +1,4 @@
+import { HAS_LIVE_SEARCH, LiveSearchLink } from '../components/LiveSearchLink.tsx';
 import { inspectAnswer } from '@searchunveil/core';
 import { useRef, useState } from 'preact/hooks';
 import { AnswerInspector } from '../components/AnswerInspector.tsx';
@@ -51,6 +52,7 @@ export function AiCheckView() {
         <h1 data-page-heading tabIndex={-1} ref={intro}>
           {t.t('ui.trial.title')}
         </h1>
+        {!own && <LiveSearchLink from="ai-check" />}
         {own ? (
           <button
             type="button"
@@ -65,7 +67,7 @@ export function AiCheckView() {
         ) : (
           <button
             type="button"
-            class="button button--primary"
+            class={HAS_LIVE_SEARCH ? 'button' : 'button button--primary'}
             onClick={() => {
               change(true);
             }}
