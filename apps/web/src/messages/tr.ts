@@ -435,7 +435,7 @@ export const uiTr: UiCatalog = {
   'ui.photo.delta': 'Ganj Deltası',
   'ui.photo.dunes': 'Ténéré Çölü’nün kumulları, Nijer',
   'ui.photo.horizon': 'Hint Okyanusu’nda gün doğumu',
-  'ui.photo.peaks': 'Everest Dağı ve Himalayalar',
+  'ui.relief.everest': 'Everest Dağı ve Himalayalar',
   'ui.photo.strait': 'İstanbul ve Boğaz',
   // All searches
   'ui.searches.lead':

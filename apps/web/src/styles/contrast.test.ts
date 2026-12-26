@@ -131,6 +131,50 @@ describe('paper', () => {
   });
 });
 
+describe('words on the relief', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const relief = read('./relief.css');
+  /** The last step of the colors in the script that draws the mountains. */
+  const brightest = /\((\d+), (\d+), (\d+)\)\),\n\]/
+    .exec(read('../../../../scripts/everest-relief.py'))
+    ?.slice(1)
+    .map(Number);
+  const hex = (channels: readonly number[]) =>
+    '#' + channels.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('');
+  /** The brightest edge of the mountains, seen through a shade of the page's own ground. */
+  const edgeThrough = (shade: RegExp) => {
+    const [percent = Number.NaN, ...ground] = [4, 1, 2, 3].map((part) =>
+      Number(shade.exec(relief)?.[part]),
+    );
+    expect(brightest).toHaveLength(3);
+    expect(hex(ground)).toBe(palette.get('color-canvas'));
+    return hex(
+      ground.map(
+        (channel, part) => channel + ((brightest?.[part] ?? 0) - channel) * (1 - percent / 100),
+      ),
+    );
+  };
+
+  it.each(['color-text', 'color-text-soft', 'color-accent'])(
+    '%s stays readable in the title of a page',
+    (foreground) => {
+      const edge = edgeThrough(/--shade: rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/);
+      expect(contrast(palette.get(foreground) ?? '', edge)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it.each([
+    'color-text',
+    'color-text-soft',
+    'color-text-muted',
+    'color-text-faint',
+    'color-accent',
+  ])('%s stays readable above the results', (foreground) => {
+    const edge = edgeThrough(/linear-gradient\(rgb\((\d+) (\d+) (\d+) \/ (\d+)%\) 25%, var/);
+    expect(contrast(palette.get(foreground) ?? '', edge)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('contrast', () => {
   it('matches the WCAG reference values', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 5);

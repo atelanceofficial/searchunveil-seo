@@ -353,7 +353,6 @@ test.describe('photographs', () => {
     for (const route of [
       '',
       '#search-console',
-      '#all-searches',
       '#page-review',
       '#mentions',
       '#compare',
@@ -2179,11 +2178,15 @@ test.describe('standalone file', () => {
       expect(await copies(`earth/${picture}`), picture).toBe(1);
     for (const picture of ['day-small.webp', 'night-small.webp', 'clouds-small.avif'])
       expect(await copies(`earth/${picture}`), picture).toBe(0);
+    for (const relief of ['everest', 'everest-right'])
+      expect(await copies(`relief/${relief}.avif`), relief).toBe(1);
+    expect(await copies('relief/everest-small.avif')).toBe(0);
     for (const photo of ['atoll', 'bridge', 'city', 'coast', 'crater'])
       expect(await copies(`photos/${photo}.webp`), photo).toBe(1);
-    for (const photo of ['delta', 'dunes', 'horizon', 'peaks', 'strait'])
+    for (const photo of ['delta', 'dunes', 'horizon', 'strait'])
       expect(await copies(`photos/${photo}.webp`), photo).toBe(1);
     expect(html).toContain('NASA does not endorse SearchUnveil');
+    expect(html).toContain('produced using Copernicus WorldDEM-30');
     expect(html).toContain('SIL OPEN FONT LICENSE');
   });
 

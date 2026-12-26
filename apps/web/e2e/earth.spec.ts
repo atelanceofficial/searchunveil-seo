@@ -15,6 +15,16 @@ test.describe('before the live Earth', () => {
     page.on('request', (request) => {
       requests.push(new URL(request.url()).pathname);
     });
+    // On an ordinary connection. When the browser cannot tell the speed, as in the test browser of
+    // a fresh machine, it looks further ahead and may fetch the picture at the foot of the page.
+    const network = await page.context().newCDPSession(page);
+    await network.send('Network.enable');
+    await network.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 20,
+      downloadThroughput: 5_000_000,
+      uploadThroughput: 5_000_000,
+    });
     const release = await holdAsset(page, MAPS);
     const poster = page.locator('.globe-poster');
     const live = page.locator('canvas.globe');

@@ -103,8 +103,7 @@ export function AllSearchesView() {
   if (state.kind === 'ready') {
     return (
       <>
-        {/* No photo here: the reader has come for the chart, which should be in sight at once. */}
-        <PageHeading>{t.t('ui.nav.all-searches')}</PageHeading>
+        <PageHeading relief>{t.t('ui.nav.all-searches')}</PageHeading>
         <Report
           open={state.open}
           searches={state.searches}
@@ -122,7 +121,7 @@ export function AllSearchesView() {
   const reading = state.kind === 'reading';
   return (
     <>
-      <PageHeading photo="peaks" lead={t.t('ui.searches.lead')}>
+      <PageHeading relief lead={t.t('ui.searches.lead')}>
         {t.t('ui.nav.all-searches')}
       </PageHeading>
       {state.kind === 'failed' ? (

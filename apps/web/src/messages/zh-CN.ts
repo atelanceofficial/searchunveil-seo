@@ -391,7 +391,7 @@ export const uiZhCN: UiCatalog = {
   'ui.photo.delta': '恒河三角洲',
   'ui.photo.dunes': '泰内雷沙漠的沙丘，尼日尔',
   'ui.photo.horizon': '印度洋上的日出',
-  'ui.photo.peaks': '珠穆朗玛峰与喜马拉雅山脉',
+  'ui.relief.everest': '珠穆朗玛峰与喜马拉雅山脉',
   'ui.photo.strait': '伊斯坦布尔与博斯普鲁斯海峡',
   // All searches
   'ui.searches.lead':

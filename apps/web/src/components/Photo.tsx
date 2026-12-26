@@ -8,7 +8,6 @@ import crater from '../photos/crater.webp';
 import delta from '../photos/delta.webp';
 import dunes from '../photos/dunes.webp';
 import horizon from '../photos/horizon.webp';
-import peaks from '../photos/peaks.webp';
 import strait from '../photos/strait.webp';
 import '../styles/photo.css';
 
@@ -22,7 +21,6 @@ const PHOTOS = {
   delta: { src: delta, place: 'ui.photo.delta', id: 'sts087-707-092' },
   dunes: { src: dunes, place: 'ui.photo.dunes', id: 'iss022e005258' },
   horizon: { src: horizon, place: 'ui.photo.horizon', id: 'iss072e838362', size: [1920, 384] },
-  peaks: { src: peaks, place: 'ui.photo.peaks', id: 'sts066-208-025' },
   strait: { src: strait, place: 'ui.photo.strait', id: 'iss008e21752' },
 } as const satisfies Record<
   string,

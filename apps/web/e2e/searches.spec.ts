@@ -35,6 +35,75 @@ test.describe('all searches', () => {
     await expectAccessible(page);
   });
 
+  test('lies on the relief of Mount Everest, before and after a file is opened', async ({
+    page,
+  }) => {
+    await page.goto('/tr/#all-searches');
+    const relief = page.locator('.relief');
+    const place = () =>
+      relief.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        const page = document.querySelector('main')?.getBoundingClientRect();
+        return {
+          start: Math.round(box.left),
+          end: Math.round(document.documentElement.clientWidth - box.right),
+          top: Math.round(box.top - (page?.top ?? Number.NaN)),
+        };
+      });
+    const edgeToEdge = { start: 0, end: 0, top: 0 };
+    await expect(relief.locator('picture')).toHaveCSS('opacity', '1');
+    expect(await place()).toEqual(edgeToEdge);
+    // It lies behind the words and the buttons, but the link to its source can still be used.
+    const source = relief.getByRole('link', { name: 'Copernicus' });
+    await source.click({ trial: true });
+    await expect(source).toHaveAttribute('title', /^Produced using Copernicus WorldDEM-30 ©/);
+    const sideways = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+    for (const width of [820, 1100]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await sideways(), `${width} pixels`).toBeLessThanOrEqual(0);
+    }
+
+    await page.getByRole('button', { name: 'Örnek veriyi dene' }).click();
+    await expect(page.locator('.position-chart')).toBeVisible();
+    await expect(relief.locator('picture img')).toBeVisible();
+    expect(await place()).toEqual(edgeToEdge);
+    await page.getByRole('searchbox').click({ trial: true });
+    await page.emulateMedia({ contrast: 'more' });
+    await expect(relief).toBeHidden();
+  });
+
+  test('lets the light on the relief follow a mouse, but not when motion is unwelcome', async ({
+    page,
+    isMobile,
+  }) => {
+    const pictures = new Set<string>();
+    page.on('request', (request) => {
+      const name = /\/(everest(?:-right|-small)?)-[\w-]+\.avif$/.exec(request.url())?.[1];
+      if (name !== undefined) pictures.add(name);
+    });
+    await page.goto('/tr/#all-searches');
+    await expect(page.locator('.relief')).toHaveAttribute('data-arrived', '');
+    const fromRight = page.locator('.relief__other-light');
+    if (isMobile) {
+      // A phone has no pointer to follow, and fetches its own smaller picture alone.
+      await expect(fromRight).toHaveCount(0);
+      expect([...pictures]).toEqual(['everest-small']);
+      return;
+    }
+    await expect(fromRight).toHaveJSProperty('complete', true);
+    expect([...pictures]).toEqual(['everest', 'everest-right']);
+    await expect(fromRight).toHaveCSS('opacity', '0');
+    await page.mouse.move(1279, 300);
+    await expect(fromRight).toHaveCSS('opacity', '1');
+    await page.mouse.move(0, 300);
+    await expect(fromRight).toHaveCSS('opacity', '0');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(fromRight).toHaveCount(0);
+  });
+
   test('needs no color to tell the three groups apart', async ({ page }) => {
     await openSample(page);
     const paint = (standing: string) =>

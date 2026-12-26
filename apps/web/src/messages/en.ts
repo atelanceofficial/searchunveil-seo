@@ -437,7 +437,7 @@ const messages = {
   'ui.photo.delta': 'Ganges Delta',
   'ui.photo.dunes': 'Dunes of the Ténéré desert, Niger',
   'ui.photo.horizon': 'Sunrise over the Indian Ocean',
-  'ui.photo.peaks': 'Mount Everest and the Himalayas',
+  'ui.relief.everest': 'Mount Everest and the Himalayas',
   'ui.photo.strait': 'Istanbul and the Bosphorus',
   // All searches
   'ui.searches.lead':

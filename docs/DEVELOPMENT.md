@@ -228,7 +228,7 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 4. Test it with realistic inputs, including the cases where it must stay silent.
 5. Document it in [FINDINGS.md](FINDINGS.md).
 
-### Change the Earth, a photograph or the logo
+### Change the Earth, the relief, a photograph or the logo
 
 | What | Where | How to update it |
 | --- | --- | --- |
@@ -236,6 +236,7 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 | Its maps | `day`, `night` and `clouds` in the same folder, each in two sizes | `python scripts/earth-pictures.py` downloads NASA's originals and makes all six files. |
 | Its still picture | `poster.webp`, shown until the live Earth is ready and on devices without WebGL 2 | `node apps/web/scripts/earth-poster.ts` draws it with the app's own renderer. |
 | Photographs | `apps/web/src/photos` and `components/Photo.tsx` | Take one from [images.nasa.gov](https://images.nasa.gov), crop it and leave its content and colors as they are. Add its place in every language and its entry in `credits.txt`. |
+| The relief of Mount Everest | `apps/web/src/relief`, `components/Relief.tsx` and `styles/relief.css` | `python scripts/everest-relief.py` downloads the measured heights and draws all three pictures. Its license asks for the notice in `credits.txt`, so keep it there. |
 | The logo | `scripts/brand/mark.ts` | `node scripts/brand/mark.ts` writes `apps/web/src/art/mark.ts` and `apps/web/public/favicon.svg`. `mark.test.ts` checks that the lines stay even, end level and leave room at small sizes. |
 
 A device without WebGL 2, or one that is too slow, keeps the still picture. Test both: Playwright's Chromium draws WebGL in software only with `--enable-unsafe-swiftshader`. The Earth honors reduced motion and rests while it is off screen.

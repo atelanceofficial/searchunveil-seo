@@ -1,0 +1,163 @@
+/* Mount Everest and the Himalayas, pressed into the page. The relief is the ground of the first
+   screen: it runs from edge to edge behind the title and what follows it, and levels out into the
+   page's own dark. The shade over it holds the light back where there are words:
+   contrast.test.ts checks them against the brightest color the relief can have. */
+@layer components {
+  .site-main:has(> .page-heading--relief) {
+    isolation: isolate;
+  }
+  .site-main > .page-heading--relief {
+    --edge: max(var(--gutter), 50% - var(--page) / 2 + var(--gutter));
+    --below: 20rem;
+    position: relative;
+    z-index: -1;
+    inline-size: 100%;
+    min-block-size: clamp(21rem, 31vw, 31rem);
+    padding-inline: var(--edge);
+    animation: none;
+  }
+  .page-heading--relief .page-heading__text :is(.lead, .local-note) {
+    color: var(--color-text-soft);
+  }
+  .page-heading--relief .page-heading__text .lead {
+    max-inline-size: 32em;
+  }
+  /* A message right below the title stays on the shade, too. */
+  .page-heading--relief + .section > p {
+    max-inline-size: 40rem;
+  }
+  /* What lies on the relief throws a soft shadow on it. */
+  .page-heading--relief + .panel {
+    box-shadow: 0 1.5rem 4rem rgb(1 3 7 / 55%);
+  }
+
+  /* North stays up and west stays left, whichever way the page reads. */
+  .relief {
+    --shade: rgb(6 11 19 / 46%);
+    --away: right;
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 calc(-1 * var(--below));
+    overflow: clip;
+  }
+  :dir(rtl) .relief {
+    --away: left;
+  }
+  .relief img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 10%;
+  }
+  .relief__other-light {
+    opacity: 0;
+  }
+  .relief::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        to var(--away),
+        var(--shade) calc(var(--edge) + 40rem),
+        transparent calc(var(--edge) + 60rem)
+      ),
+      linear-gradient(to top, var(--color-canvas), transparent 18rem);
+  }
+  .relief figcaption {
+    position: absolute;
+    z-index: 1;
+    inset-inline-end: var(--edge);
+    inset-block-end: calc(var(--below) + 0.6rem);
+    display: flex;
+    gap: 1rem;
+    color: var(--color-text-soft);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+  /* The words of the caption lie in a hollow of their own. */
+  .relief figcaption::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -2rem -4rem;
+    background: radial-gradient(closest-side, var(--shade) 78%, transparent);
+  }
+  .relief figcaption a {
+    position: relative;
+    color: inherit;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.25em;
+  }
+  /* A comfortable touch target around the small print. */
+  .relief figcaption a::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem -0.6rem;
+  }
+  .relief figcaption a:hover {
+    color: var(--color-text);
+    text-decoration-color: currentColor;
+  }
+
+  /* With an export open, its numbers come first: the mountains stay, lower and quieter. */
+  .site-main > .page-heading--relief:has(+ .results) {
+    --below: 16rem;
+    min-block-size: 0;
+  }
+  .page-heading--relief:has(+ .results) .relief::after {
+    background: linear-gradient(rgb(6 11 19 / 70%) 25%, var(--color-canvas));
+  }
+  .page-heading--relief:has(+ .results) .relief figcaption {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-heading--relief .page-heading__text {
+      animation: arrive 420ms ease-out backwards;
+    }
+    .relief picture {
+      transition: opacity 900ms ease-out;
+    }
+    .relief:not([data-arrived]) picture {
+      opacity: 0;
+    }
+    /* Daylight does not hurry. */
+    .relief__other-light {
+      transition: opacity 1600ms cubic-bezier(0.2, 0.65, 0.3, 1);
+    }
+  }
+  @media (max-width: 47rem) {
+    .site-main > .page-heading--relief {
+      --below: 12rem;
+      min-block-size: 0;
+      padding-block: 8.5rem 3.4rem;
+    }
+    /* The summit stands above the title, the words on the shade beneath it. */
+    .relief::after {
+      background:
+        linear-gradient(to top, var(--color-canvas), transparent 12rem),
+        linear-gradient(transparent 2rem, var(--shade) 8rem);
+    }
+    .relief figcaption {
+      inset-inline: var(--edge);
+      justify-content: center;
+    }
+    .relief figcaption::before {
+      content: none;
+    }
+  }
+  @media (forced-colors: active), (prefers-contrast: more), print {
+    .relief {
+      display: none;
+    }
+  }
+  @media print {
+    .site-main > .page-heading--relief {
+      min-block-size: 0;
+      padding-inline: 0;
+    }
+  }
+}

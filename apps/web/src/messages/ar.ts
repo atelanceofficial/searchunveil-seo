@@ -419,7 +419,7 @@ export const uiAr: UiCatalog = {
   'ui.photo.delta': 'دلتا الغانج',
   'ui.photo.dunes': 'كثبان صحراء تينيري، النيجر',
   'ui.photo.horizon': 'شروق الشمس فوق المحيط الهندي',
-  'ui.photo.peaks': 'جبل إيفرست وجبال الهيمالايا',
+  'ui.relief.everest': 'جبل إيفرست وجبال الهيمالايا',
   'ui.photo.strait': 'إسطنبول ومضيق البوسفور',
   // All searches
   'ui.searches.lead':

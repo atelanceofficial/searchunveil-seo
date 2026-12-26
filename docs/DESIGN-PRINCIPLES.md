@@ -33,7 +33,7 @@ The app has one dark palette, also on devices that prefer light. The names are t
 | `#E67C64` | `clicked-less` | A search clicked less than usual for its place |
 | `#4FA3E0` | `clicked-more` | A search clicked more than usual for its place |
 
-Contrast is tested in `contrast.test.ts`. Check text that lies on a photograph by eye as well. Forced colors, higher contrast and print each have their own rules.
+Contrast is tested in `contrast.test.ts`, also for words on the relief. Check text that lies on a photograph by eye as well. Forced colors, higher contrast and print each have their own rules.
 
 ### Type and spacing
 
@@ -54,6 +54,7 @@ Bundle the fonts locally. Arabic and Simplified Chinese use system typefaces and
 | **Wordmark** | Header, foot of every page | The mark, then “earch” in gold and “Unveil” in white. At the foot of the page it runs from margin to margin in front of a sunrise photographed from orbit. Assistive technology hears the name once. |
 | **Earth** | Home | The planet in the light of this moment: the sun stands where it stands now, and the cities on the night side are lit. Land, sea, clouds and city lights are NASA satellite pictures from other days, so the weather is not today's. It turns slowly. Drag it or use the arrow keys to turn it, and stop it with the button beside it. A still picture takes its place on slow devices, and a vertical swipe still scrolls the page. |
 | **Photographs** | Top of each tool, the principles on the home page, foot of every page | Each work area has a photograph of a place that suits it, taken by an astronaut or a satellite. The caption names the place and links to the original at NASA. Once there are results, the photograph makes room for them. |
+| **Relief** | All searches | Mount Everest and the Himalayas, pressed into the page from their measured heights. The only color is the page's own dark: light and shadow come from the slopes. The relief runs from edge to edge behind the title, darker where there are words, and stays there, quieter, behind the results. The light follows a mouse slowly from side to side. It stays still for people who asked for less motion. |
 | **Sample report** | Home | A made-up shop as an example: what changed from one 28-day period to the next, with the figures behind it. It is labeled as a sample and opens the full report. |
 | **Tool list** | Home, after the sample | Open a tool to see its preview, its description and its button together. Press the same row again to close it. On narrow screens the preview opens below its row. |
 | **All searches** | Its own page | One circle for each search in the file. Further left means a better place on Google, higher means seen more often, and larger means more clicks. Color and shape show only one thing: a filled orange circle is clicked less than usual for its place, an open blue ring more. Gray is everything else. |

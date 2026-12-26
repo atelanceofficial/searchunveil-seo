@@ -437,7 +437,7 @@ export const uiEs: UiCatalog = {
   'ui.photo.delta': 'Delta del Ganges',
   'ui.photo.dunes': 'Dunas del desierto del Teneré, Níger',
   'ui.photo.horizon': 'Amanecer sobre el océano Índico',
-  'ui.photo.peaks': 'El Everest y el Himalaya',
+  'ui.relief.everest': 'El Everest y el Himalaya',
   'ui.photo.strait': 'Estambul y el Bósforo',
   // All searches
   'ui.searches.lead':

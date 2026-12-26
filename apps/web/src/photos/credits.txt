@@ -33,9 +33,6 @@ They are cropped, scaled and compressed. Nothing in them was added, removed or r
 Ganges Delta, Space Shuttle mission STS-87, November 1997
 https://images.nasa.gov/details/sts087-707-092
 
-Mount Everest and the Himalayas, Space Shuttle mission STS-66, November 1994
-https://images.nasa.gov/details/sts066-208-025
-
 Mount Nemrut and its crater lake, Türkiye, International Space Station, 3 December 2008
 https://images.nasa.gov/details/iss018e010206
 
@@ -60,6 +57,20 @@ https://images.nasa.gov/details/sts093-716-065
 
 Sunrise over the Indian Ocean, International Space Station, 26 March 2025
 https://images.nasa.gov/details/iss072e838362
+
+
+The relief of Mount Everest and the Himalayas
+
+The mountains behind the page "All searches" are drawn from measured heights. The heights were
+smoothed and lit from one side; nothing was added by hand. The page lies at the height of Everest
+Base Camp, so the valleys below it look flatter than they are. The organisations behind Copernicus
+do not endorse SearchUnveil.
+
+The relief was produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and
+Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any
+liability for any use of the Copernicus WorldDEM-30.
+https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
 
 
 Marks of other services
