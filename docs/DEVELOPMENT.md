@@ -1,12 +1,10 @@
 # Development guide
 
-> **Early prototype**
->
-> How to run, test and change the code in this repository. Usage and contribution terms have not been published yet; see the [project overview](../README.md#availability-and-license).
+This page helps developers run, test, change and publish SearchUnveil. Terms for using the code or contributing to it have not been published yet; see the [project overview](../README.md#availability-and-license).
 
 ## Requirements
 
-- Node.js 22.22 or later 22.x, or 24.15 or later (`.nvmrc` names the recommended version).
+- Node.js 22.22.2 or later 22.x, or 24.15 or later (`.nvmrc` names the recommended version).
 - npm 10 or later.
 
 ## Get started
@@ -81,7 +79,7 @@ docker build -t searchunveil .
 docker run -p 8080:8080 searchunveil   # then open http://localhost:8080
 ```
 
-Without Docker, run `npm ci`, `npm run build:server` and `node apps/server/src/main.ts` on a host with Node.js 22.22 or later, behind HTTPS.
+Without Docker, run `npm ci`, `npm run build:server` and `node apps/server/src/main.ts` on a host with one of the Node.js versions named above, behind HTTPS.
 
 The pages name SearchUnveil's own address, set in `apps/web/src/seo/site.ts`, as theirs, for search engines and link previews. A copy published at another address sets `SITE_URL` when it is built, as [SEO](SEO.md) describes.
 
@@ -230,29 +228,19 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 4. Test it with realistic inputs, including the cases where it must stay silent.
 5. Document it in [FINDINGS.md](FINDINGS.md).
 
-### Change the cover art
+### Change the Earth, a photograph or the logo
 
-The home page projects the globe in `apps/web/src/art/globe.ts` and draws an interstellar dust field in `art/sky.ts`. Daylight, city lights and clouds use local images with [credits](../apps/web/src/art/earth/credits.txt). Routes in `art/routes.ts` use spherical interpolation. Keep endpoints on the surface and hide arcs behind the globe.
+| What | Where | How to update it |
+| --- | --- | --- |
+| The live Earth | `apps/web/src/earth`: `sun.ts` works out where the sun stands and where to look first, `shader.ts` and `renderer.ts` draw one frame with WebGL 2, and `pace.ts` draws fewer pixels on slow devices. `components/Globe.tsx` starts, turns and stops it. | Open the home page and drag the Earth. Tests for the sun and the pace are beside the code. |
+| Its maps | `day`, `night` and `clouds` in the same folder, each in two sizes | `python scripts/earth-pictures.py` downloads NASA's originals and makes all six files. |
+| Its still picture | `poster.webp`, shown until the live Earth is ready and on devices without WebGL 2 | `node apps/web/scripts/earth-poster.ts` draws it with the app's own renderer. |
+| Photographs | `apps/web/src/photos` and `components/Photo.tsx` | Take one from [images.nasa.gov](https://images.nasa.gov), crop it and leave its content and colors as they are. Add its place in every language and its entry in `credits.txt`. |
+| The logo | `scripts/brand/mark.ts` | `node scripts/brand/mark.ts` writes `apps/web/src/art/mark.ts` and `apps/web/public/favicon.svg`. `mark.test.ts` checks that the lines stay even, end level and leave room at small sizes. |
 
-Open `#showcase` to inspect the comparison in `art/signal.ts`. The ticks use the current period from the sample report, with an independent scale per metric. The percentage labels are HTML and use the same formatting as the metric tiles. On right-to-left pages, mirror the ring so the colors still match the labels.
+A device without WebGL 2, or one that is too slow, keeps the still picture. Test both: Playwright's Chromium draws WebGL in software only with `--enable-unsafe-swiftshader`. The Earth honors reduced motion and rests while it is off screen.
 
-Open `#saturn` to inspect the footer. Two canvas layers in `art/saturn.ts` add changing light over the fixed photographs. The gas layer follows latitude. The ice layer follows elliptical projections of circular orbits. Its inner radii move faster. The periods are compressed for display. When changing the crop in `styles/saturn.css`, check the limb and the ring occlusion against the original 2766 × 1364 camera frame. Keep the Cassini fallback usable when the other photograph fails to load.
-
-The acanthus in `styles/engraving.css` uses a one-pixel difference between two instances of one local texture. Check both color schemes and keep text, buttons and the globe, comparison and Saturn scenes clear.
-
-The local images `art/page-inspection.webp`, `art/assistant-sources.webp` and `art/mention-cards.webp` are orthographic renders in a 600 × 300 coordinate system. Keep them at 2:1. The browser draws the type, logos and highlights as vectors. If the frames move, check the projection in `components/PageInspection.tsx` and the four centers in `components/AssistantThought.tsx` against the buttons in `components/VisibilityExample.tsx`. Test small screens and right-to-left reading order.
-
-Open `#tools` to test the four preview buttons. Press the current button again to close its preview. No other panel should open. Verify touch and keyboard activation and make sure the button stays clear of the fixed header.
-
-Open `#tools/mentions` or `#mentions` to see the same illustrative entry. The text and the glint follow the front card in `components/MentionCards.tsx`. Keep the sample separate from saved entries. The form shows dates in the selected language and uses the browser’s date control for editing.
-
-`lib/scene-images.ts` waits for the images in each scene to decode. Keep the initial waiting state in the HTML as well as the app. Preserve the final dimensions while waiting, and test with one late image, a broken one and rapid changes between tools.
-
-The animated scenes honor reduced motion and pause off screen. Run the browser suite after changing rendering or playback. Run `node scripts/brand/github-cover.js` after building the standalone app to update the repository cover.
-
-The original threads used in the social sharing artwork are painted on a canvas by `apps/web/src/art/threads.ts`: each ribbon's spine, width, twist, colours and motion are set at the top of that file, and `components/Threads.tsx` sizes the canvas to the screen's pixels and runs the motion. Lines keep their width in CSS pixels at every size, so they stay sharp on any screen. Where ribbons cross, the one in front hides the strands behind it, as a real ribbon would: fine lines seen through each other would form a bright lattice. The ribbons pass behind the ones listed after them, and a ribbon that crosses itself names the stretch that passes in front (`front`). The ray and both waves are each listed twice, behind the brass and in front of it, each part with the stretch it draws (`visible`), and change over inside the curl (`RAY_THROUGH`, `WAVE_THROUGH`, `TIDE_THROUGH`). Tests check that each changes over clear of the brass however they sway; that where they cross each other inside the curl the same one is always on top (the ray over the sea-green wave, the sea-green wave over the rose one), which the order of their parts and those change-overs decide; that each wave stays on the line it was drawn along; and that its swell travels from where it comes in to where it leaves. Keep a frame cheap: `threads.test.ts` checks that one takes a few hundred strokes at most, that no strand kinks or jumps between frames, that the threads are drawn in from nothing, and that the brass ribbon's crossing stays within its stretch in front however it sways. After changing a ribbon's path, run that test, and draw the link preview pictures again. The logo's mark moves in the same way, with its own geometry in `apps/web/src/art/mark.ts` and its tests in `mark.test.ts`: at rest it must stay exactly the mark, and a play must end as it began. Motion must stay slow, stop while off screen, pause from the button beside it (WCAG 2.2.2), and stay still under `prefers-reduced-motion`.
-
-Keep decoration behind content: it must never carry meaning or pass behind words, and it disappears in forced colors, when more contrast is requested, and in print. Run `npm run test:e2e` afterwards: the accessibility checks cover the dark home page under both system color preferences.
+Pictures never carry meaning on their own. They disappear in forced colors, when more contrast is requested, and in print. After changing one, run `npm run test:e2e`, then draw the link previews and the repository cover again as described in the [design principles](DESIGN-PRINCIPLES.md#pictures-outside-the-app).
 
 ### Change what search results and link previews show
 

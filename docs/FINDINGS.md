@@ -1,8 +1,6 @@
 # Finding rules
 
-> **Early prototype · Rules may change**
->
-> This is the reference for every rule the prototype applies: when it fires, the exact thresholds, and why. The thresholds live in code as `SEARCH_CONSOLE_THRESHOLDS` and `PAGE_THRESHOLDS` in `packages/core`; tests pin them down.
+This page is for anyone who wants to check a result: it lists every rule SearchUnveil applies, when it applies and why. The rules may still change. Developers find the exact limits in `packages/core`, as `SEARCH_CONSOLE_THRESHOLDS`, `CURVE_RULES`, `USUAL_RULES` and `PAGE_THRESHOLDS`, and tests hold them in place.
 
 Each finding names its rule, so anyone can trace a statement back to this page.
 
@@ -52,6 +50,19 @@ The bounds are a conservative ranking aid. Search impressions can be correlated.
 | `gsc.movers.gains`, `gsc.movers.losses` | A comparison export: rows whose clicks changed by at least 5, the five largest each way. Period labels are shown exactly as exported. | Gains: looks good. Losses: worth a look. |
 
 Lists show at most ten rows.
+
+### What is usual at a position
+
+**All searches** compares each search with the other searches in the same file.
+
+| Step | What happens | Why |
+| :--- | :--- | :--- |
+| Usual rate | The click-through rate that is usual at each position is worked out from the searches in the file. This needs at least 8 searches and 20 clicks, at different positions. Where the file says little, the result leans on a general pattern: at twice the position, about half the clicks. | Sites differ, so the file itself is the best guide. |
+| Your own name | Searches with the site's own name are left out, unless the file has no others. | People who type a name click that site almost every time. |
+| One big search | No search counts for more than 15% of the impressions; its clicks shrink with them. If less than one click is left in all after that, nothing is compared. | One search must not decide what is usual. |
+| Comparison | A search is compared when at least 5 others are near it (neither position more than 1.5 times the other) and those others add up to at least 5 clicks at the usual rate. Otherwise the page says why it can't tell. | A comparison needs something to compare with. |
+| Less or more | "Less than usual" needs at least 5 clicks fewer than the usual rate gives, and a rate that is clearly below 80% of it. "More than usual" needs at least 5 clicks more, and a rate clearly above 125% of it. Clearly means: even at the near end of the 95% range that chance allows, and outside the 80% range of the usual rate itself. | Small numbers move a lot by chance. |
+| Where to start | Up to five searches that got less than usual, those with the most missing clicks first. | A short list gets done. |
 
 ### Notes about the data
 

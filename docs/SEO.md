@@ -1,6 +1,6 @@
 # How SearchUnveil's own site is found
 
-SearchUnveil explains how websites get found, so its own site should be easy to find, quote and preview: by search engines, by AI assistants that answer with sources, and by the apps where people share a link. This guide describes what the hosted copies publish for them, and how to check it.
+This page is for whoever puts SearchUnveil online. It explains what the site tells search engines, AI assistants and the apps where people share links, and how to check that it works.
 
 ## What crawlers receive
 

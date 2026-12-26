@@ -1,8 +1,6 @@
 # Architecture
 
-> **Early prototype · Not a public release**
->
-> This document describes the code that exists in this repository today. It is a working prototype for exploring the ideas in the [technical direction](TECHNICAL-DIRECTION.md), not a finished or audited product.
+This page helps developers find their way around the code: which parts there are, what each one does and how they work together. It describes the code as it is today, an early preview and not a finished or audited product. The plans behind it are in the [technical direction](TECHNICAL-DIRECTION.md).
 
 ## In one paragraph
 
@@ -135,7 +133,7 @@ The interface targets WCAG 2.2 AA:
 - Color tokens are tested for contrast in the dark palette (text at least 4.5:1, interface parts at least 3:1).
 - Charts include a text description and a table of the same numbers.
 - Logical CSS properties mirror the layout for Arabic; `forced-colors`, `prefers-contrast` and `prefers-reduced-motion` are respected; touch targets are at least 44 pixels.
-- Decorative patterns sit behind content, never carry meaning, and are hidden from assistive technology; see the [visual language](DESIGN-PRINCIPLES.md#how-the-prototype-uses-it).
+- Pictures never carry meaning on their own. Decorative ones are hidden from assistive technology, and photographs have a caption that names the place; see the [visual direction](DESIGN-PRINCIPLES.md#what-each-part-is-for).
 - Browser tests run axe-core against every main view in light, dark and right-to-left layouts, check keyboard flows, and check that nothing scrolls sideways at 320 CSS pixels.
 
 Automated checks find many problems but not all of them. Manual screen reader testing has not been done yet.

@@ -1,88 +1,91 @@
 <p align="center"><a href="README.md">English</a> · <strong>Türkçe</strong></p>
 
-<img src="assets/searchunveil-overview.jpg" width="100%" alt="SearchUnveil. Tarayıcıda, Claude Code, Cursor ve Codex’te SEO incelemesi, Search Console ve yapay zekâ görünürlüğü.">
+<img src="assets/searchunveil-overview.jpg" width="100%" alt="SearchUnveil adı ve yanında Dünya’nın uzaydan görünümü.">
 
-<p align="center">
-  <strong>Aramada ne değiştiğini görün. Önce hangi sayfayı düzelteceğinizi bilin.</strong><br>
-  <a href="#deneyin">Kod yazmadan deneyin</a> · <a href="#kurulum">Asistanınıza ekleyin</a> · <a href="docs/FINDINGS.md">Bulgular nasıl hesaplanıyor?</a>
-</p>
+**SearchUnveil, web sitenizin Google’da ne durumda olduğunu, yapay zekâ asistanlarının sizden söz edip etmediğini ve önce neyi düzeltmeniz gerektiğini gösterir.**
 
-**SearchUnveil**, Google Search Console verilerinizi, sayfalarınızı ve yapay zekâ yanıtlarını inceler. Önce hangi sayfaya bakmanız gerektiğini görün. Müşterinizin sorusunu yanıtlayan cümleyi bulun. Düzenlediğiniz sayfayı yayımlamadan önce eski sürümüyle karşılaştırın. Tarayıcıda, Claude Code, Cursor ve Codex’te çalışır.
+Açtığınız dosyalar bilgisayarınızda kalır. SearchUnveil için hesap gerekmez, yalnızca GitHub’dan indirirken oturum açmanız gerekir.
 
-> **Gösterimler %25 arttı. Tıklamalar neden aynı kaldı?**<br>
-> Örneğin 10.000 gösterim ve %4 tıklama oranı **400 tıklama** getirir. Gösterim 12.500’e çıkıp oran %3,2’ye düşünce sonuç yine **400** olur. Eski oran korunsaydı **100 tıklama** daha gelirdi. SearchUnveil, iki değişimin birbirini nasıl dengelediğini ve hangi sorguları inceleyebileceğinizi gösterir.
+## Ne işe yarar?
+
+- **Google’dan gelen ziyaretçim arttı mı, azaldı mı?**<br>
+  Google’ın site sahiplerine ücretsiz sunduğu Search Console’dan indirdiğiniz raporu açın. Tıklamalarınızın nasıl değiştiğini ve bunun nedenini görürsünüz: Siteniz daha sık veya seyrek mi göründü, yoksa görenler daha çok veya az mı tıkladı?
+- **Hangi aramalarda görünüyorum?**<br>
+  **Tüm aramalar** sayfası, rapordaki her aramayı tek grafikte ve tek tabloda gösterir: konumunuz, kaç kez göründüğünüz (gösterim) ve kaç tıklama aldığınız. Konumuna göre az tıklanan aramaları da görürsünüz.
+- **Sayfamda bir sorun var mı?**<br>
+  Sayfanızın adresini yazın ya da kaydettiğiniz sayfayı veya sitenizin ZIP dosyasını açın. Her sorunu, kanıtını ve ne yapmanız gerektiğini görürsünüz.
+- **Yaptığım değişiklik sorunu çözdü mü?**<br>
+  Sayfanın eski ve yeni hâlini açın. Hangi sorunların bittiğini, hangilerinin sürdüğünü ve yeni çıkanları görürsünüz.
+- **Yapay zekâ asistanları benden söz ediyor mu?**<br>
+  ChatGPT, Gemini, Claude veya Perplexity’den aldığınız yanıtları yapıştırın. Hangilerinde adınızın geçtiğini, hangilerinde sitenize bağlantı verildiğini görürsünüz.
 
 ## Deneyin
 
-**Tarayıcıda kurulum, hesap veya anahtar gerekmez.** SearchUnveil’i açın ve **Kolay başlangıç → Tarayıcı** yolunu izleyin.
+Bilgisayarınızda:
 
-- **Canlı yapay zekâ araması** ile soru sorun veya örnek soruyu tek dokunuşla arayın. [Exa](docs/AI-VISIBILITY.md#live-web-search) web’de arama yapar. Yanıtın kaynağını açabilir, sonuçlarda sitenizin ve markanızın geçip geçmediğini kontrol edebilirsiniz. API anahtarı gerekmez.
-- **Yanıt analizini dene** ile dört temsili yanıtta marka adını ve site bağlantılarını karşılaştırın. Bir bağlantıyı kaldırıp sayıların nasıl değiştiğine bakın.
-- **Kendi yanıtlarımı incele** ile sitenizin adresini girip bir veya daha fazla asistanın yanıtını yapıştırın. Yanıtınız yoksa bir müşteri sorusu kopyalayıp seçtiğiniz asistana kendiniz gönderebilirsiniz.
-- **Örnek raporu gör** ile dosya seçmeden Search Console raporunu inceleyin.
+1. GitHub’da oturum açın, [denenmiş sürümler listesine](https://github.com/atelanceofficial/searchunveil-seo/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess) gidin ve en üsttekini seçin.
+2. **Artifacts** başlığının altından **SearchUnveil** dosyasını indirip ZIP’ten çıkarın.
+3. `searchunveil.html` dosyasına çift tıklayın. Tarayıcınızda açılır, internet olmadan da çalışır.
+4. **Örnek raporu gör**’ü seçin. Açılan rapordaki sayılar örnektir.
 
-**Çevrimdışı kullanmak için** size verilen `SearchUnveil.html` dosyasını bilgisayarınızda açın. GitHub’dan indirmek için oturum açın, [CI kontrollerinde](https://github.com/atelanceofficial/searchunveil-seo/actions/workflows/ci.yml) Atelance’ın başarılı bir derlemesini seçin ve **Artifacts → SearchUnveil** paketini indirin. ZIP’i çıkarıp içindeki HTML dosyasına çift tıklayın.
+Kendi sayılarınız için [Search Console](https://search.google.com/search-console)’da **Performans** raporunu açın ve tarih aralığını son 3 ay olarak bırakın. **Dışa aktar**’ı seçip CSV’yi indirin. Bilgisayarınıza bir ZIP dosyası iner. Onu çıkarmadan, olduğu gibi SearchUnveil’de açın.
 
-| Başlangıç noktası | Neler görebilirsiniz? |
-| --- | --- |
-| Search Console ZIP veya CSV dosyası | Gösterimlerin ve tıklama oranının etkisini ayrı ayrı görün. Eğilimi değiştiren günleri ve incelemeye değer sayfaları bulun. |
-| Bir sayfa veya sitenizin ZIP dosyası | Dizine eklenmeyi engelleyen kuralları ve eksikleri bulun. Tek sayfada bir soru sorun, ilgili bölümü sayfanın kendi ifadeleriyle okuyun. |
-| Bir sayfanın iki HTML sürümü | Yeni çıkan, kaybolan ve devam eden uyarıları karşılaştırın. |
-| Asistan yanıtları veya kayıtlı raporlar | Dört asistanda marka adınızı ve sitenize verilen bağlantıları inceleyin. İki raporda aynı sorulara aynı modellerin verdiği yanıtları karşılaştırın. |
+## Asistanınızla kullanın
 
-## Kurulum
+SearchUnveil, Claude Code, Cursor ve Codex içinde de çalışır. `searchunveil.html` dosyasında **Kolay başlangıç**’ı, ardından asistanınızı seçin ve adımları izleyin.
 
-**Claude Code, Cursor veya Codex’e eklemek isterseniz**
+Sonra sitenizin klasörünü asistanınızda açıp şunu sorun:
 
-1. Bilgisayarınızda **Kolay başlangıç** bölümünden asistanınızı seçin.
-2. **Proje klasörünü seç** ile üzerinde çalıştığınız klasörü açın. Adını kontrol edip **Projeye ekle** düğmesine basın. SearchUnveil dosyaları doğrular ve mevcut kurulumunuzun üzerine yazmaz.
-3. Asistanınızda aynı projeyi açın. Yeni bir sohbette şunu yazın.
+> SearchUnveil ile ana sayfamı incele. Önce neyi düzeltmeliyim, neden?
 
-> SearchUnveil ile ana sayfamı incele. Önce neyi düzeltmem gerektiğini ve nedenini göster.
+Bunun için bilgisayarınızda [Node.js](https://nodejs.org/en/download) 20.19 veya üzeri kurulu olmalıdır. [Kurulum yardımı](docs/AGENT-SETUP.md) (İngilizce)
 
-**“Proje klasörünü seç” düğmesi görünmüyorsa** asistanınızın ZIP dosyasını bilgisayarınıza indirin.
+## Verileriniz
 
-1. ZIP dosyasını açın ve içindeki klasörü kopyalayın. Claude Code için `.claude`, Cursor için `.cursor`, Codex için `.agents` klasörünü göreceksiniz.
-2. Sitenizin dosyalarını tuttuğunuz klasörü açın. Boş bir yere sağ tıklayıp **Yapıştır**’ı seçin. Örneğin sitenizin klasörü **Sitem** ise Claude Code kurulunca **Sitem → .claude** yolunu görürsünüz.
+SearchUnveil dosyalarınızı bilgisayarınızda okur, hiçbir yere yüklemez. Dışarıya şunlar gidebilir:
 
-Bir dosya veya klasörü değiştirmeniz istenirse **İptal**’i seçin. Klasörü göremiyorsanız **Kolay başlangıç** ekranında **Klasörü bulamıyor musunuz?** bölümünü açın.
-
-Asistanın incelemeyi çalıştırabilmesi için bilgisayarda [Node.js 20.19 veya üzeri](https://nodejs.org/en/download) gerekir. Tarayıcıdaki analizler için bu adımı atlayın.
-
-[Kurulum yardımı](docs/AGENT-SETUP.md) · [Skill yönergeleri](apps/skill/skill/SKILL.md)
-
-## Gizlilik ve sınırlar
-
-Yerel incelemeler tarayıcınızda veya terminalde çalışır. Kod asistanınız, rapor metni dahil sohbet bağlamını kendi sağlayıcısına iletebilir. Bir web adresini incelemek istediğinizde sunucu veya komut satırı aracı sayfayı ve robots.txt dosyasını indirir. İnceleme, sayfanın JavaScript kodunu çalıştırmadan sunucunun gönderdiği HTML üzerinden yapılır.
-
-**Sayfaya sorulan sorular** cihazınızda, sayfanın metninde aranır. Tarayıcınızda uyumlu bir model zaten yüklüyse ilgili bölümü seçmesini isteyebilirsiniz. Her durumda sayfadaki özgün metni görürsünüz.
-
-**Canlı aramayı** siz başlatırsınız. ABD merkezli Exa sorunuzu, arama dilini ve IP adresinizi alır. [Exa’nın politikasına](https://exa.ai/privacy-policy) göre sorgular model eğitiminde kullanılabilir. Kişisel veya gizli bilgi girmeyin. Site adresi ve marka adı için ayrı alanlara yazdıklarınız cihazınızda kalır. Exa ücretsiz aramalara sınır uygular. Çevrimdışı HTML dosyası arama göndermez.
-
-**Yapay zekâ görünürlüğü** bölümünde [örnek raporu](docs/AI-VISIBILITY.md#the-screen) inceleyebilir, yanıtları yapıştırabilir veya kayıtlı raporları cihazınızda açabilirsiniz. Bir bağlantının metinde yer alması, asistanın o kaynağı kullandığını tek başına kanıtlamaz. ChatGPT, Claude, Gemini ve Perplexity’ye ayrı ayrı soru göndermek için sunucu bağlantılarının yapılandırılması gerekir. Fiyatlar taslaktır ve abonelikler henüz satışa açılmadı.
-
-**Verileriniz** bölümünden bu tarayıcıdaki kayıtları silebilirsiniz. Sunucu sürümü, lisans anahtarınızı ve raporlarınızı yalnızca siz isterseniz tarayıcıya kaydeder. [Türkiye için yayına hazırlık listesi](docs/TURKIYE-YAYIN-KONTROLU.md)
+- **Uygulamaya yazdığınız sayfa adresi.** İnceleme çevrimiçi sürümümüzde açılır ve sayfayı sunucumuz indirir.
+- **Canlı yapay zekâ aramasına yazdığınız soru.** Bu, çevrimiçi sürümdeki bir [internet araması](docs/AI-VISIBILITY.md#live-web-search). Soru, arama dili ve IP adresinizle birlikte ABD’deki arama şirketi Exa’ya gider ve yapay zekâ eğitiminde kullanılabilir.
+- **Asistanınızın okudukları.** Asistan kullanıyorsanız bunlar, onu sunan şirkete gidebilir.
 
 <details>
-<summary><strong>Geliştiriciler için derleme ve belgeler</strong></summary>
+<summary><strong>Geliştiriciler için</strong></summary>
 
-Kaynak koddan çalıştırmak için Node.js 24.15 ve üzerini veya 22.x serisinde en az 22.22.2 sürümünü kullanın. Depo klasöründe `npm ci` ve ardından `npm run dev` komutlarını çalıştırın.
+Node.js 24.15 ve üzeri ya da 22.22.2’den başlayan bir 22.x sürümü gerekir.
 
-| Komut | Çıktı |
-| --- | --- |
-| `npm run build:standalone` | Skill ZIP’ini de içeren çevrimdışı `apps/web/dist-standalone/searchunveil.html` dosyası |
-| `npm run serve` | Adresle sayfa incelemesi için http://127.0.0.1:8787 üzerinde çalışan yerel sunucu |
-| `npm run build:skill` | Node.js 20.19 ve üzeri için `apps/skill/dist/searchunveil-skill.zip` |
-| `npm run check` | Kaynak kodu, biçimlendirme, tür ve test kapsamı kontrolleri |
+```bash
+npm ci                      # kurulum
+npm run dev                 # uygulama: http://localhost:5173
+npm run check               # metin, biçim, kod, tür ve test denetimleri
+npm run build:standalone    # çevrimdışı dosyayı üretir
+npm run serve               # web adresi açabilen sürümü çalıştırır
+```
 
-Arayüz ve raporlar Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Arapça ve Basitleştirilmiş Çinceyi destekler.
+Çevrimdışı dosya `apps/web/dist-standalone/searchunveil.html` konumuna yazılır.
 
-[Geliştirme](docs/DEVELOPMENT.md) · [Mimari](docs/ARCHITECTURE.md) · [Tasarım](docs/DESIGN-PRINCIPLES.md) · [Arama ve paylaşım](docs/SEO.md)
+SearchUnveil’i asistanınıza komutla eklemek için sitenizin klasörünü ve `claude`, `cursor` ya da `codex` adını yazın:
 
-Dünya görselinde [NASA Dünya Gözlemevi görüntüleri ve three.js bulut haritası](apps/web/src/art/earth/credits.txt) kullanıldı.
+```bash
+npm run skill:install -- --project "../sitem" --agent claude
+```
+
+Belgeler İngilizcedir:
+
+- [Geliştirme](docs/DEVELOPMENT.md): çalıştırma, test ve yayımlama
+- [Mimari](docs/ARCHITECTURE.md): parçalar birlikte nasıl çalışır
+- [Bulgular](docs/FINDINGS.md): her sonucun dayandığı kural
+- [Yapay zekâ görünürlüğü](docs/AI-VISIBILITY.md): yanıtlar nasıl okunur
+- [Tasarım](docs/DESIGN-PRINCIPLES.md) ve [yazım](docs/WRITING.md): görünüm ve dil
+- [Türkiye için yayın listesi](docs/TURKIYE-YAYIN-KONTROLU.md) (Türkçe)
+
+Uygulama Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Arapça ve Basitleştirilmiş Çince kullanılabilir.
+
+Dünya görseli ve fotoğraflar [NASA](apps/web/src/photos/credits.txt) kaynaklıdır.
 
 </details>
 
 ## Erişim ve lisans
 
-SearchUnveil, **Atelance** tarafından geliştirilen bir önizleme sürümüdür. Henüz açık kaynak lisansı verilmemiştir. Özel verilerinizi veya anahtarlarınızı paylaşmadan [sorun bildirebilirsiniz](https://github.com/atelanceofficial/searchunveil-seo/issues/new).
+SearchUnveil’i **Atelance** geliştiriyor. Bu, bir ön sürümdür. Henüz açık kaynak lisansı yok, bu yüzden kodu kullanmadan önce lütfen izin isteyin.
+
+Yanlış veya anlaşılmayan bir şey mi var? Özel verilerinizi ve parolalarınızı eklemeden [sorunu bildirin](https://github.com/atelanceofficial/searchunveil-seo/issues/new).

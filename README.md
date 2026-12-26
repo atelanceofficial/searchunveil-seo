@@ -1,88 +1,86 @@
 <p align="center"><strong>English</strong> · <a href="README.tr.md">Türkçe</a></p>
 
-<img src="assets/searchunveil-overview.jpg" width="100%" alt="SearchUnveil. SEO audits, Search Console and AI visibility in your browser, Claude Code, Cursor and Codex.">
+<img src="assets/searchunveil-overview.jpg" width="100%" alt="The name SearchUnveil beside the Earth, seen from space.">
 
-<p align="center">
-  <strong>See what changed in search and what to fix first.</strong><br>
-  <a href="#try-it">Try without code</a> · <a href="#install-the-skill">Add to your assistant</a> · <a href="docs/FINDINGS.md">How findings work</a>
-</p>
+**SearchUnveil shows how your website does on Google, whether AI assistants mention it, and what to fix first.**
 
-**SearchUnveil** turns Google Search Console exports, HTML and AI answers into a short list of things to check. See which page needs attention, find the exact passage that answers a customer’s question and verify a change before you publish. Run it locally in your browser, Claude Code, Cursor or Codex.
+The files you open stay on your computer. SearchUnveil itself needs no account, but downloading it from GitHub does.
 
-> **25% more impressions. Why are clicks flat?**<br>
-> Imagine 10,000 impressions at a 4% click rate. That’s **400 clicks**. At 12,500 impressions and a 3.2% rate, it’s still **400**. Holding the old rate fixed, the extra impressions add **100** clicks. The lower rate offsets **100**. SearchUnveil shows both numbers and the queries worth checking.
+## What it does
+
+- **Do I get more visitors from Google, or fewer?**<br>
+  Open a report from Search Console, Google’s free service for website owners. You see how your clicks changed, and whether that is because your site was shown or clicked more or less often.
+- **Which searches show my site?**<br>
+  **All searches** puts every search in that report in one chart and one table: position, times shown (impressions), clicks, and which get fewer clicks than usual for their position.
+- **Is something wrong with my page?**<br>
+  Type your page’s address, or open a saved page or a ZIP file of your site. You see each problem, the proof and what to do about it.
+- **Did my change fix it?**<br>
+  Open the old page and the new one. You see which problems are gone, still there or new.
+- **Do AI assistants mention me?**<br>
+  Paste answers from ChatGPT, Gemini, Claude or Perplexity. You see which ones name you and which link to your site.
 
 ## Try it
 
-**Open SearchUnveil and choose Quick start → Browser.** There’s nothing to install. Local checks need no account or API key.
+1. On a computer, sign in to GitHub, open the [list of tested versions](https://github.com/atelanceofficial/searchunveil-seo/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess) and choose the first one.
+2. Under **Artifacts**, download **SearchUnveil** and unzip it.
+3. Double-click `searchunveil.html`. It opens in your browser, even without internet.
+4. Choose **View sample report**. Its numbers are made up.
 
-- **Live AI search** opens a web search with [Exa](docs/AI-VISIBILITY.md#live-web-search). Enter a question or run the example in one tap. Open the source behind the excerpt and optionally check your site and brand. No API key is needed.
-- **Try the AI answer check** to compare mentions and links in four fictional replies. Remove a link to see which count changes.
-- **Analyze my own replies** lets you enter your domain and paste one or more answers. If you need an answer, copy a customer question and send it to your chosen assistant yourself.
-- **View sample report** opens a Search Console report without asking for files.
+For your own numbers, open **Performance** in [Search Console](https://search.google.com/search-console) and keep the last 3 months. Choose **Export**, then **Download CSV**. You get a ZIP file. Open it in SearchUnveil without unzipping it.
 
-**To work offline**, open the `SearchUnveil.html` file you received on your computer. To get a copy from GitHub, sign in, choose a successful Atelance build under [CI](https://github.com/atelanceofficial/searchunveil-seo/actions/workflows/ci.yml), and download **Artifacts → SearchUnveil**. Extract the ZIP and double-click the HTML file.
+## Use it with an assistant
 
-| Start with | What you get |
-| --- | --- |
-| Search Console ZIP or CSV | Separate the effects of impressions and click rate. Spot a day that changes the trend and a page worth reviewing. |
-| A page or a site ZIP | Find indexing blocks and missing information. On a single page, ask a question and read the matching passages. |
-| Two HTML versions | See which warnings appeared, disappeared or remain after an edit. |
-| AI answers or saved checks | Compare mentions and links across four assistants. Open two reports to see what changed for the same questions and models. |
+SearchUnveil also works inside Claude Code, Cursor and Codex. In `searchunveil.html`, choose **Quick start**, then your assistant, and follow the steps.
 
-## Install the skill
+Then open your website’s folder in the assistant and ask:
 
-**To use SearchUnveil in Claude Code, Cursor or Codex**
+> Use SearchUnveil to review my home page. What should I fix first, and why?
 
-1. On your computer, open **Quick start** and select your assistant.
-2. Pick **Choose project folder**, check the folder name and select **Add to project**. SearchUnveil verifies the files and leaves existing installations untouched.
-3. Open that project in your assistant. Start a new chat and ask this question.
+Your computer needs [Node.js](https://nodejs.org/en/download) 20.19 or later for this. [Setup help](docs/AGENT-SETUP.md)
 
-> Review my home page with SearchUnveil. What should I fix first and why?
+## Your data
 
-**If you don’t see Choose project folder**, download the ZIP for your assistant.
+SearchUnveil reads your files on your computer and never uploads them. These can leave your computer:
 
-1. Open the ZIP on your computer. Copy the folder inside it. Look for `.claude` for Claude Code, `.cursor` for Cursor or `.agents` for Codex.
-2. Open the folder that holds your website files and paste the copied folder there. For example, if your project is called **My site** and you use Claude Code, you should see **My site → .claude**.
-
-If asked to replace a file or folder, choose **Cancel**. If the folder is hidden, open **Can’t find the folder?** in **Quick start**.
-
-Running the skill in a coding assistant requires [Node.js 20.19 or later](https://nodejs.org/en/download). You can skip this step for browser checks.
-
-[Setup help](docs/AGENT-SETUP.md) · [Skill instructions](apps/skill/skill/SKILL.md)
-
-## Privacy and limits
-
-Local checks run in your browser or terminal. Your coding assistant may share its context, including report text, with its provider. For a public URL, the server or CLI requests the page and its robots.txt. Page checks read the delivered HTML without running its JavaScript.
-
-**Page questions** use local text search. When a compatible model is already installed in your browser, you can ask it to select a passage. You always see the page’s own words.
-
-**Live web search** sends your question and search language to US-based Exa when you submit. Exa sees your IP address and [may use queries for model training](https://exa.ai/privacy-policy). Leave out personal and confidential information. Site and brand fields stay on your device. Exa limits free searches. The offline HTML does not send searches.
-
-**AI visibility** lets you [try fictional examples](docs/AI-VISIBILITY.md#the-screen), paste real answers or open saved checks locally. A link in pasted text alone cannot verify a citation. Asking ChatGPT, Claude, Gemini and Perplexity directly requires a separately configured server. Prices are estimates and subscriptions are not yet on sale.
-
-Use **Your data** to delete this browser’s records. The server edition saves reports and a license key in your browser only on request. See the [launch checklist for Türkiye](docs/TURKIYE-YAYIN-KONTROLU.md) in Turkish.
+- **A page address you type in the app.** Our online version opens to check it, and our server fetches the page.
+- **A question you ask live AI search**, a [web search](docs/AI-VISIBILITY.md#live-web-search) in the online version. It goes to Exa, a US search company, with its language and your IP address. Exa may use it to train AI.
+- **What your assistant reads**, if you use one. It may go to the company behind it.
 
 <details>
-<summary><strong>Developer builds and documentation</strong></summary>
+<summary><strong>For developers</strong></summary>
 
-To run from source, use Node.js 24.15+ or at least 22.22.2 on the 22.x line. In the repository root, run `npm ci` followed by `npm run dev`.
+You need Node.js 24.15 or later, or a 22.x version from 22.22.2.
 
-| Command | Result |
-| --- | --- |
-| `npm run build:standalone` | One offline file at `apps/web/dist-standalone/searchunveil.html`, including the skill ZIP |
-| `npm run serve` | Local server with URL reviews at http://127.0.0.1:8787 |
-| `npm run build:skill` | `apps/skill/dist/searchunveil-skill.zip` for Node.js 20.19+ |
-| `npm run check` | Source, formatting, lint, type and coverage checks |
+```bash
+npm ci                      # install
+npm run dev                 # open the app at http://localhost:5173
+npm run check               # check text, format, code, types and tests
+npm run build:standalone    # make the offline file
+npm run serve               # run the version that opens web addresses
+```
 
-The interface and reports support English, Turkish, German, Spanish, French, Arabic and Simplified Chinese.
+The offline file is written to `apps/web/dist-standalone/searchunveil.html`.
 
-[Development](docs/DEVELOPMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN-PRINCIPLES.md) · [Search and sharing](docs/SEO.md)
+To add SearchUnveil to an assistant with a command, give your website’s folder and `claude`, `cursor` or `codex`:
 
-The globe uses [NASA Earth Observatory imagery and a three.js cloud map](apps/web/src/art/earth/credits.txt).
+```bash
+npm run skill:install -- --project "../my-site" --agent claude
+```
+
+- [Development](docs/DEVELOPMENT.md): run, test and publish it
+- [Architecture](docs/ARCHITECTURE.md): how the parts fit together
+- [Findings](docs/FINDINGS.md): the rule behind every result
+- [AI visibility](docs/AI-VISIBILITY.md): how AI answers are read
+- [Design](docs/DESIGN-PRINCIPLES.md) and [writing](docs/WRITING.md): how it looks and speaks
+
+The app speaks English, Turkish, German, Spanish, French, Arabic and Simplified Chinese.
+
+The Earth and the photographs come from [NASA](apps/web/src/photos/credits.txt).
 
 </details>
 
 ## Availability and license
 
-SearchUnveil is a development preview by **Atelance**. No open-source license has been granted. [Report an issue](https://github.com/atelanceofficial/searchunveil-seo/issues/new) without sharing private data or keys.
+SearchUnveil is an early preview by **Atelance**. It has no open-source license yet: please ask before reusing the code.
+
+Something wrong? [Report a problem](https://github.com/atelanceofficial/searchunveil-seo/issues/new) without private data or passwords.

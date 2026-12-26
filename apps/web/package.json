@@ -2,7 +2,7 @@
   "name": "@searchunveil/web",
   "version": "0.1.0",
   "private": true,
-  "description": "SearchUnveil local-first web prototype. Files are analyzed in the browser and never uploaded.",
+  "description": "The SearchUnveil app: it opens in a browser and reads your files without uploading them.",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {

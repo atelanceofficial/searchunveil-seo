@@ -1,4 +1,6 @@
-# Use SearchUnveil in your editor
+# Use SearchUnveil with your assistant
+
+This page helps you add SearchUnveil to Claude Code, Cursor or Codex, so you can ask about your website in a chat. You can do it without typing a command.
 
 **For the browser alone, open SearchUnveil and choose Quick start → Browser.** The hosted app offers **Live AI search** without an API key. You can also check a saved answer or try a sample Search Console report. The offline HTML works on a computer without a server.
 
