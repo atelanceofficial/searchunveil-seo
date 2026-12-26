@@ -107,6 +107,31 @@ function text(node: Node | null): string {
   return (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * An element's text with a space wherever a visitor sees a new line: `Fresh<br>coffee` reads
+ * "Fresh coffee". Words split across inline elements, as in `<b>c</b>offee`, stay whole.
+ */
+function spacedText(element: Element | null, document: Document): string {
+  if (element === null) return '';
+  const walker = document.createTreeWalker(element, SHOW_ELEMENT | SHOW_TEXT);
+  let result = '';
+  let last: Element | null = null;
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if (node.nodeType === ELEMENT_NODE) {
+      if ((node as Element).localName === 'br') result += ' ';
+      continue;
+    }
+    let block = node.parentElement;
+    while (block !== null && block !== element && !BLOCKS.has(block.localName)) {
+      block = block.parentElement;
+    }
+    if (block !== last) result += ' ';
+    result += node.nodeValue ?? '';
+    last = block;
+  }
+  return result.replace(/\s+/g, ' ').trim();
+}
+
 function tokens(value: string | null): string[] {
   return (value ?? '').toLowerCase().split(/\s+/).filter(Boolean);
 }
@@ -128,13 +153,16 @@ export function startTag(element: Element): string {
 function accessibleName(element: Element, document: Document): string {
   const label = element.getAttribute('aria-label')?.trim();
   if (label) return label;
-  const labelledBy = tokens(element.getAttribute('aria-labelledby'))
-    .map((id) => text(document.getElementById(id)))
+  // Unlike other token lists, ids keep their case: `cartLabel` is not `cartlabel`.
+  const labelledBy = (element.getAttribute('aria-labelledby') ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((id) => spacedText(document.getElementById(id), document))
     .join(' ')
     .trim();
   if (labelledBy) return labelledBy;
   const content = [
-    text(element),
+    spacedText(element, document),
     ...Array.from(element.querySelectorAll('img[alt]'), (img) => img.getAttribute('alt') ?? ''),
   ]
     .join(' ')
@@ -212,7 +240,7 @@ export function extractSnapshot(document: Document, url: string | null = null): 
     src: img.getAttribute('src') ?? img.getAttribute('data-src') ?? '',
     alt: img.getAttribute('alt'),
     hidden:
-      img.getAttribute('aria-hidden') === 'true' ||
+      isSuppressed(img) ||
       ['presentation', 'none'].includes(img.getAttribute('role')?.trim().toLowerCase() ?? ''),
   }));
 
@@ -420,6 +448,20 @@ const OMIT_FROM_EVIDENCE = new Set([
 const SUPPRESSED =
   /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)/i;
 
+/** Whether an element's own attributes hide it, and all it holds, from every reader. */
+const isSuppressing = (element: Element) =>
+  element.hasAttribute('hidden') ||
+  element.getAttribute('aria-hidden')?.toLowerCase() === 'true' ||
+  SUPPRESSED.test(element.getAttribute('style') ?? '');
+
+/** The same for an element or anything around it, such as a tracking pixel nobody perceives. */
+function isSuppressed(element: Element): boolean {
+  for (let current: Element | null = element; current !== null; current = current.parentElement) {
+    if (isSuppressing(current)) return true;
+  }
+  return false;
+}
+
 /** Read text only. Keep paragraph boundaries so quotes never splice unrelated blocks. */
 export function extractPageContent(doc: Document): PageContent {
   const root = doc.body.querySelector('main') ?? doc.body;
@@ -434,9 +476,7 @@ export function extractPageContent(doc: Document): PageContent {
     for (let parent = node.parentElement; parent; parent = parent.parentElement) {
       if (
         OMIT_FROM_EVIDENCE.has(parent.localName) ||
-        parent.hasAttribute('hidden') ||
-        parent.getAttribute('aria-hidden')?.toLowerCase() === 'true' ||
-        SUPPRESSED.test(parent.getAttribute('style') ?? '') ||
+        isSuppressing(parent) ||
         (parent.localName === 'header' && root === doc.body)
       ) {
         omit = true;

@@ -100,10 +100,10 @@ A **site review** applies exactly these rules to every web page in a ZIP of the 
 | `page.viewport` | A viewport meta tag that does not block zoom (`user-scalable=no`, or `maximum-scale` below 2). | Needs attention |
 | `page.canonical` | Canonical links in `<head>`: agreement, validity, absolute addresses, and whether they point to this page, another page or another site. | Disagreeing or invalid: needs attention. Relative or another site: worth a look. Missing or another page: good to know. |
 | `page.headings.h1`, `.order`, `.empty` | One main heading, no skipped levels, no empty headings. | Missing h1, skipped level or empty heading: worth a look. Several h1: good to know. |
-| `page.images.alt` | Every perceivable image has an `alt` attribute; images hidden from assistive technology are exempt, and an empty `alt` is correct for decoration. | Needs attention |
+| `page.images.alt` | Every perceivable image has an `alt` attribute; images hidden from assistive technology are exempt, also when their own style or something around them hides them, and an empty `alt` is correct for decoration. | Needs attention |
 | `page.links.name` | Every link has an accessible name. | Needs attention |
 | `page.links.crawlable` | Links with `javascript:` addresses. | Worth a look |
-| `page.links.summary` | With the page address given: links on this site, elsewhere, and marked nofollow. | Good to know |
+| `page.links.summary` | With the page address given: links on this site (with or without `www`), elsewhere, and marked nofollow. | Good to know |
 | `page.structured-data.valid`, `.types` | JSON-LD blocks parse; the types found, including inside `@graph`. Eligibility for rich results is left to Google's own test. | Unreadable block: needs attention. |
 | `page.hreflang` | Valid language codes or `x-default`, and that the page lists itself. Return links can't be checked from one page, and the finding says so. | Invalid code: needs attention. Missing self-reference: worth a look. |
 | `page.charset` | A declared character encoding, preferably UTF-8. | Missing: worth a look. Legacy: good to know. |
