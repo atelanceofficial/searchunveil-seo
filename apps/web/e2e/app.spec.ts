@@ -2178,8 +2178,9 @@ test.describe('standalone file', () => {
       expect(await copies(`earth/${picture}`), picture).toBe(1);
     for (const picture of ['day-small.webp', 'night-small.webp', 'clouds-small.avif'])
       expect(await copies(`earth/${picture}`), picture).toBe(0);
-    for (const relief of ['everest', 'everest-right'])
-      expect(await copies(`relief/${relief}.avif`), relief).toBe(1);
+    for (const cut of ['everest', 'everest-rtl'])
+      for (const light of ['', '-top', '-right'])
+        expect(await copies(`relief/${cut}${light}.avif`), cut + light).toBe(1);
     expect(await copies('relief/everest-small.avif')).toBe(0);
     for (const photo of ['atoll', 'bridge', 'city', 'coast', 'crater'])
       expect(await copies(`photos/${photo}.webp`), photo).toBe(1);

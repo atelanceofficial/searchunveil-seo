@@ -170,7 +170,7 @@ describe('words on the relief', () => {
     'color-text-faint',
     'color-accent',
   ])('%s stays readable above the results', (foreground) => {
-    const edge = edgeThrough(/linear-gradient\(rgb\((\d+) (\d+) (\d+) \/ (\d+)%\) 25%, var/);
+    const edge = edgeThrough(/rgb\((\d+) (\d+) (\d+) \/ (\d+)%\) 4rem 25%/);
     expect(contrast(palette.get(foreground) ?? '', edge)).toBeGreaterThanOrEqual(4.5);
   });
 });

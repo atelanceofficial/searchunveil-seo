@@ -35,20 +35,23 @@ SECONDS = 3600
 SUMMIT = (27.9881, 86.9250)
 BASE_CAMP = 5364
 
-# Each picture: its size in pixels, the meters one pixel covers, where the summit lies in it
-# (from the left and from the top), and where the light comes from, in degrees from the top.
-# The second light is for the moment the reader moves the pointer to the other side.
-PICTURES = {
-    "everest": ((2400, 1500), 15, (0.745, 0.29), -45),
-    "everest-right": ((2400, 1500), 15, (0.745, 0.29), 45),
-    "everest-small": ((1080, 1320), 14.5, (0.56, 0.18), -45),
+# Each cut: its size in pixels, the meters one pixel covers, and where the summit lies in it, from
+# the left and from the top. The summit stands beside the words: on the right, or on the left where
+# a page reads from the right. On a phone it stands above them.
+CUTS = {
+    "everest": ((2400, 1500), 15, (0.745, 0.29)),
+    "everest-rtl": ((2400, 1500), 15, (0.27, 0.29)),
+    "everest-small": ((1080, 1320), 14.5, (0.56, 0.18)),
 }
+# Where the light comes from, in degrees from the top. It follows a mouse from the upper left over
+# the top to the upper right, so a phone needs the first one only.
+LIGHTS = {"": -45, "-top": 0, "-right": 45}
 
-# From the deepest shadow over the flat page to the brightest edge. Words lie on the relief, so
-# contrast.test.ts reads the brightest color from here.
+# From the deepest shadow, which is the page's own dark, over the flat of the relief to the
+# brightest edge. Words lie on the relief, so contrast.test.ts reads the brightest color from here.
 COLORS = [
-    (0.00, (3, 5, 10)),
-    (0.22, (9, 14, 22)),
+    (0.00, (6, 11, 19)),
+    (0.22, (11, 17, 26)),
     (0.40, (19, 27, 40)),
     (0.58, (44, 56, 75)),
     (0.78, (98, 112, 134)),
@@ -113,13 +116,46 @@ def blur(values, reach):
     return values
 
 
+def median(values, reach):
+    """The middle one of the values around every point."""
+    side = round(reach)
+    around = np.pad(values, side, mode="edge")
+    height, width = values.shape
+    result = np.empty_like(values)
+    # In strips: every point brings its whole neighborhood along.
+    for top in range(0, height, 100):
+        bottom = min(height, top + 100)
+        strip = np.stack(
+            [
+                around[top + side + y : bottom + side + y, side + x : side + x + width]
+                for y in range(-side, side + 1, 2)
+                for x in range(-side, side + 1, 2)
+            ]
+        )
+        middle = len(strip) // 2
+        result[top:bottom] = np.partition(strip, middle, axis=0)[middle]
+    return result
+
+
+def repaired(ground, meters):
+    """On the steepest walls the heights around a point speak for it.
+
+    Radar sees such walls badly, and their heights jump up and down side by side. Around a crest
+    they only rise, so crests stay as they were measured.
+    """
+    jump = ground - median(ground, 90 / meters)
+    up, down = (blur(np.maximum(way * jump, 0), 120 / meters) for way in (1, -1))
+    rough = blur(np.clip(np.minimum(up, down) / 2.5 - 1, 0, 1), 60 / meters)
+    return ground + rough * (blur(median(ground, 180 / meters), 60 / meters) - ground)
+
+
 def rise(ground, soft=200, kept=0.3):
     """What is higher than the page rises out of it. A little of the valleys stays visible."""
     above = BASE_CAMP + soft * np.logaddexp(0, (ground - BASE_CAMP) / soft)
     return kept * ground + (1 - kept) * above
 
 
-def keep_crests(across, down, meters, rounds=4, alike=0.13, reach=40):
+def keep_crests(across, down, meters, rounds=3, alike=0.15, reach=34):
     """Smooth the faces and keep the crests: a slope only mixes with neighbors that slope alike."""
     wide = reach / meters
     side = math.ceil(wide * 1.7)
@@ -144,7 +180,7 @@ def keep_crests(across, down, meters, rounds=4, alike=0.13, reach=40):
 
 def surface(ground, meters):
     """The direction every point of the relief faces, and how open the sky above it is."""
-    relief = rise(blur(ground, 17 / meters))
+    relief = rise(blur(repaired(ground, meters), 20 / meters))
     down, across = np.gradient(relief, meters)
     # A low relief: steep walls are held back, so that they keep their shape.
     steep = np.hypot(across, down) + 1e-6
@@ -182,14 +218,19 @@ def main():
     download(options.source)
     options.output.mkdir(parents=True, exist_ok=True)
     ground = heights(options.source)
-    surfaces = {}
-    for name, (size, meters, summit, side) in PICTURES.items():
-        cut = (size, meters, summit)
-        if cut not in surfaces:
-            surfaces[cut] = surface(frame(ground, size, meters, summit), meters)
-        target = options.output / f"{name}.avif"
-        colored(lit(*surfaces[cut], side)).save(target, quality=QUALITY, speed=3)
-        print(f"{target.name}: {target.stat().st_size // 1024} KB")
+
+    def draw(name):
+        size, meters, summit = CUTS[name]
+        shape = surface(frame(ground, size, meters, summit), meters)
+        for ending, side in LIGHTS.items():
+            if name == "everest-small" and ending:
+                continue
+            target = options.output / f"{name}{ending}.avif"
+            colored(lit(*shape, side)).save(target, quality=QUALITY, speed=3)
+            print(f"{target.name}: {target.stat().st_size // 1024} KB")
+
+    with ThreadPoolExecutor(len(CUTS)) as pool:
+        list(pool.map(draw, CUTS))
 
 
 if __name__ == "__main__":

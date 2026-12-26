@@ -19,6 +19,9 @@ async function openQueries(page: Page, rows: readonly string[]): Promise<void> {
   });
 }
 
+/** The name of the relief behind an address, without the hash the build gives it. */
+const reliefIn = (address: string) => /\/(everest[a-z-]*)-[\w-]{8}\.avif$/.exec(address)?.[1];
+
 const standings = (page: Page) => page.locator('.search-list tbody [data-standing]');
 
 test.describe('all searches', () => {
@@ -61,10 +64,12 @@ test.describe('all searches', () => {
       page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
+    const own = page.viewportSize();
     for (const width of [820, 1100]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await sideways(), `${width} pixels`).toBeLessThanOrEqual(0);
     }
+    if (own !== null) await page.setViewportSize(own);
 
     await page.getByRole('button', { name: 'Örnek veriyi dene' }).click();
     await expect(page.locator('.position-chart')).toBeVisible();
@@ -73,6 +78,13 @@ test.describe('all searches', () => {
     await page.getByRole('searchbox').click({ trial: true });
     await page.emulateMedia({ contrast: 'more' });
     await expect(relief).toBeHidden();
+
+    // On paper the mountains are gone, and the title starts where the report starts.
+    await page.emulateMedia({ contrast: null, media: 'print' });
+    await expect(relief).toBeHidden();
+    const start = async (selector: string) =>
+      Math.round((await page.locator(selector).boundingBox())?.x ?? Number.NaN);
+    expect(await start('main h1')).toBe(await start('.search-source'));
   });
 
   test('lets the light on the relief follow a mouse, but not when motion is unwelcome', async ({
@@ -81,27 +93,50 @@ test.describe('all searches', () => {
   }) => {
     const pictures = new Set<string>();
     page.on('request', (request) => {
-      const name = /\/(everest(?:-right|-small)?)-[\w-]+\.avif$/.exec(request.url())?.[1];
+      const name = reliefIn(request.url());
       if (name !== undefined) pictures.add(name);
     });
     await page.goto('/tr/#all-searches');
     await expect(page.locator('.relief')).toHaveAttribute('data-arrived', '');
-    const fromRight = page.locator('.relief__other-light');
+    const lights = page.locator('.relief__lights img');
     if (isMobile) {
       // A phone has no pointer to follow, and fetches its own smaller picture alone.
-      await expect(fromRight).toHaveCount(0);
+      await expect(lights).toHaveCount(0);
       expect([...pictures]).toEqual(['everest-small']);
       return;
     }
-    await expect(fromRight).toHaveJSProperty('complete', true);
-    expect([...pictures]).toEqual(['everest', 'everest-right']);
-    await expect(fromRight).toHaveCSS('opacity', '0');
-    await page.mouse.move(1279, 300);
-    await expect(fromRight).toHaveCSS('opacity', '1');
-    await page.mouse.move(0, 300);
-    await expect(fromRight).toHaveCSS('opacity', '0');
+    await expect(lights).toHaveCount(2);
+    await expect.poll(() => [...pictures]).toEqual(['everest', 'everest-top', 'everest-right']);
+    // The light starts to follow once its pictures are there, so the mouse keeps moving a little.
+    let height = 200;
+    const lightWithMouseAt = (across: number) => async () => {
+      height += 1;
+      await page.mouse.move(across, height);
+      return lights.evaluateAll((all) => all.map((light) => getComputedStyle(light).opacity));
+    };
+    await expect.poll(lightWithMouseAt(640), 'from the top').toEqual(['1', '0']);
+    await expect.poll(lightWithMouseAt(1279), 'from the right').toEqual(['1', '1']);
+    await expect.poll(lightWithMouseAt(0), 'from the left').toEqual(['0', '0']);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(fromRight).toHaveCount(0);
+    await expect(lights).toHaveCount(0);
+    // A narrow window shows another cut, and no light may lie over it.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(lights).toHaveCount(2);
+    await page.setViewportSize({ width: 700, height: 800 });
+    await expect(lights).toHaveCount(0);
+  });
+
+  test('has the summit beside the words in both reading directions', async ({ page, isMobile }) => {
+    await page.goto('/ar/#all-searches');
+    const picture = page.locator('.relief picture img');
+    const shown = async () =>
+      reliefIn(await picture.evaluate((image: HTMLImageElement) => image.currentSrc));
+    await expect.poll(shown).toBe(isMobile ? 'everest-small' : 'everest-rtl');
+    await expect(page.locator('.relief')).toHaveAttribute('data-arrived', '');
+    if (isMobile) await page.getByRole('button', { name: 'القائمة' }).click();
+    await page.getByRole('combobox', { name: 'اللغة' }).selectOption('en');
+    await expect.poll(shown).toBe(isMobile ? 'everest-small' : 'everest');
+    await expect(page.locator('.relief')).toHaveAttribute('data-arrived', '');
   });
 
   test('needs no color to tell the three groups apart', async ({ page }) => {

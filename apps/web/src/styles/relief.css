@@ -4,6 +4,8 @@
    contrast.test.ts checks them against the brightest color the relief can have. */
 @layer components {
   .site-main:has(> .page-heading--relief) {
+    /* Words stay within this width, and the shade keeps to it. */
+    --words: min(40rem, 66vw);
     isolation: isolate;
   }
   .site-main > .page-heading--relief {
@@ -16,6 +18,9 @@
     padding-inline: var(--edge);
     animation: none;
   }
+  .page-heading--relief .page-heading__text {
+    max-inline-size: var(--words);
+  }
   .page-heading--relief .page-heading__text :is(.lead, .local-note) {
     color: var(--color-text-soft);
   }
@@ -24,17 +29,19 @@
   }
   /* A message right below the title stays on the shade, too. */
   .page-heading--relief + .section > p {
-    max-inline-size: 40rem;
+    max-inline-size: var(--words);
   }
   /* What lies on the relief throws a soft shadow on it. */
   .page-heading--relief + .panel {
     box-shadow: 0 1.5rem 4rem rgb(1 3 7 / 55%);
   }
 
-  /* North stays up and west stays left, whichever way the page reads. */
+  /* North stays up and west stays left, whichever way the page reads. The summit lies beside the
+     words; where the window is narrower than the picture, it keeps clear of them. */
   .relief {
     --shade: rgb(6 11 19 / 46%);
     --away: right;
+    --cut: 15%;
     position: absolute;
     z-index: -1;
     inset: 0 0 calc(-1 * var(--below));
@@ -42,6 +49,7 @@
   }
   :dir(rtl) .relief {
     --away: left;
+    --cut: 50%;
   }
   .relief img {
     position: absolute;
@@ -49,9 +57,9 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    object-position: 50% 10%;
+    object-position: var(--cut) 10%;
   }
-  .relief__other-light {
+  .relief__lights img {
     opacity: 0;
   }
   .relief::after {
@@ -59,10 +67,12 @@
     position: absolute;
     inset: 0;
     background:
+      linear-gradient(var(--color-canvas), transparent 4rem),
       linear-gradient(
         to var(--away),
-        var(--shade) calc(var(--edge) + 40rem),
-        transparent calc(var(--edge) + 60rem)
+        transparent,
+        var(--shade) var(--edge) calc(var(--edge) + var(--words)),
+        transparent calc(var(--edge) + 1.5 * var(--words))
       ),
       linear-gradient(to top, var(--color-canvas), transparent 18rem);
   }
@@ -76,6 +86,10 @@
     color: var(--color-text-soft);
     font-size: var(--text-xs);
     line-height: 1.4;
+  }
+  /* No mountains, no caption. */
+  .relief:not([data-arrived]) figcaption {
+    visibility: hidden;
   }
   /* The words of the caption lie in a hollow of their own. */
   .relief figcaption::before {
@@ -108,7 +122,11 @@
     min-block-size: 0;
   }
   .page-heading--relief:has(+ .results) .relief::after {
-    background: linear-gradient(rgb(6 11 19 / 70%) 25%, var(--color-canvas));
+    background: linear-gradient(
+      var(--color-canvas),
+      rgb(6 11 19 / 70%) 4rem 25%,
+      var(--color-canvas)
+    );
   }
   .page-heading--relief:has(+ .results) .relief figcaption {
     display: none;
@@ -125,21 +143,27 @@
       opacity: 0;
     }
     /* Daylight does not hurry. */
-    .relief__other-light {
+    .relief__lights img {
       transition: opacity 1600ms cubic-bezier(0.2, 0.65, 0.3, 1);
     }
   }
   @media (max-width: 47rem) {
+    .site-main:has(> .page-heading--relief) {
+      --words: 100%;
+    }
     .site-main > .page-heading--relief {
       --below: 12rem;
       min-block-size: 0;
       padding-block: 8.5rem 3.4rem;
     }
     /* The summit stands above the title, the words on the shade beneath it. */
+    .relief img {
+      object-position: 95% 10%;
+    }
     .relief::after {
       background:
         linear-gradient(to top, var(--color-canvas), transparent 12rem),
-        linear-gradient(transparent 2rem, var(--shade) 8rem);
+        linear-gradient(var(--color-canvas), transparent 3rem, var(--shade) 8rem);
     }
     .relief figcaption {
       inset-inline: var(--edge);
@@ -155,9 +179,12 @@
     }
   }
   @media print {
+    .site-main:has(> .page-heading--relief) {
+      --words: 100%;
+    }
     .site-main > .page-heading--relief {
       min-block-size: 0;
-      padding-inline: 0;
+      padding-block: 0;
     }
   }
 }
