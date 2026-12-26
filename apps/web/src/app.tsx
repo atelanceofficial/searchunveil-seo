@@ -3,7 +3,7 @@ import { LOCALE_INFO, LOCALES, isLocale, text } from '@searchunveil/core';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Wordmark } from './components/BrandMark.tsx';
 import { Icon, type IconName } from './components/Icon.tsx';
-import { Saturn } from './components/Saturn.tsx';
+import { Photo } from './components/Photo.tsx';
 import { OPERATOR_NOTICE } from './lib/operator-notice.ts';
 import { DATA_MODE } from './lib/data-mode.ts';
 import { useI18n, type MessageKey } from './lib/i18n.tsx';
@@ -16,6 +16,7 @@ import { PrivacyView } from './views/PrivacyView.tsx';
 const NAV_LABELS: Readonly<Record<(typeof ROUTES)[number], MessageKey>> = {
   home: 'ui.nav.home',
   'search-console': 'ui.nav.search-console',
+  'all-searches': 'ui.nav.all-searches',
   'page-review': 'ui.nav.page-review',
   visibility: 'ui.nav.visibility',
   mentions: 'ui.nav.mentions',
@@ -23,8 +24,9 @@ const NAV_LABELS: Readonly<Record<(typeof ROUTES)[number], MessageKey>> = {
 };
 
 const NAV_ICONS: Readonly<Record<(typeof ROUTES)[number], IconName>> = {
-  home: 'orbit',
+  home: 'compass',
   'search-console': 'chart',
+  'all-searches': 'scatter',
   'page-review': 'scan',
   visibility: 'assistant',
   mentions: 'quote',
@@ -36,15 +38,16 @@ function View(props: { readonly route: Route }) {
     case 'home':
     case 'setup':
     case 'tools':
+    case 'tools/all-searches':
     case 'tools/page-review':
     case 'tools/mentions':
     case 'tools/visibility':
     case 'showcase':
-    case 'galaxy':
-    case 'saturn':
+    case 'principles':
       return <Home section={props.route} />;
     case 'sample':
     case 'search-console':
+    case 'all-searches':
     case 'page-review':
     case 'ai-check':
     case 'compare':
@@ -301,7 +304,7 @@ export function App() {
       <main id="main" class="site-main" tabIndex={-1}>
         {content}
       </main>
-      <footer class="site-footer tone-dark" id="saturn" tabIndex={-1}>
+      <footer class="site-footer tone-dark">
         <div class="site-footer__inner">
           <p class="site-footer__brand">
             <strong>{t.t('ui.footer.built-by')}</strong>
@@ -328,7 +331,7 @@ export function App() {
         <p class="site-footer__wordmark" dir="ltr" aria-hidden="true">
           <Wordmark />
         </p>
-        <Saturn />
+        <Photo name="horizon" class="site-footer__horizon" />
       </footer>
     </>
   );

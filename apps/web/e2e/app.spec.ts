@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import {
@@ -9,26 +8,7 @@ import {
   type VisibilityPlan,
 } from '../../../packages/core/src/index.ts';
 import { createZip } from '../../../packages/core/src/test-support/zip-writer.ts';
-
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-
-/**
- * Fails on any WCAG A/AA violation, listing each rule and the elements involved. The page is
- * checked from its top: the header stays on top as the page scrolls, so at another position
- * whatever passed beneath it at that moment would count as covered. That the focus never rests
- * beneath it is checked on its own ('the header' below).
- */
-async function expectAccessible(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    window.scrollTo(0, 0);
-  });
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  const summary = results.violations.map(
-    (v) =>
-      `${v.id} (${v.impact ?? 'unknown'}): ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-  );
-  expect(summary).toEqual([]);
-}
+import { allowConsole, expect, expectAccessible, holdAsset, test } from './support.ts';
 
 /** On narrow screens the language choice sits behind the Menu button. */
 async function chooseLanguage(page: Page, locale: string): Promise<void> {
@@ -37,29 +17,7 @@ async function chooseLanguage(page: Page, locale: string): Promise<void> {
   await page.getByLabel('Language').selectOption(locale);
 }
 
-// Every test fails if the page logs an error, unless the test expects that exact message.
-const watched = new WeakMap<Page, { problems: string[]; allowed: RegExp[] }>();
-
-function allowConsole(page: Page, pattern: RegExp): void {
-  watched.get(page)?.allowed.push(pattern);
-}
-
-test.beforeEach(({ page }) => {
-  const state = { problems: [] as string[], allowed: [] as RegExp[] };
-  watched.set(page, state);
-  page.on('console', (message) => {
-    if (message.type() === 'error') state.problems.push(message.text());
-  });
-  page.on('pageerror', (error) => state.problems.push(error.message));
-});
-
-test.afterEach(({ page }) => {
-  const state = watched.get(page);
-  const unexpected = (state?.problems ?? []).filter(
-    (problem) => !(state?.allowed ?? []).some((pattern) => pattern.test(problem)),
-  );
-  expect(unexpected).toEqual([]);
-});
+const TOOLS = ['search-console', 'all-searches', 'page-review', 'visibility', 'mentions'];
 
 test.describe('overview', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -95,18 +53,21 @@ test.describe('overview', () => {
     await expect(page).toHaveTitle('Search Console · SearchUnveil');
   });
 
-  test('opens the galaxy, sample overview and tools directly and returns to the cover', async ({
+  test('opens the principles, sample overview and tools directly and returns to the cover', async ({
     page,
   }) => {
-    await page.goto('/#galaxy');
+    await page.goto('/#principles');
     await expect(page.locator('#principles-title')).toBeFocused();
-    await expect(page.locator('.galaxy img')).toBeInViewport();
+    await expect(page.locator('.principles__list')).toBeInViewport();
     await page.goto('/#showcase');
     await expect(page.locator('#showcase-title')).toBeFocused();
-    await expect(page.locator('.showcase canvas.signal')).toBeInViewport();
+    await expect(page.locator('.showcase__summary')).toBeInViewport();
     await page.goto('/#tools');
     await expect(page.locator('#library-heading')).toBeFocused();
     await expect(page.locator('.tool-option').first()).toBeInViewport();
+    // A link shared under an earlier name still arrives.
+    await page.goto('/#galaxy');
+    await expect(page.locator('#principles-title')).toBeFocused();
     await page.locator('header a.brand').click();
     await expect(page.locator('#home-title')).toBeInViewport();
   });
@@ -143,7 +104,7 @@ test.describe('overview', () => {
     await page.goto('/tr/#tools');
     await expect(page.locator('#library-heading')).toBeFocused();
     const visible = page.locator('.tool-detail:visible');
-    for (const id of ['search-console', 'page-review', 'visibility', 'mentions']) {
+    for (const id of TOOLS) {
       const button = page.locator('#choose-' + id);
       const mark = button.locator('.tool-option__mark');
       const activate = () => (isMobile ? mark.tap() : mark.click());
@@ -170,26 +131,13 @@ test.describe('overview', () => {
     await button.press('Space');
     await expect(panel).toBeHidden();
     await expect(button).toBeFocused();
-    await expect(page.locator('.tool-option[aria-expanded="false"]')).toHaveCount(4);
+    await expect(page.locator('.tool-option[aria-expanded="false"]')).toHaveCount(TOOLS.length);
     await expectAccessible(page);
     await button.press('Enter');
     await expect(panel).toBeVisible();
     await expect(button).toBeFocused();
   });
 });
-
-// A real, deferred request also exercises the browser cache and native lazy loading.
-async function holdAsset(page: Page, pattern: string) {
-  let release: () => void = () => undefined;
-  const wait = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route(pattern, async (route) => {
-    await wait;
-    await route.fallback();
-  });
-  return release;
-}
 
 test.describe('first visit performance', () => {
   test('paints dark before the app downloads even with a legacy light preference', async ({
@@ -204,72 +152,12 @@ test.describe('first visit performance', () => {
       await page.goto('/tr/', { waitUntil: 'commit' });
       await expect(page.locator('.hero__title')).toBeVisible();
       await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
-      await expect(page.locator('.signal-readings')).toHaveCount(0);
+      await expect(page.locator('.showcase__summary')).toHaveCount(0);
     } finally {
       release();
     }
-    await expect(page.locator('.signal-readings')).toBeAttached();
+    await expect(page.locator('.showcase__summary')).toBeAttached();
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
-  });
-
-  test('shows the first frame and usable controls before the live map arrives', async ({
-    page,
-    isMobile,
-  }) => {
-    const requests: string[] = [];
-    page.on('request', (request) => {
-      requests.push(new URL(request.url()).pathname);
-    });
-    const release = await holdAsset(page, '**/assets/blue-marble-*.webp');
-    const poster = page.locator('.globe-poster');
-    const live = page.locator('canvas.globe');
-    try {
-      await page.goto('/tr/');
-      await expect(page.locator('.signal-readings')).toBeAttached();
-      await expect
-        .poll(() => poster.evaluate((img: HTMLImageElement) => img.naturalWidth))
-        .toBeGreaterThan(500);
-      await expect(poster).toHaveCSS('opacity', '1');
-      expect(requests.filter((url) => url.includes('/first-frame-'))).toHaveLength(1);
-      await expect.poll(() => requests.some((url) => url.includes('blue-marble-'))).toBe(true);
-      const early = requests.filter((url) =>
-        /\/(?:ngc1300|saturn|hubble-saturn|page-inspection|assistant-sources|mention-cards|PageReviewView|VisibilityView|MentionsView)-/.test(
-          url,
-        ),
-      );
-      expect(early).toEqual([]);
-      expect(requests.some((url) => url.includes('blue-marble-small-'))).toBe(isMobile);
-      if (isMobile) {
-        const menu = page.locator('.menu-button');
-        await menu.click();
-        await expect(page.locator('.site-nav')).toBeVisible();
-        await menu.click();
-      }
-      await expect(page.locator('.hero__actions a').first()).toBeVisible();
-      expect(await poster.boundingBox()).toEqual(await live.boundingBox());
-    } finally {
-      release();
-    }
-    await expect(live).toHaveAttribute('data-ready', 'true');
-    await expect(poster).toHaveCSS('opacity', '0');
-  });
-
-  test('does not fetch the globe maps or other tools on a direct log link', async ({ page }) => {
-    const requests: string[] = [];
-    page.on('request', (request) => {
-      requests.push(new URL(request.url()).pathname);
-    });
-    await page.goto('/tr/#mentions');
-    await page.getByLabel('Yanıt tarihi').fill('2025-12-18');
-    await page.getByLabel('Yanıt tarihi').blur();
-    await expect(page.locator('.mention-date time')).toHaveText('18 Ara 2025');
-    expect(
-      requests.filter((url) =>
-        /\/(?:blue-marble|black-marble|clouds|PageReviewView|VisibilityView|SearchConsoleView)-/.test(
-          url,
-        ),
-      ),
-    ).toEqual([]);
   });
 
   test('can leave a slow tool without a late response replacing the overview', async ({ page }) => {
@@ -286,102 +174,55 @@ test.describe('first visit performance', () => {
     await expect(page.locator('main h1')).toBeVisible();
     await expect(page.locator('.hero')).toHaveCount(0);
   });
-
-  test('loads a shared galaxy link first and turns the Earth on when returning to it', async ({
-    page,
-  }) => {
-    const requests: string[] = [];
-    page.on('request', (request) => {
-      requests.push(request.url());
-    });
-    await page.goto('/#galaxy');
-    await expect(page.locator('.galaxy')).toBeInViewport();
-    await expect(page.locator('.galaxy')).toHaveAttribute('data-art', 'ready');
-    expect(requests.some((url) => url.includes('blue-marble-'))).toBe(false);
-    await page.locator('.site-header .brand').click();
-    await expect(page.locator('.globe')).toHaveAttribute('data-ready', 'true');
-  });
 });
 
 test.describe('tool previews', () => {
-  test('reveals the sample citation and its light together after a slow download', async ({
-    page,
-  }) => {
-    const release = await holdAsset(page, '**/assets/mention-cards-*.webp');
-    const panel = page.locator('#preview-mentions');
-    const art = panel.locator('.tool-graphic');
-    const size = () => art.evaluate((el) => [el.clientWidth, el.clientHeight]);
-    let reserved;
-    try {
-      await page.goto('/tr/#tools/mentions', { waitUntil: 'domcontentloaded' });
-      await expect(panel).toBeFocused();
-      await expect(art.locator('image')).toHaveCount(1);
-      await expect(art).toHaveAttribute('data-art', 'waiting');
-      await expect(art).toHaveCSS('opacity', '0');
-      await expect(panel.locator('.motion-toggle')).toHaveCount(0);
-      reserved = await size();
-    } finally {
-      release();
-    }
-    await expect(art).toHaveAttribute('data-art', 'ready');
-    await expect(art).toHaveCSS('opacity', '1');
-    await expect(art.locator('image')).toBeVisible();
-    await expect(art).toHaveAccessibleName(
-      'Örnek kayıt · ChatGPT · Marka SearchUnveil · Kaynak github.com',
-    );
-    await expect(art.locator('[data-penlight]')).toHaveAttribute('transform', /^translate/);
-    expect(await size()).toEqual(reserved);
-    await panel.locator('a').click();
-    await expect(page.locator('.page-heading [data-art="ready"] image')).toBeVisible();
+  test('show each tool at work on made-up data and lead to the tool', async ({ page }) => {
+    await page.goto('/tr/#tools');
+    const open = async (id: string) => {
+      const button = page.locator('#choose-' + id);
+      if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
+      const panel = page.locator('#preview-' + id);
+      await expect(panel.locator(`a[href="#${id}"]`)).toBeVisible();
+      return panel;
+    };
+    await expect((await open('search-console')).locator('.library-chart')).toBeVisible();
+
+    const searches = await open('all-searches');
+    await expect(searches.locator('.tool-preview__label')).toHaveText('Örnek veri');
+    await expect(searches.getByText('Olağandan az tıklananlar')).toBeVisible();
+    expect(await searches.locator('.dot').count()).toBeGreaterThan(100);
+
+    const review = await open('page-review');
+    await expect(review.locator('.serp__title')).toHaveText('Trail running shoes: how to choose');
+    await expect(review.locator('.tool-preview__findings li')).toHaveCount(3);
+
+    const log = await open('mentions');
+    await expect(log.locator('.tool-preview__label')).toHaveText('Örnek kayıt');
+    await expect(log.locator('.tool-preview__records strong')).toHaveText([
+      'ChatGPT',
+      'Perplexity',
+      'Claude',
+    ]);
+    await expectAccessible(page);
   });
 
-  test('switches tools while a previous scene is still decoding', async ({ page }) => {
-    const release = await holdAsset(page, '**/assets/assistant-sources-*.webp');
-    const art = page.locator('.tool-shelf .tool-graphic');
-    try {
-      await page.goto('/#tools/visibility', { waitUntil: 'domcontentloaded' });
-      await expect(art).toHaveAttribute('data-art', 'waiting');
-      await page.locator('#choose-page-review').click();
-      await expect(art).toHaveAttribute('data-kind', 'review');
-      await expect(art).toHaveAttribute('data-art', 'ready');
-    } finally {
-      release();
-    }
-    await expect(art.locator('[data-beam]')).toBeVisible();
-    await page.locator('#choose-visibility').click();
-    await expect(art).toHaveAttribute('data-art', 'ready');
-    await expect(art.locator('[data-assistant]')).toHaveCount(4);
-    await expect(art.locator('[data-beam]')).toHaveCount(0);
-  });
-
-  test('keeps the tool action available if the illustration cannot be decoded', async ({
-    page,
-  }) => {
-    await page.route('**/assets/page-inspection-*.webp', (route) =>
-      route.fulfill({ contentType: 'image/webp', body: 'incomplete image' }),
-    );
-    await page.goto('/#tools/page-review');
-    const panel = page.locator('#preview-page-review');
-    await expect(panel.locator('[data-art="fallback"] .icon')).toBeVisible();
-    await expect(panel.locator('[data-beam], .motion-toggle')).toHaveCount(0);
-    await expect(panel.locator('a')).toHaveAttribute('href', '#page-review');
-  });
-
-  test('opens the four connected assistants directly and keeps Search Console as the default', async ({
-    page,
-  }) => {
+  test('draws one square for each made-up answer, and counts them right', async ({ page }) => {
     await page.goto('/tr/#tools/visibility');
     const preview = page.locator('#preview-visibility');
-    const art = preview.getByRole('img', { name: 'ChatGPT, Claude, Gemini, Perplexity' });
     await expect(preview).toBeFocused();
     await expect(page.locator('#choose-visibility')).toBeInViewport();
-    await expect(art).toBeInViewport();
-    for (const mark of ['openai', 'claude', 'gemini', 'perplexity']) {
-      const source = art.locator(`[data-source="${mark}"]`);
-      await expect(source.locator('[data-assistant] path')).toBeVisible();
-      await expect(source.locator('[data-link]')).toBeVisible();
+    await expect(preview.locator('.tool-preview__label')).toHaveText('Örnek rapor');
+    const rows = preview.locator('tbody tr');
+    await expect(rows.locator('th')).toHaveText(['ChatGPT', 'Claude', 'Gemini', 'Perplexity']);
+    for (const row of await rows.all()) {
+      await expect(row.locator('[data-answer]')).toHaveCount(10);
+      const [brand, links] = (await row.locator('td bdi').allInnerTexts()).map((text) =>
+        Number.parseInt(text, 10),
+      );
+      await expect(row.locator('[data-answer="link"]')).toHaveCount(links ?? -1);
+      await expect(row.locator('[data-answer="name"]')).toHaveCount((brand ?? 0) - (links ?? 0));
     }
-    await expect(art.locator('[data-thought-dot]')).toHaveCount(3);
     await expect(preview.locator('a[href="#visibility"]')).toBeVisible();
     await expect(preview.locator('.live-link')).toHaveAttribute(
       'href',
@@ -389,42 +230,6 @@ test.describe('tool previews', () => {
     );
     await page.goto('/tr/#tools');
     await expect(page.locator('#choose-search-console')).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  test('loads the page and assistant artwork from the site, including inside tool pages', async ({
-    page,
-  }) => {
-    const illustration = async () => {
-      const asset = page.locator('.tool-graphic image');
-      await expect(asset).toBeVisible();
-      const dimensions = await asset.evaluate(async (element: SVGImageElement) => {
-        const url = new URL(element.href.baseVal, document.baseURI);
-        const image = new Image();
-        image.src = url.href;
-        await image.decode();
-        return {
-          local: url.origin === location.origin,
-          width: image.naturalWidth,
-          height: image.naturalHeight,
-        };
-      });
-      expect(dimensions.local).toBe(true);
-      expect(dimensions.width).toBeGreaterThanOrEqual(1200);
-      expect(dimensions.height * 2).toBe(dimensions.width);
-    };
-    await page.goto('/tr/#tools');
-    await page.locator('#choose-page-review').click();
-    await illustration();
-    await expect(page.locator('.tool-graphic [data-field]')).toHaveCount(3);
-    await page.locator('#preview-page-review a').click();
-    await expect(page.locator('.page-heading')).toBeVisible();
-    await illustration();
-    await page.goto('/tr/#tools/visibility');
-    await expect(page.locator('#preview-visibility')).toBeVisible();
-    await illustration();
-    await page.locator('#preview-visibility a[href="#visibility"]').click();
-    await expect(page.locator('.citation-demo')).toBeVisible();
-    await illustration();
   });
 
   test('names each daily series and lets readers inspect the day and rolling mean', async ({
@@ -460,59 +265,35 @@ test.describe('tool previews', () => {
     await chart.getByRole('button', { name: 'Tıklamalar' }).click();
     await expect(legend).toContainText('Günlük tıklama sayısı');
     await expect(slider).toHaveAccessibleName('Günlük tıklama sayısı');
-    await expect(page.locator('.showcase .legend--daily')).toHaveText('Günlük tıklama sayısı');
   });
 
-  test('animates each drawing only in view and preserves the pause choice across tools', async ({
+  test('stand still: nothing on the page but the Earth keeps moving by itself', async ({
     page,
   }) => {
     await page.goto('/#tools');
-    const shelf = page.locator('.tool-shelf');
-    const pause = shelf.getByRole('button', { name: 'Pause tool animation' });
-    const play = shelf.getByRole('button', { name: 'Play tool animation' });
-    const part = (selector: string) => shelf.locator(selector).first().getAttribute('transform');
-    for (const [name, selector] of [
-      ['page-review', '[data-beam]'],
-      ['visibility', '[data-thought-dot]'],
-      ['mentions', '[data-penlight]'],
-    ] as const) {
-      await page.locator('#choose-' + name).click();
-      await shelf.locator('.tool-graphic').scrollIntoViewIfNeeded();
-      if (name !== 'page-review') await play.click();
-      const first = await part(selector);
-      await expect.poll(() => part(selector)).not.toBe(first);
-      await pause.click();
-      await expect(play).toBeVisible();
-      const frozen = await part(selector);
-      await page.waitForTimeout(160);
-      expect(await part(selector)).toBe(frozen);
+    for (const id of TOOLS) {
+      const button = page.locator('#choose-' + id);
+      if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
+      await expect(page.locator('#preview-' + id)).toBeVisible();
+      const endless = await page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter((animation) => animation.effect?.getComputedTiming().endTime === Infinity)
+            .length,
+      );
+      expect(endless, id).toBe(0);
     }
-    await play.click();
-    await page.evaluate(() => {
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
-    });
-    await expect(shelf.locator('.tool-graphic')).not.toBeInViewport();
-    await page.waitForTimeout(120);
-    const hidden = await part('[data-penlight]');
-    await page.waitForTimeout(180);
-    expect(await part('[data-penlight]')).toBe(hidden);
   });
 
-  test('keeps illustrations static and chart controls usable with reduced motion', async ({
-    page,
-  }) => {
+  test('keeps the chart usable with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#tools');
     const chart = page.locator('.library-chart');
     await chart.getByRole('button', { name: 'Clicks', exact: true }).click();
     await expect(chart.locator('.library-chart__series')).toHaveCSS('animation-name', 'none');
-    await page.locator('#choose-visibility').click();
-    await expect(page.locator('.tool-graphic')).toBeVisible();
-    await expect(page.locator('.tool-shelf .motion-toggle')).toHaveCount(0);
-    const dot = page.locator('.tool-graphic [data-thought-dot]').first();
-    const fixed = await dot.getAttribute('transform');
-    await page.waitForTimeout(180);
-    expect(await dot.getAttribute('transform')).toBe(fixed);
+    await chart.getByRole('slider').press('Home');
+    await expect(chart.locator('.library-chart__dates b')).toHaveCount(3);
   });
 });
 
@@ -541,390 +322,84 @@ test.describe('sample export on the overview', () => {
   });
 });
 
-test.describe('the cover’s globe', () => {
-  /** How much of the cover's canvas is lit, and a fingerprint of what it shows. */
-  const picture = (page: Page) =>
-    page.locator('.hero canvas.globe').evaluate((canvas: HTMLCanvasElement) => {
-      const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
-      let lit = 0;
-      let print = 0;
-      for (let i = 3; i < (data?.length ?? 0); i += 4) {
-        const alpha = data?.[i] ?? 0;
-        if (alpha > 0) lit++;
-        print = (print * 31 + alpha + (data?.[i - 1] ?? 0)) % 1_000_000_007;
-      }
-      return { lit, print };
-    });
-
-  test('appears, moves slowly and stops at a press', async ({ page }) => {
-    await page.clock.install();
+test.describe('a device that cannot draw the live Earth', () => {
+  test('keeps the still picture and offers nothing that would not work', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.hero canvas.globe')).toBeVisible();
-    await page.clock.runFor(4000);
-    await expect.poll(async () => (await picture(page)).lit).toBeGreaterThan(10_000);
-    const drawn = await picture(page);
-    await page.clock.runFor(1500);
-    expect((await picture(page)).print).not.toBe(drawn.print);
-
-    await page.getByRole('button', { name: 'Pause globe animation' }).click();
-    const play = page.getByRole('button', { name: 'Play globe animation' });
-    await expect(play).toBeVisible();
-    await page.clock.runFor(100);
-    const paused = await picture(page);
-    await page.clock.runFor(3000);
-    expect((await picture(page)).print).toBe(paused.print);
-    await expectAccessible(page);
-
-    await play.click();
-    await expect(page.getByRole('button', { name: 'Pause globe animation' })).toBeVisible();
-    await page.clock.runFor(1000);
-    expect((await picture(page)).print).not.toBe(paused.print);
-  });
-
-  test('stay still, with nothing to pause, for anyone who asks for less motion', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.clock.install();
-    await page.goto('/');
-    await expect(page.locator('.hero canvas.globe')).toBeVisible();
-    await expect.poll(async () => (await picture(page)).lit).toBeGreaterThan(10_000);
-    const still = await picture(page);
-    await page.clock.runFor(3000);
-    expect((await picture(page)).print).toBe(still.print);
-    await expect(page.getByRole('button', { name: /globe animation/ })).toHaveCount(0);
-  });
-
-  test('can hide just the illustrative routes on a still Earth', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await expect(page.locator('.globe[data-ready=true]')).toBeVisible();
-    const toggle = page.getByRole('button', { name: 'Illustrative routes on Earth' });
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    const mapped = await picture(page);
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await expect.poll(async () => (await picture(page)).print).not.toBe(mapped.print);
-    await toggle.press('Space');
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(async () => (await picture(page)).print).toBe(mapped.print);
-    await expect(page.getByRole('button', { name: /globe animation/ })).toHaveCount(0);
-  });
-
-  test('turns the globe and updates its slider on horizontal drag', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await expect(page.locator('.globe[data-ready=true]')).toBeVisible();
-    const surface = page.locator('.globe-drag');
-    await surface.scrollIntoViewIfNeeded();
-    const bounds = await surface.boundingBox();
-    if (!bounds) throw new Error('Missing globe drag surface');
-    const slider = page.locator('.globe-turn');
-    await expect(slider).toHaveValue('0');
-    const start = await picture(page);
-    const x = bounds.x + bounds.width / 2;
-    const y = bounds.y + bounds.height / 2;
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + bounds.width / 4, y, { steps: 6 });
-    await page.mouse.up();
-    expect(Number(await slider.inputValue())).toBeGreaterThan(0);
-    await expect.poll(async () => (await picture(page)).print).not.toBe(start.print);
-  });
-
-  test('turns by keyboard without starting motion when less motion is requested', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.clock.install();
-    await page.goto('/');
-    await expect(page.locator('.hero canvas.globe')).toHaveAttribute('data-ready', 'true');
-    const turn = page.getByRole('slider', { name: 'Rotate Earth', exact: true });
-    await expect(turn).toHaveValue('0');
-    const start = await picture(page);
-    await turn.press('ArrowRight');
-    await expect(turn).not.toHaveValue('0');
-    await expect.poll(async () => (await picture(page)).print).not.toBe(start.print);
-    const turned = await picture(page);
-    await page.clock.runFor(1000);
-    expect(await picture(page)).toEqual(turned);
-
-    await turn.press('ArrowLeft');
-    await expect(turn).toHaveValue('0');
-    await expect.poll(() => picture(page)).toEqual(start);
+    await expect(page.locator('canvas.globe')).toHaveAttribute('data-ready', 'fallback');
+    await expect(page.locator('.globe-poster')).toBeVisible();
+    await expect(page.locator('.earth-controls')).toBeHidden();
+    await expect(page.getByRole('slider', { name: 'Rotate Earth' })).toHaveCount(0);
   });
 });
 
-// Read a thumbnail, so checking for movement stays cheap on high-density screens.
-const canvasFingerprint = (page: Page, selector: string) =>
-  page.locator(selector).evaluate((canvas: HTMLCanvasElement) => {
-    const thumbnail = document.createElement('canvas');
-    thumbnail.width = 96;
-    thumbnail.height = 40;
-    const context = thumbnail.getContext('2d');
-    if (!context || !canvas.width || !canvas.height) return 0;
-    context.drawImage(canvas, 0, 0, thumbnail.width, thumbnail.height);
-    const pixels = context.getImageData(0, 0, thumbnail.width, thumbnail.height).data;
-    let hash = 0;
-    for (const channel of pixels) hash = (Math.imul(hash, 31) + channel) >>> 0;
-    return hash;
-  });
-
-test.describe('the sample report’s comparison', () => {
-  const fingerprint = (page: Page) => canvasFingerprint(page, '.showcase canvas.signal');
-
-  async function viewComparison(page: Page) {
-    await page.clock.install();
-    await page.goto('/');
-    const comparison = page.locator('.showcase canvas.signal');
-    await comparison.evaluate((el) => {
-      el.scrollIntoView({ block: 'center', behavior: 'instant' });
-    });
-    await expect(comparison).toBeInViewport();
-    await expect.poll(() => fingerprint(page)).not.toBe(0);
-  }
-
-  test('presents the same changes as the sample report in text', async ({ page }) => {
+test.describe('the sample on the overview', () => {
+  test('shows the same figures as the full report', async ({ page }) => {
+    const tiles = async (scope: string) => {
+      const found = page.locator(`${scope} .tile`);
+      await expect(found.first()).toBeVisible();
+      return (await found.allInnerTexts()).map((text) => text.replace(/\s+/g, ' '));
+    };
     await page.goto('/tr/#showcase');
-    const summary = page.locator('.signal-readings');
-    await expect(summary.locator('dt')).toHaveText(['Gösterimler', 'Tıklamalar']);
-    for (const item of await summary.locator('div').all()) {
-      const label = await item.locator('dt').innerText();
-      const tile = page.locator('.showcase .tile').filter({ hasText: label });
-      const number = await item.locator('dd').innerText();
-      await expect(tile.locator('.tile__change')).toContainText(number);
-    }
-  });
-
-  test('moves in view and responds to its own pause and play controls', async ({ page }) => {
-    await viewComparison(page);
-    const sample = page.locator('.showcase');
-    const drawn = await fingerprint(page);
-    await expect.poll(() => fingerprint(page)).not.toBe(drawn);
-    await sample.getByRole('button', { name: 'Pause comparison animation' }).click();
-    const play = sample.getByRole('button', { name: 'Play comparison animation' });
-    await expect(play).toBeVisible();
-    await page.clock.runFor(100);
-    const paused = await fingerprint(page);
-    expect(paused).not.toBe(0);
-    await page.clock.runFor(500);
-    expect(await fingerprint(page)).toBe(paused);
-    await play.click();
-    await expect.poll(() => fingerprint(page)).not.toBe(paused);
-    await page.evaluate(() => {
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
-    });
-    await expect(sample.locator('canvas.signal')).not.toBeInViewport();
-    await page.clock.runFor(100);
-    const hidden = await fingerprint(page);
-    await page.clock.runFor(500);
-    expect(await fingerprint(page)).toBe(hidden);
-  });
-
-  test('stays visible and still when less motion is requested', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await viewComparison(page);
-    await expect(page.locator('.showcase .motion-toggle')).toHaveCount(0);
-    const still = await fingerprint(page);
-    await page.clock.runFor(500);
-    expect(await fingerprint(page)).toBe(still);
+    const short = await tiles('.showcase');
+    expect(short).toHaveLength(4);
+    await page.locator('.showcase__open').click();
+    await expect(page.locator('main h1')).toHaveText('Örnek Search Console raporu');
+    expect(await tiles('main')).toEqual(short);
   });
 });
 
-test.describe('the galaxy background', () => {
-  async function viewGalaxy(page: Page) {
-    await page.goto('/');
-    await expect(page.locator('.showcase')).toBeVisible();
-    const image = page.locator('.galaxy img');
-    await image.scrollIntoViewIfNeeded();
-    await expect(image).toBeInViewport();
-    await expect
-      .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
-      .toBeGreaterThan(100);
-  }
-
-  test('keeps foreground stars with the galaxy until the image is ready', async ({ page }) => {
-    const release = await holdAsset(page, '**/assets/ngc1300-*.webp');
-    const art = page.locator('.galaxy');
-    try {
-      await page.goto('/#galaxy', { waitUntil: 'domcontentloaded' });
-      await expect(art).toBeInViewport();
-      await expect(art).toHaveAttribute('data-art', 'waiting');
-      await expect(art.locator('.galaxy__field')).toHaveCSS('opacity', '0');
-      await expect(art.locator('.motion-toggle')).toHaveCount(0);
-    } finally {
-      release();
-    }
-    await expect(art).toHaveAttribute('data-art', 'ready');
-    await expect(art.locator('.galaxy__field')).toHaveCSS('opacity', '1');
-    await expect(art.locator('.motion-toggle')).toBeVisible();
-  });
-
-  test('loads the telescope image and responds to pause and play', async ({ page }) => {
-    await viewGalaxy(page);
-    const scene = page.locator('.galaxy__scene');
-    await expect(scene).not.toHaveCSS('animation-name', 'none');
-    await expect(scene).toHaveCSS('animation-play-state', 'running');
-    await page.getByRole('button', { name: 'Pause galaxy animation' }).click();
-    await expect(scene).toHaveCSS('animation-play-state', 'paused');
-    await page.getByRole('button', { name: 'Play galaxy animation' }).click();
-    await expect(scene).toHaveCSS('animation-play-state', 'running');
-  });
-
-  test('keeps the photograph without motion controls when less motion is requested', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await viewGalaxy(page);
-    await expect(page.getByRole('button', { name: /galaxy animation/ })).toHaveCount(0);
-  });
-});
-
-test.describe('the Saturn footer', () => {
-  test('opens at the full rings, highlights the Sun once and keeps the privacy link usable', async ({
-    page,
-  }) => {
-    await page.goto('/tr/#saturn');
-    const art = page.locator('.saturn');
-    await expect(page.locator('footer')).toBeFocused();
-    await expect(art).toBeInViewport({ ratio: 0.99 });
-    await expect(art).toHaveAttribute('aria-hidden', 'true');
-    await expect(art).toHaveAttribute('data-exposure', 'day');
-    const backlight = art.locator('.saturn__rings');
-    const clouds = art.locator('.saturn__globe img');
-    await expect(backlight).toHaveAttribute('loading', 'lazy');
-    await expect(clouds).toHaveAttribute('loading', 'lazy');
-    await expect(backlight).toHaveJSProperty('naturalWidth', 2766);
-    await expect(clouds).toHaveJSProperty('naturalWidth', 2560);
-    // Only the daylight photograph should fade. Masking the whole disc exposes
-    // a second, brighter outline from the backlit photograph underneath.
-    const globe = art.locator('.saturn__globe');
-    await expect(globe).toHaveCSS('mask-image', 'none');
-    await expect(globe).toHaveCSS('clip-path', /^ellipse\(/);
-    const glintRadius = await globe.evaluate((node) => {
-      const glint = node.parentElement?.querySelector('.saturn__sun');
-      if (!glint) throw new Error('Missing Saturn glint');
-      const disc = getComputedStyle(node);
-      const sun = getComputedStyle(glint);
-      const dx = Number.parseFloat(sun.left) - Number.parseFloat(disc.left);
-      const dy = Number.parseFloat(sun.top) - Number.parseFloat(disc.top);
-      return Math.hypot(
-        (2 * dx) / Number.parseFloat(disc.width),
-        (2 * dy) / Number.parseFloat(disc.height),
+test.describe('photographs', () => {
+  test('name the place and link to the original at NASA on every page', async ({ page }) => {
+    for (const route of [
+      '',
+      '#search-console',
+      '#all-searches',
+      '#page-review',
+      '#mentions',
+      '#compare',
+      '#privacy',
+      '#no-such-page',
+    ]) {
+      await page.goto('/tr/' + route);
+      const photos = page.locator('main .photo');
+      await expect(photos, route).toHaveCount(1);
+      await expect(photos.locator('figcaption span')).not.toBeEmpty();
+      await expect(photos.locator('figcaption a')).toHaveAttribute(
+        'href',
+        /^https:\/\/images\.nasa\.gov\/details\/[\w-]+$/,
       );
-    });
-    expect(Math.abs(glintRadius - 1)).toBeLessThan(0.01);
-    const sun = art.locator('.saturn__sun');
-    await expect(sun).toHaveCSS('animation-name', 'saturn-light');
-    await expect(sun).toHaveCSS('animation-iteration-count', '1');
-    await page.locator('.site-footer__privacy').click();
-    await expect(page).toHaveURL(/#privacy$/);
-    await expect(page.locator('main h1')).toBeFocused();
-  });
-
-  test('moves the clouds and rings without a footer control and suspends them off screen', async ({
-    page,
-  }) => {
-    await page.clock.install();
-    await page.goto('/#saturn');
-    const art = page.locator('.saturn');
-    const controls = page.locator('footer .motion-toggle');
-    const clouds = () => canvasFingerprint(page, '.saturn__atmosphere');
-    const ice = () => canvasFingerprint(page, '.saturn__ice');
-    await expect(art).toHaveAttribute('data-moving', 'yes');
-    await expect.poll(clouds).not.toBe(0);
-    await expect.poll(ice).not.toBe(0);
-    const sky = await clouds(),
-      band = await ice();
-    await expect.poll(clouds).not.toBe(sky);
-    await expect.poll(ice).not.toBe(band);
-    await expect(controls).toHaveCount(0);
-    await page.evaluate(() => {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    });
-    await expect(art).not.toBeInViewport();
-    await expect(art).toHaveAttribute('data-moving', 'no');
-    await page.clock.runFor(150);
-    const stillSky = await clouds(),
-      stillBand = await ice();
-    await page.clock.runFor(750);
-    expect(await clouds()).toBe(stillSky);
-    expect(await ice()).toBe(stillBand);
-    await art.scrollIntoViewIfNeeded();
-    await expect(art).toHaveAttribute('data-moving', 'yes');
-    await expect.poll(clouds).not.toBe(stillSky);
-    await expect.poll(ice).not.toBe(stillBand);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(art).toHaveAttribute('data-moving', 'no');
-    await expect(art.locator('canvas:visible')).toHaveCount(0);
-    await expect(controls).toHaveCount(0);
-  });
-
-  test('reserves the final frame while the cloud photo is still loading', async ({ page }) => {
-    const release = await holdAsset(page, '**/assets/hubble-saturn-*.jpg');
-    const art = page.locator('.saturn');
-    try {
-      await page.goto('/#saturn', { waitUntil: 'domcontentloaded' });
-      await expect(art).toBeInViewport();
-      await expect(art.locator('.saturn__rings')).toHaveJSProperty('naturalWidth', 2766);
-      await expect(art).toHaveAttribute('data-exposure', 'waiting');
-      await expect(art).toHaveCSS('opacity', '0');
-      await expect(art).toHaveAttribute('data-moving', 'no');
-    } finally {
-      release();
+      await photos.scrollIntoViewIfNeeded();
+      const image = photos.locator('img');
+      // The size written in the page keeps the right place until the picture is there.
+      await expect
+        .poll(
+          () =>
+            image.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight].join()),
+          route,
+        )
+        .toBe([await image.getAttribute('width'), await image.getAttribute('height')].join());
     }
-    await expect(art).toHaveAttribute('data-exposure', 'day');
-    await expect(art).toHaveCSS('opacity', '1');
-    await expect(art.locator('.saturn__globe img')).toHaveJSProperty('naturalWidth', 2560);
+    const horizon = page.locator('.site-footer .photo img');
+    await horizon.scrollIntoViewIfNeeded();
+    await expect(horizon).toHaveJSProperty('naturalWidth', 1920);
   });
 
-  test('retains the original Cassini scene if the daylight image cannot be decoded', async ({
-    page,
-  }) => {
-    await page.route('**/assets/hubble-saturn-*.jpg', (route) =>
-      route.fulfill({ contentType: 'image/jpeg', body: 'incomplete image' }),
-    );
-    await page.goto('/#saturn');
-    const art = page.locator('.saturn');
-    await expect(art).toHaveAttribute('data-exposure', 'night');
-    await expect(art.locator('.saturn__rings')).toHaveJSProperty('naturalWidth', 2766);
-    await expect(art.locator('.saturn__globe')).toBeHidden();
-    await expect(page.locator('footer .motion-toggle')).toHaveCount(0);
-    await expect(art.locator('.saturn__portrait')).toHaveCSS('opacity', '1');
-  });
-
-  test('fits below the header in landscape and stays still with reduced motion', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 844, height: 390 });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/#saturn');
-    const art = page.locator('.saturn');
-    await expect(page.locator('footer')).toBeFocused();
-    await expect(art).toBeInViewport({ ratio: 0.99 });
-    await expect(art).toHaveAttribute('data-exposure', 'day');
-    await expect(art.locator('.saturn__globe img')).toBeVisible();
-    // Check the built CSS. A missing horizontal translation shifts the arc by half its width.
-    const offset = await art.locator('.saturn__portrait').evaluate((portrait) => {
-      const ring = getComputedStyle(portrait, '::before');
-      const center =
-        Number.parseFloat(ring.left) +
-        Number.parseFloat(ring.width) / 2 +
-        new DOMMatrixReadOnly(ring.transform).e;
-      const globe = portrait.querySelector('.saturn__globe');
-      if (!globe) throw new Error('Missing Saturn globe');
-      return Math.abs(center - Number.parseFloat(getComputedStyle(globe).left));
-    });
-    expect(offset).toBeLessThan(1);
-    expect(await art.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
-    const headerBottom = await page
-      .locator('.site-header')
-      .evaluate((el) => el.getBoundingClientRect().bottom);
-    const wordmarkTop = await page
-      .locator('.site-footer__wordmark')
-      .evaluate((el) => el.getBoundingClientRect().top);
-    expect(wordmarkTop).toBeGreaterThan(headerBottom);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(844);
+  test('keep their place, and the page its words, when one cannot be loaded', async ({ page }) => {
+    allowConsole(page, /Failed to load resource/);
+    await page.goto('/#principles');
+    const figure = page.locator('.principles__photo');
+    await figure.scrollIntoViewIfNeeded();
+    const size = async () => {
+      const box = await figure.boundingBox();
+      return [box?.width, box?.height];
+    };
+    await expect(figure.locator('img')).toHaveJSProperty('complete', true);
+    const whole = await size();
+    await page.route('**/assets/coast-*.webp', (route) => route.abort());
+    await page.reload();
+    await figure.scrollIntoViewIfNeeded();
+    await expect(page.locator('.principles__list li')).toHaveCount(3);
+    expect(await size()).toEqual(whole);
   });
 });
 
@@ -969,6 +444,14 @@ test.describe('Search Console export', () => {
     await expect(chart).toHaveCount(0);
   });
 
+  test('goes back to where files are chosen, with the keyboard too', async ({ page }) => {
+    await page.goto('/#/search-console');
+    await page.getByRole('button', { name: 'Try sample data' }).click();
+    await expect(page.locator('.headline')).toBeVisible();
+    await page.getByRole('button', { name: 'Open my own files' }).press('Enter');
+    await expect(page.locator('#export-steps')).toBeFocused();
+  });
+
   test('says what to do, in order, before anything is chosen', async ({ page }) => {
     await page.goto('/#/search-console');
     const steps = page.locator('.steps > li');
@@ -996,10 +479,32 @@ test.describe('Search Console export', () => {
     await expect(page.locator('.headline')).toContainText(
       'Your pages appeared in search more often, but clicks stayed about the same.',
     );
-    await expect(page.getByRole('figure')).toContainText('Clicks per day');
+    await expect(page.getByRole('figure', { name: 'Clicks per day' })).toBeVisible();
     await page.getByRole('radio', { name: 'Impressions' }).check();
-    await expect(page.getByRole('figure')).toContainText('Impressions per day');
+    await expect(page.getByRole('figure', { name: 'Impressions per day' })).toBeVisible();
     await expectAccessible(page);
+  });
+
+  test('prints the report in dark ink, unfolded and without its buttons', async ({ page }) => {
+    await page.goto('/#sample');
+    const finding = page.locator('.finding').first();
+    const limits = page.locator('.finding__more ul').first();
+    await expect(limits).toBeHidden();
+    await expect(page.locator('main .button:visible').first()).toBeVisible();
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(limits).toBeVisible();
+    await expect(page.locator('main .button:visible')).toHaveCount(0);
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(finding).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    // Drawn for the window, the chart has to fit the sheet.
+    await page.setViewportSize({ width: 640, height: 900 });
+    const chart = await page.locator('.chart__svg').boundingBox();
+    expect((chart?.x ?? 0) + (chart?.width ?? Infinity)).toBeLessThanOrEqual(640);
+    await expectAccessible(page);
+
+    await page.goto('/#privacy');
+    await expect(page.locator('.privacy-panel')).toBeVisible();
   });
 
   test('reads a CSV file the person chooses', async ({ page }) => {
@@ -1421,8 +926,9 @@ async function askTwoQuestions(page: Page): Promise<void> {
 }
 
 test.describe('AI visibility', () => {
-  test('switches assistants and compares the example without sending any questions', async ({
+  test('compares four assistants in an example without sending any questions', async ({
     page,
+    isMobile,
   }) => {
     const api: string[] = [];
     page.on('request', (request) => {
@@ -1430,25 +936,14 @@ test.describe('AI visibility', () => {
     });
     await page.goto('/tr/#visibility');
     const demo = page.locator('.citation-demo');
-    const tab = (name: string) => demo.getByRole('tab', { name, exact: true });
-    const panel = demo.getByRole('tabpanel');
-    await expect(tab('ChatGPT')).toHaveAttribute('aria-selected', 'true');
-    await expect(panel).toHaveAccessibleName('ChatGPT');
-    await expect(panel.locator('[data-metric="visible"] .is-filled')).toHaveCount(8);
-    await expect(panel.locator('[data-metric="citations"] .is-filled')).toHaveCount(5);
-    await tab('Claude').click();
-    await expect(panel).toContainText('example.com/about');
-    await tab('Claude').press('ArrowRight');
-    await expect(tab('Gemini')).toBeFocused();
-    await expect(panel).toContainText('example.com/blog');
-    await tab('Gemini').press('End');
-    await expect(panel).toHaveAccessibleName('Perplexity');
-    await expect(panel.locator('[data-metric="citations"] .is-filled')).toHaveCount(7);
-    await tab('Perplexity').press('ArrowRight');
-    await expect(tab('ChatGPT')).toBeFocused();
-    await demo.locator('summary').click();
-    await expect(demo.getByRole('table').locator('tbody tr')).toHaveCount(4);
     await expect(demo).toContainText('Veriler temsilidir');
+    await expect(demo.locator('tbody tr')).toHaveCount(4);
+    const cells = (name: string) => demo.getByRole('row', { name }).getByRole('cell');
+    // A phone has no room for the column with the linked page.
+    const page1 = isMobile ? [] : ['example.com/guide'];
+    const page4 = isMobile ? [] : ['example.com/faq'];
+    await expect(cells('ChatGPT')).toHaveText(['8 / 10', '5 / 10', ...page1]);
+    await expect(cells('Perplexity')).toHaveText(['8 / 10', '7 / 10', ...page4]);
     await expectAccessible(page);
     await demo.getByRole('button', { name: 'Planları incele' }).click();
     await expect(page.locator('.visibility-plans h2')).toBeFocused();
@@ -2174,8 +1669,11 @@ test.describe('search engines and AI assistants', () => {
     );
     expect(html).toMatch(/<h1 [^>]*>Web sitenizin nasıl <em>bulunduğunu<\/em> görün<\/h1>/);
     expect(html).toContain('<summary>SearchUnveil nedir?</summary>');
-    expect(html).toContain('class="saturn" data-exposure="waiting"');
-    expect(html).toContain('class="galaxy" data-art="waiting"');
+    expect(html).toMatch(
+      /<link rel="preload" as="image" fetchpriority="high" href="\.\.\/assets\/poster-[\w-]+\.webp"/,
+    );
+    expect(html).toContain('data-photo="coast"');
+    expect(html).toContain('data-photo="horizon"');
     expect(html).not.toContain('language.js');
 
     const json = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)?.[1];
@@ -2218,19 +1716,18 @@ test.describe('search engines and AI assistants', () => {
       await page.locator('.faq summary').first().click();
       await expect(page.locator('.faq__item').first().locator('p')).toBeVisible();
       await expect(page.locator('.noscript')).toBeVisible();
-      const galaxy = page.locator('.galaxy img');
-      await expect(galaxy).toHaveAttribute('src', /^\.\.\/assets\/ngc1300-[\w-]+\.webp$/);
-      await galaxy.scrollIntoViewIfNeeded();
-      await expect
-        .poll(() => galaxy.evaluate((img: HTMLImageElement) => img.naturalWidth))
-        .toBe(2260);
-      const saturn = page.locator('.saturn__rings');
-      await expect(saturn).toHaveAttribute('src', /^\.\.\/assets\/saturn-[\w-]+\.jpg$/);
-      await saturn.scrollIntoViewIfNeeded();
-      await expect(saturn).toHaveJSProperty('naturalWidth', 2766);
-      const clouds = page.locator('.saturn__globe img');
-      await expect(clouds).toHaveAttribute('src', /^\.\.\/assets\/hubble-saturn-[\w-]+\.jpg$/);
-      await expect(clouds).toHaveJSProperty('naturalWidth', 2560);
+      for (const [part, file, width] of [
+        ['.globe-poster', /^\.\.\/assets\/poster-[\w-]+\.webp$/, 960],
+        ['.principles .photo img', /^\.\.\/assets\/coast-[\w-]+\.webp$/, 1440],
+        ['.site-footer .photo img', /^\.\.\/assets\/horizon-[\w-]+\.webp$/, 1920],
+      ] as const) {
+        const image = page.locator(part);
+        await expect(image).toHaveAttribute('src', file);
+        await image.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+          .toBe(width);
+      }
     });
   });
 
@@ -2311,7 +1808,8 @@ test.describe('the mark', () => {
       if (host === '.site-footer__wordmark') await expect(name).toHaveAccessibleName('');
       else await expect(name).toHaveAccessibleName('SearchUnveil');
       await expect(name.locator('svg.brand-mark')).toHaveCount(1);
-      await expect(name.locator('.brand-mark__threads')).toHaveCSS('stroke', 'rgb(243, 211, 154)');
+      await expect(name.locator('.brand-mark path')).toHaveCount(3);
+      await expect(name.locator('.brand-mark')).toHaveCSS('stroke', 'rgb(243, 211, 154)');
       await expect(name).toHaveCSS('color', 'rgb(243, 211, 154)');
       const unveil = name.locator('.brand__accent');
       await expect(unveil).toHaveCSS('color', 'rgb(255, 255, 255)');
@@ -2329,46 +1827,40 @@ test.describe('the mark', () => {
     await expect(word).toHaveCSS('-webkit-text-fill-color', 'rgb(255, 255, 255)');
   });
 
-  test('plays when the pointer comes to it, and comes back to rest', async ({ page }) => {
-    await page.clock.install();
+  test('stands still, also under the pointer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'There is no pointer to rest on it.');
     await page.goto('/#privacy');
     const brand = page.locator('.site-header .brand');
-    const thread = brand.locator('[data-thread]').first();
-    // The first play, as the page opens.
-    await page.clock.runFor(3000);
-    const rest = await thread.getAttribute('d');
-    await expect(brand).not.toHaveAttribute('data-playing');
-
+    const shape = () =>
+      brand.locator('.brand-mark').evaluate((mark) => mark.outerHTML + String(mark.clientWidth));
+    const rest = await shape();
     await brand.hover();
-    await page.clock.runFor(900);
-    expect(await thread.getAttribute('d')).toBe(rest);
-    const light = brand.locator('[data-light]');
-    await expect(light).toHaveAttribute('opacity', '1.000');
-    const before = await light.getAttribute('cx');
-    await page.clock.runFor(160);
-    expect(await light.getAttribute('cx')).not.toBe(before);
-    await expect(brand).toHaveAttribute('data-playing', '');
-    await page.clock.runFor(1500);
-    await expect(light).toHaveAttribute('opacity', '0');
-    expect(await thread.getAttribute('d')).toBe(rest);
-    await expect(brand).not.toHaveAttribute('data-playing');
+    await page.waitForTimeout(400);
+    expect(await shape()).toBe(rest);
+    expect(await brand.evaluate((link) => link.getAnimations({ subtree: true }).length)).toBe(0);
   });
 
-  test.describe('for anyone who asks for less motion', () => {
-    test.use({ reducedMotion: 'reduce' });
-
-    test('stays still', async ({ page }) => {
-      await page.clock.install();
-      await page.goto('/#privacy');
-      const brand = page.locator('.site-header .brand');
-      const thread = brand.locator('[data-thread]').first();
-      const rest = await thread.getAttribute('d');
-      await page.clock.runFor(1000);
-      await brand.hover();
-      await page.clock.runFor(900);
-      expect(await thread.getAttribute('d')).toBe(rest);
-      await expect(brand).not.toHaveAttribute('data-playing');
-    });
+  test('is one stroke in a browser tab and three lines where they fit', async ({ page }) => {
+    await page.goto('/#privacy');
+    const shown = (width: number) =>
+      page.evaluate(async (size) => {
+        const image = new Image(size, size);
+        image.src = './favicon.svg';
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const context = canvas.getContext('2d');
+        context?.drawImage(image, 0, 0, size, size);
+        // Changes between dark and gold down the middle column: each line adds two.
+        const column = context?.getImageData(size / 2, 0, 1, size).data ?? [];
+        let changes = 0;
+        for (let y = 1; y < size; y++)
+          if ((column[y * 4] ?? 0) > 150 !== (column[(y - 1) * 4] ?? 0) > 150) changes++;
+        return changes;
+      }, width);
+    // The S crosses its middle column three times.
+    expect(await shown(20)).toBe(3 * 2);
+    expect(await shown(96)).toBe(3 * 3 * 2);
   });
 });
 
@@ -2650,6 +2142,7 @@ test.describe('privacy and resilience', () => {
     for (const route of [
       '/',
       '/#/search-console',
+      '/#/all-searches',
       '/#/page-review',
       '/#/visibility',
       '/#/mentions',
@@ -2676,26 +2169,22 @@ test.describe('privacy and resilience', () => {
 test.describe('standalone file', () => {
   const file = new URL('../dist-standalone/searchunveil.html', import.meta.url);
 
-  test('embeds the engraving once and keeps it out of the two skies and sample', async ({
-    page,
-  }) => {
+  test('carries each picture once, with its credits, and no spare sizes', async () => {
     test.skip(!existsSync(file), 'Run `npm run build:standalone` first.');
-    const image = await readFile(new URL('../src/art/acanthus.webp', import.meta.url), 'base64');
     const html = await readFile(file, 'utf8');
-    expect(html.split(image).length - 1).toBe(1);
-    await page.goto(file.href);
-    await expect(page.locator('.signal-readings')).toBeAttached();
-    const surfaces = await page.evaluate(() => {
-      const nodes = document.querySelectorAll(
-        '.hero, .tool-shelf, .showcase, .principles, .faq, .site-footer',
-      );
-      return Array.from(nodes, (node) =>
-        ['::before', '::after'].some((part) =>
-          getComputedStyle(node, part).backgroundImage.includes('data:image/webp'),
-        ),
-      );
-    });
-    expect(surfaces).toEqual([false, true, false, true, true, false]);
+    const copies = async (picture: string) =>
+      html.split(await readFile(new URL(`../src/${picture}`, import.meta.url), 'base64')).length -
+      1;
+    for (const picture of ['poster.webp', 'day.webp', 'night.webp', 'clouds.avif'])
+      expect(await copies(`earth/${picture}`), picture).toBe(1);
+    for (const picture of ['day-small.webp', 'night-small.webp', 'clouds-small.avif'])
+      expect(await copies(`earth/${picture}`), picture).toBe(0);
+    for (const photo of ['atoll', 'bridge', 'city', 'coast', 'crater'])
+      expect(await copies(`photos/${photo}.webp`), photo).toBe(1);
+    for (const photo of ['delta', 'dunes', 'horizon', 'peaks', 'strait'])
+      expect(await copies(`photos/${photo}.webp`), photo).toBe(1);
+    expect(html).toContain('NASA does not endorse SearchUnveil');
+    expect(html).toContain('SIL OPEN FONT LICENSE');
   });
 
   test('opens from disk, without a server, under the same strict policy', async ({ page }) => {

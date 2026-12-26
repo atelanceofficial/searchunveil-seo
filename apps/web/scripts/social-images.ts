@@ -23,11 +23,14 @@ const browser = await chromium.launch();
 try {
   const context = await browser.newContext({
     viewport: { width: 1200, height: 630 },
-    // Drawn at twice the size and scaled down, so the globe and brand lettering stay sharp.
+    // Drawn at twice the size and scaled down, so the Earth and the lettering stay sharp.
     deviceScaleFactor: 2,
-    // A consistent view of Earth across every language.
-    reducedMotion: 'reduce',
     colorScheme: 'dark',
+  });
+  // Without a live globe the cover keeps its still picture: the same Earth in every language, at
+  // any time of day.
+  await context.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
   });
   const page = await context.newPage();
   await mkdir(out, { recursive: true });
@@ -41,8 +44,9 @@ try {
       document.adoptedStyleSheets = [sheet];
     }, card);
     await page.evaluate(() => document.fonts.ready);
-    // A failed map load must not silently produce a card with an empty night sky.
-    await page.locator('canvas.globe[data-ready="true"]').waitFor();
+    // A picture that failed to load must not leave a card with an empty sky.
+    await page.locator('canvas.globe[data-ready="fallback"]').waitFor();
+    await page.locator('.globe-poster').evaluate((img: HTMLImageElement) => img.decode());
     // Wait for the card stylesheet to reposition the logo before capturing the frame.
     await page.waitForFunction(() => {
       const logo = document.querySelector('.site-header .brand')?.getBoundingClientRect();

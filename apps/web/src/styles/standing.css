@@ -1,0 +1,81 @@
+/* How often a search is clicked compared with what is usual: its marks in the charts and beside
+   the words. */
+@layer components {
+  /* The ring in the color of what lies behind parts circles that touch. */
+  .dot {
+    --behind: var(--color-surface);
+    stroke: var(--behind);
+    stroke-width: 4;
+    paint-order: stroke;
+    transition: opacity 200ms ease;
+  }
+  .dot[data-standing='less'] {
+    fill: var(--color-clicked-less);
+  }
+  .dot[data-standing='usual'] {
+    fill: var(--color-clicked-usual);
+  }
+  /* An open ring, so that it differs from the others without color too. */
+  .dot[data-standing='more'] {
+    fill: var(--behind);
+    stroke: var(--color-clicked-more);
+    stroke-width: 2.5;
+  }
+  .dot[data-faded='true'] {
+    opacity: 0.14;
+  }
+
+  .standing {
+    white-space: nowrap;
+  }
+  .standing::before {
+    content: '';
+    display: inline-block;
+    flex: none;
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    margin-inline-end: 0.5rem;
+    /* Drawn with the border alone, because paper leaves out backgrounds. */
+    border: 0.3rem solid var(--color-clicked-usual);
+    border-radius: 50%;
+  }
+  .standing[data-standing='less']::before {
+    border-color: var(--color-clicked-less);
+  }
+  .standing[data-standing='more']::before {
+    border-width: 2px;
+    border-color: var(--color-clicked-more);
+  }
+  .search-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+  }
+  .search-legend .standing {
+    white-space: normal;
+  }
+
+  /* Only a search that is clicked less is filled. */
+  @media (forced-colors: active) {
+    .dot {
+      --behind: Canvas;
+      --color-clicked-less: CanvasText;
+      --color-clicked-more: Highlight;
+    }
+    .dot[data-standing='usual'] {
+      fill: Canvas;
+      stroke: CanvasText;
+      stroke-width: 1;
+    }
+    .standing {
+      --color-clicked-less: CanvasText;
+      --color-clicked-more: Highlight;
+    }
+    .standing::before {
+      forced-color-adjust: none;
+    }
+    .standing[data-standing='usual']::before {
+      border: 1px solid CanvasText;
+    }
+  }
+}

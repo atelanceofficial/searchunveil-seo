@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'preact/hooks';
 import { useI18n } from '../lib/i18n.tsx';
-import type { sources } from './AssistantThought.tsx';
+import type { Assistant } from './assistants.ts';
 import { Icon } from './Icon.tsx';
 
 const links = {
@@ -12,7 +12,7 @@ const links = {
 
 /** Opening an assistant never includes user input in the URL. Users decide
  * when to copy, paste and send their question in the service of their choice. */
-export function AskAssistant({ selected }: { readonly selected: (typeof sources)[number] }) {
+export function AskAssistant({ selected }: { readonly selected: Assistant }) {
   const { t } = useI18n();
   const id = useId();
   const [question, setQuestion] = useState(t.t('ui.trial.ask'));

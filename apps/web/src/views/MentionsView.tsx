@@ -25,7 +25,7 @@ import type { ComponentChildren } from 'preact';
 import { useId, useMemo, useRef, useState } from 'preact/hooks';
 import { AssistantMark } from '../components/AssistantMark.tsx';
 import { takeDraft } from '../lib/mention-draft.ts';
-import { sources } from '../components/AssistantThought.tsx';
+import { ASSISTANTS } from '../components/assistants.ts';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { DataTable } from '../components/DataTable.tsx';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
@@ -188,7 +188,7 @@ export function MentionsView() {
 
   return (
     <>
-      <PageHeading illustration="mentions" lead={t.t('ui.mentions.lead')}>
+      <PageHeading photo="bridge" lead={t.t('ui.mentions.lead')} note={t.t('ui.mentions.local')}>
         {t.t('ui.mentions.title')}
       </PageHeading>
       {storageFailed ? (
@@ -247,7 +247,7 @@ export function MentionsView() {
           {(props) => (
             <div class="mention-assistants">
               <div class="mention-choices">
-                {sources.map(({ key, name }) => {
+                {ASSISTANTS.map(({ key, name }) => {
                   const chosen = form.assistant.trim().toLowerCase() === name.toLowerCase();
                   return (
                     <button
@@ -543,7 +543,7 @@ export function MentionsView() {
         </section>
       )}
 
-      <section class="section" aria-labelledby={`${id}-export`}>
+      <section class="section mention-copies" aria-labelledby={`${id}-export`}>
         <h2 id={`${id}-export`}>{t.t('ui.mentions.export')}</h2>
         <div class="actions">
           <button

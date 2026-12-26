@@ -144,7 +144,7 @@ export function PairedVisibility({
   return (
     <section aria-labelledby={id} class="panel insight paired-visibility">
       <h2 id={id} tabIndex={-1}>
-        <Icon name="routes" />
+        <Icon name="compare" />
         {title}
       </h2>
       {result.error !== null ? (

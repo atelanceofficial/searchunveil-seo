@@ -93,6 +93,12 @@ const PAIRS: readonly (readonly [string, string, number])[] = [
   ['color-chart', 'color-surface', 3],
   ['color-mist', 'color-surface', 3],
   ['color-chart-daily', 'color-surface', 3],
+  ['color-clicked-less', 'color-canvas', 3],
+  ['color-clicked-less', 'color-surface', 3],
+  ['color-clicked-usual', 'color-canvas', 3],
+  ['color-clicked-usual', 'color-surface', 3],
+  ['color-clicked-more', 'color-canvas', 3],
+  ['color-clicked-more', 'color-surface', 3],
   ['color-text-muted', 'color-band-previous', 4.5],
   ['color-text-muted', 'color-band-recent', 4.5],
 ];
@@ -107,6 +113,20 @@ describe('dark palette', () => {
 
   it.each(PAIRS)('%s on %s reaches %d:1', (foreground, background, minimum) => {
     const ratio = contrast(palette.get(foreground) ?? '', palette.get(background) ?? '');
+    expect(ratio).toBeGreaterThanOrEqual(minimum);
+  });
+});
+
+describe('paper', () => {
+  const print = css.slice(css.indexOf('@media print {'));
+  const ink = hexTokens(print.slice(0, print.indexOf('}')));
+
+  it('has its own value for every color of the screen', () => {
+    expect([...palette.keys()].filter((name) => !ink.has(name))).toEqual([]);
+  });
+
+  it.each(PAIRS)('%s on %s reaches %d:1', (foreground, background, minimum) => {
+    const ratio = contrast(ink.get(foreground) ?? '', ink.get(background) ?? '');
     expect(ratio).toBeGreaterThanOrEqual(minimum);
   });
 });

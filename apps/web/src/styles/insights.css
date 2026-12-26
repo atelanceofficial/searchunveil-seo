@@ -10,21 +10,8 @@
   .panel.insight,
   .page-evidence,
   .gap-list {
-    --pin: color-mix(in srgb, var(--color-accent) 37%, var(--color-border));
     min-inline-size: 0;
     overflow-wrap: anywhere;
-    background-image:
-      radial-gradient(
-        ellipse 40% 15rem at 0% 0%,
-        color-mix(in srgb, var(--color-accent) 8%, transparent),
-        transparent
-      ),
-      radial-gradient(
-        ellipse 52% 18rem at 95% 15%,
-        color-mix(in srgb, var(--color-chart-daily) 7%, transparent),
-        transparent
-      );
-    border-block-start-color: var(--pin);
   }
   .panel.insight > h2,
   .reply-card strong {
@@ -75,7 +62,6 @@
     block-size: 0.37rem;
     border-radius: 50%;
     background: var(--color-good);
-    box-shadow: 0 0 0.6rem color-mix(in srgb, var(--color-good) 40%, transparent);
   }
   .answer-inspector textarea {
     resize: vertical;
@@ -576,10 +562,6 @@
   .gap-list > div + div {
     padding-block-start: 1rem;
     border-block-start: 1px solid var(--color-border);
-  }
-  .inspect-start.button {
-    color: var(--color-accent);
-    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
   }
   #inspect-replies {
     scroll-margin-block-start: 8rem;

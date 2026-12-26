@@ -38,9 +38,9 @@ function hostedPolicy(server: boolean, live: boolean): string {
   ].join('; ');
 }
 
-// Keep imagery credits and the cloud texture license in hosted and offline distributions.
+// Every build says where its pictures come from and carries the fonts' license.
 const CREDITS = [
-  readFileSync(new URL('./src/art/earth/credits.txt', import.meta.url), 'utf8'),
+  readFileSync(new URL('./src/photos/credits.txt', import.meta.url), 'utf8'),
   readFileSync(new URL('./src/art/type/OFL.txt', import.meta.url), 'utf8'),
 ].join('\n');
 

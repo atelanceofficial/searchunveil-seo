@@ -209,6 +209,7 @@ export function TrendChart(props: {
         <svg
           width={width}
           height={HEIGHT}
+          viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`}
           role="img"
           aria-labelledby={`${id}-title ${id}-desc`}
           class="chart__svg"

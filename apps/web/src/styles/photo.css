@@ -1,0 +1,71 @@
+/* Photographs keep their own light: a plain frame, and beneath it the place and the source. */
+@layer components {
+  .photo {
+    min-inline-size: 0;
+  }
+  .photo img {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    object-fit: cover;
+  }
+  .photo figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-block-start: 0.6rem;
+    color: var(--color-text-faint);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+  .photo figcaption a {
+    position: relative;
+    color: inherit;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.25em;
+  }
+  /* A comfortable touch target around the small print. */
+  .photo figcaption a::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem -0.6rem;
+  }
+  .photo figcaption a:hover {
+    color: var(--color-text);
+    text-decoration-color: currentColor;
+  }
+  @media print {
+    .photo {
+      display: none;
+    }
+  }
+
+  /* The page ends at the horizon, from edge to edge. Its sky is black: the lighter of the two
+     leaves the page's own ground in its place. */
+  .site-footer__horizon {
+    position: relative;
+  }
+  .site-footer__horizon img {
+    block-size: clamp(11.5rem, 20vw, 32rem);
+    border-radius: 0;
+    background: none;
+    object-position: left top;
+    mix-blend-mode: lighten;
+    mask-image: linear-gradient(transparent, #000 16%);
+  }
+  /* The sky is widest on the left of the photograph, whichever way the page reads. */
+  .site-footer__horizon figcaption {
+    position: absolute;
+    top: 0;
+    left: max(var(--gutter), 50% - var(--page) / 2 + var(--gutter));
+    justify-content: start;
+    max-inline-size: min(22rem, 72%);
+    margin: 0;
+  }
+  @media (forced-colors: active) {
+    .site-footer__horizon {
+      display: none;
+    }
+  }
+}

@@ -11,23 +11,22 @@ import { useI18n } from '../lib/i18n.tsx';
 import { openDraft } from '../lib/mention-draft.ts';
 import { href } from '../lib/router.ts';
 import { suggestedLinks } from '../lib/reply-paste.ts';
-import { sources, type SourceKey } from './AssistantThought.tsx';
+import { ASSISTANTS, type Assistant, type AssistantKey } from './assistants.ts';
 import { AssistantMark } from './AssistantMark.tsx';
 import { AskAssistant } from './AskAssistant.tsx';
 import { Icon } from './Icon.tsx';
 import '../styles/insights.css';
 
 type Reply = AnswerInspection & { name: string };
-type Assistant = (typeof sources)[number];
 
 export function AnswerInspector() {
   const { t } = useI18n();
   const id = useId();
   const [site, setSite] = useState('');
   const [name, setName] = useState('');
-  const [selected, select] = useState<Assistant>(sources[0]);
-  const [replies, setReplies] = useState<Partial<Record<SourceKey, string>>>({});
-  const [suggested, setSuggested] = useState<Partial<Record<SourceKey, string[]>>>({});
+  const [selected, select] = useState<Assistant>(ASSISTANTS[0]);
+  const [replies, setReplies] = useState<Partial<Record<AssistantKey, string>>>({});
+  const [suggested, setSuggested] = useState<Partial<Record<AssistantKey, string[]>>>({});
   const pasted = useRef<string[]>([]);
   const possible = suggested[selected.key] ?? [];
   const [results, setResults] = useState<Reply[]>([]);
@@ -45,7 +44,7 @@ export function AnswerInspector() {
       input.current?.focus();
       return;
     }
-    const entries = sources.flatMap((assistant) => {
+    const entries = ASSISTANTS.flatMap((assistant) => {
       const reply = replies[assistant.key]?.trim();
       return reply
         ? [
@@ -123,7 +122,7 @@ export function AnswerInspector() {
         </div>
         <div class="field field--wide">
           <div class="mention-choices" role="group" aria-label={t.t('ui.mentions.assistant')}>
-            {sources.map((assistant) => (
+            {ASSISTANTS.map((assistant) => (
               <button
                 type="button"
                 key={assistant.key}
@@ -199,7 +198,7 @@ export function AnswerInspector() {
                   textarea.current?.focus();
                 }}
               >
-                <Icon name="routes" />
+                <Icon name="link" />
                 {t.t('ui.inspect.add-links')}
               </button>
             </div>

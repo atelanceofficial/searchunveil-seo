@@ -102,7 +102,7 @@ export const uiAr: UiCatalog = {
   'ui.inspect.close': 'إغلاق التقرير',
   'ui.gap.title': 'متى استشهدت المساعدات بمواقع أخرى دون موقعك؟',
   'ui.gap.detail':
-    'أشارت {misses} من أصل {answers} إجابات إلى مواقع أخرى فقط. كان {site} الأكثر ورودًا في {count} إجابات.',
+    'أشارت {misses} من أصل {answers, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}} إلى مواقع أخرى فقط. كان {site} الأكثر ورودًا، في {count, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}}.',
   'ui.drivers.title': 'كيف تغيّر إجمالي النقرات؟',
   'ui.drivers.volume': 'أثر تغيّر مرات الظهور',
   'ui.drivers.rate': 'أثر تغيّر نسبة النقر',
@@ -193,8 +193,6 @@ export const uiAr: UiCatalog = {
   'ui.rev.loading': 'جارٍ قراءة {file}…',
   'ui.rev.loaded': 'جاهز للمراجعة · {file}',
   'ui.rev.failed': 'تعذّر تحميل {file}. اختر ملف HTML آخر أو عدّل الشفرة قبل المراجعة.',
-  'ui.app.tagline': 'افهم كيف يعثر الناس على موقعك.',
-  'ui.app.preview': 'معاينة مبكرة',
   'ui.app.local': 'تبقى ملفاتك على هذا الجهاز.',
   'ui.app.unavailable': 'تعذّر تحميل هذه الأداة.',
   'ui.app.reload': 'إعادة تحميل الصفحة',
@@ -205,6 +203,7 @@ export const uiAr: UiCatalog = {
   'ui.nav.label': 'التنقل الرئيسي',
   'ui.nav.home': 'نظرة عامة',
   'ui.nav.search-console': 'Search Console',
+  'ui.nav.all-searches': 'كل عبارات البحث',
   'ui.nav.page-review': 'مراجعة الصفحة',
   'ui.nav.visibility': 'الظهور في الذكاء الاصطناعي',
   'ui.visibility.example.title': '*الظهور* في الذكاء الاصطناعي',
@@ -341,12 +340,11 @@ export const uiAr: UiCatalog = {
   'ui.footer.privacy.server': 'تُفحص الملفات على جهازك وتتصل الفحوص عبر الإنترنت بالخادم.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.routes': 'مسارات توضيحية على الكرة الأرضية',
+  'ui.home.now': 'الأرض في هذه اللحظة',
+  'ui.home.drag': 'اسحب لتدويرها',
   'ui.home.report': 'فتح التقرير الكامل',
   'ui.home.explore': 'استعراض الأدوات',
   'ui.home.rotate': 'تدوير الأرض',
-  'ui.home.drag': 'اسحب للتدوير',
-  'ui.home.tools': 'الأدوات',
   'ui.home.choose': 'ماذا تريد أن *تحلّل؟*',
   'ui.home.visibility.title': 'هل تستشهد أدوات الذكاء الاصطناعي بموقعي؟',
   'ui.home.eyebrow': 'الظهور في البحث والذكاء الاصطناعي',
@@ -402,10 +400,6 @@ export const uiAr: UiCatalog = {
   'ui.faq.q9': 'من يطوّر SearchUnveil؟',
   'ui.faq.a9':
     'تطور Atelance أداة SearchUnveil. تُفحص الملفات على جهازك. راجع قسم بياناتك لمعرفة ما تتلقاه الخدمات عبر الإنترنت.',
-  'ui.home.fact.languages': 'لغات',
-  'ui.home.fact.uploads': 'ملفات مرفوعة',
-  'ui.home.fact.trackers': 'ملفات تعريف ارتباط أو أدوات تتبّع',
-  'ui.home.fact.device': 'من مراجعات الملفات والصفحات تجري على جهازك',
   'ui.home.showcase.title': 'ما *يُظهره* الملف المُصدَّر النموذجي',
   'ui.home.showcase.text':
     'موقع خيالي هو example.com، حُلِّل في متصفحك. تتقدم تواريخه مع التقويم: كما في ملف تصدير حقيقي، تنتهي الفترة الأخيرة قبل اليوم ببضعة أيام.',
@@ -413,20 +407,112 @@ export const uiAr: UiCatalog = {
   'ui.meta.description':
     'افهم بيانات Search Console بلغة بسيطة، وافحص صفحاتك من حيث البحث وإمكانية الوصول، واعرف ما إذا كان الذكاء الاصطناعي يستشهد بموقعك.',
   'ui.meta.image-alt':
-    'SearchUnveil — اكتشف كيف يعثر الناس على موقعك. مسارات ذهبية تربط المدن على كوكب الأرض الأزرق.',
+    'SearchUnveil — اكتشف كيف يعثر الناس على موقعك. بجانب العنوان صورة الأرض كما تُرى من الفضاء.',
   'ui.home.motion.pause': 'إيقاف حركة الكرة الأرضية',
   'ui.home.motion.play': 'تشغيل حركة الكرة الأرضية',
-  'ui.home.galaxy.play': 'تشغيل حركة المجرة',
-  'ui.home.galaxy.pause': 'إيقاف حركة المجرة مؤقتًا',
-  'ui.home.tool.pause': 'إيقاف حركة الأداة مؤقتًا',
-  'ui.home.tool.play': 'تشغيل حركة الأداة',
-  'ui.home.signal.pause': 'إيقاف حركة المقارنة مؤقتًا',
-  'ui.home.signal.play': 'تشغيل حركة المقارنة',
+  // Places in the photographs
+  'ui.photo.atoll': 'جزيرة تيكيهاو المرجانية، بولينيزيا الفرنسية',
+  'ui.photo.bridge': 'جسر السلطان سليم ياووز، إسطنبول',
+  'ui.photo.city': 'إسطنبول ليلًا',
+  'ui.photo.coast': 'شروق الشمس على ساحل مدغشقر',
+  'ui.photo.crater': 'بحيرة فوهة جبل نمرود، تركيا',
+  'ui.photo.delta': 'دلتا الغانج',
+  'ui.photo.dunes': 'كثبان صحراء تينيري، النيجر',
+  'ui.photo.horizon': 'شروق الشمس فوق المحيط الهندي',
+  'ui.photo.peaks': 'جبل إيفرست وجبال الهيمالايا',
+  'ui.photo.strait': 'إسطنبول ومضيق البوسفور',
+  // All searches
+  'ui.searches.lead':
+    'عبارات البحث الواردة في ملف Search Console: موضع موقعك في كل منها، وكم مرة ظهر، وكم مرة نُقر عليه.',
+  'ui.searches.file': 'افتح ملف Search Console',
+  'ui.searches.file.text': 'يكفي ملف ZIP الخاص بتقرير الأداء.',
+  'ui.searches.how': 'من أين أحصل على هذا الملف؟',
+  'ui.searches.another': 'فتح ملف آخر',
+  'ui.searches.count':
+    '{count, plural, zero {لا عبارات بحث} one {عبارة بحث واحدة} two {عبارتا بحث} few {# عبارات بحث} many {# عبارة بحث} other {# عبارة بحث}}',
+  'ui.searches.shown': 'المعروض: {shown} من {count}',
+  'ui.searches.unplaced':
+    'عدد عبارات البحث التي لا موضع لها في هذه الفترة، ولذلك لا تظهر هنا: {count}.',
+  'ui.searches.nothing': 'لا توجد في هذا الملف عبارات بحث لعرضها',
+  'ui.searches.no-searches':
+    'لا يتضمن الملف عبارات بحث (طلبات بحث)، أو لا يذكر موضعها. صدّر تقرير الأداء من Search Console مرة أخرى وافتح ملف ZIP كاملًا.',
+  'ui.searches.find': 'العثور على عبارة بحث',
+  'ui.searches.choice': 'أي عبارات البحث',
+  'ui.searches.all': 'الكل',
+  'ui.searches.page-one': 'الصفحة الأولى',
+  'ui.searches.page-two': 'الصفحة الثانية',
+  'ui.searches.fewer': 'نقرات أقل من المعتاد',
+  'ui.searches.clicked-more': 'نقرات أكثر من المعتاد',
+  'ui.searches.questions': 'الأسئلة',
+  'ui.searches.topic': 'الموضوع',
+  'ui.searches.topic.all': 'كل المواضيع',
+  'ui.searches.topic.own': 'اسم موقعك',
+  'ui.searches.topic.rest': 'عبارات بحث أخرى',
+  'ui.searches.clear': 'مسح عوامل التصفية',
+  'ui.searches.none': 'لا توجد عبارة بحث مطابقة. جرّب كلمة أخرى أو امسح عوامل التصفية.',
+  'ui.searches.chart': 'عبارات البحث حسب الموضع ومرات الظهور',
+  'ui.searches.chart.help':
+    'كل دائرة تمثل عبارة بحث. كلما اقتربت من اليسار كان موضعها أفضل، وكلما ارتفعت كانت مرات ظهورها أكثر، وكلما كبرت كانت نقراتها أكثر.',
+  'ui.searches.chart.page-one': 'نهاية الصفحة الأولى',
+  'ui.searches.chart.choose': 'اختر عبارة بحث، بترتيب الموضع',
+  'ui.searches.read': '{search}: الموضع {position}، مرات الظهور {impressions}، النقرات {clicks}',
+  'ui.searches.tip': 'مرات الظهور {impressions} · النقرات {clicks} · الموضع {position}',
+  'ui.searches.less': 'أقل من المعتاد',
+  'ui.searches.usual': 'لا فرق واضح',
+  'ui.searches.more': 'أكثر من المعتاد',
+  'ui.searches.compared':
+    '{standing, select, less {نقرات أقل من المعتاد.} more {نقرات أكثر من المعتاد.} other {لا فرق واضح عن المعتاد.}} نسبة النقر المعتادة لموقعك في هذا الموضع هي {usual}.',
+  'ui.searches.gap.few':
+    'لا يتضمن هذا الملف ما يكفي من عبارات البحث أو النقرات للمقارنة، فلا يتبيّن منه المعتاد في موقعك. صدّر فترة أطول من Search Console، مثل آخر 6 أشهر.',
+  'ui.searches.gap.alike':
+    'عبارات البحث القابلة للمقارنة كلها تقريبًا في مواضع متقاربة، لذلك لا يبيّن هذا الملف المعتاد في كل موضع.',
+  'ui.searches.gap.own':
+    'تتضمن عبارة البحث هذه اسم موقعك. من يبحث عنك بالاسم ينقر بطريقة مختلفة، لذلك لا تُقارن بغيرها.',
+  'ui.searches.gap.alone':
+    'عبارات البحث الأخرى القريبة من هذا الموضع قليلة جدًا أو نادرة الظهور، فلا تكفي للمقارنة.',
+  'ui.searches.gap.wrong':
+    'عدد نقرات عبارة البحث هذه في الملف أكبر من عدد مرات ظهورها، لذلك لا تُقارن.',
+  'ui.searches.next': 'ما الذي تتحقق منه بعد ذلك',
+  'ui.searches.next.title':
+    'اقرأ العنوان والوصف اللذين يعرضهما Google في هذا البحث. هل يجيبان عمّا كتبه الباحث؟',
+  'ui.searches.next.answer':
+    'افتح الصفحة التي يعرضها Google في هذا البحث. هل تجيب سطورها الأولى عمّا كتبه الباحث؟',
+  'ui.searches.next.others':
+    'ابحث عن هذه العبارة في Google واقرأ الصفحات التي تسبق صفحتك. ما الذي تجيب عنه تلك الصفحات ولا تجيب عنه صفحتك؟',
+  'ui.searches.next.fine': 'لا شيء لافت هنا. انظر أولًا في عبارة بحث أخرى.',
+  'ui.searches.missing': 'النقرات الناقصة عن المعتاد في هذا الموضع (تقريبًا): {count}',
+  'ui.searches.rates': 'نسبة النقر {rate}، والمعتاد {usual}',
+  'ui.searches.start.how':
+    'يُحسب المعتاد من عبارات البحث الواردة في ملفك وحده. ولا تُدرج عبارة بحث هنا إلا إذا كان من المستبعد أن يكون الفرق مصادفة.',
+  'ui.searches.start.own':
+    'ولا تدخل عبارات البحث التي تتضمن اسم موقعك في حساب المعتاد، لأن من يبحث عنك بالاسم ينقر بطريقة مختلفة.',
+  'ui.searches.start.none':
+    'لم تحصل أي عبارة بحث على نقرات أقل بوضوح من عبارات البحث الأخرى في الموضع نفسه.',
+  'ui.searches.list': 'القائمة الكاملة',
+  'ui.searches.search': 'عبارة البحث (طلب البحث)',
+  'ui.searches.versus': 'مقارنةً بالمعتاد',
+  'ui.searches.show-more':
+    '{count, plural, zero {لا مزيد من عبارات البحث} one {عرض عبارة بحث أخرى} two {عرض عبارتي بحث أخريين} few {عرض # عبارات بحث أخرى} many {عرض # عبارة بحث أخرى} other {عرض # عبارة بحث أخرى}}',
+  'ui.searches.limits':
+    'لا يدرج Search Console عبارات البحث النادرة جدًا، والحد الأقصى لما يعرضه: {limit}.',
+  'ui.searches.countries': 'البلدان',
+  'ui.searches.devices': 'الأجهزة',
+  'ui.searches.country': 'البلد',
+  'ui.searches.share': 'الحصة من النقرات',
+  'ui.searches.desktop': 'كمبيوتر',
+  'ui.searches.mobile': 'هاتف',
+  'ui.searches.tablet': 'جهاز لوحي',
+  'ui.searches.no-table':
+    'لا يتضمن ملفك هذه البيانات. افتح ملف ZIP كاملًا كما نزّلته من Search Console.',
+  'ui.searches.countries.all': 'كل البلدان في جدول: {count}',
+  'ui.searches.link': 'عرض كل عبارات البحث',
+  'ui.home.searches.title': 'في أي عمليات بحث يظهر موقعي؟',
+  'ui.home.searches.text':
+    'شاهد عبارات البحث الواردة في ملف Search Console في رسم بياني واحد، تبرز فيه العبارات التي حصلت على نقرات أقل من المعتاد في موضعها.',
+  'ui.home.searches.action': 'فتح كل عبارات البحث',
+  // End of all searches
 
-  'ui.file.choose-one': 'اختيار ملف',
   'ui.file.drop': 'أو اسحب الملفات إلى هنا',
-  'ui.file.drop-one': 'أو أفلته هنا',
-  'ui.file.selected': 'الملفات المحددة: {count}',
 
   'ui.gsc.title': 'افتح بيانات Search Console الخاصة بك',
   'ui.gsc.report': 'بيانات Search Console الخاصة بك',
@@ -631,7 +717,6 @@ export const uiAr: UiCatalog = {
   'ui.site.again': 'مراجعة موقع آخر',
 
   'ui.mentions.sample': 'مثال توضيحي',
-  'ui.mentions.source': 'المصدر',
   'ui.mentions.local': 'تُحفظ السجلات في هذا المتصفح فقط.',
   'ui.mentions.title': 'سجل إشارات الذكاء الاصطناعي',
   'ui.mentions.lead':

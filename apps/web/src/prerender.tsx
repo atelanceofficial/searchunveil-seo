@@ -1,7 +1,7 @@
 import { createTranslator, type Locale } from '@searchunveil/core';
 import { render } from 'preact';
 import { App } from './app.tsx';
-import firstFrame from './art/earth/first-frame.webp';
+import poster from './earth/poster.webp';
 import { AnnouncerProvider } from './lib/announce.tsx';
 import {
   I18nProvider,
@@ -33,6 +33,7 @@ const TOOLS: readonly {
   readonly text: MessageKey;
 }[] = [
   { route: 'search-console', name: 'ui.nav.search-console', text: 'ui.home.gsc.text' },
+  { route: 'all-searches', name: 'ui.nav.all-searches', text: 'ui.home.searches.text' },
   { route: 'page-review', name: 'ui.nav.page-review', text: 'ui.home.page.text' },
   { route: 'visibility', name: 'ui.nav.visibility', text: 'ui.visibility.lead' },
   { route: 'mentions', name: 'ui.nav.mentions', text: 'ui.home.mentions.text' },
@@ -126,12 +127,11 @@ export async function buildSite(options: SiteOptions): Promise<readonly SiteFile
   const { site, template, updated } = options;
   // Start the cover image from the first network packet, ahead of the
   // structured data and navigation. Use the same URL as the visible image.
-  const poster = options.assets.get(firstFrame);
-  const page = poster
+  const cover = options.assets.get(poster);
+  const page = cover
     ? template.replace(
         '<title>',
-        () =>
-          `<link rel="preload" as="image" fetchpriority="high" href="./${poster}">\n    <title>`,
+        () => `<link rel="preload" as="image" fetchpriority="high" href="./${cover}">\n    <title>`,
       )
     : template;
   const files: SiteFile[] = [];

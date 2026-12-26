@@ -1,10 +1,10 @@
 import { brandMarks } from '../art/brand-marks.ts';
-import { sources } from './AssistantThought.tsx';
+import { ASSISTANTS } from './assistants.ts';
 import { Icon } from './Icon.tsx';
 import '../styles/journal.css';
 
 export function AssistantMark({ name }: { readonly name: string }) {
-  const source = sources.find((item) => item.name.toLowerCase() === name.trim().toLowerCase());
+  const source = ASSISTANTS.find((item) => item.name.toLowerCase() === name.trim().toLowerCase());
   return source ? (
     <svg
       class="assistant-mark"

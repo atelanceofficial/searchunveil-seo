@@ -18,17 +18,15 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
-/** Each illustration remembers its own state across navigation for this page visit. */
-const pausedArt = { globe: false, signal: false, galaxy: false, tool: false };
+/** Whether the visitor stopped the Earth, kept while they move between the pages. */
+let globePaused = false;
 
-export function useArtPaused(
-  art: keyof typeof pausedArt,
-): readonly [boolean, (paused: boolean) => void] {
-  const [paused, setPaused] = useState(pausedArt[art]);
+export function useGlobePaused(): readonly [boolean, (paused: boolean) => void] {
+  const [paused, setPaused] = useState(globePaused);
   return [
     paused,
     (next: boolean) => {
-      pausedArt[art] = next;
+      globePaused = next;
       setPaused(next);
     },
   ];

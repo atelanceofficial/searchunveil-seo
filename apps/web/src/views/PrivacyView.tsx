@@ -19,10 +19,7 @@ export function PrivacyView() {
   const sites = location.hostname.endsWith('.chatgpt.site');
   return (
     <>
-      <PageHeading
-        illustration="privacy"
-        lead={t.t(server ? 'ui.privacy.lead.server' : 'ui.privacy.lead')}
-      >
+      <PageHeading photo="atoll" lead={t.t(server ? 'ui.privacy.lead.server' : 'ui.privacy.lead')}>
         {t.t('ui.privacy.title')}
       </PageHeading>
       <div class="panel privacy-panel">

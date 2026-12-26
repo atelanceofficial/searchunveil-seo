@@ -6,6 +6,7 @@ import { href, type Route } from '../lib/router.ts';
 const tools = {
   'ai-check': async () => (await import('./AiCheckView.tsx')).AiCheckView,
   'page-review': async () => (await import('./PageReviewView.tsx')).PageReviewView,
+  'all-searches': async () => (await import('./AllSearchesView.tsx')).AllSearchesView,
   'search-console': async () => (await import('./SearchConsoleView.tsx')).SearchConsoleView,
   compare: async () => (await import('./ComparisonView.tsx')).ComparisonView,
   visibility: async () => (await import('./VisibilityView.tsx')).VisibilityView,

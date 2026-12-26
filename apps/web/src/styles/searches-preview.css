@@ -1,0 +1,51 @@
+/* The chart of the all-searches page in small. */
+@layer components {
+  .searches-preview__chart {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-2);
+    color: var(--color-text-faint);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+  .searches-preview__chart > p {
+    justify-self: start;
+  }
+  .searches-preview__chart > p:last-child {
+    justify-self: end;
+  }
+  .searches-preview svg {
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+  .searches-preview line {
+    stroke: var(--color-border);
+    stroke-opacity: 0.6;
+  }
+  .searches-preview text {
+    fill: currentColor;
+    font-size: 15px;
+  }
+  /* The drawing shrinks with its frame; its numbers must not. */
+  @container (max-width: 26rem) {
+    .searches-preview text {
+      font-size: 23px;
+    }
+  }
+  .searches-preview .dot {
+    --behind: var(--color-canvas);
+  }
+  .searches-preview .search-legend {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  @media (forced-colors: active) {
+    .searches-preview line {
+      stroke: GrayText;
+    }
+    .searches-preview text {
+      fill: CanvasText;
+    }
+  }
+}

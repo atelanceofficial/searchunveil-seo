@@ -1,0 +1,183 @@
+/* The report of a real AI visibility check, on screen and on paper. */
+@layer components {
+  /* A real check in two counts. One square is one answer; longer runs get a plain bar. */
+  .citation-summary {
+    display: grid;
+    align-items: center;
+    gap: 1.25rem;
+    padding: clamp(1rem, 2.4vw, 2rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface-sunken);
+    font-variant-numeric: tabular-nums;
+  }
+  .citation-summary > * {
+    min-inline-size: 0;
+  }
+  .citation-measures {
+    display: grid;
+    gap: clamp(1rem, 1.9vw, 1.5rem);
+  }
+  .citation-measures [data-metric] {
+    --bar: var(--color-chart-daily);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.5rem 0.85rem;
+    line-height: 1.35;
+  }
+  .citation-measures [data-metric='citations'] {
+    --bar: var(--color-gold);
+  }
+  .citation-measures dt {
+    text-wrap: pretty;
+  }
+  .citation-measures dd {
+    display: contents;
+  }
+  .citation-measures bdi {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+  .citation-measures strong {
+    color: var(--color-text);
+    font-size: 1.35em;
+    font-weight: 600;
+  }
+  .citation-gauge {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.25rem;
+  }
+  .citation-gauge > span {
+    block-size: 0.6rem;
+    border-radius: 0.2rem;
+    background: var(--color-border);
+  }
+  .citation-gauge > .is-filled {
+    background: var(--bar);
+  }
+  .citation-gauge progress {
+    inline-size: 100%;
+    block-size: 0.6rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0.2rem;
+    background: var(--color-border);
+    accent-color: var(--bar);
+  }
+  .citation-gauge progress::-webkit-progress-bar {
+    background: var(--color-border);
+  }
+  .citation-gauge progress::-webkit-progress-value {
+    background: var(--bar);
+  }
+  .citation-gauge progress::-moz-progress-bar {
+    background: var(--bar);
+  }
+  .citation-result__page {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--color-border);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .citation-result__page span {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .citation-result__page bdi {
+    display: block;
+    margin-block-start: 0.15rem;
+    font-weight: 550;
+  }
+  .citation-result__page .icon {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    color: var(--color-accent);
+  }
+  @media (min-width: 55rem) {
+    .citation-summary:has(.citation-result__page) {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .citation-summary .citation-result__page {
+      padding: 0.5rem 0;
+      padding-inline-start: 2rem;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-border);
+    }
+  }
+  @media (forced-colors: active) {
+    .citation-gauge {
+      display: none;
+    }
+  }
+}
+
+/* On paper: the same labels, counts and page, dark on white. */
+@media print {
+  .citation-summary {
+    color-scheme: light;
+    break-inside: avoid;
+    border-color: #86929d;
+    background: white;
+  }
+  .citation-summary * {
+    border-color: #aab3bc;
+    color: #121c28;
+  }
+  .citation-gauge {
+    display: none;
+  }
+  /* The printer already reserves margins. Leave the page width to the
+     tables and keep short reports together without shrinking their text. */
+  .site-main:has(> .visibility-report) {
+    --gutter: 0px;
+    padding-block: 0;
+    background: white;
+  }
+  .site-main:has(> .visibility-report) .page-heading {
+    padding: 0 0 0.75rem;
+    border-block-end: 1px solid #aab3bc;
+  }
+  .site-main:has(> .visibility-report) h1 {
+    margin: 0;
+    color: #121c28;
+    font-size: 24pt;
+  }
+  .panel.visibility-report {
+    margin-block-start: 1rem;
+    background: white;
+    color: var(--color-text);
+  }
+  .visibility-report > * + * {
+    margin-block-start: 0.75rem;
+  }
+  .visibility-report .citation-summary {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+  .visibility-report :is(.badge, .callout) {
+    background: white;
+    border: 1px solid var(--color-border);
+  }
+  /* Paper has no horizontal scroll, even with four assistant columns. */
+  .visibility-report :is(th, td, .badge) {
+    min-inline-size: 0;
+    padding: 0.35em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .visibility-report tr {
+    break-inside: avoid;
+  }
+  .visibility-report .table-frame + .muted {
+    break-before: avoid;
+  }
+}

@@ -108,7 +108,7 @@ export const uiEs: UiCatalog = {
   'ui.inspect.close': 'Cerrar informe',
   'ui.gap.title': '¿En qué preguntas se citaron solo otros sitios?',
   'ui.gap.detail':
-    'En {misses} de {answers} respuestas solo se enlazaron otros sitios. El más frecuente fue {site} ({count} respuestas).',
+    'En {misses} de {answers} respuestas solo se enlazaron otros sitios. El más frecuente fue {site} ({count, plural, one {# respuesta} other {# respuestas}}).',
   'ui.drivers.title': '¿Cómo cambió el total de clics?',
   'ui.drivers.volume': 'Efecto de las impresiones',
   'ui.drivers.rate': 'Efecto del porcentaje de clics',
@@ -205,8 +205,6 @@ export const uiEs: UiCatalog = {
   'ui.rev.loaded': 'Listo para revisar · {file}',
   'ui.rev.failed':
     'No se pudo leer {file}. Elige otro archivo HTML o edita el código antes de revisarlo.',
-  'ui.app.tagline': 'Entiende cómo encuentran tu sitio web.',
-  'ui.app.preview': 'Versión preliminar',
   'ui.app.local': 'Tus archivos se quedan en este dispositivo.',
   'ui.app.unavailable': 'No se pudo cargar esta herramienta.',
   'ui.app.reload': 'Volver a cargar la página',
@@ -218,6 +216,7 @@ export const uiEs: UiCatalog = {
   'ui.nav.label': 'Principal',
   'ui.nav.home': 'Resumen',
   'ui.nav.search-console': 'Search Console',
+  'ui.nav.all-searches': 'Todas las búsquedas',
   'ui.nav.page-review': 'Revisión de página',
   'ui.nav.visibility': 'Visibilidad en IA',
   'ui.visibility.example.title': 'Visibilidad en *IA*',
@@ -358,12 +357,11 @@ export const uiEs: UiCatalog = {
     'El análisis de archivos es local. Las comprobaciones en línea usan el servidor.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.routes': 'Rutas de ejemplo en la Tierra',
+  'ui.home.now': 'La Tierra, ahora mismo',
+  'ui.home.drag': 'Arrastra para girarla',
   'ui.home.report': 'Abrir el informe completo',
   'ui.home.explore': 'Ver herramientas',
   'ui.home.rotate': 'Girar la Tierra',
-  'ui.home.drag': 'Arrastra para girar',
-  'ui.home.tools': 'Herramientas',
   'ui.home.choose': '¿Qué quieres *analizar?*',
   'ui.home.visibility.title': '¿Los asistentes de IA citan mi sitio?',
   'ui.home.eyebrow': 'SEO y visibilidad en IA',
@@ -420,10 +418,6 @@ export const uiEs: UiCatalog = {
   'ui.faq.q9': '¿Quién desarrolla SearchUnveil?',
   'ui.faq.a9':
     'Atelance desarrolla SearchUnveil. Los archivos se analizan en tu dispositivo. Consulta Tus datos para saber qué reciben los servicios en línea.',
-  'ui.home.fact.languages': 'idiomas',
-  'ui.home.fact.uploads': 'archivos subidos',
-  'ui.home.fact.trackers': 'cookies o rastreadores',
-  'ui.home.fact.device': 'de las revisiones de archivos y páginas se hacen en tu dispositivo',
   'ui.home.showcase.title': 'Lo que *muestra* la exportación de ejemplo',
   'ui.home.showcase.text':
     'Un sitio ficticio, example.com, analizado en tu navegador. Sus fechas avanzan con el calendario: como en una exportación real, el último periodo termina unos días antes de hoy.',
@@ -431,21 +425,116 @@ export const uiEs: UiCatalog = {
   'ui.meta.description':
     'Entiende tus datos de Search Console con palabras sencillas, revisa tus páginas para la búsqueda y la accesibilidad, y descubre si la IA cita tu sitio.',
   'ui.meta.image-alt':
-    'SearchUnveil — Descubre cómo encuentran tu sitio web. Rutas doradas unen ciudades sobre la Tierra azul.',
+    'SearchUnveil — Descubre cómo encuentran tu sitio web. Junto al título se ve la Tierra desde el espacio.',
   'ui.home.motion.pause': 'Pausar el globo',
   'ui.home.motion.play': 'Reanudar el globo',
-  'ui.home.galaxy.play': 'Reproducir la animación de la galaxia',
-  'ui.home.galaxy.pause': 'Pausar la animación de la galaxia',
-  'ui.home.tool.pause': 'Pausar la animación de la herramienta',
-  'ui.home.tool.play': 'Reanudar la animación de la herramienta',
-  'ui.home.signal.pause': 'Pausar la animación de la comparación',
-  'ui.home.signal.play': 'Reanudar la animación de la comparación',
+  // Places in the photographs
+  'ui.photo.atoll': 'Atolón Tikehau, Polinesia Francesa',
+  'ui.photo.bridge': 'Puente Yavuz Sultan Selim, Estambul',
+  'ui.photo.city': 'Estambul de noche',
+  'ui.photo.coast': 'Amanecer en la costa de Madagascar',
+  'ui.photo.crater': 'Lago del cráter del monte Nemrut, Turquía',
+  'ui.photo.delta': 'Delta del Ganges',
+  'ui.photo.dunes': 'Dunas del desierto del Teneré, Níger',
+  'ui.photo.horizon': 'Amanecer sobre el océano Índico',
+  'ui.photo.peaks': 'El Everest y el Himalaya',
+  'ui.photo.strait': 'Estambul y el Bósforo',
+  // All searches
+  'ui.searches.lead':
+    'Las búsquedas de tu archivo de Search Console: la posición de tu sitio en cada una, cuántas veces se vio y cuántos clics recibió.',
+  'ui.searches.file': 'Abre tu archivo de Search Console',
+  'ui.searches.file.text': 'Solo necesitas el archivo ZIP del informe de rendimiento.',
+  'ui.searches.how': '¿De dónde saco este archivo?',
+  'ui.searches.another': 'Abrir otro archivo',
+  'ui.searches.count': '{count, plural, one {# búsqueda} other {# búsquedas}}',
+  'ui.searches.shown':
+    '{count, plural, one {Búsquedas mostradas: {shown} de #} other {Búsquedas mostradas: {shown} de #}}',
+  'ui.searches.unplaced':
+    '{count, plural, one {# búsqueda no tiene posición en este periodo, así que no aparece aquí.} other {# búsquedas no tienen posición en este periodo, así que no aparecen aquí.}}',
+  'ui.searches.nothing': 'Este archivo no tiene búsquedas que mostrar',
+  'ui.searches.no-searches':
+    'No incluye búsquedas (consultas) o no indica su posición. Vuelve a exportar el informe de rendimiento de Search Console y abre el archivo ZIP completo.',
+  'ui.searches.find': 'Encontrar una búsqueda',
+  'ui.searches.choice': 'Qué búsquedas',
+  'ui.searches.all': 'Todas',
+  'ui.searches.page-one': 'Primera página',
+  'ui.searches.page-two': 'Segunda página',
+  'ui.searches.fewer': 'Con menos clics de lo habitual',
+  'ui.searches.clicked-more': 'Con más clics de lo habitual',
+  'ui.searches.questions': 'Preguntas',
+  'ui.searches.topic': 'Tema',
+  'ui.searches.topic.all': 'Todos los temas',
+  'ui.searches.topic.own': 'El nombre de tu sitio',
+  'ui.searches.topic.rest': 'Otras búsquedas',
+  'ui.searches.clear': 'Quitar los filtros',
+  'ui.searches.none': 'Ninguna búsqueda coincide. Prueba con otra palabra o quita los filtros.',
+  'ui.searches.chart': 'Tus búsquedas por posición e impresiones',
+  'ui.searches.chart.help':
+    'Cada círculo es una búsqueda. Más a la izquierda, mejor posición. Más arriba, más veces vista. Más grande, más clics.',
+  'ui.searches.chart.page-one': 'Fin de la primera página',
+  'ui.searches.chart.choose': 'Elige una búsqueda, por orden de posición',
+  'ui.searches.read':
+    '{search}: posición {position}, {impressions, plural, one {# impresión} other {# impresiones}}, {clicks, plural, one {# clic} other {# clics}}',
+  'ui.searches.tip':
+    '{impressions, plural, one {# impresión} other {# impresiones}} · {clicks, plural, one {# clic} other {# clics}} · posición {position}',
+  'ui.searches.less': 'Menos de lo habitual',
+  'ui.searches.usual': 'Sin diferencia clara',
+  'ui.searches.more': 'Más de lo habitual',
+  'ui.searches.compared':
+    '{standing, select, less {Ha recibido menos clics de lo habitual.} more {Ha recibido más clics de lo habitual.} other {No hay una diferencia clara con lo habitual.}} Tus búsquedas en esta posición suelen tener un porcentaje de clics del {usual}.',
+  'ui.searches.gap.few':
+    'Esta exportación tiene muy pocas búsquedas o clics para comparar, así que no permite saber qué es lo habitual en tu sitio. Exporta un periodo más largo desde Search Console, como los últimos 6 meses.',
+  'ui.searches.gap.alike':
+    'Casi todas las búsquedas que se pueden comparar tienen más o menos la misma posición, así que esta exportación no muestra qué es lo habitual en cada posición.',
+  'ui.searches.gap.own':
+    'Esta búsqueda contiene el nombre de tu sitio. Quien te busca por tu nombre hace clic de otra manera, por eso no se compara con las demás.',
+  'ui.searches.gap.alone':
+    'Tus otras búsquedas cerca de esta posición son muy pocas, o se vieron muy pocas veces, para poder comparar.',
+  'ui.searches.gap.wrong':
+    'La exportación indica más clics que impresiones para esta búsqueda, por eso no se compara.',
+  'ui.searches.next': 'Qué mirar ahora',
+  'ui.searches.next.title':
+    'Lee el título y la descripción que Google muestra en esta búsqueda. ¿Responden a lo que escribió la persona?',
+  'ui.searches.next.answer':
+    'Abre la página que Google muestra en esta búsqueda. ¿Responden sus primeras líneas a lo que escribió la persona?',
+  'ui.searches.next.others':
+    'Busca esto en Google y lee las páginas que están por encima de la tuya. ¿Qué información dan que falta en la tuya?',
+  'ui.searches.next.fine': 'Aquí no destaca nada. Mira antes otra búsqueda.',
+  'ui.searches.missing':
+    '{count, plural, one {Alrededor de # clic menos de lo habitual en la misma posición} other {Unos # clics menos de lo habitual en la misma posición}}',
+  'ui.searches.rates': 'Porcentaje de clics: {rate}; lo habitual: {usual}',
+  'ui.searches.start.how':
+    'Lo habitual se calcula con tus propias búsquedas de este archivo. Una búsqueda aparece aquí solo si es poco probable que la diferencia se deba al azar.',
+  'ui.searches.start.own':
+    'Las búsquedas con el nombre de tu sitio no se tienen en cuenta en este cálculo, porque quien te busca por tu nombre hace clic de otra manera.',
+  'ui.searches.start.none':
+    'Ninguna búsqueda recibió claramente menos clics que tus otras búsquedas en la misma posición.',
+  'ui.searches.list': 'La lista completa',
+  'ui.searches.search': 'Búsqueda (consulta)',
+  'ui.searches.versus': 'Frente a lo habitual',
+  'ui.searches.show-more':
+    '{count, plural, one {Mostrar # búsqueda más} other {Mostrar # búsquedas más}}',
+  'ui.searches.limits':
+    'Search Console omite las búsquedas muy poco frecuentes y muestra como máximo {limit}.',
+  'ui.searches.countries': 'Países',
+  'ui.searches.devices': 'Dispositivos',
+  'ui.searches.country': 'País',
+  'ui.searches.share': 'Parte de los clics',
+  'ui.searches.desktop': 'Ordenador',
+  'ui.searches.mobile': 'Móvil',
+  'ui.searches.tablet': 'Tableta',
+  'ui.searches.no-table':
+    'Tu archivo no incluye estos datos. Abre el archivo ZIP completo de Search Console, tal como lo descargaste.',
+  'ui.searches.countries.all':
+    '{count, plural, one {# país en una tabla} other {Los # países en una tabla}}',
+  'ui.searches.link': 'Ver todas las búsquedas',
+  'ui.home.searches.title': '¿En qué búsquedas aparezco?',
+  'ui.home.searches.text':
+    'Mira en un solo gráfico las búsquedas de tu archivo de Search Console. Se destacan las que recibieron menos clics que otras en una posición parecida.',
+  'ui.home.searches.action': 'Abrir todas las búsquedas',
+  // End of all searches
 
-  'ui.file.choose-one': 'Elegir un archivo',
   'ui.file.drop': 'o arrastra los archivos aquí',
-  'ui.file.drop-one': 'o suéltalo aquí',
-  'ui.file.selected':
-    '{count, plural, one {# archivo seleccionado} other {# archivos seleccionados}}',
 
   'ui.gsc.title': 'Abre tus datos de Search Console',
   'ui.gsc.report': 'Tus datos de Search Console',
@@ -660,7 +749,6 @@ export const uiEs: UiCatalog = {
   'ui.site.again': 'Revisar otro sitio',
 
   'ui.mentions.sample': 'Ejemplo',
-  'ui.mentions.source': 'Fuente',
   'ui.mentions.local': 'Los registros solo se guardan en este navegador.',
   'ui.mentions.title': 'Registro de menciones de IA',
   'ui.mentions.lead':
@@ -710,7 +798,7 @@ export const uiEs: UiCatalog = {
     '{count, plural, one {# mención importada.} other {# menciones importadas.}}',
   'ui.mentions.clear': 'Eliminar todas las menciones',
   'ui.mentions.clear.confirm':
-    '¿Eliminar las {count} menciones de este navegador? Si quieres conservarlas, descarga antes una copia.',
+    '{count, plural, one {¿Eliminar la única mención de este navegador? Si quieres conservarla, descarga antes una copia.} other {¿Eliminar las # menciones de este navegador? Si quieres conservarlas, descarga antes una copia.}}',
   'ui.mentions.storage-error':
     'Este navegador no nos permitió guardar. Puede deberse a la navegación privada o a un almacenamiento lleno. Descarga una copia para no perder nada.',
 

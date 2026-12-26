@@ -1,16 +1,8 @@
-/* Shared masthead and input surfaces for the five tools. */
+/* Shared masthead and input surfaces for the tools. */
 @layer components {
   .site-main:has(> .page-heading) {
     /* Keep punctuation within the edges of tool labels and report headings in WebKit. */
     hanging-punctuation: none;
-    background: radial-gradient(
-      ellipse min(55rem, 72vw) 24rem at 76% 5rem,
-      color-mix(in srgb, var(--color-chart-daily) 8%, transparent),
-      transparent
-    );
-  }
-  [dir='rtl'] .site-main:has(> .page-heading) {
-    background-position: 100% 0;
   }
   .page-heading {
     display: grid;
@@ -20,10 +12,11 @@
     padding-block-start: clamp(2.25rem, 4.6vw, 4.5rem);
     padding-block-end: 0.4rem;
   }
-  .page-heading:has(.page-heading__art) {
+  .page-heading:has(.page-heading__photo) {
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.9fr);
   }
   .page-heading .local-note {
+    margin-block-start: 1.25rem;
     color: var(--color-text-muted);
     line-height: 1.5;
     text-wrap: pretty;
@@ -45,40 +38,28 @@
     margin-block-start: 0.9rem;
     text-wrap: pretty;
   }
-  .page-heading__art {
-    min-inline-size: 0;
-    aspect-ratio: 570 / 228;
-    position: relative;
-    pointer-events: none;
-  }
-  .page-heading__art svg {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .page-heading__art > svg:not(.tool-graphic) {
-      animation: introduce-figure 0.7s cubic-bezier(0.16, 0.68, 0.31, 1) backwards;
-    }
-    @keyframes introduce-figure {
-      from {
-        opacity: 0.4;
-        transform: translateY(5px) scale(0.98);
-      }
-    }
+  .page-heading__photo img {
+    aspect-ratio: 8 / 5;
   }
 
   /* Keep the main input close to the heading on small screens. */
   @media (max-width: 47rem) {
-    .page-heading:has(.page-heading__art) {
+    .page-heading:has(.page-heading__photo) {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.125rem;
-      padding-block: 1.25rem 0;
+      gap: 1.75rem;
+      padding-block: 0;
     }
-    .page-heading__art {
+    /* A strip across the screen, right below the header. */
+    .page-heading__photo {
       grid-row: 1;
-      inline-size: min(90%, 22rem);
-      justify-self: center;
+      margin-inline: calc(-1 * var(--gutter));
+    }
+    .page-heading__photo img {
+      aspect-ratio: 21 / 9;
+      border-radius: 0;
+    }
+    .page-heading__photo figcaption {
+      padding-inline: var(--gutter);
     }
     .page-heading__text {
       display: flex;
@@ -99,22 +80,25 @@
     }
     .page-heading .local-note {
       order: 1;
-      font-size: 0.855rem;
+      margin: 0;
+      font-size: 0.875rem;
       max-inline-size: 34ch;
     }
     .page-heading + * {
       margin-block-start: 1.55rem;
     }
-    .page-heading:has(+ .results) .page-heading__art {
-      display: none;
+    .not-found {
+      text-align: center;
     }
   }
-  @media (forced-colors: active), (prefers-contrast: more), print {
-    .page-heading__art {
-      display: none;
-    }
-    .page-heading:has(.page-heading__art) {
+  @media print {
+    .page-heading:has(.page-heading__photo) {
       grid-template-columns: minmax(0, 1fr);
+    }
+    /* A sheet of paper is as narrow as a phone, but it reads like a letter. */
+    .page-heading__text {
+      align-items: flex-start;
+      text-align: start;
     }
   }
 
@@ -136,12 +120,10 @@
   .panel .field :is(input:not([type='file']), textarea, select, .wrapping-select__value) {
     min-inline-size: 0;
     background-color: var(--color-surface-sunken);
-    box-shadow: inset 0 1px 6px -3px #04060a1a;
-    border-radius: 0.82rem;
+    border-radius: var(--radius-m);
   }
   .panel .field :is(input:not([type='file']), textarea, select):focus-visible {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-accent) 13%, transparent);
   }
   .panel .button:not(.button--small),
   .privacy-panel .button {
@@ -150,17 +132,6 @@
     letter-spacing: -0.004em;
     font-weight: 600;
     text-align: center;
-  }
-  .panel .button--primary:not(:disabled) {
-    background-image: linear-gradient(118deg, transparent, rgb(255 255 255 / 12%) 44%, transparent);
-    box-shadow:
-      inset 0 1px #ffefc942,
-      0 7px 22px -13px color-mix(in srgb, var(--color-accent) 34%, transparent);
-  }
-  .panel .button--primary:not(:disabled):hover {
-    box-shadow:
-      inset 0 1px #ffefc942,
-      0 8px 25px -12px color-mix(in srgb, var(--color-accent) 50%, transparent);
   }
   .panel .choice__option {
     border-radius: 0.84rem;
@@ -213,11 +184,7 @@
   .page-form__mode .segmented__option:has(:checked) {
     color: var(--color-accent);
     border-color: color-mix(in srgb, var(--color-accent) 44%, transparent);
-    background: linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--color-accent) 12%, transparent),
-      color-mix(in srgb, var(--color-accent) 4%, transparent)
-    );
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   }
   .page-form .address-input {
     gap: 0.8rem;
@@ -257,11 +224,6 @@
   }
   .import-panel .steps > li::before {
     border-color: color-mix(in srgb, var(--color-accent) 49%, var(--color-border));
-    background: linear-gradient(
-      138deg,
-      color-mix(in srgb, var(--color-accent) 13%, transparent),
-      transparent
-    );
     inline-size: 1.96rem;
     block-size: 1.96rem;
     font-weight: 560;
@@ -272,14 +234,7 @@
     gap: 0.7rem;
     padding: 2rem 1rem;
     border-color: color-mix(in srgb, var(--color-border-strong) 75%, var(--color-border));
-    background:
-      radial-gradient(
-        ellipse at 50% 4%,
-        color-mix(in srgb, var(--color-chart-daily) 11%, transparent),
-        transparent 78%
-      ),
-      radial-gradient(circle, var(--color-grid-major) 0.8px, transparent 1px) 0 0/16px 16px,
-      var(--color-surface-sunken);
+    background: var(--color-surface-sunken);
     transition:
       border-color 0.28s,
       background-color 0.28s;
@@ -289,18 +244,9 @@
     background-color: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface-sunken));
   }
   .panel .dropzone__icon {
-    inline-size: 3.55rem;
-    block-size: 3.55rem;
-    padding: 0.83rem;
-    border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
-    border-radius: 1.11rem;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
     stroke-width: 1.42;
-    background: linear-gradient(
-      147deg,
-      color-mix(in srgb, var(--color-accent) 11%, transparent),
-      transparent
-    );
-    box-shadow: inset 0 1px rgb(255 255 255 / 10%);
   }
   .panel .dropzone .button::after {
     content: '';
@@ -312,10 +258,6 @@
     max-inline-size: 44ch;
     text-wrap: balance;
     line-height: 1.42;
-  }
-  .panel .dropzone .button:hover {
-    translate: none;
-    filter: none;
   }
   .site-review.panel {
     gap: 1.1rem;
@@ -344,7 +286,7 @@
   .mention-form .form-grid > .field textarea {
     min-block-size: 7.75rem;
   }
-  .mention-form .form-grid > .field:not(.field--wide) :is(input, .wrapping-select) {
+  .mention-form .form-grid > .field:not(.field--wide, .choice) :is(input, .wrapping-select) {
     align-self: end;
   }
   .privacy-list {
@@ -374,11 +316,6 @@
     border: 1px solid color-mix(in srgb, var(--color-accent) 36%, transparent);
     color: var(--color-accent);
     stroke-width: 1.5;
-    background: linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--color-accent) 9%, transparent),
-      transparent
-    );
   }
   .privacy-panel {
     max-inline-size: 54rem;
@@ -520,12 +457,8 @@
 @layer components {
   .site-main .section__title-row .report-own {
     margin-inline-start: auto;
-    border-color: color-mix(in srgb, var(--color-accent) 48%, transparent);
-    background: linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--color-accent) 10%, transparent),
-      transparent
-    );
+    background: none;
+    background: none;
     color: var(--color-accent);
     font-weight: 560;
     border-radius: 0.86rem;
@@ -667,7 +600,7 @@
     .site-main:has(> .results) .page-heading {
       grid-template-columns: minmax(0, 1fr);
     }
-    .site-main:has(> .results) .page-heading__art {
+    .site-main:has(> .results) .page-heading__photo {
       display: none;
     }
   }

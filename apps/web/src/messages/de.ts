@@ -114,7 +114,7 @@ export const uiDe: UiCatalog = {
   'ui.inspect.close': 'Bericht schließen',
   'ui.gap.title': 'Wann wurden nur andere Websites zitiert?',
   'ui.gap.detail':
-    '{misses} von {answers} Antworten verlinkten nur auf andere Websites. Am häufigsten war {site} ({count} Antworten).',
+    '{misses, plural, one {# von {answers} Antworten verlinkte} other {# von {answers} Antworten verlinkten}} nur auf andere Websites. Am häufigsten war {site} ({count, plural, one {# Antwort} other {# Antworten}}).',
   'ui.drivers.title': 'Wie hat sich die Klickzahl verändert?',
   'ui.drivers.volume': 'Anteil der Impressionen',
   'ui.drivers.rate': 'Anteil der Klickrate',
@@ -215,8 +215,6 @@ export const uiDe: UiCatalog = {
   'ui.rev.loaded': 'Bereit zur Prüfung · {file}',
   'ui.rev.failed':
     '{file} konnte nicht geladen werden. Wählen Sie eine andere HTML-Datei oder bearbeiten Sie den Code vor der Prüfung.',
-  'ui.app.tagline': 'Verstehen Sie, wie Ihre Website gefunden wird.',
-  'ui.app.preview': 'Frühe Vorschau',
   'ui.app.local': 'Ihre Dateien bleiben auf diesem Gerät.',
   'ui.app.unavailable': 'Das Tool konnte nicht geladen werden.',
   'ui.app.reload': 'Seite neu laden',
@@ -228,6 +226,7 @@ export const uiDe: UiCatalog = {
   'ui.nav.label': 'Hauptmenü',
   'ui.nav.home': 'Übersicht',
   'ui.nav.search-console': 'Search Console',
+  'ui.nav.all-searches': 'Alle Suchanfragen',
   'ui.nav.page-review': 'Seitenprüfung',
   'ui.nav.visibility': 'KI-Sichtbarkeit',
   'ui.visibility.example.title': 'KI-*Sichtbarkeit*',
@@ -368,12 +367,11 @@ export const uiDe: UiCatalog = {
     'Dateien werden auf Ihrem Gerät geprüft. Onlineprüfungen nutzen den Server.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.routes': 'Beispielverbindungen auf dem Globus',
+  'ui.home.now': 'Die Erde in diesem Moment',
+  'ui.home.drag': 'Zum Drehen ziehen',
   'ui.home.report': 'Vollständigen Bericht öffnen',
   'ui.home.explore': 'Alle Werkzeuge ansehen',
   'ui.home.rotate': 'Erde drehen',
-  'ui.home.drag': 'Zum Drehen ziehen',
-  'ui.home.tools': 'Werkzeuge',
   'ui.home.choose': 'Was möchten Sie *untersuchen?*',
   'ui.home.visibility.title': 'Zitieren KI-Assistenten meine Website?',
   'ui.home.eyebrow': 'SEO & KI-Sichtbarkeit',
@@ -430,10 +428,6 @@ export const uiDe: UiCatalog = {
   'ui.faq.q9': 'Wer entwickelt SearchUnveil?',
   'ui.faq.a9':
     'Atelance entwickelt SearchUnveil. Dateien werden auf Ihrem Gerät geprüft. Unter „Ihre Daten“ erfahren Sie, was Onlinedienste erhalten.',
-  'ui.home.fact.languages': 'Sprachen',
-  'ui.home.fact.uploads': 'hochgeladene Dateien',
-  'ui.home.fact.trackers': 'Cookies oder Tracker',
-  'ui.home.fact.device': 'der Datei- und Seitenprüfungen laufen auf Ihrem Gerät',
   'ui.home.showcase.title': 'Was der Beispielexport *zeigt*',
   'ui.home.showcase.text':
     'Eine fiktive Website, example.com, in Ihrem Browser analysiert. Die Daten gehen mit dem Kalender mit: Wie bei einem echten Export endet der letzte Zeitraum ein paar Tage vor heute.',
@@ -441,20 +435,118 @@ export const uiDe: UiCatalog = {
   'ui.meta.description':
     'Verstehen Sie Ihre Search-Console-Daten in klarer Sprache, prüfen Sie Seiten auf Suche und Barrierefreiheit, und sehen Sie, ob KI Ihre Website nennt.',
   'ui.meta.image-alt':
-    'SearchUnveil — Sehen Sie, wie Ihre Website gefunden wird. Goldene Linien verbinden Städte auf der blauen Erde.',
+    'SearchUnveil — Sehen Sie, wie Ihre Website gefunden wird. Neben dem Titel ist die Erde zu sehen, vom Weltraum aus.',
   'ui.home.motion.pause': 'Globus anhalten',
   'ui.home.motion.play': 'Globus starten',
-  'ui.home.galaxy.play': 'Galaxieanimation abspielen',
-  'ui.home.galaxy.pause': 'Galaxieanimation pausieren',
-  'ui.home.tool.pause': 'Werkzeuganimation anhalten',
-  'ui.home.tool.play': 'Werkzeuganimation starten',
-  'ui.home.signal.pause': 'Vergleichsanimation anhalten',
-  'ui.home.signal.play': 'Vergleichsanimation abspielen',
+  // Places in the photographs
+  'ui.photo.atoll': 'Tikehau-Atoll, Französisch-Polynesien',
+  'ui.photo.bridge': 'Yavuz-Sultan-Selim-Brücke, Istanbul',
+  'ui.photo.city': 'Istanbul bei Nacht',
+  'ui.photo.coast': 'Sonnenaufgang an der Küste Madagaskars',
+  'ui.photo.crater': 'Kratersee des Nemrut, Türkei',
+  'ui.photo.delta': 'Gangesdelta',
+  'ui.photo.dunes': 'Dünen der Ténéré-Wüste, Niger',
+  'ui.photo.horizon': 'Sonnenaufgang über dem Indischen Ozean',
+  'ui.photo.peaks': 'Mount Everest und Himalaya',
+  'ui.photo.strait': 'Istanbul und der Bosporus',
+  // All searches
+  'ui.searches.lead':
+    'Die Suchanfragen in Ihrer Search-Console-Datei: auf welcher Position Ihre Website erschien, wie oft sie gesehen und wie oft sie angeklickt wurde.',
+  'ui.searches.file': 'Ihre Search-Console-Datei öffnen',
+  'ui.searches.file.text': 'Sie brauchen nur die ZIP-Datei des Leistungsberichts.',
+  'ui.searches.how': 'Woher bekomme ich diese Datei?',
+  'ui.searches.another': 'Andere Datei öffnen',
+  'ui.searches.count': '{count, plural, one {# Suchanfrage} other {# Suchanfragen}}',
+  'ui.searches.shown':
+    '{count, plural, one {{shown} von # Suchanfrage angezeigt} other {{shown} von # Suchanfragen angezeigt}}',
+  'ui.searches.unplaced':
+    '{count, plural, one {# Suchanfrage hat in diesem Zeitraum keine Position und fehlt deshalb hier.} other {# Suchanfragen haben in diesem Zeitraum keine Position und fehlen deshalb hier.}}',
+  'ui.searches.nothing': 'Diese Datei enthält keine Suchanfragen zum Anzeigen',
+  'ui.searches.no-searches':
+    'Entweder enthält sie keine Suchanfragen, oder deren Position fehlt. Exportieren Sie den Leistungsbericht der Search Console noch einmal und öffnen Sie die ganze ZIP-Datei.',
+  'ui.searches.find': 'Suchanfrage finden',
+  'ui.searches.choice': 'Welche Suchanfragen',
+  'ui.searches.all': 'Alle',
+  'ui.searches.page-one': 'Erste Seite',
+  'ui.searches.page-two': 'Zweite Seite',
+  'ui.searches.fewer': 'Weniger Klicks als üblich',
+  'ui.searches.clicked-more': 'Mehr Klicks als üblich',
+  'ui.searches.questions': 'Fragen',
+  'ui.searches.topic': 'Thema',
+  'ui.searches.topic.all': 'Alle Themen',
+  'ui.searches.topic.own': 'Name Ihrer Website',
+  'ui.searches.topic.rest': 'Andere Suchanfragen',
+  'ui.searches.clear': 'Filter zurücksetzen',
+  'ui.searches.none':
+    'Keine Suchanfrage passt dazu. Versuchen Sie ein anderes Wort oder setzen Sie die Filter zurück.',
+  'ui.searches.chart': 'Ihre Suchanfragen nach Position und Impressionen',
+  'ui.searches.chart.help':
+    'Jeder Kreis ist eine Suchanfrage. Je weiter links, desto besser die Position. Je höher, desto häufiger gesehen. Je größer, desto mehr Klicks.',
+  'ui.searches.chart.page-one': 'Ende der ersten Seite',
+  'ui.searches.chart.choose': 'Suchanfrage wählen, nach Position geordnet',
+  'ui.searches.read':
+    '{search}: Position {position}, {impressions, plural, one {# Impression} other {# Impressionen}}, {clicks, plural, one {# Klick} other {# Klicks}}',
+  'ui.searches.tip':
+    '{impressions, plural, one {# Impression} other {# Impressionen}} · {clicks, plural, one {# Klick} other {# Klicks}} · Position {position}',
+  'ui.searches.less': 'Weniger als üblich',
+  'ui.searches.usual': 'Kein klarer Unterschied',
+  'ui.searches.more': 'Mehr als üblich',
+  'ui.searches.compared':
+    '{standing, select, less {Weniger Klicks als üblich.} more {Mehr Klicks als üblich.} other {Kein klarer Unterschied zum Üblichen.}} Ihre Suchanfragen auf dieser Position haben meist eine Klickrate von {usual}.',
+  'ui.searches.gap.few':
+    'Dieser Export enthält zu wenige vergleichbare Suchanfragen oder Klicks, um zu sagen, was für Ihre Website üblich ist. Exportieren Sie einen längeren Zeitraum aus der Search Console, zum Beispiel die letzten 6 Monate.',
+  'ui.searches.gap.alike':
+    'Die Suchanfragen, die sich vergleichen lassen, haben fast alle etwa dieselbe Position. Daher zeigt dieser Export nicht, was auf welcher Position üblich ist.',
+  'ui.searches.gap.own':
+    'Diese Suchanfrage enthält den Namen Ihrer Website. Sie wird nicht mit den anderen verglichen, denn wer nach Ihrem Namen sucht, klickt anders.',
+  'ui.searches.gap.alone':
+    'Für einen Vergleich gibt es in der Nähe dieser Position zu wenige andere Suchanfragen, oder sie wurden zu selten gesehen.',
+  'ui.searches.gap.wrong':
+    'Der Export nennt für diese Suchanfrage mehr Klicks als Impressionen, deshalb wird sie nicht verglichen.',
+  'ui.searches.next': 'Was Sie sich als Nächstes ansehen können',
+  'ui.searches.next.title':
+    'Lesen Sie den Titel und die Beschreibung, die Google bei dieser Suchanfrage zeigt. Passen sie zu dem, was die Person eingegeben hat?',
+  'ui.searches.next.answer':
+    'Öffnen Sie die Seite, die Google bei dieser Suchanfrage zeigt. Gehen ihre ersten Zeilen auf das ein, was die Person eingegeben hat?',
+  'ui.searches.next.others':
+    'Geben Sie diese Suchanfrage bei Google ein und lesen Sie die Seiten, die dort vor Ihrer stehen. Welche Fragen beantworten sie, die auf Ihrer Seite offenbleiben?',
+  'ui.searches.next.fine':
+    'Hier fällt nichts auf. Sehen Sie sich zuerst eine andere Suchanfrage an.',
+  'ui.searches.missing':
+    '{count, plural, one {Etwa # Klick weniger als auf gleicher Position üblich} other {Etwa # Klicks weniger als auf gleicher Position üblich}}',
+  'ui.searches.rates': 'Klickrate {rate}, üblich sind {usual}',
+  'ui.searches.start.how':
+    'Was üblich ist, wird aus Ihren eigenen Suchanfragen in dieser Datei berechnet. Eine Suchanfrage steht hier nur, wenn der Unterschied wahrscheinlich kein Zufall ist.',
+  'ui.searches.start.own':
+    'Suchanfragen mit dem Namen Ihrer Website zählen bei dieser Berechnung nicht mit, denn wer nach Ihrem Namen sucht, klickt anders.',
+  'ui.searches.start.none':
+    'Keine Suchanfrage hat deutlich weniger Klicks bekommen als Ihre anderen Suchanfragen auf gleicher Position.',
+  'ui.searches.list': 'Die ganze Liste',
+  'ui.searches.search': 'Suchbegriff (Suchanfrage)',
+  'ui.searches.versus': 'Im Vergleich zum Üblichen',
+  'ui.searches.show-more':
+    '{count, plural, one {# weitere Suchanfrage anzeigen} other {# weitere Suchanfragen anzeigen}}',
+  'ui.searches.limits':
+    'Die Search Console lässt sehr seltene Suchanfragen weg und listet höchstens {limit} auf.',
+  'ui.searches.countries': 'Länder',
+  'ui.searches.devices': 'Geräte',
+  'ui.searches.country': 'Land',
+  'ui.searches.share': 'Anteil der Klicks',
+  'ui.searches.desktop': 'Computer',
+  'ui.searches.mobile': 'Handy',
+  'ui.searches.tablet': 'Tablet',
+  'ui.searches.no-table':
+    'Diese Angaben fehlen in Ihrer Datei. Öffnen Sie die ganze ZIP-Datei aus der Search Console, so wie sie heruntergeladen wurde.',
+  'ui.searches.countries.all':
+    '{count, plural, one {# Land als Tabelle} other {Alle # Länder als Tabelle}}',
+  'ui.searches.link': 'Alle Suchanfragen ansehen',
+  'ui.home.searches.title': 'Bei welchen Suchanfragen erscheint meine Website?',
+  'ui.home.searches.text':
+    'Sehen Sie die Suchanfragen aus Ihrer Search-Console-Datei in einem Diagramm. Hervorgehoben sind diejenigen, die weniger Klicks bekamen als andere auf ähnlicher Position.',
+  'ui.home.searches.action': 'Alle Suchanfragen ansehen',
+  // End of all searches
 
-  'ui.file.choose-one': 'Datei auswählen',
   'ui.file.drop': 'oder Dateien hierher ziehen',
-  'ui.file.drop-one': 'oder hier ablegen',
-  'ui.file.selected': '{count, plural, one {# Datei ausgewählt} other {# Dateien ausgewählt}}',
 
   'ui.gsc.title': 'Ihre Search Console-Daten öffnen',
   'ui.gsc.report': 'Ihre Search Console-Daten',
@@ -671,7 +763,6 @@ export const uiDe: UiCatalog = {
   'ui.site.again': 'Eine andere Website prüfen',
 
   'ui.mentions.sample': 'Beispiel',
-  'ui.mentions.source': 'Quelle',
   'ui.mentions.local': 'Einträge bleiben in diesem Browser.',
   'ui.mentions.title': 'Protokoll der KI-Erwähnungen',
   'ui.mentions.lead':
@@ -721,7 +812,7 @@ export const uiDe: UiCatalog = {
     '{count, plural, one {# Erwähnung importiert.} other {# Erwähnungen importiert.}}',
   'ui.mentions.clear': 'Alle Erwähnungen löschen',
   'ui.mentions.clear.confirm':
-    'Alle {count} Erwähnungen aus diesem Browser löschen? Laden Sie vorher eine Kopie herunter, wenn Sie sie behalten möchten.',
+    '{count, plural, one {Die einzige Erwähnung} other {Alle # Erwähnungen}} aus diesem Browser löschen? Laden Sie vorher eine Kopie herunter, wenn Sie sie behalten möchten.',
   'ui.mentions.storage-error':
     'Dieser Browser hat das Speichern nicht erlaubt. Privates Surfen oder voller Speicher können die Ursache sein. Laden Sie eine Kopie herunter, damit nichts verloren geht.',
 

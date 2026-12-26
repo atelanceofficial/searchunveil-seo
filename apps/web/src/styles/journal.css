@@ -1,12 +1,4 @@
 @layer components {
-  .mention-form.panel {
-    border-block-start-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
-    background-image: radial-gradient(
-      ellipse 55% 15rem at 7% 0%,
-      color-mix(in srgb, var(--color-accent) 7%, transparent),
-      transparent
-    );
-  }
   .mention-form__heading {
     display: flex;
     align-items: center;
@@ -89,6 +81,12 @@
   .mention-form__heading .field-error {
     flex-basis: 100%;
   }
+  /* Buttons alone: nothing in it belongs on paper. */
+  @media print {
+    .mention-copies {
+      display: none;
+    }
+  }
   .mention-assistants {
     container: assistant-field / inline-size;
     display: grid;
@@ -117,7 +115,7 @@
     border-radius: 0.82rem;
     border: 1px solid var(--color-border-strong);
     color: var(--color-text);
-    background: linear-gradient(156deg, var(--color-surface), var(--color-surface-sunken));
+    background: none;
     cursor: pointer;
   }
   .mention-choices button:is(:hover, :focus-visible) {
@@ -169,11 +167,6 @@
     font-size: 1.13rem;
     line-height: 1.55;
     color: var(--color-text);
-    background: linear-gradient(
-      106deg,
-      color-mix(in srgb, var(--color-accent) 6%, transparent),
-      transparent
-    );
     overflow-wrap: anywhere;
   }
   .mention article .actions {

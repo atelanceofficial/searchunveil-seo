@@ -21,6 +21,7 @@ import { useI18n } from '../lib/i18n.tsx';
 import { mostCitedPage } from '../lib/visibility-form.ts';
 import { VisibilityMeasures } from './VisibilityMeasures.tsx';
 import { DataTable } from './DataTable.tsx';
+import '../styles/visibility-report.css';
 
 /** How each cell reads at a glance; the words say it too, for those who can't tell colours. */
 const BADGE: Readonly<Record<CellStatus, string>> = {

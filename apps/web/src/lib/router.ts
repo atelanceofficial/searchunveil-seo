@@ -6,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 export const ROUTES = [
   'home',
   'search-console',
+  'all-searches',
   'page-review',
   'visibility',
   'mentions',
@@ -15,12 +16,12 @@ export const ROUTES = [
 export const SECTION_HEADINGS = {
   setup: 'agent-title',
   tools: 'library-heading',
+  'tools/all-searches': 'preview-all-searches',
   'tools/page-review': 'preview-page-review',
   'tools/visibility': 'preview-visibility',
   'tools/mentions': 'preview-mentions',
   showcase: 'showcase-title',
-  galaxy: 'principles-title',
-  saturn: 'saturn',
+  principles: 'principles-title',
 } as const;
 
 export type HomeSection = keyof typeof SECTION_HEADINGS;
@@ -38,8 +39,15 @@ export function href(
   return `#${route}`;
 }
 
+/** Links shared before these sections had their present names still arrive. */
+const RENAMED: Readonly<Record<string, HomeSection>> = {
+  galaxy: 'principles',
+  saturn: 'principles',
+};
+
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+  if (Object.hasOwn(RENAMED, path)) return RENAMED[path] ?? 'home';
   if (path === 'sample' || path === 'compare' || path === 'ai-check' || isHomeSection(path))
     return path;
   if (path === '') return 'home';
