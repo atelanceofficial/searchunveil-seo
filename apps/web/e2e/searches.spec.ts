@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, test } from './support.ts';
+import { allowConsole, expect, expectAccessible, test } from './support.ts';
 
 const CHART = 'Your searches by position and impressions';
 
@@ -54,7 +54,8 @@ test.describe('all searches', () => {
         };
       });
     const edgeToEdge = { start: 0, end: 0, top: 0 };
-    await expect(relief.locator('picture')).toHaveCSS('opacity', '1');
+    const mountains = relief.locator('> img');
+    await expect(mountains).toHaveCSS('opacity', '1');
     expect(await place()).toEqual(edgeToEdge);
     // It lies behind the words and the buttons, but the link to its source can still be used.
     const source = relief.getByRole('link', { name: 'Copernicus' });
@@ -71,9 +72,18 @@ test.describe('all searches', () => {
     }
     if (own !== null) await page.setViewportSize(own);
 
+    // Where more contrast is asked for, the mountains go, and their room with them.
+    const height = async () =>
+      (await page.locator('.page-heading').boundingBox())?.height ?? Number.NaN;
+    const withMountains = await height();
+    await page.emulateMedia({ contrast: 'more' });
+    await expect(relief).toBeHidden();
+    expect(await height()).toBeLessThan(withMountains * 0.8);
+    await page.emulateMedia({ contrast: null });
+
     await page.getByRole('button', { name: 'Örnek veriyi dene' }).click();
     await expect(page.locator('.position-chart')).toBeVisible();
-    await expect(relief.locator('picture img')).toBeVisible();
+    await expect(mountains).toBeVisible();
     expect(await place()).toEqual(edgeToEdge);
     await page.getByRole('searchbox').click({ trial: true });
     await page.emulateMedia({ contrast: 'more' });
@@ -124,11 +134,26 @@ test.describe('all searches', () => {
     await expect(lights).toHaveCount(2);
     await page.setViewportSize({ width: 700, height: 800 });
     await expect(lights).toHaveCount(0);
+    await expect.poll(() => [...pictures].at(-1)).toBe('everest-small');
+    await expect(page.locator('.relief')).toHaveAttribute('data-arrived', '');
+  });
+
+  test('does not name mountains that could not be loaded', async ({ page, isMobile }) => {
+    allowConsole(page, /Failed to load resource/);
+    await page.goto('/tr/#all-searches');
+    const source = page.getByRole('link', { name: 'Copernicus' });
+    await expect(source).toBeVisible();
+    // The connection is gone by the time the window changes its width and needs the other cut.
+    await page.route('**/everest*', (route) => route.abort());
+    await page.setViewportSize({ width: isMobile ? 1000 : 700, height: 800 });
+    await expect(source).toBeHidden();
+    await expect(page.locator('.relief > img')).toHaveCSS('opacity', '0');
+    await expect(page.locator('.relief__lights')).toHaveCount(0);
   });
 
   test('has the summit beside the words in both reading directions', async ({ page, isMobile }) => {
     await page.goto('/ar/#all-searches');
-    const picture = page.locator('.relief picture img');
+    const picture = page.locator('.relief > img');
     const shown = async () =>
       reliefIn(await picture.evaluate((image: HTMLImageElement) => image.currentSrc));
     await expect.poll(shown).toBe(isMobile ? 'everest-small' : 'everest-rtl');

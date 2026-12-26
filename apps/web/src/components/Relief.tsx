@@ -12,20 +12,20 @@ import '../styles/relief.css';
 
 /**
  * The summit stands beside the words: on the right, or on the left where a page reads from the
- * right. Each cut is lit from the upper left, from the top and from the upper right.
+ * right. These cuts are lit from the upper left, from the top and from the upper right. On a phone
+ * the summit stands above the words, lit from one side. The standalone file has no extra cut for it.
  */
 const CUTS = {
   ltr: [everest, everestTop, everestRight],
   rtl: [everestRtl, everestRtlTop, everestRtlRight],
+  phone: [import.meta.env.MODE === 'standalone' ? everest : everestSmall],
 } as const;
 
-/** On a phone the summit stands above the words. The standalone file has no extra cut for that. */
+/** The same width as in relief.css. */
 const PHONE = '(max-width: 47rem)';
-const PHONE_CUT = import.meta.env.MODE === 'standalone' ? everest : everestSmall;
 
 /** A mouse can carry the light, unless the person has asked for less motion. */
-const LAMP =
-  '(min-width: 47.01rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+const LAMP = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
 /** The license of the heights asks for these words. They are also in src/photos/credits.txt. */
 const NOTICE =
@@ -34,8 +34,9 @@ const NOTICE =
 /** Mount Everest and the Himalayas pressed into the page, drawn by scripts/everest-relief.py. */
 export function Relief() {
   const { dir } = useI18n().t;
-  // The other reading direction starts anew: its own cut has to arrive first.
-  return <Mountains key={dir} cut={CUTS[dir]} />;
+  const cut = CUTS[useMedia(PHONE) ? 'phone' : dir];
+  // Another cut starts anew: its own picture has to arrive first.
+  return <Mountains key={cut[0]} cut={cut} />;
 }
 
 /**
@@ -44,11 +45,11 @@ export function Relief() {
  * picture of its own that fades in over the one before. Left and right alone would cancel each
  * other out in the middle, and the mountains would look flat.
  */
-function Mountains({ cut: [first, ...others] }: { readonly cut: (typeof CUTS)['ltr' | 'rtl'] }) {
+function Mountains({ cut: [first, ...others] }: { readonly cut: readonly [string, ...string[]] }) {
   const { t } = useI18n();
   const [arrived, setArrived] = useState(false);
   const lights = useRef<HTMLDivElement>(null);
-  const wanders = useMedia(LAMP) && arrived;
+  const wanders = useMedia(LAMP) && arrived && others.length > 0;
 
   useEffect(() => {
     if (!wanders || lights.current === null) return undefined;
@@ -75,23 +76,18 @@ function Mountains({ cut: [first, ...others] }: { readonly cut: (typeof CUTS)['l
 
   return (
     <figure class="relief" data-arrived={arrived ? '' : undefined}>
-      <picture>
-        <source media={PHONE} srcset={PHONE_CUT} />
-        <img
-          src={first}
-          width="2400"
-          height="1500"
-          alt=""
-          decoding="async"
-          onLoad={() => {
-            setArrived(true);
-          }}
-        />
-      </picture>
+      <img
+        src={first}
+        alt=""
+        decoding="async"
+        onLoad={() => {
+          setArrived(true);
+        }}
+      />
       {wanders ? (
         <div class="relief__lights" ref={lights}>
           {others.map((picture) => (
-            <img key={picture} src={picture} width="2400" height="1500" alt="" decoding="async" />
+            <img key={picture} src={picture} alt="" decoding="async" />
           ))}
         </div>
       ) : null}

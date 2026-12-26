@@ -59,6 +59,7 @@
     object-fit: cover;
     object-position: var(--cut) 10%;
   }
+  .relief:not([data-arrived]) img,
   .relief__lights img {
     opacity: 0;
   }
@@ -136,11 +137,8 @@
     .page-heading--relief .page-heading__text {
       animation: arrive 420ms ease-out backwards;
     }
-    .relief picture {
+    .relief > img {
       transition: opacity 900ms ease-out;
-    }
-    .relief:not([data-arrived]) picture {
-      opacity: 0;
     }
     /* Daylight does not hurry. */
     .relief__lights img {
@@ -177,13 +175,17 @@
     .relief {
       display: none;
     }
+    /* Without the mountains, the title does not need their room. */
+    .site-main > .page-heading--relief {
+      min-block-size: 0;
+      padding-block: clamp(2.25rem, 4.6vw, 4.5rem) 0.4rem;
+    }
   }
   @media print {
     .site-main:has(> .page-heading--relief) {
       --words: 100%;
     }
     .site-main > .page-heading--relief {
-      min-block-size: 0;
       padding-block: 0;
     }
   }

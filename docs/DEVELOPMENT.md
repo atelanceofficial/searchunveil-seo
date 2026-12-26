@@ -241,7 +241,7 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 
 A device without WebGL 2, or one that is too slow, keeps the still picture. Test both: Playwright's Chromium draws WebGL in software only with `--enable-unsafe-swiftshader`. The Earth honors reduced motion and rests while it is off screen.
 
-Pictures never carry meaning on their own. They disappear in forced colors, when more contrast is requested, and in print. After changing one, run `npm run test:e2e`, then draw the link previews and the repository cover again as described in the [design principles](DESIGN-PRINCIPLES.md#pictures-outside-the-app).
+Pictures never carry meaning on their own. None of them is printed, and the Earth and the relief also disappear in forced colors and when more contrast is requested. After changing one, run `npm run test:e2e`, then draw the link previews and the repository cover again as described in the [design principles](DESIGN-PRINCIPLES.md#pictures-outside-the-app).
 
 ### Change what search results and link previews show
 

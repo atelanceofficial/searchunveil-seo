@@ -159,6 +159,9 @@ def keep_crests(across, down, meters, rounds=3, alike=0.15, reach=34):
     """Smooth the faces and keep the crests: a slope only mixes with neighbors that slope alike."""
     wide = reach / meters
     side = math.ceil(wide * 1.7)
+    # np.roll brings the opposite edge in, so the edges get a margin that is cut off again.
+    margin = rounds * side
+    across, down = (np.pad(slope, margin, mode="edge") for slope in (across, down))
     offsets = [
         (y, x)
         for y in range(-side, side + 1)
@@ -175,7 +178,8 @@ def keep_crests(across, down, meters, rounds=3, alike=0.15, reach=34):
             sums[1] += other * share
             sums[2] += share
         across, down = sums[0] / sums[2], sums[1] / sums[2]
-    return across, down
+    inside = slice(margin, -margin)
+    return across[inside, inside], down[inside, inside]
 
 
 def surface(ground, meters):
