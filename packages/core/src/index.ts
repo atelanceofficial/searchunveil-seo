@@ -121,6 +121,20 @@ export {
 } from './analysis/drivers.ts';
 export type { DailyPoint } from './analysis/series.ts';
 
+// Searches: groups, places and what is usual at a position, from a Search Console export
+export { brandTerms, isBrandSearch } from './searches/brand.ts';
+export { containsWords } from './searches/contains.ts';
+export { fitClickCurve, type NoCurve } from './searches/curve.ts';
+export { countryOf, deviceOf } from './searches/places.ts';
+export { isQuestion } from './searches/questions.ts';
+export { groupTopics } from './searches/topics.ts';
+export {
+  compareWithUsual,
+  type NoComparison,
+  type Standing,
+  type UsualComparison,
+} from './searches/usual.ts';
+
 // Page review
 export {
   displayWidth,

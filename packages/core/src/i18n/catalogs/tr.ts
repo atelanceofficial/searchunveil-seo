@@ -573,7 +573,7 @@ export const tr: CoreCatalog = {
   // AI visibility check
   'visibility.approximate': 'Yaklaşık görünürlük',
   'visibility.approximate.why':
-    'Soruları insanların kullandığı uygulamalardan değil, bir program aracılığıyla soruyoruz; bu yüzden cevaplar insanların gördüğünden farklı olabilir. Cevaplar günden güne de değişir. Bu sonuçları bir ölçüm değil, bir tahmin olarak okuyun.',
+    'Soruları insanların kullandığı uygulamalardan değil, bir program aracılığıyla soruyoruz; bu yüzden yanıtlar insanların gördüğünden farklı olabilir. Yanıtlar günden güne de değişir. Bu sonuçları bir ölçüm değil, bir tahmin olarak okuyun.',
   'visibility.paid-tools': 'Bu kontrol, {provider} üzerindeki ücretli araçları kullanır.',
   'visibility.cost.calls':
     '{questions} soru × {engines} yapay zekâ × {repeats} tekrar = {calls} çağrı',
@@ -595,16 +595,16 @@ export const tr: CoreCatalog = {
   'visibility.cell.position': '{position}. kaynak',
   'visibility.cell.named': 'İsim geçiyor, link yok',
   'visibility.cell.absent': 'Yok',
-  'visibility.cell.no-answer': 'Cevap yok',
+  'visibility.cell.no-answer': 'Yanıt yok',
   'visibility.cell.rate': '{count}/{answers}',
-  'visibility.summary': '{answers} cevabın {present} tanesinde geçiyorsunuz.',
-  'visibility.summary.competitor': '{name}, {answers} cevabın {present} tanesinde geçiyor.',
-  'visibility.summary.none': 'Hiç cevap gelmedi, bu yüzden henüz karşılaştırılacak bir şey yok.',
+  'visibility.summary': '{answers} yanıtın {present} tanesinde geçiyorsunuz.',
+  'visibility.summary.competitor': '{name}, {answers} yanıtın {present} tanesinde geçiyor.',
+  'visibility.summary.none': 'Hiç yanıt gelmedi, bu yüzden henüz karşılaştırılacak bir şey yok.',
   'visibility.stopped':
-    'Kontrolü durdurdunuz; bu sonuçlar yalnızca o ana kadar gelen cevapları kapsar.',
+    'Kontrolü durdurdunuz; bu sonuçlar yalnızca o ana kadar gelen yanıtları kapsar.',
   'visibility.other-sources': 'Sizin yerinize kaynak gösterilen siteler',
   'visibility.failure':
-    '{reason, select, unavailable {Yapay zekâya ulaşılamadı} rate-limited {Aynı anda çok fazla istek gönderildi} refused {Yapay zekâ cevap vermeyi reddetti} no-balance {Bakiye yetersiz} timeout {Zamanında cevap gelmedi} stopped {Siz durdurdunuz} other {Bir hata oluştu}}',
+    '{reason, select, unavailable {Yapay zekâya ulaşılamadı} rate-limited {Aynı anda çok fazla istek gönderildi} refused {Yapay zekâ yanıt vermeyi reddetti} no-balance {Bakiye yetersiz} timeout {Zamanında yanıt gelmedi} stopped {Siz durdurdunuz} other {Bir hata oluştu}}',
   'visibility.cost.failed-charged': 'Başarısız çağrılar da ücretlendirilir.',
   'visibility.cost.failed-free-count': '{calls} çağrı başarısız oldu ve ücretlendirilmedi.',
   'visibility.engine.unavailable':
@@ -614,12 +614,12 @@ export const tr: CoreCatalog = {
   'visibility.engine.cheapest': 'En ucuz',
   'visibility.engine.chosen': 'Seçili',
   'visibility.column.question': 'Soru',
-  'visibility.source.count': '{site}: {count} cevapta kaynak gösterildi',
-  'visibility.calls.failed': '{count} çağrı cevap getirmedi: {reasons}.',
+  'visibility.source.count': '{site}: {count} yanıtta kaynak gösterildi',
+  'visibility.calls.failed': '{count} çağrı yanıt getirmedi: {reasons}.',
   'visibility.heading.engines': 'Seçebileceğiniz yapay zekâlar ve modeller',
   'visibility.heading.cost': 'Maliyet',
   'visibility.trend.title': 'Zaman içindeki değişim',
-  'visibility.trend.point': '{date}: {answers} cevabın {present} tanesi',
+  'visibility.trend.point': '{date}: {answers} yanıtın {present} tanesi',
   'visibility.trend.basis':
     'Yalnızca tüm kontrollerin ortak noktalarını karşılaştırıyoruz: {questions} soru ve {products}.',
   'visibility.trend.skipped':
@@ -639,7 +639,7 @@ export const tr: CoreCatalog = {
     'Temel kontrol, web araması olmadan: yapay zekânın markanızı öğrendiklerinden tanıyıp tanımadığını gösterir. Kaynaklar kontrol edilmez.',
   'visibility.quota.uses': 'Bu kontrol {questions} soru kullanacak.',
   'visibility.quota.cached':
-    'Sorularından {cached} tanesi son 24 saatte tüm yapay zekâlarca cevaplandığı için sayılmıyor.',
+    'Kontroldeki soruların {cached} tanesi son 24 saatte tüm yapay zekâlarca yanıtlandığı için sayılmıyor.',
   'visibility.quota.remaining': 'Bu ay {remaining} soru hakkınız kaldı.',
   'visibility.quota.remaining.trial': 'Ücretsiz denemenizde {remaining} soru hakkınız kaldı.',
   'visibility.quota.not-enough':
@@ -664,11 +664,11 @@ export const tr: CoreCatalog = {
   'visibility.quota.basic-not-in-trial':
     'Temel kontroller ücretsiz denemeye dahil değildir. Tüm paketlerde vardır:',
   'visibility.trial.models':
-    'Ücretsiz denemede her yapay zekâ kendi standart modeliyle cevap verir; model seçilemez. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
+    'Ücretsiz denemede her yapay zekâ kendi standart modeliyle yanıt verir; model seçilemez. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
   'visibility.trial.model-choice':
-    'Ücretsiz denemede model seçilemez; bu yüzden bu kontrol seçtiğiniz modelle başlayamaz. Model seçimini kaldırırsanız her yapay zekâ kendi standart modeliyle cevap verir. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
+    'Ücretsiz denemede model seçilemez; bu yüzden bu kontrol seçtiğiniz modelle başlayamaz. Model seçimini kaldırırsanız her yapay zekâ kendi standart modeliyle yanıt verir. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
   'visibility.engines.one-per-ai':
-    'Her yapay zekâ için tek bir model seçin: bir soru bir kez sayılır, bu yüzden her yapay zekâ onu bir kez cevaplar.',
+    'Her yapay zekâ için tek bir model seçin: bir soru bir kez sayılır, bu yüzden her yapay zekâ onu bir kez yanıtlar.',
   'visibility.paused': 'Yapay zekâ kontrolleri şu an durduruldu. Lütfen daha sonra tekrar deneyin.',
   'visibility.daily-limit.subscriber':
     'Bu kontrolü şu anda yapamazsınız, çünkü hesabınız bugünkü yapay zekâ kontrol sınırına ulaştı. Her hesabın günlük bir sınırı var; böylece lisans anahtarınız başkasının eline geçse ya da bir program kontrolden çıksa bile soru hakkınız tek günde tükenmez. Soru hakkınızdan hiçbir şey düşülmedi.',
@@ -683,7 +683,7 @@ export const tr: CoreCatalog = {
     'Ücretsiz denemeniz {time} itibarıyla, yani yeni deneme soruları eklenmeden önce sona eriyor. Bu yüzden ücretsiz sorunuzu deneme süresi içinde soramayacaksınız.',
   'visibility.trial.daily-limit.meanwhile':
     'Sayfa incelemesini ve Search Console analizini kullanmaya devam edebilirsiniz. Paketler bu sınırdan etkilenmez; bir paketle hemen kontrol yapabilirsiniz.',
-  'visibility.reused': 'Son 24 saatten {count} cevap yeniden kullanıldı.',
+  'visibility.reused': 'Son 24 saatten {count} yanıt yeniden kullanıldı.',
   'visibility.license.invalid':
     'Bu lisans anahtarı geçerli değil. Anahtarı kontrol edin ya da yenisini isteyin.',
 
@@ -786,9 +786,9 @@ export const tr: CoreCatalog = {
   'diagnostic.visibility.unsupported-version':
     'Bu kontrol SearchUnveil’in daha yeni bir sürümüyle kaydedilmiş (biçim {version}).',
   'diagnostic.visibility.invalid-field': 'Bu kayıtlı kontrol bozuk: “{field}” eksik veya geçersiz.',
-  'diagnostic.visibility.invalid-answer': '{index}. cevap bozuk olduğu için dışarıda bırakıldı.',
+  'diagnostic.visibility.invalid-answer': '{index}. yanıt bozuk olduğu için dışarıda bırakıldı.',
   'diagnostic.visibility.duplicate-answer':
-    '{index}. cevap önceki bir cevabı tekrarlıyor. İlkini tuttuk.',
+    '{index}. yanıt önceki bir yanıtı tekrarlıyor. İlkini tuttuk.',
 
   'diagnostic.page.empty':
     'İncelemek için bir sayfanın HTML’ini yapıştırın ya da bir HTML dosyası seçin.',
