@@ -108,28 +108,47 @@ function text(node: Node | null): string {
 }
 
 /**
+ * Lines that go on without a space, told by the characters around the break. Chinese and Japanese
+ * put none between words. A word broken after its hyphen goes on too (`Award-<br>winning`), unless
+ * the hyphen stands for a word still to come (`Vor-<br>und Nachteile`).
+ */
+const GOES_ON =
+  /[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\uFF01-\uFF60]\n[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\uFF01-\uFF60]|[\p{L}\p{N}][-\u00AD\u2010]\n(?!(?:and|or|und|oder) )[\p{L}\p{N}]/u;
+
+/** Whether an element's text stands on lines of its own: its own style says so, or its kind. */
+function isBlock(element: Element): boolean {
+  const own = /(?:^|;)\s*display\s*:\s*([a-z]+)/i.exec(element.getAttribute('style') ?? '')?.[1];
+  return own === undefined ? BLOCKS.has(element.localName) : !/^(?:inline|contents)$/i.test(own);
+}
+
+/**
  * An element's text with a space wherever a visitor sees a new line: `Fresh<br>coffee` reads
  * "Fresh coffee". Words split across inline elements, as in `<b>c</b>offee`, stay whole.
  */
 function spacedText(element: Element | null, document: Document): string {
   if (element === null) return '';
   const walker = document.createTreeWalker(element, SHOW_ELEMENT | SHOW_TEXT);
-  let result = '';
+  const lines = [''];
   let last: Element | null = null;
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     if (node.nodeType === ELEMENT_NODE) {
-      if ((node as Element).localName === 'br') result += ' ';
+      if ((node as Element).localName === 'br' || isBlock(node as Element)) lines.push('');
       continue;
     }
     let block = node.parentElement;
-    while (block !== null && block !== element && !BLOCKS.has(block.localName)) {
-      block = block.parentElement;
-    }
-    if (block !== last) result += ' ';
-    result += node.nodeValue ?? '';
+    while (block !== null && block !== element && !isBlock(block)) block = block.parentElement;
+    if (block !== last) lines.push('');
+    lines.push((lines.pop() ?? '') + (node.nodeValue ?? ''));
     last = block;
   }
-  return result.replace(/\s+/g, ' ').trim();
+  return lines
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line) => line !== '')
+    .reduce((before, line) => {
+      const goesOn = GOES_ON.test(`${before.slice(-3)}\n${line.slice(0, 5)}`);
+      return `${before}${goesOn ? '' : ' '}${line}`;
+    }, '')
+    .trim();
 }
 
 function tokens(value: string | null): string[] {
@@ -239,9 +258,7 @@ export function extractSnapshot(document: Document, url: string | null = null): 
   const images = Array.from(document.body.getElementsByTagName('img')).map((img) => ({
     src: img.getAttribute('src') ?? img.getAttribute('data-src') ?? '',
     alt: img.getAttribute('alt'),
-    hidden:
-      isSuppressed(img) ||
-      ['presentation', 'none'].includes(img.getAttribute('role')?.trim().toLowerCase() ?? ''),
+    hidden: isUnseen(img),
   }));
 
   const links = Array.from(document.body.querySelectorAll('a[href]')).map((a) => ({
@@ -329,6 +346,7 @@ const BLOCKS = new Set([
   'h5',
   'h6',
   'header',
+  'hr',
   'li',
   'main',
   'nav',
@@ -446,7 +464,7 @@ const OMIT_FROM_EVIDENCE = new Set([
   'object',
 ]);
 const SUPPRESSED =
-  /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)/i;
+  /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)/i;
 
 /** Whether an element's own attributes hide it, and all it holds, from every reader. */
 const isSuppressing = (element: Element) =>
@@ -454,10 +472,20 @@ const isSuppressing = (element: Element) =>
   element.getAttribute('aria-hidden')?.toLowerCase() === 'true' ||
   SUPPRESSED.test(element.getAttribute('style') ?? '');
 
-/** The same for an element or anything around it, such as a tracking pixel nobody perceives. */
-function isSuppressed(element: Element): boolean {
-  for (let current: Element | null = element; current !== null; current = current.parentElement) {
-    if (isSuppressing(current)) return true;
+/**
+ * Whether nobody is meant to perceive an image: it says so itself, assistive technology skips what
+ * it is in, or it is a tracking pixel in a hidden place. An image that only waits in a closed tab
+ * or on a later slide is none of these: visitors will see it.
+ */
+function isUnseen(img: Element): boolean {
+  const role = img.getAttribute('role')?.trim().toLowerCase() ?? '';
+  if (role === 'presentation' || role === 'none' || isSuppressing(img)) return true;
+  const isPixel = ['width', 'height'].some((side) =>
+    /^\s*[01](?:px)?\s*$/i.test(img.getAttribute(side) ?? ''),
+  );
+  for (let around = img.parentElement; around !== null; around = around.parentElement) {
+    if (around.getAttribute('aria-hidden')?.toLowerCase() === 'true') return true;
+    if (isPixel && isSuppressing(around)) return true;
   }
   return false;
 }

@@ -410,7 +410,7 @@ export function toFetchError(error: unknown, signal: AbortSignal): FetchError {
     // UNABLE_TO_VERIFY_LEAF_SIGNATURE: the server left out its intermediate certificate, a
     // common mistake. Browsers often repair it on their own, so the owner may not know.
     if (
-      /^ERR_(?:TLS|SSL)|CERT/.test(code) ||
+      /^ERR_TLS|CERT/.test(code) ||
       code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' ||
       code === 'EPROTO'
     ) {

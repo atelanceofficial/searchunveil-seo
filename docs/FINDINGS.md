@@ -98,9 +98,9 @@ A **site review** applies exactly these rules to every web page in a ZIP of the 
 | `page.description` | One non-empty meta description; wider than 160 display units may be shortened. | Missing, empty or several: worth a look. Long: good to know. |
 | `page.lang` | A valid language tag on `<html>`. `UK` is rejected as a region: the code is `GB`. | Needs attention |
 | `page.viewport` | A viewport meta tag that does not block zoom (`user-scalable=no`, or `maximum-scale` below 2). | Needs attention |
-| `page.canonical` | Canonical links in `<head>`: agreement, validity, absolute addresses, and whether they point to this page, another page or another site. | Disagreeing or invalid: needs attention. Relative or another site: worth a look. Missing or another page: good to know. |
+| `page.canonical` | Canonical links in `<head>`: agreement, validity, absolute addresses, and whether they point to this page, another page or another site (with or without `www` is the same site). | Disagreeing or invalid: needs attention. Relative or another site: worth a look. Missing or another page: good to know. |
 | `page.headings.h1`, `.order`, `.empty` | One main heading, no skipped levels, no empty headings. | Missing h1, skipped level or empty heading: worth a look. Several h1: good to know. |
-| `page.images.alt` | Every perceivable image has an `alt` attribute; images hidden from assistive technology are exempt, also when their own style or something around them hides them, and an empty `alt` is correct for decoration. | Needs attention |
+| `page.images.alt` | Every perceivable image has an `alt` attribute. Exempt are images hidden from assistive technology or by their own style, and tracking pixels in a hidden place. Images in a closed tab or on a later slide count: visitors will see them. An empty `alt` is correct for decoration. | Needs attention |
 | `page.links.name` | Every link has an accessible name. | Needs attention |
 | `page.links.crawlable` | Links with `javascript:` addresses. | Worth a look |
 | `page.links.summary` | With the page address given: links on this site (with or without `www`), elsewhere, and marked nofollow. | Good to know |

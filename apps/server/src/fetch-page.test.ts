@@ -215,8 +215,9 @@ describe('fetchPage', () => {
     expect(codeFor('UNABLE_TO_VERIFY_LEAF_SIGNATURE')).toBe('tls');
     expect(codeFor('CERT_HAS_EXPIRED')).toBe('tls');
     expect(codeFor('ERR_TLS_CERT_ALTNAME_INVALID')).toBe('tls');
-    expect(codeFor('ERR_SSL_WRONG_VERSION_NUMBER')).toBe('tls');
     expect(codeFor('ECONNREFUSED')).toBe('unreachable');
+    // The connection broke after its certificate was accepted.
+    expect(codeFor('ERR_SSL_BAD_RECORD_TYPE')).toBe('unreachable');
   });
 
   it('refuses non-standard ports and unknown names', async () => {

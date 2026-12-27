@@ -266,6 +266,10 @@ describe('indexing rules', () => {
     expect(titleKey(review(canonical('https://other.example/shoes'), url), 'page.canonical')).toBe(
       'page.canonical.other-site',
     );
+    // With and without www is one site, as it is for links.
+    expect(
+      titleKey(review(canonical('https://www.example.com/shoes'), url), 'page.canonical'),
+    ).toBe('page.canonical.other-page');
     expect(titleKey(review(canonical('https://example.com/shoes')), 'page.canonical')).toBe(
       'page.canonical.present',
     );
@@ -330,32 +334,59 @@ describe('structure and accessibility', () => {
     });
   });
 
-  it('ignores images hidden by their style or by what is around them', () => {
+  it('ignores hidden images and tracking pixels', () => {
     const report = review(
       page(
         '',
-        '<h1>A</h1><img src="a.jpg" alt="A cup"><noscript><img height="1" width="1" style="display:none" src="https://tracker.example/tr?id=1"></noscript><div aria-hidden="true"><img src="b.jpg"></div><div hidden><p><img src="c.jpg"></p></div>',
+        '<h1>A</h1><img src="a.jpg" alt="A cup"><noscript><img height="1" width="1" style="display:none" src="https://tracker.example/tr?id=1"></noscript><img style="display: none ! important" src="b.gif"><div aria-hidden="true"><img src="c.jpg"></div><div hidden><p><img height="1" width="1" src="d.gif"></p></div>',
       ),
     );
     expect(byRule(report, 'page.images.alt')[0]).toMatchObject({
       status: 'good',
       title: { params: { count: 1 } },
     });
-    expect(report.facts.images).toEqual({ total: 4, missingAlt: 0, decorative: 3 });
+    expect(report.facts.images).toEqual({ total: 5, missingAlt: 0, decorative: 4 });
   });
 
-  it('puts a space where a heading or a link starts a new line', () => {
-    const report = review(
-      page(
-        '',
-        '<h1>Freshly roasted<br>coffee</h1><h2><div>Our</div><div>story</div></h2><h2><b>B</b>eans</h2>',
-      ),
-    );
-    expect(report.facts.headings.map((heading) => heading.text)).toEqual([
-      'Freshly roasted coffee',
-      'Our story',
-      'Beans',
-    ]);
+  it('still asks for a description of images that only wait to be shown', () => {
+    const slides =
+      '<ul><li><img src="1.jpg" alt="Our café"></li><li style="display: none"><img src="2.jpg"></li></ul>';
+    const tab = '<div role="tabpanel" hidden><img src="3.jpg"></div>';
+    const report = review(page('', `<h1>A</h1>${slides}${tab}`));
+    expect(byRule(report, 'page.images.alt')[0]).toMatchObject({
+      status: 'attention',
+      table: {
+        rows: [[{ kind: 'code', value: '2.jpg' }], [{ kind: 'code', value: '3.jpg' }]],
+      },
+    });
+    // Some pages hide everything until their script has run.
+    const waiting = review('<body style="visibility:hidden"><h1>A</h1><img src="hero.jpg"></body>');
+    expect(waiting.facts.images).toEqual({ total: 1, missingAlt: 1, decorative: 0 });
+  });
+
+  const headingOf = (html: string) => review(page('', `<h1>${html}</h1>`)).facts.headings[0]?.text;
+
+  it.each([
+    ['Freshly roasted<br>coffee', 'Freshly roasted coffee'],
+    ['<div>Our</div><div>story</div>', 'Our story'],
+    ['Our<hr>story', 'Our story'],
+    ['<span style="display:block">Our</span><span style="display:block">story</span>', 'Our story'],
+    ['갓 볶은<br>커피', '갓 볶은 커피'],
+    ['新鲜烘焙<br>Coffee', '新鲜烘焙 Coffee'],
+    ['Coffee -<br>freshly roasted', 'Coffee - freshly roasted'],
+    ['Innen-<br>und Außentüren', 'Innen- und Außentüren'],
+  ])('puts a space where a new line starts: %s', (html, text) => {
+    expect(headingOf(html)).toBe(text);
+  });
+
+  it.each([
+    ['<b>B</b>eans', 'Beans'],
+    ['<div style="position: relative; display: inline-block">B</div>eans', 'Beans'],
+    ['新鲜烘焙<br>\n  咖啡豆', '新鲜烘焙咖啡豆'],
+    ['コーヒー<br>豆の店', 'コーヒー豆の店'],
+    ['Award-<br>winning coffee', 'Award-winning coffee'],
+  ])('puts none where the word or the line goes on: %s', (html, text) => {
+    expect(headingOf(html)).toBe(text);
   });
 
   it('finds the label of a link whatever the case of its id', () => {
@@ -407,6 +438,17 @@ describe('links within the site', () => {
       title: { params: { total: 3, internal: 2, external: 1 } },
     });
     expect(report.facts.links).toMatchObject({ internal: 2, external: 1 });
+  });
+
+  it('counts web links with a name in the address, and no other kind of link', () => {
+    const report = review(
+      page(
+        '',
+        '<h1>A</h1><a href="http://info@example.com">Mail</a><a href="https://team@other.example/">B</a><a href="whatsapp://send?text=hi">Share</a>',
+      ),
+      'https://example.com/',
+    );
+    expect(report.facts.links).toMatchObject({ total: 3, internal: 1, external: 1 });
   });
 
   it('tells them apart without the page address too', () => {

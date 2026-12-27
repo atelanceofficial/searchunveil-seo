@@ -243,15 +243,20 @@ function documentBase(page: PageSnapshot): string | null {
  * that open no web page, such as `mailto:`, count as neither.
  */
 function countLinks(page: PageSnapshot): { internal: number; external: number } {
-  const base = documentBase(page);
+  // Without an address, only the form tells: a link that names no host stays on the site.
+  const base = documentBase(page) ?? 'https://page.invalid/';
   const own = hostOf(page.url ?? base);
   let internal = 0;
   let external = 0;
   for (const { href } of page.links) {
-    // Without an address, only the form tells: a link that names no host stays on the site.
-    const target = normalizeUrl(href, base ?? 'https://page.invalid/');
-    if (target === null) continue;
-    if (hostOf(target) === (own ?? 'page.invalid')) internal++;
+    let target: URL;
+    try {
+      target = new URL(href, base);
+    } catch {
+      continue;
+    }
+    if (target.protocol !== 'https:' && target.protocol !== 'http:') continue;
+    if (hostOf(target.href) === own) internal++;
     else external++;
   }
   return { internal, external };
@@ -662,7 +667,7 @@ function canonicalRules(page: PageSnapshot): Finding[] {
     const targetUrl = new URL(target);
     pageUrl.hash = '';
     targetUrl.hash = '';
-    if (targetUrl.host !== pageUrl.host) {
+    if (hostOf(target) !== hostOf(page.url)) {
       findings.push(
         finding({
           ...base,

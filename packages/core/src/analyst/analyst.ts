@@ -512,14 +512,16 @@ const FROM_FINDINGS: Readonly<Record<string, Build>> = {
       'low',
     ),
   'page.hreflang': (f) =>
-    act(
-      'hreflang',
-      f,
-      message('analyst.do.hreflang'),
-      message('analyst.do.hreflang.how'),
-      'medium',
-      'low',
-    ),
+    f.status === 'info'
+      ? null
+      : act(
+          'hreflang',
+          f,
+          message('analyst.do.hreflang'),
+          message('analyst.do.hreflang.how'),
+          'medium',
+          'low',
+        ),
   'page.charset': (f) =>
     f.status === 'info'
       ? null
