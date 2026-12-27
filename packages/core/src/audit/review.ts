@@ -189,18 +189,7 @@ export function pageFacts(snapshot: PageSnapshot): PageFacts {
     const value = (values.find((v) => v.inHead) ?? values[0])?.value.trim() ?? '';
     return value === '' ? null : value;
   };
-  const pageHost = hostOf(snapshot.url);
-  let internal = 0;
-  let external = 0;
-  for (const link of snapshot.links) {
-    if (/^(mailto|tel|javascript|data):/i.test(link.href)) continue;
-    const host =
-      /^[a-z][a-z0-9+.-]*:/i.test(link.href) || link.href.startsWith('//')
-        ? hostOf(link.href.startsWith('//') ? `https:${link.href}` : link.href)
-        : pageHost;
-    if (host === null || host === pageHost) internal++;
-    else external++;
-  }
+  const { internal, external } = countLinks(snapshot);
   const og = (name: string) => {
     const value = snapshot.openGraph[name]?.trim() ?? '';
     return value === '' ? null : value;
@@ -241,6 +230,36 @@ export function pageFacts(snapshot: PageSnapshot): PageFacts {
     languageVersions: snapshot.alternates.length,
     textSample: snapshot.textSample,
   };
+}
+
+/** The address that relative ones on the page start from: its `<base>`, else its own. */
+function documentBase(page: PageSnapshot): string | null {
+  if (page.baseHref === null) return page.url;
+  return normalizeUrl(page.baseHref, page.url ?? undefined) ?? page.url;
+}
+
+/**
+ * Links within the site and to others. `www.example.com` and `example.com` are one site. Links
+ * that open no web page, such as `mailto:`, count as neither.
+ */
+function countLinks(page: PageSnapshot): { internal: number; external: number } {
+  // Without an address, only the form tells: a link that names no host stays on the site.
+  const base = documentBase(page) ?? 'https://page.invalid/';
+  const own = hostOf(page.url ?? base);
+  let internal = 0;
+  let external = 0;
+  for (const { href } of page.links) {
+    let target: URL;
+    try {
+      target = new URL(href, base);
+    } catch {
+      continue;
+    }
+    if (target.protocol !== 'https:' && target.protocol !== 'http:') continue;
+    if (hostOf(target.href) === own) internal++;
+    else external++;
+  }
+  return { internal, external };
 }
 
 function hostOf(url: string | null): string | null {
@@ -602,9 +621,8 @@ function canonicalRules(page: PageSnapshot): Finding[] {
       }),
     ];
   }
-  const documentBase =
-    page.baseHref === null ? page.url : normalizeUrl(page.baseHref, page.url ?? undefined);
-  const resolved = canonicals.map((c) => normalizeUrl(c.value, documentBase ?? undefined));
+  const documentUrl = documentBase(page) ?? undefined;
+  const resolved = canonicals.map((c) => normalizeUrl(c.value, documentUrl));
   const distinct = new Set(resolved.map((r, i) => r ?? canonicals[i]?.value));
   const evidence = canonicals.map((c) => textEvidence(message('evidence.canonical'), c.value));
 
@@ -649,7 +667,7 @@ function canonicalRules(page: PageSnapshot): Finding[] {
     const targetUrl = new URL(target);
     pageUrl.hash = '';
     targetUrl.hash = '';
-    if (targetUrl.host !== pageUrl.host) {
+    if (hostOf(target) !== hostOf(page.url)) {
       findings.push(
         finding({
           ...base,
@@ -825,17 +843,7 @@ function linkRules(page: PageSnapshot): Finding[] {
     );
   }
   if (page.url !== null) {
-    const documentBase =
-      page.baseHref === null ? page.url : (normalizeUrl(page.baseHref, page.url) ?? page.url);
-    const host = new URL(page.url).host;
-    let internal = 0;
-    let external = 0;
-    for (const link of page.links) {
-      const target = normalizeUrl(link.href, documentBase);
-      if (target === null) continue;
-      if (new URL(target).host === host) internal++;
-      else external++;
-    }
+    const { internal, external } = countLinks(page);
     const nofollow = page.links.filter((link) => link.nofollow).length;
     findings.push(
       finding({
@@ -899,8 +907,13 @@ function hreflangRules(page: PageSnapshot): Finding[] {
   }
   const findings: Finding[] = [];
   if (page.url !== null) {
-    const self = page.url;
-    const listsItself = page.alternates.some((a) => normalizeUrl(a.href, self) === self);
+    // `#contact` names a place on the page, not another page.
+    const withoutHash = (url: string | null) => url?.replace(/#.*$/, '');
+    const self = withoutHash(page.url);
+    const documentUrl = documentBase(page) ?? page.url;
+    const listsItself = page.alternates.some(
+      (a) => withoutHash(normalizeUrl(a.href, documentUrl)) === self,
+    );
     if (!listsItself) {
       findings.push(
         finding({

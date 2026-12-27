@@ -1,9 +1,5 @@
 import { HAS_LIVE_SEARCH, LiveSearchLink } from '../components/LiveSearchLink.tsx';
-import {
-  analyzeSearchConsole,
-  importSearchConsole,
-  type SearchConsoleReport,
-} from '@searchunveil/core';
+import { analyzeSearchConsole, importSearchConsole } from '@searchunveil/core';
 import { useEffect, useState } from 'preact/hooks';
 import { prepareTool } from './ToolView.tsx';
 import { Wordmark } from '../components/BrandMark.tsx';
@@ -11,12 +7,11 @@ import { Evidence } from '../components/FindingCard.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
 import { MetricTiles } from '../components/MetricTiles.tsx';
 import { AgentSetup } from '../components/AgentSetup.tsx';
-import { Galaxy } from '../components/Galaxy.tsx';
-import { Globe, Sky } from '../components/Globe.tsx';
-import { Signal } from '../components/Signal.tsx';
+import { Globe } from '../components/Globe.tsx';
+import { Photo } from '../components/Photo.tsx';
 import { useI18n, type MessageKey } from '../lib/i18n.tsx';
-import { useReducedMotion, useArtPaused } from '../lib/motion.ts';
-import { ToolLibrary } from '../components/ToolLibrary.tsx';
+import { useGlobePaused, useReducedMotion } from '../lib/motion.ts';
+import { ToolLibrary, type Sample } from '../components/ToolLibrary.tsx';
 import { href, SECTION_HEADINGS, type HomeSection } from '../lib/router.ts';
 import { useLocalToday } from '../lib/today.ts';
 import { FAQ } from '../seo/faq.ts';
@@ -31,21 +26,25 @@ const PRINCIPLES: readonly { readonly icon: IconName; readonly text: MessageKey 
 /**
  * The fictional sample export, analyzed in the browser like any file a person chooses. Its dates
  * end a few days before `today`, as a real export's do, so it is analyzed again whenever the
- * date changes: both periods always lead up to the present.
+ * date changes: both periods always lead up to the present. Its searches follow the language.
  */
-function useSampleReport(today: string): SearchConsoleReport | null {
-  const [report, setReport] = useState<SearchConsoleReport | null>(null);
+function useSample(today: string): Sample | null {
+  const { locale } = useI18n();
+  const [sample, setSample] = useState<Sample | null>(null);
   useEffect(() => {
     let current = true;
-    // The previous day's report stays on screen until the new one is ready.
-    void importSearchConsole(sampleSearchConsoleFiles(today)).then((imported) => {
-      if (current && imported.ok) setReport(analyzeSearchConsole(imported.value));
-    });
+    // The previous report stays on screen until the new one is ready.
+    void sampleSearchConsoleFiles(locale, today)
+      .then((files) => importSearchConsole(files))
+      .then((imported) => {
+        if (current && imported.ok)
+          setSample({ data: imported.value, report: analyzeSearchConsole(imported.value) });
+      });
     return () => {
       current = false;
     };
-  }, [today]);
-  return report;
+  }, [today, locale]);
+  return sample;
 }
 
 /**
@@ -68,7 +67,8 @@ function emphasized(text: string) {
 
 export function Home({ section }: { readonly section: 'home' | HomeSection }) {
   const { t } = useI18n();
-  const report = useSampleReport(useLocalToday());
+  const sample = useSample(useLocalToday());
+  const headline = sample?.report.headline ?? null;
   // For a shared link to a lower section, the initial scroll briefly passes
   // through the cover. Keep its still frame until someone comes back up.
   const [visited, setVisited] = useState(section === 'home');
@@ -100,11 +100,11 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
     };
   }, [visited, section]);
   const initialTool =
-    (['page-review', 'visibility', 'mentions'] as const).find(
+    (['all-searches', 'page-review', 'visibility', 'mentions'] as const).find(
       (tool) => section === `tools/${tool}`,
     ) ?? 'search-console';
   // Wait for the sample to render before following a section link.
-  const ready = report !== null;
+  const ready = sample !== null;
   useEffect(() => {
     if (section === 'home' || section === 'setup' || !ready) return;
     let active = true;
@@ -113,11 +113,6 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
       const heading = document.getElementById(SECTION_HEADINGS[section]);
       if (!heading) return;
       heading.focus({ preventScroll: true });
-      if (section === 'saturn') {
-        // On short screens the signature and the rings should both be visible.
-        heading.scrollIntoView({ block: 'end' });
-        return;
-      }
       if (initialTool !== 'search-console') {
         // The button sits above the preview on phones and beside it on wider screens.
         const control = document.getElementById('choose-' + initialTool);
@@ -134,49 +129,17 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
     };
   }, [section, ready, initialTool]);
 
-  // Fetch the engraving only when a section that uses it is in sight.
-  // The standalone document already contains its texture.
-  useEffect(() => {
-    const main = document.querySelector('main');
-    if (!main || !document.documentElement.dataset['pageLocale']) return;
-    const reveal = () => {
-      main.dataset['engraving'] = 'ready';
-    };
-    if (!('IntersectionObserver' in window)) {
-      reveal();
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        reveal();
-        observer.disconnect();
-      }
-    });
-    for (const section of main.querySelectorAll('#library-heading, .principles__list, .faq h2')) {
-      observer.observe(section);
-    }
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
   const reducedMotion = useReducedMotion();
-  const [paused, setPaused] = useArtPaused('globe');
-  const [connections, setConnections] = useState(true);
-  const [signalPaused, setSignalPaused] = useArtPaused('signal');
-  const signalLabel = t.t(signalPaused ? 'ui.home.signal.play' : 'ui.home.signal.pause');
+  const [paused, setPaused] = useGlobePaused();
   return (
     <>
       <section class="hero tone-dark" aria-labelledby="home-title">
-        {liveCover && <Sky />}
         <div class="hero__inner">
           <div class="hero__copy">
             {HAS_LIVE_SEARCH ? (
               <LiveSearchLink placement="cover" />
             ) : (
-              <p class="hero__label">
-                <Icon name="orbit" />
-                {t.t('ui.home.eyebrow')}
-              </p>
+              <p class="hero__label">{t.t('ui.home.eyebrow')}</p>
             )}
             <h1 id="home-title" class="hero__title" tabIndex={-1} data-page-heading>
               {emphasized(t.t('ui.home.title'))}
@@ -219,38 +182,14 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
             <div class="hero__globe">
               <Globe
                 deferred={!liveCover}
-                connections={connections}
                 mode={reducedMotion ? 'still' : paused ? 'paused' : 'moving'}
               />
             </div>
             <div class="earth-controls">
-              {' '}
-              <span class="globe-help" aria-hidden="true">
-                <svg
-                  viewBox="0 0 30 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.25"
-                >
-                  <circle cx="15" cy="10" r="8.25" />
-                  <path d="M7 6C-3 8 1 14 15 14S33 8 23 6M12 11l3 3-3 3" />
-                </svg>
-                {t.t('ui.home.drag')}
-              </span>
-              <button
-                class="routes-toggle"
-                type="button"
-                aria-pressed={connections}
-                aria-label={t.t('ui.home.routes')}
-                title={t.t('ui.home.routes')}
-                onClick={() => {
-                  setConnections(!connections);
-                }}
-              >
-                <Icon name="routes" />
-              </button>
+              <p class="globe-help">
+                <strong>{t.t('ui.home.now')}</strong>
+                <span>{t.t('ui.home.drag')}</span>
+              </p>
               {reducedMotion ? null : (
                 <button
                   type="button"
@@ -277,47 +216,22 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
         key={initialTool}
         initialTool={initialTool}
         heading={emphasized(t.t('ui.home.choose'))}
-        report={report}
+        sample={sample}
       />
-      {report?.headline === null || report?.headline === undefined ? null : (
+      {sample === null || headline === null ? null : (
         <section class="showcase tone-dark" aria-labelledby="showcase-title">
           <div class="showcase__inner">
-            <div class="showcase__intro">
-              <div class="showcase__head">
-                <p class="hero__label">
-                  <Icon name="chart" />
-                  {t.t('ui.gsc.sample.badge')}
-                </p>
-                <h2 id="showcase-title" tabIndex={-1}>
-                  {emphasized(t.t('ui.home.showcase.title'))}
-                </h2>
-                <p class="showcase__text">{t.t('ui.home.showcase.text')}</p>
-              </div>
-              <div class="showcase__art">
-                <Signal
-                  report={report}
-                  mode={reducedMotion ? 'still' : signalPaused ? 'paused' : 'moving'}
-                />
-                {reducedMotion ? null : (
-                  <button
-                    type="button"
-                    class="motion-toggle"
-                    aria-label={signalLabel}
-                    title={signalLabel}
-                    onClick={() => {
-                      setSignalPaused(!signalPaused);
-                    }}
-                  >
-                    <Icon name={signalPaused ? 'play' : 'pause'} />
-                  </button>
-                )}
-              </div>
+            <div class="showcase__head">
+              <h2 id="showcase-title" tabIndex={-1}>
+                {emphasized(t.t('ui.home.showcase.title'))}
+              </h2>
+              <p class="showcase__text">{t.t('ui.home.showcase.text')}</p>
             </div>
             <div class="showcase__summary">
-              <h3>{t.message(report.headline.title)}</h3>
-              <Evidence finding={report.headline} />
+              <h3>{t.message(headline.title)}</h3>
+              <Evidence finding={headline} />
             </div>
-            <MetricTiles report={report} />
+            <MetricTiles report={sample.report} />
             <a
               class="button showcase__open"
               href={href('sample')}
@@ -344,15 +258,13 @@ export function Home({ section }: { readonly section: 'home' | HomeSection }) {
             <ul class="principles__list" role="list">
               {PRINCIPLES.map((principle) => (
                 <li key={principle.text}>
-                  <span class="principles__icon">
-                    <Icon name={principle.icon} />
-                  </span>
+                  <Icon name={principle.icon} />
                   <span>{t.t(principle.text)}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <Galaxy reduced={reducedMotion} />
+          <Photo name="coast" class="principles__photo" />
         </div>
       </section>
 

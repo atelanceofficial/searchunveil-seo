@@ -58,14 +58,14 @@ body {
 
 .hero__inner {
   max-inline-size: none;
+  min-block-size: 0;
   block-size: 100%;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  padding-inline: 64px 40px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  padding-inline: 64px 0;
 }
 
 .hero__copy {
   padding-block: 88px 0;
-  padding-inline-end: 1.7rem;
 }
 
 .hero__label {
@@ -74,11 +74,12 @@ body {
 
 .hero__art {
   align-self: stretch;
-  aspect-ratio: auto;
   margin: 0;
 }
 
+/* The whole Earth, with a little air above and below it. */
 .hero__globe {
-  inset-block: 0;
-  inset-inline: -39%;
+  inset-block-start: 50%;
+  inset-inline-start: 43%;
+  inline-size: 540px;
 }

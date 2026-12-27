@@ -7,9 +7,11 @@ import {
   percent,
   type Diagnostic,
   type InputFile,
+  type Locale,
   type MetricRow,
   type SearchConsoleReport,
 } from '@searchunveil/core';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ClickAnalysis } from '../components/ClickAnalysis.tsx';
 import { DataTable } from '../components/DataTable.tsx';
@@ -25,6 +27,7 @@ import { handOff } from '../lib/handoff.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { href } from '../lib/router.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
+import { keepExport, keptExport, useSampleInLanguage, type OpenExport } from '../searches/data.ts';
 
 /**
  * Search Console's Performance report, where its export starts. It opens on the person's own
@@ -41,26 +44,49 @@ type State =
       readonly kind: 'ready';
       readonly report: SearchConsoleReport;
       readonly diagnostics: readonly Diagnostic[];
-      readonly sample: boolean;
+      /** Its language, or `null` for the reader's own files. */
+      readonly sample: Locale | null;
     };
+
+function show({ data, diagnostics, sample }: OpenExport): State {
+  return { kind: 'ready', report: analyzeSearchConsole(data), diagnostics, sample };
+}
+
+/** What the reader opened in this tab is still here when they come back from another page. */
+function firstState(sample: boolean): State {
+  const kept = sample ? null : keptExport();
+  return kept === null ? { kind: 'idle' } : show(kept);
+}
 
 export function SearchConsoleView({ sample = false }: { readonly sample?: boolean }) {
   const { t, locale } = useI18n();
   const announce = useAnnounce();
-  const [state, setState] = useState<State>({ kind: 'idle' });
+  const [state, setState] = useState(() => firstState(sample));
   const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const fileHeading = useRef<HTMLHeadingElement>(null);
   // The files last chosen, so a site's ZIP can go on to the page review without choosing again.
   const chosen = useRef<readonly File[]>([]);
 
+  const arrived = useRef(true);
   useEffect(() => {
-    if (state.kind === 'ready' || state.kind === 'failed') resultsHeading.current?.focus();
+    // On arrival, the page's own title has the focus.
+    if (arrived.current) arrived.current = false;
+    else if (state.kind === 'ready' || state.kind === 'failed') resultsHeading.current?.focus();
+    else if (state.kind === 'idle') fileHeading.current?.focus();
   }, [state.kind]);
 
-  const analyze = async (files: readonly InputFile[], sample: boolean) => {
+  useSampleInLanguage(state.kind === 'ready' ? state.sample : null, (open) => {
+    setState(show(open));
+  });
+
+  const analyze = async (
+    files: readonly InputFile[] | Promise<readonly InputFile[]>,
+    sample: Locale | null,
+  ) => {
     setState({ kind: 'reading' });
     announce(t.t('ui.gsc.reading'));
     try {
-      const imported = await importSearchConsole(files, {
+      const imported = await importSearchConsole(await files, {
         legacyEncoding: legacyEncodingFor(locale),
       });
       if (!imported.ok) {
@@ -68,12 +94,9 @@ export function SearchConsoleView({ sample = false }: { readonly sample?: boolea
         announce(t.t('ui.gsc.failed'));
         return;
       }
-      setState({
-        kind: 'ready',
-        report: analyzeSearchConsole(imported.value),
-        diagnostics: imported.diagnostics,
-        sample,
-      });
+      const open = { data: imported.value, diagnostics: imported.diagnostics, sample };
+      keepExport(open);
+      setState(show(open));
       announce(t.t('ui.gsc.ready'));
     } catch {
       setState({ kind: 'failed', diagnostics: [] });
@@ -82,7 +105,7 @@ export function SearchConsoleView({ sample = false }: { readonly sample?: boolea
   };
 
   useEffect(() => {
-    if (sample) void analyze(sampleSearchConsoleFiles(), true);
+    if (sample) void analyze(sampleSearchConsoleFiles(locale), locale);
   }, [sample]);
 
   // Files are read in parts as the analysis needs them, never loaded whole: any size works.
@@ -90,7 +113,7 @@ export function SearchConsoleView({ sample = false }: { readonly sample?: boolea
     chosen.current = files;
     await analyze(
       files.map((file) => ({ name: file.name, blob: file })),
-      false,
+      null,
     );
   };
   const website =
@@ -98,10 +121,7 @@ export function SearchConsoleView({ sample = false }: { readonly sample?: boolea
 
   return (
     <>
-      <PageHeading
-        illustration="search"
-        lead={state.kind === 'ready' ? undefined : t.t('ui.gsc.lead')}
-      >
+      <PageHeading relief="delta" lead={state.kind === 'ready' ? undefined : t.t('ui.gsc.lead')}>
         {t.t(
           state.kind !== 'ready'
             ? 'ui.gsc.title'
@@ -119,7 +139,9 @@ export function SearchConsoleView({ sample = false }: { readonly sample?: boolea
         >
           {/* What to do, in order: two steps in Search Console, then the file here. */}
           <div class="import-panel__instructions">
-            <h2 id="export-steps">{t.t('ui.gsc.instructions')}</h2>
+            <h2 id="export-steps" ref={fileHeading} tabIndex={-1}>
+              {t.t('ui.gsc.instructions')}
+            </h2>
             <ol class="steps" role="list">
               <li>
                 <span>
@@ -154,7 +176,7 @@ export function SearchConsoleView({ sample = false }: { readonly sample?: boolea
               type="button"
               class="button"
               disabled={state.kind === 'reading'}
-              onClick={() => void analyze(sampleSearchConsoleFiles(), true)}
+              onClick={() => void analyze(sampleSearchConsoleFiles(locale), locale)}
             >
               <Icon name="demo" />
               {t.t('ui.gsc.sample')}
@@ -199,9 +221,10 @@ export function SearchConsoleView({ sample = false }: { readonly sample?: boolea
         <Results
           report={state.report}
           diagnostics={state.diagnostics}
-          sample={state.sample}
+          sample={state.sample !== null}
           headingRef={resultsHeading}
           onReset={() => {
+            keepExport(null);
             if (sample) window.location.hash = href('search-console');
             setState({ kind: 'idle' });
           }}
@@ -289,7 +312,11 @@ function Results(props: {
         title={t.t('ui.gsc.top-queries')}
         label={t.t('table.query')}
         rows={report.topQueries}
-      />
+      >
+        <p>
+          <a href={href('all-searches')}>{t.t('ui.searches.link')}</a>
+        </p>
+      </TopTable>
       <TopTable
         id="gsc-top-pages"
         title={t.t('ui.gsc.top-pages')}
@@ -326,6 +353,7 @@ function TopTable(props: {
   readonly title: string;
   readonly label: string;
   readonly rows: readonly MetricRow[];
+  readonly children?: ComponentChildren;
 }) {
   const { t } = useI18n();
   if (props.rows.length === 0) return null;
@@ -350,6 +378,7 @@ function TopTable(props: {
           row.primary.position === null ? '–' : t.value(decimal(row.primary.position, 1)),
         ])}
       />
+      {props.children}
     </section>
   );
 }

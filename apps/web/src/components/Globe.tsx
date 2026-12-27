@@ -1,209 +1,186 @@
 import { useEffect, useRef } from 'preact/hooks';
-import firstFrame from '../art/earth/first-frame.webp';
-import { globeRenderer } from '../art/globe.ts';
-import { paintSky } from '../art/sky.ts';
+import poster from '../earth/poster.webp';
+import { createPace } from '../earth/pace.ts';
+import { createEarth, type Earth, type EarthPictures } from '../earth/renderer.ts';
+import { FILL, firstLook, POSTER, sunAt, wrapDegrees, type Spot } from '../earth/sun.ts';
 import { useI18n } from '../lib/i18n.tsx';
 
-/** Nebulae are painted once, separately from the spinning planet. */
-export function Sky() {
-  const { locale } = useI18n();
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const node = canvas.current;
-    const context = node?.getContext('2d');
-    const earth = node?.parentElement?.querySelector('.globe');
-    if (!node || !earth || !context) return;
-    let job: AbortController | undefined;
-    const draw = () => {
-      const bounds = node.getBoundingClientRect();
-      const sphere = earth.getBoundingClientRect();
-      if (!bounds.width || !bounds.height || !sphere.height) return;
-      const ratio = Math.min(1.65, window.devicePixelRatio || 1);
-      job?.abort();
-      node.hidden = false;
-      const current = new AbortController();
-      job = current;
-      void paintSky(
-        context,
-        bounds.width,
-        bounds.height,
-        sphere.left - bounds.left + sphere.width / 2,
-        sphere.top - bounds.top + sphere.height / 2,
-        sphere.height * 0.43,
-        current.signal,
-        ratio,
-      ).catch(() => {
-        // The static gradient under the sky remains available without a canvas.
-        if (!current.signal.aborted) node.hidden = true;
-      });
-    };
-    const resize = new ResizeObserver(draw);
-    resize.observe(node);
-    resize.observe(earth);
-    return () => {
-      job?.abort();
-      resize.disconnect();
-    };
-  }, [locale]);
-  return <canvas ref={canvas} class="hero__sky" aria-hidden="true" />;
+import clouds from '../earth/clouds.avif';
+import day from '../earth/day.webp';
+import night from '../earth/night.webp';
+import smallClouds from '../earth/clouds-small.avif';
+import smallDay from '../earth/day-small.webp';
+import smallNight from '../earth/night-small.webp';
+
+/** Degrees the reader drifts each second, slower than anyone would notice at once. */
+const DRIFT = 0.32;
+/** Seconds the still picture takes to turn into this very moment. */
+const ARRIVAL = 4.2;
+const FRAME = 1000 / 30;
+
+/** Only one size is ever requested. The standalone file carries the large one alone. */
+function pictures(): EarthPictures {
+  const small =
+    import.meta.env.MODE !== 'standalone' && window.matchMedia('(max-width: 53rem)').matches;
+  return small ? { day: smallDay, night: smallNight, clouds: smallClouds } : { day, night, clouds };
 }
 
-let elapsed = 0;
+const eased = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
+
+function between(from: Spot, to: Spot, share: number): Spot {
+  return {
+    latitude: from.latitude + (to.latitude - from.latitude) * share,
+    longitude: wrapDegrees(from.longitude + wrapDegrees(to.longitude - from.longitude) * share),
+  };
+}
+
+// The view survives a visit to another page of the app.
 let rotation = 0;
-function wrap(angle: number) {
-  return ((((angle + 180) % 360) + 360) % 360) - 180;
-}
+let travelled = 0;
+let arrived = 0;
 
-/** A native range control gives keyboard and assistive technology access to the same
- * longitude offset that direct manipulation changes. Pausing preserves the selected view. */
+/**
+ * The Earth in the light of this moment: the sun stands where it stands now, the seas, clouds and
+ * city lights are satellite pictures. A native range control gives keyboards and assistive
+ * technology the same turn that dragging gives.
+ */
 export function Globe({
   mode,
-  connections,
   deferred,
 }: {
   readonly deferred: boolean;
-  readonly connections: boolean;
   readonly mode: 'still' | 'paused' | 'moving';
 }) {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const surface = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const cached = useRef<{
-    width: number;
-    height: number;
-    controller: AbortController;
-    paint: ReturnType<typeof globeRenderer>;
-  } | null>(null);
-  useEffect(
-    () => () => {
-      cached.current?.controller.abort();
-    },
-    [],
-  );
+  const wake = useRef<(() => void) | null>(null);
+  const current = useRef(mode);
+  current.current = mode;
+
+  useEffect(() => {
+    wake.current?.();
+  }, [mode]);
+
   useEffect(() => {
     const node = canvas.current;
-    if (deferred) return;
     const control = input.current;
     const hit = surface.current;
-    const context = node?.getContext('2d');
-    if (!node || !context || !control || !hit) return;
-    let render: Awaited<ReturnType<typeof globeRenderer>> | undefined;
-    let active = true;
-    let frame = 0,
-      last = 0,
-      visible = true,
-      velocity = 0;
+    if (deferred || !node || !control || !hit) return;
+    const stop = new AbortController();
+    const { signal } = stop;
+    const pace = createPace();
+    let earth: Earth | undefined;
+    let density = 1;
+    let frame = 0;
+    let last = 0;
+    let visible = true;
+    let velocity = 0;
     let drag: { id: number; x: number; at: number } | null = null;
-    // Never queue animation frames. If the user turns the disk during a long
-    // draw, use the latest position immediately after the current frame.
-    let busy = false;
-    let redraw = false;
+
+    const give = () => {
+      cancelAnimationFrame(frame);
+      earth?.dispose();
+      earth = undefined;
+      node.dataset['ready'] = 'fallback';
+    };
     const draw = () => {
-      const paint = render;
-      if (!paint) return;
-      if (busy) {
-        redraw = true;
-        return;
-      }
-      busy = true;
-      redraw = false;
-      const current = () => active && render === paint;
-      void paint(mode === 'still' ? 0 : elapsed, rotation, connections, current)
-        .then(() => {
-          if (current() && node.dataset['ready'] !== 'true') node.dataset['ready'] = 'true';
-        })
-        .catch(() => {
-          if (!current()) return;
-          render = undefined;
-          node.dataset['ready'] = 'fallback';
-          cancelAnimationFrame(frame);
-        })
-        .finally(() => {
-          busy = false;
-          if (active && redraw) draw();
+      if (earth === undefined) return;
+      const now = new Date();
+      const look = firstLook(now);
+      // A picture that stands still shows this moment, also when it is stopped on the way there.
+      if (current.current !== 'moving') arrived = 1;
+      const share = eased(arrived);
+      const over = between(POSTER.over, look, share);
+      try {
+        earth.draw({
+          over: {
+            latitude: over.latitude,
+            longitude: wrapDegrees(over.longitude - travelled - rotation),
+          },
+          sun: between(POSTER.sun, sunAt(now), share),
+          drift: travelled * 0.05,
         });
+        if (node.dataset['ready'] !== 'true') node.dataset['ready'] = 'true';
+        // "The Earth right now" stands beside it only from here on.
+        if (arrived === 1 && node.dataset['now'] !== 'true') node.dataset['now'] = 'true';
+      } catch {
+        give();
+      }
+    };
+    const fit = () => {
+      if (earth === undefined) return;
+      const box = node.clientWidth;
+      if (box === 0) return;
+      const size = Math.round(box * Math.min(window.devicePixelRatio || 1, 2) * density);
+      if (node.width !== size) {
+        node.width = size;
+        node.height = size;
+      }
+      earth.place(size / 2, size / 2, (size / 2) * FILL);
+      draw();
     };
     const tick = (now: number) => {
-      if (!busy && now - last >= 1000 / 30 - 1) {
-        const dt = last === 0 ? 0 : Math.min(0.1, (now - last) / 1000);
-        elapsed += dt;
-        if (Math.abs(velocity) > 0.3) {
-          rotation = wrap(rotation + velocity * dt);
-          velocity *= Math.exp(-5.6 * dt);
-          control.value = String(rotation);
-        }
-        last = now;
-        draw();
-      }
       frame = requestAnimationFrame(tick);
+      if (now - last < FRAME - 2) return;
+      const passed = last === 0 ? 0 : Math.min(0.1, (now - last) / 1000);
+      if (last !== 0) {
+        // Drawing at half the screen's pace: count what one screen frame would have taken.
+        const next = pace.frame(Math.max(1, (now - last) / 2));
+        if (next.hopeless) {
+          give();
+          return;
+        }
+        if (next.density !== density) {
+          density = next.density;
+          fit();
+        }
+      }
+      last = now;
+      if (arrived < 1) arrived = Math.min(1, arrived + passed / ARRIVAL);
+      else if (!drag) travelled = wrapDegrees(travelled + DRIFT * passed);
+      if (Math.abs(velocity) > 0.3) {
+        rotation = wrapDegrees(rotation + velocity * passed);
+        velocity *= Math.exp(-4.2 * passed);
+        control.value = String(rotation);
+      }
+      draw();
     };
     const update = () => {
       cancelAnimationFrame(frame);
       last = 0;
-      if (render && mode === 'moving' && visible && !document.hidden && !drag)
+      if (earth && current.current === 'moving' && visible && !document.hidden && !drag)
         frame = requestAnimationFrame(tick);
+      else draw();
     };
-    let requested: typeof cached.current = null;
-    const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.round(node.clientWidth * dpr);
-      const height = Math.round(node.clientHeight * dpr);
-      if (!width || !height) return;
-      if (requested?.width === width && requested.height === height) return;
-      if (cached.current?.width !== width || cached.current.height !== height) {
-        cached.current?.controller.abort();
-        const controller = new AbortController();
-        cached.current = {
-          width,
-          height,
-          controller,
-          paint: globeRenderer(context, width, height, controller.signal),
-        };
-      }
-      const current = cached.current;
-      requested = current;
-      void current.paint
-        .then((paint) => {
-          if (!active || current !== cached.current) return;
-          render = paint;
-          draw();
-          update();
-        })
-        .catch(() => {
-          if (!active || current !== cached.current) return;
-          cached.current = null;
-          if (!render) node.dataset['ready'] = 'fallback';
-        });
-    };
-    const grab = (e: PointerEvent) => {
-      if (e.button !== 0 || !e.isPrimary) return;
-      e.preventDefault();
+    wake.current = update;
+
+    const grab = (event: PointerEvent) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      event.preventDefault();
       velocity = 0;
-      drag = { id: e.pointerId, x: e.clientX, at: e.timeStamp };
-      hit.setPointerCapture(e.pointerId);
+      drag = { id: event.pointerId, x: event.clientX, at: event.timeStamp };
+      hit.setPointerCapture(event.pointerId);
       hit.setAttribute('data-dragging', '');
       update();
     };
-    const move = (e: PointerEvent) => {
-      if (drag?.id !== e.pointerId) return;
-      const dx = e.clientX - drag.x;
-      const delta = (dx * 155) / Math.max(1, control.clientWidth);
-      const speed = (delta * 1000) / Math.max(9, e.timeStamp - drag.at);
-      velocity = 0.43 * velocity + 0.57 * Math.min(180, Math.max(-180, speed));
-      rotation = wrap(rotation + delta);
+    const move = (event: PointerEvent) => {
+      if (drag?.id !== event.pointerId) return;
+      const delta = ((event.clientX - drag.x) * 140) / Math.max(1, control.clientWidth);
+      const speed = (delta * 1000) / Math.max(9, event.timeStamp - drag.at);
+      velocity = 0.43 * velocity + 0.57 * Math.min(160, Math.max(-160, speed));
+      rotation = wrapDegrees(rotation + delta);
       control.value = String(rotation);
-      drag.x = e.clientX;
-      drag.at = e.timeStamp;
+      drag = { id: drag.id, x: event.clientX, at: event.timeStamp };
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(draw);
     };
-    const drop = (e: PointerEvent) => {
-      if (drag?.id !== e.pointerId) return;
-      if (e.timeStamp - drag.at > 80 || e.type === 'pointercancel') velocity = 0;
+    const drop = (event: PointerEvent) => {
+      if (drag?.id !== event.pointerId) return;
+      if (event.timeStamp - drag.at > 80 || event.type === 'pointercancel') velocity = 0;
       drag = null;
       hit.removeAttribute('data-dragging');
-      draw();
       update();
     };
     const turn = () => {
@@ -212,54 +189,55 @@ export function Globe({
       draw();
     };
     control.value = String(rotation);
-    hit.addEventListener('pointerdown', grab);
-    hit.addEventListener('pointermove', move);
-    hit.addEventListener('pointerup', drop);
-    hit.addEventListener('pointercancel', drop);
-    hit.addEventListener('lostpointercapture', drop);
-    control.addEventListener('input', turn);
+    hit.addEventListener('pointerdown', grab, { signal });
+    hit.addEventListener('pointermove', move, { signal });
+    for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+      hit.addEventListener(kind, drop, { signal });
+    control.addEventListener('input', turn, { signal });
+    document.addEventListener('visibilitychange', update, { signal });
+    node.addEventListener('webglcontextlost', give, { signal });
+
     const resize = new ResizeObserver(fit);
     const view = new IntersectionObserver((entries) => {
       visible = entries.at(-1)?.isIntersecting ?? false;
       update();
     });
-    document.addEventListener('visibilitychange', update);
     view.observe(node);
-    // Image requests started during page initialization can hold the web
-    // view's loading indicator open. The HTML frame covers this short handoff.
+    // Large pictures wait until the page itself has arrived; the still frame covers the handoff.
     const start = () => {
-      resize.observe(node);
-      fit();
+      createEarth(node, pictures(), signal).then(
+        (ready) => {
+          if (signal.aborted) {
+            ready.dispose();
+            return;
+          }
+          earth = ready;
+          resize.observe(node);
+          fit();
+          update();
+        },
+        () => {
+          if (!signal.aborted) node.dataset['ready'] = 'fallback';
+        },
+      );
     };
     if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start, { once: true });
+    else window.addEventListener('load', start, { once: true, signal });
     return () => {
-      window.removeEventListener('load', start);
-      active = false;
-      document.removeEventListener('visibilitychange', update);
-      hit.removeEventListener('pointerdown', grab);
-      hit.removeEventListener('pointermove', move);
-      hit.removeEventListener('pointerup', drop);
-      hit.removeEventListener('pointercancel', drop);
-      hit.removeEventListener('lostpointercapture', drop);
-      control.removeEventListener('input', turn);
+      stop.abort();
+      wake.current = null;
       hit.removeAttribute('data-dragging');
       resize.disconnect();
       view.disconnect();
       cancelAnimationFrame(frame);
+      earth?.dispose();
     };
-  }, [mode, connections, deferred]);
+  }, [deferred]);
+
   return (
     <>
+      <img class="globe-poster" src={poster} alt="" fetchPriority="high" width="960" height="960" />
       <canvas ref={canvas} class="globe" aria-hidden="true" />
-      <img
-        class="globe-poster"
-        src={firstFrame}
-        alt=""
-        fetchPriority="high"
-        width="736"
-        height="460"
-      />
       <input
         type="range"
         class="globe-turn"
@@ -270,7 +248,7 @@ export function Globe({
         ref={input}
         aria-label={t.t('ui.home.rotate')}
       />
-      <span class="globe-drag" ref={surface} aria-hidden="true" />
+      <span class="globe-drag" ref={surface} title={t.t('ui.home.drag')} aria-hidden="true" />
     </>
   );
 }

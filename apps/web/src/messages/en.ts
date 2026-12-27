@@ -111,7 +111,7 @@ const messages = {
   'ui.inspect.close': 'Close report',
   'ui.gap.title': 'When did assistants cite other sites but skip yours?',
   'ui.gap.detail':
-    '{misses} of {answers} replies linked to other sites only. The most frequent was {site} ({count} replies).',
+    '{misses} of {answers} replies linked to other sites only. The most frequent was {site} ({count, plural, one {# reply} other {# replies}}).',
   'ui.drivers.title': 'What changed the click total?',
   'ui.drivers.volume': 'Change from impressions',
   'ui.drivers.rate': 'Change from click rate',
@@ -195,19 +195,19 @@ const messages = {
   'ui.pair.try': 'Compare two sample reports',
   'ui.pair.heading': 'AI visibility over time',
   'ui.pair.intro': 'Trace changes in mentions and links back to the original replies.',
-  'ui.pair.returns': 'How long do I have to return an item?',
-  'ui.pair.shipping': 'Where can I find my free return label?',
-  'ui.pair.returnsOwn': 'Example Outdoor accepts returns within 14 days of delivery.',
-  'ui.pair.returnsElse': 'Return windows vary. Check the store’s return policy.',
-  'ui.pair.shippingOwn':
-    'At Example Outdoor, open your order and select “Start a return” to get your free label.',
-  'ui.pair.shippingElse': 'Look in the returns section of your order history.',
+  'ui.pair.boots': 'Which boots should I buy for winter hiking?',
+  'ui.pair.tent': 'What should I look for in my first tent?',
+  'ui.pair.bootsOwn':
+    'Example Outdoor recommends waterproof, insulated boots with room for thick socks.',
+  'ui.pair.bootsElse': 'Choose waterproof, insulated boots and try them on with thick socks.',
+  'ui.pair.tentOwn':
+    'For a first tent, Example Outdoor recommends a two-person dome. It is light and easy to pitch.',
+  'ui.pair.tentElse':
+    'Think about how many people will sleep in it and in which season. Dome tents are easy to pitch.',
   'ui.rev.loading': 'Reading {file}…',
   'ui.rev.loaded': 'Ready to review · {file}',
   'ui.rev.failed':
     'Could not load {file}. Choose another HTML file or edit the code before reviewing.',
-  'ui.app.tagline': 'Understand how your website gets found.',
-  'ui.app.preview': 'Early preview',
   'ui.app.local': 'Your files stay on this device.',
   'ui.app.unavailable': 'This tool couldn’t load.',
   'ui.app.reload': 'Reload page',
@@ -219,6 +219,7 @@ const messages = {
   'ui.nav.label': 'Main',
   'ui.nav.home': 'Overview',
   'ui.nav.search-console': 'Search Console',
+  'ui.nav.all-searches': 'All searches',
   'ui.nav.page-review': 'Page review',
   'ui.nav.visibility': 'AI visibility',
   'ui.visibility.example.title': 'AI *visibility*',
@@ -358,12 +359,11 @@ const messages = {
   'ui.footer.privacy.server': 'File reviews run locally. Online checks contact the server.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.routes': 'Illustrative routes on Earth',
+  'ui.home.now': 'The Earth right now',
+  'ui.home.drag': 'Drag to turn it',
   'ui.home.report': 'Open full report',
   'ui.home.explore': 'Explore the tools',
   'ui.home.rotate': 'Rotate Earth',
-  'ui.home.drag': 'Drag to rotate',
-  'ui.home.tools': 'Tools',
   'ui.home.choose': 'What would you like to *explore?*',
   'ui.home.visibility.title': 'Do AI assistants cite my site?',
   'ui.home.eyebrow': 'SEO & AI visibility',
@@ -420,10 +420,6 @@ const messages = {
   'ui.faq.q9': 'Who makes SearchUnveil?',
   'ui.faq.a9':
     'Atelance develops SearchUnveil. Files are analyzed on your device. Open Your data to see what online services receive.',
-  'ui.home.fact.languages': 'languages',
-  'ui.home.fact.uploads': 'files uploaded',
-  'ui.home.fact.trackers': 'cookies or trackers',
-  'ui.home.fact.device': 'of file and page reviews run on your device',
   'ui.home.showcase.title': 'What the sample export *shows*',
   'ui.home.showcase.text':
     'A fictional site, example.com, analyzed in your browser. Its dates move with the calendar: as in a real export, the latest period ends a few days before today.',
@@ -431,20 +427,116 @@ const messages = {
   'ui.meta.description':
     'Understand your Search Console data in plain words, review any page for search and accessibility problems, and see whether AI assistants cite your site.',
   'ui.meta.image-alt':
-    'SearchUnveil — See how your website gets found. Golden paths connect cities across a blue Earth.',
+    'SearchUnveil — See how your website gets found. Beside the title is the Earth, seen from space.',
   'ui.home.motion.pause': 'Pause globe animation',
   'ui.home.motion.play': 'Play globe animation',
-  'ui.home.galaxy.play': 'Play galaxy animation',
-  'ui.home.galaxy.pause': 'Pause galaxy animation',
-  'ui.home.tool.pause': 'Pause tool animation',
-  'ui.home.tool.play': 'Play tool animation',
-  'ui.home.signal.pause': 'Pause comparison animation',
-  'ui.home.signal.play': 'Play comparison animation',
+  // Places in the photographs
+  'ui.photo.atoll': 'Tikehau Atoll, French Polynesia',
+  'ui.photo.bridge': 'Yavuz Sultan Selim Bridge, Istanbul',
+  'ui.photo.city': 'Istanbul at night',
+  'ui.photo.coast': 'Sunrise on the coast of Madagascar',
+  'ui.photo.crater': 'Crater lake of Mount Nemrut, Türkiye',
+  'ui.photo.dunes': 'Dunes of the Ténéré desert, Niger',
+  'ui.photo.horizon': 'Sunrise over the Indian Ocean',
+  'ui.photo.strait': 'Istanbul and the Bosphorus',
+  'ui.relief.delta': 'Ganges Delta',
+  'ui.relief.everest': 'Mount Everest and the Himalayas',
+  // All searches
+  'ui.searches.lead':
+    'The searches in your Search Console file: the position of each, how often it was seen and how often it was clicked.',
+  'ui.searches.file': 'Open your Search Console file',
+  'ui.searches.file.text': 'All you need is the ZIP file of the Performance report.',
+  'ui.searches.how': 'Where do I get this file?',
+  'ui.searches.another': 'Open another file',
+  'ui.searches.count': '{count, plural, one {# search} other {# searches}}',
+  'ui.searches.shown':
+    '{count, plural, one {Showing {shown} of # search} other {Showing {shown} of # searches}}',
+  'ui.searches.unplaced':
+    '{count, plural, one {# search has no position for this period, so it is missing here.} other {# searches have no position for this period, so they are missing here.}}',
+  'ui.searches.nothing': 'This file has no searches to show',
+  'ui.searches.no-searches':
+    'It lists no searches (queries), or none with a position. Export the Performance report from Search Console again and open the whole ZIP file.',
+  'ui.searches.find': 'Find a search',
+  'ui.searches.choice': 'Which searches',
+  'ui.searches.all': 'All',
+  'ui.searches.page-one': 'First page',
+  'ui.searches.page-two': 'Second page',
+  'ui.searches.fewer': 'Clicked less than usual',
+  'ui.searches.questions': 'Questions',
+  'ui.searches.topic': 'Topic',
+  'ui.searches.topic.all': 'All topics',
+  'ui.searches.topic.own': 'Your site’s name',
+  'ui.searches.topic.rest': 'Other searches',
+  'ui.searches.clear': 'Clear filters',
+  'ui.searches.none': 'No search matches. Try another word or clear the filters.',
+  'ui.searches.chart': 'Your place in each search',
+  'ui.searches.chart.help':
+    'Each circle is a search. Larger ones are seen more often; those further left stand higher on Google.',
+  'ui.searches.chart.page-one': 'First page on Google',
+  'ui.searches.chart.later': 'Later pages',
+  'ui.searches.chart.less': 'Clicked less than usual for its place',
+  'ui.searches.chart.more': 'Clicked more than usual for its place',
+  'ui.searches.chart.choose': 'Choose a search, in order of position',
+  'ui.searches.read':
+    '{search}: position {position}, {impressions, plural, one {# impression} other {# impressions}}, {clicks, plural, one {# click} other {# clicks}}',
+  'ui.searches.tip':
+    '{impressions, plural, one {# impression} other {# impressions}} · {clicks, plural, one {# click} other {# clicks}} · position {position}',
+  'ui.searches.less': 'Less than usual',
+  'ui.searches.usual': 'No clear difference',
+  'ui.searches.more': 'More than usual',
+  'ui.searches.compared':
+    '{standing, select, less {Clicked less than usual.} more {Clicked more than usual.} other {No clear difference from usual.}} Your searches at this position typically have a click-through rate of {usual}.',
+  'ui.searches.gap.few':
+    'This export has too few searches or clicks to compare, so it can’t tell what is usual for your site. Export a longer period from Search Console, such as the last 6 months.',
+  'ui.searches.gap.alike':
+    'The searches to compare are nearly all at about the same position, so this export can’t tell what is usual at each position.',
+  'ui.searches.gap.own':
+    'This search contains your site’s name. People who look for you by name click differently, so it isn’t compared with the others.',
+  'ui.searches.gap.alone':
+    'Your other searches near this position are too few, or were seen too rarely, to compare it with them.',
+  'ui.searches.gap.wrong':
+    'The export lists more clicks than impressions for this search, so it isn’t compared.',
+  'ui.searches.next': 'What to look at next',
+  'ui.searches.next.title':
+    'Read the title and description Google shows for this search. Do they answer what the person typed?',
+  'ui.searches.next.answer':
+    'Open the page Google shows for this search. Do its first lines answer what the person typed?',
+  'ui.searches.next.others':
+    'Search for this on Google and read the pages above yours. What do they answer that your page doesn’t?',
+  'ui.searches.next.fine': 'Nothing stands out here. Look at another search first.',
+  'ui.searches.missing':
+    '{count, plural, one {About # click fewer than usual for its position} other {About # clicks fewer than usual for its position}}',
+  'ui.searches.rates': 'Click-through rate {rate}, usually {usual}',
+  'ui.searches.start.how':
+    '“Usual” is worked out from your own searches in this file. A search is listed only when the difference is unlikely to be chance.',
+  'ui.searches.start.own':
+    'Searches with your site’s name don’t count towards what is usual, because people who look for you by name click differently.',
+  'ui.searches.start.none':
+    'No search got clearly fewer clicks than your other searches at the same position.',
+  'ui.searches.list': 'The full list',
+  'ui.searches.search': 'Search (query)',
+  'ui.searches.versus': 'Compared with usual',
+  'ui.searches.show-more': '{count, plural, one {Show # more search} other {Show # more searches}}',
+  'ui.searches.limits': 'Search Console leaves out very rare searches and lists at most {limit}.',
+  'ui.searches.countries': 'Countries',
+  'ui.searches.devices': 'Devices',
+  'ui.searches.country': 'Country',
+  'ui.searches.share': 'Share of clicks',
+  'ui.searches.desktop': 'Computer',
+  'ui.searches.mobile': 'Phone',
+  'ui.searches.tablet': 'Tablet',
+  'ui.searches.no-table':
+    'This file doesn’t include them. Open the whole ZIP file from Search Console, just as it was downloaded.',
+  'ui.searches.countries.all':
+    '{count, plural, one {# country as a table} other {All # countries as a table}}',
+  'ui.searches.link': 'See every search',
+  'ui.home.searches.title': 'Which searches show my site?',
+  'ui.home.searches.text':
+    'See the searches from your Search Console file in one chart. The ones clicked less than usual for their position stand out.',
+  'ui.home.searches.action': 'Open all searches',
+  // End of all searches
 
-  'ui.file.choose-one': 'Choose a file',
   'ui.file.drop': 'or drag files here',
-  'ui.file.drop-one': 'or drop it here',
-  'ui.file.selected': '{count, plural, one {# file selected} other {# files selected}}',
 
   'ui.gsc.title': 'Open your Search Console data',
   'ui.gsc.report': 'Your Search Console data',
@@ -652,7 +744,6 @@ const messages = {
   'ui.site.again': 'Review another site',
 
   'ui.mentions.sample': 'Example',
-  'ui.mentions.source': 'Source',
   'ui.mentions.local': 'Entries are saved only in this browser.',
   'ui.mentions.title': 'AI mention log',
   'ui.mentions.lead':
@@ -700,7 +791,7 @@ const messages = {
   'ui.mentions.imported': '{count, plural, one {# mention imported.} other {# mentions imported.}}',
   'ui.mentions.clear': 'Delete all mentions',
   'ui.mentions.clear.confirm':
-    'Delete all {count} mentions from this browser? Download a copy first if you want to keep them.',
+    '{count, plural, one {Delete the only mention from this browser? Download a copy first if you want to keep it.} other {Delete all # mentions from this browser? Download a copy first if you want to keep them.}}',
   'ui.mentions.storage-error':
     'This browser didn’t let us save. Private browsing or full storage can cause this. Download a copy so nothing is lost.',
 

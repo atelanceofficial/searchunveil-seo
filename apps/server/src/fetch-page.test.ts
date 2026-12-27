@@ -2,7 +2,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FetchError, fetchPage, type FetchOptions } from './fetch-page.ts';
+import { FetchError, fetchPage, toFetchError, type FetchOptions } from './fetch-page.ts';
 
 type Route = (request: http.IncomingMessage, response: http.ServerResponse) => void;
 
@@ -205,6 +205,19 @@ describe('fetchPage', () => {
     expect(
       await failure('https://metadata.example/', { resolve: resolve(['169.254.169.254']) }),
     ).toBe('blocked-address');
+  });
+
+  it('names certificate problems as such, not as an unreachable site', () => {
+    const { signal } = new AbortController();
+    const codeFor = (code: string) =>
+      toFetchError(Object.assign(new Error(code), { code }), signal).code;
+    // What Node.js reports when the server leaves out its intermediate certificate.
+    expect(codeFor('UNABLE_TO_VERIFY_LEAF_SIGNATURE')).toBe('tls');
+    expect(codeFor('CERT_HAS_EXPIRED')).toBe('tls');
+    expect(codeFor('ERR_TLS_CERT_ALTNAME_INVALID')).toBe('tls');
+    expect(codeFor('ECONNREFUSED')).toBe('unreachable');
+    // The connection broke after its certificate was accepted.
+    expect(codeFor('ERR_SSL_BAD_RECORD_TYPE')).toBe('unreachable');
   });
 
   it('refuses non-standard ports and unknown names', async () => {

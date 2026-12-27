@@ -34,9 +34,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     padding: clamp(1rem, 4.5vw, 2rem);
-    background:
-      radial-gradient(ellipse at 95% 0%, #8db5dd15, transparent 48%),
-      radial-gradient(ellipse at 0% 1%, #d9a45c13, transparent 46%), var(--color-surface);
+    background: var(--color-surface);
     container: demonstration / inline-size;
   }
   .ai-check__identity,
@@ -120,7 +118,7 @@
   }
   .ai-check__rows button[aria-pressed='true'] {
     border-color: var(--color-accent);
-    background: linear-gradient(114deg, #c59c5321, #c59c5309);
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   }
   .ai-check__rows .assistant-mark {
     inline-size: 1.28rem;
@@ -145,7 +143,6 @@
     gap: 0.55rem;
     border-inline-start: 2px solid var(--color-accent);
     padding: 0.48rem 0.85rem;
-    background: linear-gradient(90deg, #a6b6c80a, transparent);
   }
   .ai-check__proof h3 {
     font-size: 1.04rem;

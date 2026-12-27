@@ -238,7 +238,7 @@ describe('estimateQuestions', () => {
       'On the free trial, each AI answers with its standard model, and models can’t be chosen. When you buy a plan, you can choose the model for each AI.',
     );
     expect(read('tr', quotaNotice(one))).toContain(
-      'Ücretsiz denemede her yapay zekâ kendi standart modeliyle cevap verir; model seçilemez. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
+      'Ücretsiz denemede her yapay zekâ kendi standart modeliyle yanıt verir; model seçilemez. Bir paket satın aldığınızda her yapay zekâ için modeli kendiniz seçebilirsiniz.',
     );
     const tooMany = estimateQuestions(forty, during, 0, DEFAULT_PRICING);
     expect(tooMany.enough).toBe(false);

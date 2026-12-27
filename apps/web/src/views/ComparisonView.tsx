@@ -8,7 +8,7 @@ export function ComparisonView() {
   const { t } = useI18n();
   return (
     <>
-      <PageHeading illustration="visibility" lead={t.t('ui.pair.intro')}>
+      <PageHeading photo="strait" lead={t.t('ui.pair.intro')}>
         {t.t('ui.pair.heading')}
       </PageHeading>
       <SavedVisibility example />

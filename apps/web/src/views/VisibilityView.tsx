@@ -345,7 +345,8 @@ export function VisibilityView() {
     <>
       {SERVER_BUILD ? (
         <PageHeading
-          illustration="visibility"
+          photo="city"
+          online={live}
           lead={t.t('ui.visibility.lead')}
           note={t.t(live ? 'ui.visibility.note' : 'ui.app.local')}
         >

@@ -1,34 +1,33 @@
 import { useEffect, useState } from 'preact/hooks';
 
-const REDUCED = '(prefers-reduced-motion: reduce)';
-
-/** Whether the person has asked their device for less motion; follows the setting as it changes. */
-export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => window.matchMedia(REDUCED).matches);
+/** Whether a media query holds; follows it as the window or a setting changes. */
+export function useMedia(media: string): boolean {
+  const [holds, setHolds] = useState(() => window.matchMedia(media).matches);
   useEffect(() => {
-    const query = window.matchMedia(REDUCED);
+    const query = window.matchMedia(media);
     const update = () => {
-      setReduced(query.matches);
+      setHolds(query.matches);
     };
     query.addEventListener('change', update);
     return () => {
       query.removeEventListener('change', update);
     };
-  }, []);
-  return reduced;
+  }, [media]);
+  return holds;
 }
 
-/** Each illustration remembers its own state across navigation for this page visit. */
-const pausedArt = { globe: false, signal: false, galaxy: false, tool: false };
+/** Whether the person has asked their device for less motion. */
+export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
 
-export function useArtPaused(
-  art: keyof typeof pausedArt,
-): readonly [boolean, (paused: boolean) => void] {
-  const [paused, setPaused] = useState(pausedArt[art]);
+/** Whether the visitor stopped the Earth, kept while they move between the pages. */
+let globePaused = false;
+
+export function useGlobePaused(): readonly [boolean, (paused: boolean) => void] {
+  const [paused, setPaused] = useState(globePaused);
   return [
     paused,
     (next: boolean) => {
-      pausedArt[art] = next;
+      globePaused = next;
       setPaused(next);
     },
   ];

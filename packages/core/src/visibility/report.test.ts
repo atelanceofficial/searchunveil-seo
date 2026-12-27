@@ -185,7 +185,7 @@ describe('visibilityReport', () => {
     const en = createTranslator('en', CORE_CATALOGS.en);
     const tr = createTranslator('tr', CORE_CATALOGS.tr);
     expect(en.t('visibility.summary', params)).toBe('You appear in 5 of 11 answers.');
-    expect(tr.t('visibility.summary', params)).toBe('11 cevabın 5 tanesinde geçiyorsunuz.');
+    expect(tr.t('visibility.summary', params)).toBe('11 yanıtın 5 tanesinde geçiyorsunuz.');
     expect(tr.t('visibility.cost.estimate', { calls: estimate.calls, amount })).toBe(
       'Tahmini maliyet: 12 çağrı, yaklaşık $0,0612.',
     );

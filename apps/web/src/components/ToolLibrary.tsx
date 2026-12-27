@@ -1,30 +1,34 @@
 import { HAS_LIVE_SEARCH, LiveSearchLink } from './LiveSearchLink.tsx';
-import type { SearchConsoleReport } from '@searchunveil/core';
+import type { SearchConsoleExport, SearchConsoleReport } from '@searchunveil/core';
 import { Fragment, type ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import thought from '../art/assistant-sources.webp';
-import cards from '../art/mention-cards.webp';
-import inspection from '../art/page-inspection.webp';
+import { useState } from 'preact/hooks';
 import { SERVER_BUILD } from '../lib/server-api.ts';
 import { href } from '../lib/router.ts';
 import { useI18n } from '../lib/i18n.tsx';
+import { prepareTool } from '../views/ToolView.tsx';
 import { Icon } from './Icon.tsx';
-import { ToolGraphic } from './ToolGraphic.tsx';
 import { LibraryChart } from './LibraryChart.tsx';
+import { SearchesPreview } from './SearchesPreview.tsx';
+import { AnswersPreview, PagePreview, RecordsPreview } from './ToolPreview.tsx';
 import '../styles/library.css';
 
 const entries = [
   {
     id: 'search-console',
-    kind: 'search',
     icon: 'chart',
     title: 'ui.home.gsc.title',
     text: 'ui.home.gsc.text',
     action: 'ui.home.gsc.action',
   },
   {
+    id: 'all-searches',
+    icon: 'scatter',
+    title: 'ui.home.searches.title',
+    text: 'ui.home.searches.text',
+    action: 'ui.home.searches.action',
+  },
+  {
     id: 'page-review',
-    kind: 'review',
     icon: 'scan',
     title: 'ui.home.page.title',
     text: 'ui.home.page.text',
@@ -32,7 +36,6 @@ const entries = [
   },
   {
     id: 'visibility',
-    kind: 'visibility',
     icon: 'assistant',
     title: 'ui.home.visibility.title',
     text: 'ui.home.visibility',
@@ -40,7 +43,6 @@ const entries = [
   },
   {
     id: 'mentions',
-    kind: 'mentions',
     icon: 'quote',
     title: 'ui.home.mentions.title',
     text: 'ui.home.mentions.text',
@@ -48,48 +50,41 @@ const entries = [
   },
 ] as const;
 
+type Tool = (typeof entries)[number]['id'];
+
+/** The analyzed sample export the home page shows, and the export itself. */
+export interface Sample {
+  readonly data: SearchConsoleExport;
+  readonly report: SearchConsoleReport;
+}
+
+/** A piece of each tool at work on made-up data, drawn with the tool's own parts. */
+function Preview({ tool, sample }: { readonly tool: Tool; readonly sample: Sample | null }) {
+  switch (tool) {
+    case 'search-console':
+      return sample && <LibraryChart report={sample.report} />;
+    case 'all-searches':
+      return sample && <SearchesPreview data={sample.data} />;
+    case 'page-review':
+      return <PagePreview />;
+    case 'visibility':
+      return <AnswersPreview />;
+    case 'mentions':
+      return <RecordsPreview />;
+  }
+}
+
 export function ToolLibrary(props: {
   readonly heading: ComponentChildren;
-  readonly initialTool: (typeof entries)[number]['id'];
-  readonly report: SearchConsoleReport | null;
+  readonly initialTool: Tool;
+  readonly sample: Sample | null;
 }) {
   const { t } = useI18n();
-  const shelf = useRef<HTMLElement>(null);
-  // The hidden panels are unmounted. Warm their local images only as the
-  // reader approaches the shelf, keeping requests out of the initial cover.
-  useEffect(() => {
-    const node = shelf.current;
-    const firstCard = node?.querySelector('#choose-page-review');
-    if (!firstCard || !('IntersectionObserver' in window)) return;
-    const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
-    if (connection?.saveData) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        for (const url of [inspection, thought, cards]) {
-          const image = new Image();
-          image.fetchPriority = 'low';
-          image.decoding = 'async';
-          image.src = url;
-        }
-      },
-      { rootMargin: '0px' },
-    );
-    observer.observe(firstCard);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-  const [selected, select] = useState<typeof props.initialTool | null>(props.initialTool);
+  const [selected, select] = useState<Tool | null>(props.initialTool);
   return (
-    <section ref={shelf} id="tools" class="tool-shelf" aria-labelledby="library-heading">
+    <section id="tools" class="tool-shelf" aria-labelledby="library-heading">
       <div class="tool-browser">
         <div class="tool-heading">
-          <p class="hero__label">
-            <Icon name="globe" />
-            {t.t('ui.home.tools')}
-          </p>
           <h2 id="library-heading" tabIndex={-1}>
             {props.heading}
           </h2>
@@ -116,9 +111,7 @@ export function ToolLibrary(props: {
                   });
                 }}
               >
-                <span class="tool-option__symbol">
-                  <Icon name={entry.icon} />
-                </span>
+                <Icon name={entry.icon} />
                 <span>{name}</span>
                 <svg
                   class="tool-option__mark"
@@ -144,11 +137,7 @@ export function ToolLibrary(props: {
                 {opened ? (
                   <div class="tool-detail__inside">
                     <div class="tool-detail__figure tone-dark">
-                      {entry.kind === 'search' ? (
-                        props.report && <LibraryChart report={props.report} />
-                      ) : (
-                        <ToolGraphic kind={entry.kind} />
-                      )}
+                      <Preview tool={entry.id} sample={props.sample} />
                     </div>
                     <div class="tool-detail__content">
                       <h3>{t.t(entry.title)}</h3>
@@ -160,7 +149,16 @@ export function ToolLibrary(props: {
                         )}
                       </p>
                       {entry.id === 'visibility' && <LiveSearchLink from="tools/visibility" />}
-                      <a class="button" href={href(entry.id)}>
+                      <a
+                        class="button"
+                        href={href(entry.id)}
+                        onPointerEnter={() => {
+                          prepareTool(entry.id);
+                        }}
+                        onFocus={() => {
+                          prepareTool(entry.id);
+                        }}
+                      >
                         <Icon name={entry.icon} />
                         {t.t(entry.action)}
                       </a>

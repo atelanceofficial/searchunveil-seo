@@ -3,7 +3,7 @@ import { inspectAnswer } from '@searchunveil/core';
 import { useRef, useState } from 'preact/hooks';
 import { AnswerInspector } from '../components/AnswerInspector.tsx';
 import { AssistantMark } from '../components/AssistantMark.tsx';
-import { sources, type SourceKey } from '../components/AssistantThought.tsx';
+import { ASSISTANTS, type AssistantKey } from '../components/assistants.ts';
 import { Icon } from '../components/Icon.tsx';
 import { useI18n } from '../lib/i18n.tsx';
 import { href } from '../lib/router.ts';
@@ -21,11 +21,11 @@ const links = {
  * mention draft, a paid request or the saved history. */
 export function AiCheckView() {
   const { t } = useI18n();
-  const [selected, select] = useState<SourceKey>('openai');
-  const [removed, setRemoved] = useState<Partial<Record<SourceKey, boolean>>>({});
+  const [selected, select] = useState<AssistantKey>('openai');
+  const [removed, setRemoved] = useState<Partial<Record<AssistantKey, boolean>>>({});
   const [own, setOwn] = useState(false);
   const intro = useRef<HTMLHeadingElement>(null);
-  const results = sources.map((source) => {
+  const results = ASSISTANTS.map((source) => {
     const key = source.key;
     const link = removed[key] ? '' : links[key];
     const text = t.t(`ui.trial.${key}`);
@@ -81,7 +81,7 @@ export function AiCheckView() {
         <div class="panel ai-check__demo">
           <div class="ai-check__identity">
             <span>
-              <Icon name="orbit" />
+              <Icon name="compass" />
               <strong dir="ltr">{brand.name}</strong>
             </span>
             <bdi dir="ltr">{brand.site}</bdi>
@@ -146,7 +146,7 @@ export function AiCheckView() {
                     setRemoved((old) => ({ ...old, [selected]: !old[selected] }));
                   }}
                 >
-                  <Icon name="routes" />
+                  <Icon name="link" />
                   {removed[selected] ? t.t('ui.trial.restore') : t.t('ui.trial.remove')}
                 </button>
               )}

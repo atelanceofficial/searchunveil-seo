@@ -1,6 +1,6 @@
 # AI visibility check
 
-SearchUnveil distinguishes a link to your site, an unlinked name or address, and no match.
+This page is for anyone who wants to know whether AI assistants mention their site. It explains how SearchUnveil reads an answer: does it link to your site, name you without a link, or leave you out?
 
 **Try it locally.** Open **Quick start → Browser → Try the AI answer check** or go to `#ai-check`. Four fictional replies include three mentions of Atlas Outdoor and two links to its site. Remove either link. The same analyzer that reads pasted replies now finds three mentions and one link. Restore it to repeat the test. This exercise never requests an AI answer, consumes quota or creates a saved record.
 

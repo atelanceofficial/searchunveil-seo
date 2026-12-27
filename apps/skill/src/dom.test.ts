@@ -47,6 +47,10 @@ const PAGES: Record<string, string> = {
   'a fostered paragraph': '<table><tr><td>a</td></tr><p>foster</p></table><h1>After</h1>',
   'comments and a late doctype': '<!-- c --><!doctype html><p>x<!-- y -->z</p><title>Late</title>',
   'unclosed tags': '<p>one<p>two<div>three<li>four<h1>five<h2>six',
+  'lines and hidden images': `<body><h1>Fresh<br>coffee<hr>daily</h1><h2>新鲜<br>咖啡</h2>
+    <h3><div style="display:inline-block">B</div>eans</h3><a href="/a"><p>Award-<br>winning</p></a>
+    <img src="a" style="display:none"><div hidden><img src="b"><img src="c" width="1"></div>
+    <p aria-hidden="true"><img src="d"></p></body>`,
 };
 
 describe('parseHtml', () => {

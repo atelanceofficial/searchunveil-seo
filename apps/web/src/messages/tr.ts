@@ -195,21 +195,19 @@ export const uiTr: UiCatalog = {
   'ui.pair.heading': 'Yapay zekâ görünürlüğü nasıl değişti?',
   'ui.pair.intro':
     'Markanızın geçtiği yanıtları ve sitenize verilen bağlantıları iki tarih arasında karşılaştırın.',
-  'ui.pair.returns': 'İade süresi kaç gün?',
-  'ui.pair.shipping': 'Ücretsiz iade kodunu nereden alırım?',
-  'ui.pair.returnsOwn':
-    'Example Outdoor, teslim tarihinden itibaren 14 gün içinde iade kabul ediyor.',
-  'ui.pair.returnsElse':
-    'İade süresi mağazaya göre değişebilir. Mağazanın iade koşullarını kontrol edin.',
-  'ui.pair.shippingOwn':
-    'Example Outdoor’da siparişinizi açın. Ücretsiz kod için “İade et” seçeneğine dokunun.',
-  'ui.pair.shippingElse': 'Sipariş geçmişinizdeki iade bölümüne bakın.',
+  'ui.pair.boots': 'Kış yürüyüşü için hangi botu almalıyım?',
+  'ui.pair.tent': 'İlk çadırımı seçerken nelere bakmalıyım?',
+  'ui.pair.bootsOwn':
+    'Example Outdoor su geçirmeyen, yalıtımlı ve kalın çoraba yer bırakan botlar öneriyor.',
+  'ui.pair.bootsElse': 'Su geçirmeyen, yalıtımlı bir bot seçin ve kalın çorapla deneyin.',
+  'ui.pair.tentOwn':
+    'Example Outdoor ilk çadır için iki kişilik kubbe çadır öneriyor. Hafif ve kurması kolay.',
+  'ui.pair.tentElse':
+    'Kaç kişi kalacağınızı ve hangi mevsimde gideceğinizi düşünün. Kubbe çadırları kurmak kolaydır.',
   'ui.rev.loading': '{file} okunuyor…',
   'ui.rev.loaded': 'İncelemeye hazır · {file}',
   'ui.rev.failed':
     '{file} yüklenemedi. İncelemek için başka bir HTML dosyası seçin veya kodu düzenleyin.',
-  'ui.app.tagline': 'Web sitenizin nasıl bulunduğunu anlayın.',
-  'ui.app.preview': 'Erken önizleme',
   'ui.app.local': 'Dosyalarınız bu cihazda kalır.',
   'ui.app.unavailable': 'Bu araç yüklenemedi.',
   'ui.app.reload': 'Sayfayı yenile',
@@ -221,6 +219,7 @@ export const uiTr: UiCatalog = {
   'ui.nav.label': 'Ana menü',
   'ui.nav.home': 'Genel bakış',
   'ui.nav.search-console': 'Search Console',
+  'ui.nav.all-searches': 'Tüm aramalar',
   'ui.nav.page-review': 'Sayfa inceleme',
   'ui.nav.visibility': 'Yapay zekâ görünürlüğü',
   'ui.visibility.example.title': 'Yapay zekâ *görünürlüğü*',
@@ -252,7 +251,7 @@ export const uiTr: UiCatalog = {
   'ui.visibility.site': 'Siteniz',
   'ui.visibility.site.hint': 'Adresi, örneğin ornek.com.',
   'ui.visibility.brand': 'Markanızın adı',
-  'ui.visibility.brand.hint': 'Cevaplar bazen bir markanın adını bağlantı vermeden anar.',
+  'ui.visibility.brand.hint': 'Yanıtlar bazen bir markanın adını bağlantı vermeden anar.',
   'ui.visibility.questions': 'Sorular',
   'ui.visibility.questions.hint':
     'Her satıra bir soru, insanların soracağı gibi; en fazla 50. Bir soru, kaç yapay zekâya sorulursa sorulsun bir kez sayılır.',
@@ -268,7 +267,7 @@ export const uiTr: UiCatalog = {
   'ui.visibility.language.hint': 'Bir kod, örneğin tr, en ya da de.',
   'ui.visibility.repeats': 'Her sorunun kaç kez sorulacağı',
   'ui.visibility.repeats.hint':
-    'Cevaplar her denemede değişebilir. Birkaç kez sormak, ne sıklıkla göründüğünüzü gösterir. Her tekrar bir soru daha sayılır.',
+    'Yanıtlar her denemede değişebilir. Birkaç kez sormak, ne sıklıkla göründüğünüzü gösterir. Her tekrar bir soru daha sayılır.',
   'ui.visibility.estimate': 'Kaç soru kullanacağını gör',
   'ui.visibility.run': 'Kontrolü başlat',
   'ui.visibility.change': 'Kontrolü değiştir',
@@ -299,9 +298,9 @@ export const uiTr: UiCatalog = {
   'ui.visibility.error':
     '{reason, select, offline {Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.} busy {Aynı anda çok fazla istek var. Lütfen bir dakika bekleyip yeniden deneyin.} unavailable {Yapay zekâ görünürlüğü kontrolü bu sunucuda şu an kullanılamıyor.} other {Sunucuda bir sorun oluştu. Lütfen yeniden deneyin.}}',
   'ui.visibility.results': 'Sonuçlar',
-  'ui.visibility.presence': '{brand}, cevapların {rate} kadarında geçti.',
+  'ui.visibility.presence': '{brand}, yanıtların {rate} kadarında geçti.',
   'ui.visibility.approximate':
-    'Sonuçlar yaklaşıktır: soruları insanların kullandığı uygulamalardan değil, bir program aracılığıyla soruyoruz; bu yüzden cevaplar insanların gördüğünden farklı olabilir ve günden güne değişir.',
+    'Sonuçlar yaklaşıktır: soruları insanların kullandığı uygulamalardan değil, bir program aracılığıyla soruyoruz; bu yüzden yanıtlar insanların gördüğünden farklı olabilir ve günden güne değişir.',
   'ui.visibility.basic-note':
     'Temel kontrol: yapay zekâlar web’de arama yapmadı, bu yüzden kaynakları kontrol edilmedi.',
   'ui.visibility.brands': 'Markanız ve rakipleriniz',
@@ -315,14 +314,14 @@ export const uiTr: UiCatalog = {
   'ui.visibility.col.ai': 'Yapay zekâ',
   'ui.visibility.col.question': 'Soru',
   'ui.visibility.col.site': 'Site',
-  'ui.visibility.col.answers': 'Cevap',
+  'ui.visibility.col.answers': 'Yanıt',
   'ui.visibility.col.date': 'Tarih',
   'ui.visibility.cell':
-    '{status, select, cited {Kaynak} named {Adı geçti} absent {Yok} other {Cevap yok}}',
+    '{status, select, cited {Kaynak} named {Adı geçti} absent {Yok} other {Yanıt yok}}',
   'ui.visibility.calls':
-    '{answered} cevap; {reused} tanesi son 24 saatten yeniden kullanıldı, {failed} tanesi cevapsız kaldı.',
+    '{answered} yanıt var; {reused} tanesi son 24 saatten yeniden kullanıldı. {failed} çağrı yanıtsız kaldı.',
   'ui.visibility.download.json': 'Kontrolü indir (JSON)',
-  'ui.visibility.download.csv': 'Cevapları indir (CSV)',
+  'ui.visibility.download.csv': 'Yanıtları indir (CSV)',
   'ui.visibility.download.pdf': 'PDF olarak kaydet ya da yazdır',
   'ui.visibility.history': 'Bu cihazdaki önceki kontroller',
   'ui.visibility.history.show': 'Göster',
@@ -356,12 +355,11 @@ export const uiTr: UiCatalog = {
     'Dosya incelemesi cihazınızda yapılır. Çevrimiçi kontroller sunucuya bağlanır.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.routes': 'Dünya üzerindeki örnek bağlantılar',
+  'ui.home.now': 'Dünya, şu an',
+  'ui.home.drag': 'Çevirmek için sürükleyin',
   'ui.home.report': 'Raporun tamamını aç',
   'ui.home.explore': 'Tüm araçları gör',
   'ui.home.rotate': 'Dünya’yı döndür',
-  'ui.home.drag': 'Döndürmek için sürükle',
-  'ui.home.tools': 'Araçlar',
   'ui.home.choose': 'Neyi *incelemek* istersiniz?',
   'ui.home.visibility.title': 'Yapay zekâ sitemi kaynak gösteriyor mu?',
   'ui.home.eyebrow': 'SEO ve yapay zekâ görünürlüğü',
@@ -411,17 +409,13 @@ export const uiTr: UiCatalog = {
     'Yapay zekâ görünürlüğü, bir yanıtta markanızın anılması veya sitenizin kaynak gösterilmesidir. Elinizdeki yanıtları karşılaştırabilirsiniz. Canlı web araması ile dört asistana ayrı ayrı soru sormak farklı işlemlerdir. Sonuçlar zamanla değişebilir.',
   'ui.faq.q7': 'SearchUnveil’in Google Search Console’dan farkı ne?',
   'ui.faq.a7':
-    'Search Console size sayıları verir. SearchUnveil onları sizin için okur: neyin değiştiğini, bunu neyin açıklayabileceğini ve sırada neyi kontrol etmeniz gerektiğini her maddenin dayanağıyla birlikte sade bir dille söyler. Ayrıca Search Console’un kapsamadığı sayfa incelemesini ve yapay zekâ cevaplarını da ekler.',
+    'Search Console size sayıları verir. SearchUnveil onları sizin için okur: neyin değiştiğini, bunu neyin açıklayabileceğini ve sırada neyi kontrol etmeniz gerektiğini her maddenin dayanağıyla birlikte sade bir dille söyler. Ayrıca Search Console’un kapsamadığı sayfa incelemesini ve yapay zekâ yanıtlarını da ekler.',
   'ui.faq.q8': 'SearchUnveil hangi dilleri konuşuyor?',
   'ui.faq.a8':
     'İngilizce, Türkçe, Almanca, İspanyolca, Fransızca, Arapça ve Çince; hem arayüzde hem de her açıklamada.',
   'ui.faq.q9': 'SearchUnveil’i kim geliştiriyor?',
   'ui.faq.a9':
     'SearchUnveil’i Atelance geliştiriyor. Dosyalar cihazınızda incelenir. Çevrimiçi hizmetlere hangi bilgilerin gönderildiğini Verileriniz bölümünde görebilirsiniz.',
-  'ui.home.fact.languages': 'dil',
-  'ui.home.fact.uploads': 'yüklenen dosya',
-  'ui.home.fact.trackers': 'çerez ya da izleyici',
-  'ui.home.fact.device': 'dosya ve sayfa incelemeleri cihazınızda yapılır',
   'ui.home.showcase.title': 'Arama trafiği *nasıl değişti?*',
   'ui.home.showcase.text':
     'Rapor, example.com için oluşturulan örnek verilerle son dört haftayı önceki dört haftayla karşılaştırıyor.',
@@ -429,20 +423,114 @@ export const uiTr: UiCatalog = {
   'ui.meta.description':
     'Search Console verilerinizi sade bir dille anlayın, sayfalarınızı arama ve erişilebilirlik için inceleyin, yapay zekânın sitenizi anıp anmadığını görün.',
   'ui.meta.image-alt':
-    'SearchUnveil — Web sitenizin nasıl bulunduğunu görün. Mavi Dünya üzerindeki şehirleri altın renkli ışık yolları birbirine bağlıyor.',
+    'SearchUnveil — Web sitenizin nasıl bulunduğunu görün. Başlığın yanında uzaydan görünen Dünya var.',
   'ui.home.motion.pause': 'Dünya animasyonunu durdur',
   'ui.home.motion.play': 'Dünya animasyonunu oynat',
-  'ui.home.galaxy.play': 'Galaksi animasyonunu oynat',
-  'ui.home.galaxy.pause': 'Galaksi animasyonunu durdur',
-  'ui.home.tool.pause': 'Araç animasyonunu durdur',
-  'ui.home.tool.play': 'Araç animasyonunu oynat',
-  'ui.home.signal.pause': 'Karşılaştırma animasyonunu durdur',
-  'ui.home.signal.play': 'Karşılaştırma animasyonunu oynat',
+  // Places in the photographs
+  'ui.photo.atoll': 'Tikehau Atolü, Fransız Polinezyası',
+  'ui.photo.bridge': 'Yavuz Sultan Selim Köprüsü, İstanbul',
+  'ui.photo.city': 'Gece İstanbul',
+  'ui.photo.coast': 'Madagaskar kıyısında gün doğumu',
+  'ui.photo.crater': 'Nemrut Krater Gölü, Bitlis',
+  'ui.photo.dunes': 'Ténéré Çölü’nün kumulları, Nijer',
+  'ui.photo.horizon': 'Hint Okyanusu’nda gün doğumu',
+  'ui.photo.strait': 'İstanbul ve Boğaz',
+  'ui.relief.delta': 'Ganj Deltası',
+  'ui.relief.everest': 'Everest Dağı ve Himalayalar',
+  // All searches
+  'ui.searches.lead':
+    'Search Console dosyanızdaki aramalar: kaçıncı sırada, kaç kez görünmüş, kaç kez tıklanmış.',
+  'ui.searches.file': 'Search Console dosyanızı açın',
+  'ui.searches.file.text': 'Performans raporunun ZIP dosyası yeterli.',
+  'ui.searches.how': 'Bu dosyayı nereden alırım?',
+  'ui.searches.another': 'Başka bir dosya aç',
+  'ui.searches.count': '{count, plural, one {# arama} other {# arama}}',
+  'ui.searches.shown':
+    '{count, plural, one {# aramadan {shown} tanesi gösteriliyor} other {# aramadan {shown} tanesi gösteriliyor}}',
+  'ui.searches.unplaced':
+    '{count, plural, one {Bu dönemde # aramanın konumu yok, bu yüzden burada görünmüyor.} other {Bu dönemde # aramanın konumu yok, bu yüzden burada görünmüyor.}}',
+  'ui.searches.nothing': 'Bu dosyada gösterilecek arama yok',
+  'ui.searches.no-searches':
+    'Dosyada arama (sorgu) yok ya da aramaların konumu yazmıyor. Search Console’daki Performans raporunu yeniden dışa aktarın ve ZIP dosyasını olduğu gibi açın.',
+  'ui.searches.find': 'Bir arama bul',
+  'ui.searches.choice': 'Hangi aramalar',
+  'ui.searches.all': 'Tümü',
+  'ui.searches.page-one': 'İlk sayfa',
+  'ui.searches.page-two': 'İkinci sayfa',
+  'ui.searches.fewer': 'Olağandan az tıklananlar',
+  'ui.searches.questions': 'Sorular',
+  'ui.searches.topic': 'Konu',
+  'ui.searches.topic.all': 'Tüm konular',
+  'ui.searches.topic.own': 'Sitenizin adı',
+  'ui.searches.topic.rest': 'Diğer aramalar',
+  'ui.searches.clear': 'Filtreleri temizle',
+  'ui.searches.none': 'Buna uyan arama yok. Başka bir kelime deneyin veya filtreleri temizleyin.',
+  'ui.searches.chart': 'Her aramadaki sıranız',
+  'ui.searches.chart.help':
+    'Her daire bir arama. Büyük olanlar daha çok görülüyor, soldakiler Google’da daha üst sırada.',
+  'ui.searches.chart.page-one': 'Google’da ilk sayfa',
+  'ui.searches.chart.later': 'Sonraki sayfalar',
+  'ui.searches.chart.less': 'Sırasına göre olağandan az tıklanıyor',
+  'ui.searches.chart.more': 'Sırasına göre olağandan çok tıklanıyor',
+  'ui.searches.chart.choose': 'Konum sırasıyla arama seçin',
+  'ui.searches.read': '{search}: konum {position}, {impressions} gösterim, {clicks} tıklama',
+  'ui.searches.tip': '{impressions} gösterim · {clicks} tıklama · konum {position}',
+  'ui.searches.less': 'Olağandan az',
+  'ui.searches.usual': 'Belirgin fark yok',
+  'ui.searches.more': 'Olağandan çok',
+  'ui.searches.compared':
+    '{standing, select, less {Olağandan az tıklanmış.} more {Olağandan çok tıklanmış.} other {Olağandan belirgin bir farkı yok.}} Bu konumdaki aramalarınızda tıklama oranı genellikle {usual}.',
+  'ui.searches.gap.few':
+    'Bu dışa aktarımda karşılaştırmaya yetecek kadar arama veya tıklama yok, bu yüzden siteniz için neyin olağan olduğu anlaşılmıyor. Search Console’dan daha uzun bir dönemi, örneğin son 6 ayı dışa aktarın.',
+  'ui.searches.gap.alike':
+    'Karşılaştırılacak aramaların neredeyse tümü yaklaşık aynı konumda, bu yüzden hangi konumda neyin olağan olduğu bu dışa aktarımdan anlaşılmıyor.',
+  'ui.searches.gap.own':
+    'Bu aramada sitenizin adı geçiyor. Sizi adınızla arayanlar farklı tıklar, bu yüzden diğer aramalarla karşılaştırılmaz.',
+  'ui.searches.gap.alone':
+    'Bu konumun yakınında karşılaştırmaya yetecek kadar başka aramanız yok ya da olanlar çok seyrek görünmüş.',
+  'ui.searches.gap.wrong':
+    'Dışa aktarımda bu aramanın tıklamaları gösterimlerinden fazla, bu yüzden karşılaştırılmaz.',
+  'ui.searches.next': 'Şimdi neye bakmalı?',
+  'ui.searches.next.title':
+    'Google’ın bu aramada gösterdiği başlığınızı ve açıklamanızı okuyun. Bunlar, arayan kişinin yazdığına yanıt veriyor mu?',
+  'ui.searches.next.answer':
+    'Google’ın bu aramada gösterdiği sayfanızı açın. İlk satırları, arayan kişinin yazdığına yanıt veriyor mu?',
+  'ui.searches.next.others':
+    'Bunu Google’da arayın ve sizden üstteki sayfaları okuyun. Sizin sayfanızda olmayan hangi yanıtı veriyorlar?',
+  'ui.searches.next.fine': 'Burada göze çarpan bir şey yok. Önce başka bir aramaya bakın.',
+  'ui.searches.missing':
+    '{count, plural, one {Konumuna göre olağandan yaklaşık # tıklama az} other {Konumuna göre olağandan yaklaşık # tıklama az}}',
+  'ui.searches.rates': 'Tıklama oranı {rate}, olağan oran {usual}',
+  'ui.searches.start.how':
+    'Olağan oran, bu dosyadaki kendi aramalarınızdan hesaplanır. Bir arama, fark büyük olasılıkla rastlantı değilse listeye girer.',
+  'ui.searches.start.own':
+    'Olağan oran hesaplanırken sitenizin adını içeren aramalar sayılmaz, çünkü sizi adınızla arayanlar farklı tıklar.',
+  'ui.searches.start.none': 'Konumuna göre belirgin biçimde az tıklanan bir aramanız yok.',
+  'ui.searches.list': 'Tam liste',
+  'ui.searches.search': 'Arama (sorgu)',
+  'ui.searches.versus': 'Olağana göre',
+  'ui.searches.show-more': '{count, plural, one {# arama daha göster} other {# arama daha göster}}',
+  'ui.searches.limits':
+    'Search Console çok seyrek yapılan aramaları listelemez, en fazla {limit} arama verir.',
+  'ui.searches.countries': 'Ülkeler',
+  'ui.searches.devices': 'Cihazlar',
+  'ui.searches.country': 'Ülke',
+  'ui.searches.share': 'Tıklamalardaki payı',
+  'ui.searches.desktop': 'Bilgisayar',
+  'ui.searches.mobile': 'Telefon',
+  'ui.searches.tablet': 'Tablet',
+  'ui.searches.no-table':
+    'Bu bilgi dosyanızda yok. Search Console’dan indirdiğiniz ZIP dosyasını olduğu gibi açın.',
+  'ui.searches.countries.all':
+    '{count, plural, one {# ülke, tablo olarak} other {# ülkenin tümü, tablo olarak}}',
+  'ui.searches.link': 'Tüm aramaları görün',
+  'ui.home.searches.title': 'Hangi aramalarda görünüyorum?',
+  'ui.home.searches.text':
+    'Search Console dosyanızdaki aramaları tek grafikte görün. Konumuna göre az tıklananlar hemen göze çarpar.',
+  'ui.home.searches.action': 'Tüm aramaları aç',
+  // End of all searches
 
-  'ui.file.choose-one': 'Bir dosya seç',
   'ui.file.drop': 'ya da buraya sürükleyin',
-  'ui.file.drop-one': 'ya da buraya bırakın',
-  'ui.file.selected': '{count, plural, one {# dosya seçildi} other {# dosya seçildi}}',
 
   'ui.gsc.title': 'Search Console verilerinizi açın',
   'ui.gsc.report': 'Search Console verileriniz',
@@ -649,7 +737,6 @@ export const uiTr: UiCatalog = {
   'ui.site.again': 'Başka bir site incele',
 
   'ui.mentions.sample': 'Örnek kayıt',
-  'ui.mentions.source': 'Kaynak',
   'ui.mentions.local': 'Kayıtlar yalnızca bu tarayıcıda saklanır.',
   'ui.mentions.title': 'Marka kayıtları',
   'ui.mentions.lead':

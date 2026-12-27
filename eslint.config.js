@@ -21,16 +21,7 @@ export default tseslint.config(
   {
     languageOptions: {
       parserOptions: {
-        projectService: {
-          // Files that run in Node.js next to the web app, typed by its tsconfig.node.json.
-          allowDefaultProject: [
-            'apps/web/vite.config.ts',
-            'apps/web/playwright.config.ts',
-            'apps/web/e2e/*.ts',
-            'apps/web/scripts/*.ts',
-          ],
-          defaultProject: 'apps/web/tsconfig.node.json',
-        },
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -49,6 +40,13 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
+    },
+  },
+  {
+    // Files that run in Node.js next to the web app, typed by its tsconfig.node.json.
+    files: ['apps/web/*.config.ts', 'apps/web/{e2e,scripts}/**/*.ts'],
+    languageOptions: {
+      parserOptions: { projectService: false, project: 'apps/web/tsconfig.node.json' },
     },
   },
   {

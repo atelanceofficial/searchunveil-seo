@@ -1,8 +1,6 @@
 # Technical direction
 
-> **Planning document · Not an implemented architecture**
->
-> This document describes the engineering approach we are considering for SearchUnveil. It is **not** a list of working features, selected vendors, or deployed infrastructure. Technical choices may change after prototyping and testing.
+This page is for developers who want to know where SearchUnveil is heading and why. It is a plan, **not** a list of what works today, and it may change; the [architecture](ARCHITECTURE.md) describes the code as it is.
 
 ## What we want to build
 

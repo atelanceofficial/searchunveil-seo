@@ -232,7 +232,7 @@ export function PageReviewView() {
 
   return (
     <>
-      <PageHeading illustration="review" lead={t.t('ui.page.lead')}>
+      <PageHeading photo="crater" lead={t.t('ui.page.lead')}>
         {t.t('ui.page.title')}
       </PageHeading>
 
@@ -534,7 +534,7 @@ export function PageReviewView() {
                 });
               }}
             >
-              <Icon name="routes" />
+              <Icon name="compare" />
               {t.t('ui.rev.start')}
             </button>
           )}

@@ -1,5 +1,5 @@
 import { decimal, percent, type SearchConsoleReport } from '@searchunveil/core';
-import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { useI18n } from '../lib/i18n.tsx';
 import { niceTicks, seriesFor } from './chart-math.ts';
 import '../styles/library-chart.css';
@@ -65,34 +65,14 @@ function comparisonPlot(report: SearchConsoleReport, metric: Metric) {
 
 export function LibraryChart({ report }: { readonly report: SearchConsoleReport }) {
   const { t, locale } = useI18n();
-  const id = useId();
   const [metric, setMetric] = useState<Metric>('impressions');
   const [index, inspect] = useState<number | null>(null);
-  const root = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const plot = useMemo(() => comparisonPlot(report, metric), [report, metric]);
   const date = useMemo(
     () => new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }),
     [locale],
   );
-
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    const enter = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          element.dataset['entered'] = '';
-          enter.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-    enter.observe(element);
-    return () => {
-      enter.disconnect();
-    };
-  }, []);
 
   const { comparison } = report;
   if (!plot || !comparison) return null;
@@ -105,7 +85,6 @@ export function LibraryChart({ report }: { readonly report: SearchConsoleReport 
   const mean = t.value(decimal(average[active] ?? 0, 1));
   const dailyLabel = t.t(`ui.chart.daily.${metric}`);
   const meanLabel = t.t('ui.chart.average');
-  const paint = (name: string) => `url(#${id}-${name})`;
   const pointAt = (element: HTMLElement, clientX: number) => {
     const rect = element.getBoundingClientRect();
     const share = (clientX - rect.left) / rect.width;
@@ -113,7 +92,7 @@ export function LibraryChart({ report }: { readonly report: SearchConsoleReport 
   };
 
   return (
-    <div ref={root} class="library-chart">
+    <div class="library-chart">
       <div class="library-chart__controls">
         <span>{t.t('ui.gsc.sample.badge')}</span>
         <div role="group" aria-label={t.t('ui.chart.metric')}>
@@ -215,56 +194,16 @@ export function LibraryChart({ report }: { readonly report: SearchConsoleReport 
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <defs>
-            <linearGradient id={id + '-mist'} x2="0" y2="1">
-              <stop stop-color="#7fcaff" stop-opacity=".36" />
-              <stop offset=".66" stop-color="#509add" stop-opacity=".12" />
-              <stop offset="1" stop-color="#3876b0" stop-opacity="0" />
-            </linearGradient>
-            <linearGradient id={id + '-gold'} x2="0" y2="1">
-              <stop stop-color="#ffce7b" stop-opacity=".24" />
-              <stop offset="1" stop-color="#b06f31" stop-opacity="0" />
-            </linearGradient>
-          </defs>
           {ticks.map((axis) => (
-            <path
-              key={axis}
-              d={`M0 ${y(axis)} H${WIDTH}`}
-              stroke="#acd2f84a"
-              stroke-dasharray="1.5 5"
-            />
+            <path key={axis} class="library-chart__grid" d={`M0 ${y(axis)} H${WIDTH}`} />
           ))}
-          <path d={`M${WIDTH / 2} 0V${HEIGHT}`} stroke="#adcbe359" stroke-dasharray="3 5" />
-          <g key={metric} class="library-chart__series" fill="none" stroke-linecap="round">
-            <path d={`${dailyPath} V${HEIGHT} H0Z`} fill={paint('mist')} />
-            <path
-              d={dailyPath}
-              stroke="#90c6ed"
-              stroke-width="1.3"
-              vector-effect="non-scaling-stroke"
-            />
-            <path d={`${meanPath} V${HEIGHT} H0Z`} fill={paint('gold')} />
-            <path d={meanPath} stroke="#ffb760" stroke-opacity=".2" stroke-width="6" />
-            <path
-              d={meanPath}
-              stroke="#ffda92"
-              stroke-width="2.15"
-              vector-effect="non-scaling-stroke"
-            />
-            <path
-              class="library-chart__comet"
-              d={meanPath}
-              stroke="#fff9da"
-              stroke-width="4"
-              pathLength="1"
-            />
+          <path class="library-chart__between" d={`M${WIDTH / 2} 0V${HEIGHT}`} />
+          <g key={metric} class="library-chart__series">
+            <path class="library-chart__days" d={dailyPath} />
+            <path class="library-chart__average" d={meanPath} />
           </g>
           {index !== null && (
-            <path
-              d={`M${active * step} 0V${HEIGHT}`}
-              stroke="#d5eaffab"
-              vector-effect="non-scaling-stroke"
-            />
+            <path class="library-chart__cursor" d={`M${active * step} 0V${HEIGHT}`} />
           )}
         </svg>
         <span

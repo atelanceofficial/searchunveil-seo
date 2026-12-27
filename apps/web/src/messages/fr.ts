@@ -112,7 +112,7 @@ export const uiFr: UiCatalog = {
   'ui.inspect.close': 'Fermer le rapport',
   'ui.gap.title': 'Quand les assistants ont-ils cité uniquement d’autres sites ?',
   'ui.gap.detail':
-    'Sur {answers} réponses, {misses} ne citaient que d’autres sites. Le plus fréquent était {site} ({count} réponses).',
+    'Sur {answers} réponses, {misses, plural, one {# ne citait} other {# ne citaient}} que d’autres sites. Le plus fréquent était {site} ({count, plural, one {# réponse} other {# réponses}}).',
   'ui.drivers.title': 'Comment le total des clics a-t-il évolué ?',
   'ui.drivers.volume': 'Part des impressions',
   'ui.drivers.rate': 'Part du taux de clics',
@@ -202,20 +202,20 @@ export const uiFr: UiCatalog = {
   'ui.pair.heading': 'Évolution de la visibilité dans l’IA',
   'ui.pair.intro':
     'Comparez les mentions de votre marque et les liens vers votre site à deux dates.',
-  'ui.pair.returns': 'Quel est le délai de retour ?',
-  'ui.pair.shipping': 'Où trouver mon étiquette de retour gratuite ?',
-  'ui.pair.returnsOwn':
-    'Example Outdoor accepte les retours dans les 14 jours suivant la livraison.',
-  'ui.pair.returnsElse': 'Le délai varie selon la boutique. Consultez ses conditions de retour.',
-  'ui.pair.shippingOwn':
-    'Chez Example Outdoor, ouvrez votre commande et choisissez « Demander un retour » pour obtenir l’étiquette gratuite.',
-  'ui.pair.shippingElse': 'Consultez la rubrique des retours dans l’historique de vos commandes.',
+  'ui.pair.boots': 'Quelles chaussures choisir pour randonner en hiver\u202F?',
+  'ui.pair.tent': 'Comment choisir ma première tente\u202F?',
+  'ui.pair.bootsOwn':
+    'Example Outdoor recommande des chaussures imperméables et isolantes, assez larges pour de grosses chaussettes.',
+  'ui.pair.bootsElse':
+    'Choisissez des chaussures imperméables et isolantes, puis essayez-les avec de grosses chaussettes.',
+  'ui.pair.tentOwn':
+    'Pour une première tente, Example Outdoor recommande une tente dôme deux places, légère et facile à monter.',
+  'ui.pair.tentElse':
+    'Pensez au nombre de personnes et à la saison. Les tentes dôme sont faciles à monter.',
   'ui.rev.loading': 'Lecture de {file}…',
   'ui.rev.loaded': 'Prêt pour l’analyse · {file}',
   'ui.rev.failed':
     'Impossible de charger {file}. Choisissez un autre fichier HTML ou modifiez le code avant l’analyse.',
-  'ui.app.tagline': 'Comprenez comment votre site est trouvé.',
-  'ui.app.preview': 'Aperçu anticipé',
   'ui.app.local': 'Vos fichiers restent sur cet appareil.',
   'ui.app.unavailable': 'Impossible de charger cet outil.',
   'ui.app.reload': 'Recharger la page',
@@ -227,6 +227,7 @@ export const uiFr: UiCatalog = {
   'ui.nav.label': 'Navigation principale',
   'ui.nav.home': 'Vue d’ensemble',
   'ui.nav.search-console': 'Search Console',
+  'ui.nav.all-searches': 'Toutes les recherches',
   'ui.nav.page-review': 'Examen de page',
   'ui.nav.visibility': 'Visibilité dans l’IA',
   'ui.visibility.example.title': 'Visibilité dans *l’IA*',
@@ -369,12 +370,11 @@ export const uiFr: UiCatalog = {
     'Les fichiers sont analysés localement. Les vérifications en ligne utilisent le serveur.',
   'ui.page-title': '{page} · SearchUnveil',
 
-  'ui.home.routes': 'Trajets illustratifs sur le globe',
+  'ui.home.now': 'La Terre, en ce moment',
+  'ui.home.drag': 'Faites glisser pour la faire tourner',
   'ui.home.report': 'Ouvrir le rapport complet',
   'ui.home.explore': 'Voir les outils',
   'ui.home.rotate': 'Faire tourner la Terre',
-  'ui.home.drag': 'Glissez pour faire tourner',
-  'ui.home.tools': 'Outils',
   'ui.home.choose': 'Que souhaitez-vous *explorer* ?',
   'ui.home.visibility.title': 'Les IA citent-elles mon site ?',
   'ui.home.eyebrow': 'SEO et visibilité dans l’IA',
@@ -432,10 +432,6 @@ export const uiFr: UiCatalog = {
   'ui.faq.q9': 'Qui développe SearchUnveil\u202F?',
   'ui.faq.a9':
     'Atelance développe SearchUnveil. Les fichiers sont analysés sur votre appareil. La rubrique Vos données précise ce que reçoivent les services en ligne.',
-  'ui.home.fact.languages': 'langues',
-  'ui.home.fact.uploads': 'fichiers envoyés',
-  'ui.home.fact.trackers': 'cookies ou traceurs',
-  'ui.home.fact.device': 'des analyses de fichiers et de pages se font sur votre appareil',
   'ui.home.showcase.title': 'Ce que *montre* l’export d’exemple',
   'ui.home.showcase.text':
     'Un site fictif, example.com, analysé dans votre navigateur. Ses dates suivent le calendrier\u00A0: comme dans une vraie exportation, la dernière période se termine quelques jours avant aujourd’hui.',
@@ -443,21 +439,119 @@ export const uiFr: UiCatalog = {
   'ui.meta.description':
     'Comprenez vos données de la Search Console en mots simples, examinez vos pages pour la recherche et l’accessibilité, et voyez si les IA citent votre site.',
   'ui.meta.image-alt':
-    'SearchUnveil — Voyez comment votre site est trouvé. Des arcs dorés relient les villes de la planète bleue.',
+    'SearchUnveil — Voyez comment votre site est trouvé. À côté du titre, la Terre vue de l’espace.',
   'ui.home.motion.pause': 'Suspendre le globe',
   'ui.home.motion.play': 'Animer le globe',
-  'ui.home.galaxy.play': 'Lire l’animation de la galaxie',
-  'ui.home.galaxy.pause': 'Mettre en pause l’animation de la galaxie',
-  'ui.home.tool.pause': 'Mettre l’animation de l’outil en pause',
-  'ui.home.tool.play': 'Relancer l’animation de l’outil',
-  'ui.home.signal.pause': 'Mettre l’animation de comparaison en pause',
-  'ui.home.signal.play': 'Relancer l’animation de comparaison',
+  // Places in the photographs
+  'ui.photo.atoll': 'Atoll de Tikehau, Polynésie française',
+  'ui.photo.bridge': 'Pont Yavuz Sultan Selim, Istanbul',
+  'ui.photo.city': 'Istanbul la nuit',
+  'ui.photo.coast': 'Lever du soleil sur la côte de Madagascar',
+  'ui.photo.crater': 'Lac de cratère du mont Nemrut, Turquie',
+  'ui.photo.dunes': 'Dunes du désert du Ténéré, Niger',
+  'ui.photo.horizon': 'Lever du soleil sur l’océan Indien',
+  'ui.photo.strait': 'Istanbul et le Bosphore',
+  'ui.relief.delta': 'Delta du Gange',
+  'ui.relief.everest': 'L’Everest et l’Himalaya',
+  // All searches
+  'ui.searches.lead':
+    'Les recherches de votre fichier Search Console\u00A0: la position de votre site dans chacune, combien de fois il a été vu et combien de clics il a reçus.',
+  'ui.searches.file': 'Ouvrez votre fichier Search Console',
+  'ui.searches.file.text': 'Il suffit du fichier ZIP du rapport sur les performances.',
+  'ui.searches.how': 'Où trouver ce fichier\u202F?',
+  'ui.searches.another': 'Ouvrir un autre fichier',
+  'ui.searches.count': '{count, plural, one {# recherche} other {# recherches}}',
+  'ui.searches.shown':
+    '{count, plural, one {Recherches affichées\u00A0: {shown} sur #} other {Recherches affichées\u00A0: {shown} sur #}}',
+  'ui.searches.unplaced':
+    '{count, plural, one {# recherche n’a pas de position sur cette période et n’apparaît donc pas ici.} other {# recherches n’ont pas de position sur cette période et n’apparaissent donc pas ici.}}',
+  'ui.searches.nothing': 'Ce fichier ne contient aucune recherche à afficher',
+  'ui.searches.no-searches':
+    'Soit il ne contient pas de recherches (requêtes), soit il n’indique pas leur position. Exportez à nouveau le rapport sur les performances de la Search Console et ouvrez le fichier ZIP entier.',
+  'ui.searches.find': 'Trouver une recherche',
+  'ui.searches.choice': 'Quelles recherches',
+  'ui.searches.all': 'Toutes',
+  'ui.searches.page-one': 'Première page',
+  'ui.searches.page-two': 'Deuxième page',
+  'ui.searches.fewer': 'Moins de clics que la normale',
+  'ui.searches.questions': 'Questions',
+  'ui.searches.topic': 'Thème',
+  'ui.searches.topic.all': 'Tous les thèmes',
+  'ui.searches.topic.own': 'Le nom de votre site',
+  'ui.searches.topic.rest': 'Autres recherches',
+  'ui.searches.clear': 'Effacer les filtres',
+  'ui.searches.none':
+    'Aucune recherche ne correspond. Essayez un autre mot ou effacez les filtres.',
+  'ui.searches.chart': 'Votre place dans chaque recherche',
+  'ui.searches.chart.help':
+    'Chaque cercle est une recherche. Les plus grandes sont vues plus souvent, celles de gauche sont mieux placées sur Google.',
+  'ui.searches.chart.page-one': 'Première page de Google',
+  'ui.searches.chart.later': 'Pages suivantes',
+  'ui.searches.chart.less': 'Moins de clics que la normale à cette place',
+  'ui.searches.chart.more': 'Plus de clics que la normale à cette place',
+  'ui.searches.chart.choose': 'Choisir une recherche, par ordre de position',
+  'ui.searches.read':
+    '{search}\u00A0: position {position}, {impressions, plural, one {# impression} other {# impressions}}, {clicks, plural, one {# clic} other {# clics}}',
+  'ui.searches.tip':
+    '{impressions, plural, one {# impression} other {# impressions}} · {clicks, plural, one {# clic} other {# clics}} · position {position}',
+  'ui.searches.less': 'Moins que la normale',
+  'ui.searches.usual': 'Pas de différence nette',
+  'ui.searches.more': 'Plus que la normale',
+  'ui.searches.compared':
+    '{standing, select, less {Moins de clics que la normale.} more {Plus de clics que la normale.} other {Pas de différence nette avec la normale.}} À cette position, vos recherches ont en général un taux de clics de {usual}.',
+  'ui.searches.gap.few':
+    'Cette exportation contient trop peu de recherches ou de clics à comparer pour savoir quelle est la normale sur votre site. Exportez une période plus longue depuis la Search Console, par exemple les 6 derniers mois.',
+  'ui.searches.gap.alike':
+    'Les recherches à comparer sont presque toutes à peu près à la même position. Cette exportation ne montre donc pas quelle est la normale à chaque position.',
+  'ui.searches.gap.own':
+    'Cette recherche contient le nom de votre site. Elle n’est pas comparée aux autres, car les personnes qui vous cherchent par votre nom cliquent autrement.',
+  'ui.searches.gap.alone':
+    'Vos autres recherches proches de cette position sont trop peu nombreuses, ou ont été vues trop rarement, pour permettre une comparaison.',
+  'ui.searches.gap.wrong':
+    'L’exportation indique plus de clics que d’impressions pour cette recherche, elle n’est donc pas comparée.',
+  'ui.searches.next': 'Que regarder maintenant\u202F?',
+  'ui.searches.next.title':
+    'Lisez le titre et la description que Google affiche pour cette recherche. Répondent-ils à ce que la personne a tapé\u202F?',
+  'ui.searches.next.answer':
+    'Ouvrez la page que Google affiche pour cette recherche. Ses premières lignes répondent-elles à ce que la personne a tapé\u202F?',
+  'ui.searches.next.others':
+    'Faites cette recherche sur Google et lisez les pages placées au-dessus de la vôtre. Quelles informations donnent-elles qui manquent sur la vôtre\u202F?',
+  'ui.searches.next.fine': 'Rien de particulier ici. Regardez d’abord une autre recherche.',
+  'ui.searches.missing':
+    '{count, plural, one {Environ # clic de moins que la normale à la même position} other {Environ # clics de moins que la normale à la même position}}',
+  'ui.searches.rates': 'Taux de clics\u00A0: {rate}, contre {usual} en général',
+  'ui.searches.start.how':
+    'La normale est calculée à partir de vos propres recherches dans ce fichier. Une recherche figure ici seulement si l’écart n’est probablement pas dû au hasard.',
+  'ui.searches.start.own':
+    'Les recherches contenant le nom de votre site ne sont pas prises en compte dans ce calcul, car les personnes qui vous cherchent par votre nom cliquent autrement.',
+  'ui.searches.start.none':
+    'Aucune recherche n’a reçu nettement moins de clics que vos autres recherches à la même position.',
+  'ui.searches.list': 'La liste complète',
+  'ui.searches.search': 'Recherche (requête)',
+  'ui.searches.versus': 'Par rapport à la normale',
+  'ui.searches.show-more':
+    '{count, plural, one {Afficher # recherche de plus} other {Afficher # recherches de plus}}',
+  'ui.searches.limits':
+    'La Search Console n’affiche pas les recherches très rares et liste au maximum {limit} recherches.',
+  'ui.searches.countries': 'Pays',
+  'ui.searches.devices': 'Appareils',
+  'ui.searches.country': 'Pays',
+  'ui.searches.share': 'Part des clics',
+  'ui.searches.desktop': 'Ordinateur',
+  'ui.searches.mobile': 'Téléphone',
+  'ui.searches.tablet': 'Tablette',
+  'ui.searches.no-table':
+    'Votre fichier ne contient pas ces données. Ouvrez le fichier ZIP entier de la Search Console, tel que vous l’avez téléchargé.',
+  'ui.searches.countries.all':
+    '{count, plural, one {# pays en tableau} other {Les # pays en tableau}}',
+  'ui.searches.link': 'Voir toutes les recherches',
+  'ui.home.searches.title': 'Dans quelles recherches mon site apparaît-il\u202F?',
+  'ui.home.searches.text':
+    'Voyez sur un seul graphique les recherches de votre fichier Search Console. Celles qui ont reçu moins de clics que d’autres à une position proche sont mises en évidence.',
+  'ui.home.searches.action': 'Voir toutes les recherches',
+  // End of all searches
 
-  'ui.file.choose-one': 'Choisir un fichier',
   'ui.file.drop': 'ou faites glisser les fichiers ici',
-  'ui.file.drop-one': 'ou déposez-le ici',
-  'ui.file.selected':
-    '{count, plural, one {# fichier sélectionné} other {# fichiers sélectionnés}}',
 
   'ui.gsc.title': 'Ouvrez vos données Search Console',
   'ui.gsc.report': 'Vos données Search Console',
@@ -670,7 +764,6 @@ export const uiFr: UiCatalog = {
   'ui.site.again': 'Examiner un autre site',
 
   'ui.mentions.sample': 'Exemple',
-  'ui.mentions.source': 'Source',
   'ui.mentions.local': 'Les entrées restent dans ce navigateur.',
   'ui.mentions.title': 'Journal des mentions par l’IA',
   'ui.mentions.lead':
@@ -720,7 +813,7 @@ export const uiFr: UiCatalog = {
     '{count, plural, one {# mention importée.} other {# mentions importées.}}',
   'ui.mentions.clear': 'Supprimer toutes les mentions',
   'ui.mentions.clear.confirm':
-    'Supprimer les {count} mentions de ce navigateur\u202F? Téléchargez d’abord une copie si vous souhaitez les conserver.',
+    '{count, plural, one {Supprimer la seule mention de ce navigateur\u202F? Téléchargez d’abord une copie si vous souhaitez la conserver.} other {Supprimer les # mentions de ce navigateur\u202F? Téléchargez d’abord une copie si vous souhaitez les conserver.}}',
   'ui.mentions.storage-error':
     'Ce navigateur ne nous a pas permis d’enregistrer. La navigation privée ou un stockage plein peuvent en être la cause. Téléchargez une copie pour ne rien perdre.',
 

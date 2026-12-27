@@ -2,7 +2,7 @@
   "name": "searchunveil",
   "version": "0.1.0",
   "private": true,
-  "description": "Audit pages, explain Google Search Console data and track AI mentions. Get evidence for each fix in your browser, Claude Code, Cursor or Codex.",
+  "description": "Shows how your website does on Google, whether AI assistants mention it, and what to fix first.",
   "license": "UNLICENSED",
   "type": "module",
   "workspaces": [

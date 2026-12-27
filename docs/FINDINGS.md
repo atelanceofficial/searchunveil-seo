@@ -1,8 +1,6 @@
 # Finding rules
 
-> **Early prototype · Rules may change**
->
-> This is the reference for every rule the prototype applies: when it fires, the exact thresholds, and why. The thresholds live in code as `SEARCH_CONSOLE_THRESHOLDS` and `PAGE_THRESHOLDS` in `packages/core`; tests pin them down.
+This page is for anyone who wants to check a result: it lists every rule SearchUnveil applies, when it applies and why. The rules may still change. Developers find the exact limits in `packages/core`, as `SEARCH_CONSOLE_THRESHOLDS`, `CURVE_RULES`, `USUAL_RULES` and `PAGE_THRESHOLDS`, and tests hold them in place.
 
 Each finding names its rule, so anyone can trace a statement back to this page.
 
@@ -53,6 +51,19 @@ The bounds are a conservative ranking aid. Search impressions can be correlated.
 
 Lists show at most ten rows.
 
+### What is usual at a position
+
+**All searches** compares each search with the other searches in the same file.
+
+| Step | What happens | Why |
+| :--- | :--- | :--- |
+| Usual rate | The click-through rate that is usual at each position is worked out from the searches in the file. This needs at least 8 searches and 20 clicks, at different positions. Where the file says little, the result leans on a general pattern: at twice the position, about half the clicks. | Sites differ, so the file itself is the best guide. |
+| Your own name | Searches with the site's own name are left out, unless the file has no others. | People who type a name click that site almost every time. |
+| One big search | No search counts for more than 15% of the impressions; its clicks shrink with them. If less than one click is left in all after that, nothing is compared. | One search must not decide what is usual. |
+| Comparison | A search is compared when at least 5 others are near it (neither position more than 1.5 times the other) and those others add up to at least 5 clicks at the usual rate. Otherwise the page says why it can't tell. | A comparison needs something to compare with. |
+| Less or more | "Less than usual" needs at least 5 clicks fewer than the usual rate gives, and a rate that is clearly below 80% of it. "More than usual" needs at least 5 clicks more, and a rate clearly above 125% of it. Clearly means: even at the near end of the 95% range that chance allows, and outside the 80% range of the usual rate itself. | Small numbers move a lot by chance. |
+| Where to start | Up to five searches that got less than usual, those with the most missing clicks first. | A short list gets done. |
+
 ### Notes about the data
 
 | Rule | Appears when |
@@ -87,12 +98,12 @@ A **site review** applies exactly these rules to every web page in a ZIP of the 
 | `page.description` | One non-empty meta description; wider than 160 display units may be shortened. | Missing, empty or several: worth a look. Long: good to know. |
 | `page.lang` | A valid language tag on `<html>`. `UK` is rejected as a region: the code is `GB`. | Needs attention |
 | `page.viewport` | A viewport meta tag that does not block zoom (`user-scalable=no`, or `maximum-scale` below 2). | Needs attention |
-| `page.canonical` | Canonical links in `<head>`: agreement, validity, absolute addresses, and whether they point to this page, another page or another site. | Disagreeing or invalid: needs attention. Relative or another site: worth a look. Missing or another page: good to know. |
+| `page.canonical` | Canonical links in `<head>`: agreement, validity, absolute addresses, and whether they point to this page, another page or another site (with or without `www` is the same site). | Disagreeing or invalid: needs attention. Relative or another site: worth a look. Missing or another page: good to know. |
 | `page.headings.h1`, `.order`, `.empty` | One main heading, no skipped levels, no empty headings. | Missing h1, skipped level or empty heading: worth a look. Several h1: good to know. |
-| `page.images.alt` | Every perceivable image has an `alt` attribute; images hidden from assistive technology are exempt, and an empty `alt` is correct for decoration. | Needs attention |
+| `page.images.alt` | Every perceivable image has an `alt` attribute. Exempt are images hidden from assistive technology or by their own style, and tracking pixels in a hidden place. Images in a closed tab or on a later slide count: visitors will see them. An empty `alt` is correct for decoration. | Needs attention |
 | `page.links.name` | Every link has an accessible name. | Needs attention |
 | `page.links.crawlable` | Links with `javascript:` addresses. | Worth a look |
-| `page.links.summary` | With the page address given: links on this site, elsewhere, and marked nofollow. | Good to know |
+| `page.links.summary` | With the page address given: links on this site (with or without `www`), elsewhere, and marked nofollow. | Good to know |
 | `page.structured-data.valid`, `.types` | JSON-LD blocks parse; the types found, including inside `@graph`. Eligibility for rich results is left to Google's own test. | Unreadable block: needs attention. |
 | `page.hreflang` | Valid language codes or `x-default`, and that the page lists itself. Return links can't be checked from one page, and the finding says so. | Invalid code: needs attention. Missing self-reference: worth a look. |
 | `page.charset` | A declared character encoding, preferably UTF-8. | Missing: worth a look. Legacy: good to know. |

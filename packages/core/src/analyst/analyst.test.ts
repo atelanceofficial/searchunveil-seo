@@ -288,6 +288,16 @@ describe('analyzePage', () => {
     expect(analysis.caveats.map((c) => c.key)).toContain('analyst.caveat.pasted');
   });
 
+  it('asks to connect language versions only when the page leaves itself out', () => {
+    const html = WELL_BUILT.replace(
+      '</head>',
+      '<link rel="alternate" hreflang="en" href="https://stride.example/trail"><link rel="alternate" hreflang="de" href="https://stride.example/de/trail"></head>',
+    );
+    const planFor = (url: string) => analyzePage(review(html, url)).actions.map((a) => a.id);
+    expect(planFor('https://stride.example/trail')).not.toContain('hreflang');
+    expect(planFor('https://stride.example/fr/trail')).toContain('hreflang');
+  });
+
   it('names the zoom problem, and shows examples only when it has some', () => {
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">

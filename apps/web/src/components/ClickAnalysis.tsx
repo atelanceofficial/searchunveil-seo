@@ -219,7 +219,7 @@ export function ClickAnalysis({
       {drivers && comparison && (
         <>
           <h2 id={id}>
-            <Icon name="routes" />
+            <Icon name="compare" />
             {t.t('ui.drivers.title')}
           </h2>
           <ClickBridge drivers={drivers} comparison={comparison} />

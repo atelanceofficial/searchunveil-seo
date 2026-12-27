@@ -1,6 +1,6 @@
 # Design principles
 
-SearchUnveil helps readers see what changed, check the evidence and choose one next step. Its visual identity comes from a three-line S, a gold and ivory wordmark and the changing light over Earth.
+SearchUnveil helps readers see what changed, check the evidence and choose one next step. One idea holds its look together: the Earth as it really looks. The pictures come from satellites and from cameras in orbit, the surfaces are plain, and every result on a page was measured.
 
 ## Reading order
 
@@ -11,50 +11,71 @@ SearchUnveil helps readers see what changed, check the evidence and choose one n
 
 ## Visual direction
 
-The GitHub cover and seven sharing cards reuse the app's fonts, artwork and localized headings. Build the sharing cards with `npm run social --workspace @searchunveil/web`, then run `node scripts/brand/github-cover.js` with Playwright Chromium installed. Both use the standalone HTML file and work without a preview server.
+### Keep it natural
 
-| Role | Reference | Use |
+- Use real pictures. Crop, scale and compress them, and leave everything in them as it was. Name the place and the source beside each one.
+- Leave out rings, crystal balls, star maps, glows, metallic gradients and drawn 3D scenes. They look artificial, and a crystal ball promises a look into the future.
+- Show what was measured. Don't forecast, and say so when there is too little data to tell.
+- Let one thing stand out on each screen. Remove whatever nobody would miss.
+
+### Color
+
+The app has one dark palette, also on devices that prefer light. The names are the tokens in [`app.css`](../apps/web/src/styles/app.css).
+
+| Color | Token | Use |
 | --- | --- | --- |
-| Sky | `#050A12` | The dark side of the cover, underneath the copy |
-| Ivory | `#FDFAF4` | Primary text on the cover |
-| Gold | `#F2CC8C` | One phrase in the main heading, the selected tool and the rolling average |
-| Silver blue | `#C1CAD7` | Supporting text on dark surfaces |
+| `#060B13` | `canvas` | The page, as dark as the sky around the Earth |
+| `#101925` | `surface` | Panels, cards and fields |
+| `#F7F7F5` | `text` | Titles and results |
+| `#B8BFC9` | `text-muted` | Explanations |
+| `#F3D39A` | `accent` | One phrase in a title, the main button, the chosen item and the seven-day average |
+| `#8FD0C6` | `focus` | The outline of whatever the keyboard has reached |
+| `#E67C64` | `clicked-less` | A search clicked less than usual for its place |
+| `#4FA3E0` | `clicked-more` | A search clicked more than usual for its place |
 
-Use one dark screen palette even when the device prefers light. Check text and controls over artwork. Preserve forced colors for accessibility and a paper-friendly print layout.
+Contrast is tested in `contrast.test.ts`, also for words on the relief. Check text that lies on a photograph by eye as well. Forced colors, higher contrast and print each have their own rules.
 
 ### Type and spacing
 
 | Role | Setting |
 | --- | --- |
-| Page and section titles | Upright Newsreader with a gold phrase on the cover. Size titles to the available column. |
-| Controls and explanations | Instrument Sans. Reserve spaced capitals for short labels. |
+| Page and section titles | Upright Newsreader with one gold phrase. Size titles to the available column. |
+| Controls and explanations | Instrument Sans in sentence case. Don't set labels in spaced capitals. |
 | Figures | Tabular digits in columns and daily readings. Scale long numbers inside their tiles. |
 | Code | IBM Plex Mono. Soft wrap long paths without changing copied commands. |
 
-Bundle the fonts locally. Arabic and Simplified Chinese use system typefaces and natural spacing. Keep the application background and foreground explicit when the page runs inside a wrapper.
+Bundle the fonts locally. Arabic and Simplified Chinese use system typefaces and natural spacing. Take every distance from the spacing tokens, which are steps of 4 pixels.
+
+### What each part is for
 
 | Element | Where it appears | What it is for |
 | :--- | :--- | :--- |
-| **Mark** | Header, footer, favicon | A single S drawn with three gold threads is the initial of SearchUnveil. The rest of Search is gold, and Unveil is solid white at every size. The two bends of the S have matching tangents, and the view box leaves room for the full stroke through every frame. A light follows the fixed drawing unless the person prefers reduced motion. |
-| **Globe** | Home | [The renderer](../apps/web/src/art/globe.ts) projects NASA Blue Marble and Black Marble imagery onto a tilted sphere. The atmosphere and sunlight are simulated. A separate cloud texture moves slightly faster. The sky includes simulated interstellar dust. Optional city links follow great circles, fade at the horizon and carry no traffic data. Readers can hide them even on a paused globe. Drag horizontally or use the arrow keys to turn the planet. Vertical swipes still scroll the page. [Imagery credits](../apps/web/src/art/earth/credits.txt) travel with every build. |
-| **Sample comparison** | Sample report | The gold and blue halves of the ring show impressions and clicks. Each tick represents one day in the current period, scaled to the peak for that metric. Read the changes as text beside the illustration and the dates in the report. Only the light and particles move. |
-| **Engraved leaves** | Tool list, explainer, FAQ and work areas | One acanthus illustration casts a fine highlight along the edge of each leaf. Keep the pattern out of the globe, sample report and footer. Omit it in print and when someone requests higher contrast. |
-| **Tool list** | After the cover | Open a tool to see its preview, description and action together. Press the same button again to close it. The plus and minus signs stay visible on every screen size. The Search Console preview compares two 28-day periods. Its blue line shows daily clicks or impressions and the gold line shows the trailing seven-day average. Select a date by pointer, touch or keyboard to inspect both values. The page inspection (`#tools/page-review`) follows a scan across a miniature of the site. The AI visibility preview (`#tools/visibility`) connects the four assistants to the same example source. The mention log (`#tools/mentions`) shows a sample entry with the assistant, brand and source clearly labeled. All three animated illustrations have a shared pause setting and stop off screen. On narrow screens the chosen preview appears below its button. |
-| **NGC 1300** | How SearchUnveil works | [Hubble’s photograph](https://science.nasa.gov/asset/hubble/barred-spiral-galaxy-ngc-1300/) moves gently behind the section. A dedicated portrait crop keeps its bright core above the text on phones. The NASA/Hubble label links to the 2005 release. Full credits travel with the HTML. |
-| **Live AI search** | Search page | Start with the heading and question field. Keep the space above the title free of illustrations and animations. The search action should be visible without scrolling on phones. |
-| **Agent setup** | Below the cover | The three marks open the installer with a matching command and example prompt. Icons from Simple Icons are bundled locally. |
-| **Wordmark** | The foot of every page | The large footer uses the same wordmark as the header. The text above it also names the product, so assistive technology can skip the decorative repetition. |
-| **Header** | Every page | Keep the active route visible. Leave room below the fixed navigation for keyboard focus, anchor links and dialogs. |
-| **Page illustrations** | Work areas | Keep the Search Console bars and gold curve. The page scan, assistant connections and light on the sample entry settle within 4.2 seconds of visible time. The static AI visibility page turns the four logos into keyboard-accessible tabs for a clearly labeled, fictional report. Keep file instructions and the drop area together. On wide screens they sit side by side. |
-| **Periods** | The report chart | A diagonal pattern and labels distinguish the earlier period. Dates and values also appear in the table. |
-| **Saturn** | Footer | [Hubble’s 2019 cloud bands](https://science.nasa.gov/asset/hubble/saturn-2019/) fill the globe inside [Cassini’s backlit rings](https://images.nasa.gov/details/PIA08329). A single elliptical edge follows the disc above and below the foreground rings. Both exposures appear together once decoded. Keep both ends of the rings in frame. The camera follows the scroll and sunlight glints once. Moving light suggests atmospheric winds and the quicker orbits of the inner rings. Keep the outline and direction of sunlight fixed as the bands drift. Both image credits travel with the HTML. |
+| **Mark** | Header, footer, browser tab | The S of SearchUnveil, drawn as three even gold lines that follow one bend of a river seen from above. The lines end on a level cut, and the upper half is a little smaller so that the letter stands steady. Below 28 pixels the lines would run together, so the browser tab shows the same S as a single stroke. It never moves. |
+| **Wordmark** | Header, foot of every page | The mark, then “earch” in gold and “Unveil” in white. At the foot of the page it runs from margin to margin in front of a sunrise photographed from orbit. Assistive technology hears the name once. |
+| **Earth** | Home | The planet in the light of this moment: the sun stands where it stands now, and the cities on the night side are lit. Land, sea, clouds and city lights are NASA satellite pictures from other days, so the weather is not today's. It turns slowly. Drag it or use the arrow keys to turn it, and stop it with the button beside it. A still picture takes its place on slow devices, and a vertical swipe still scrolls the page. |
+| **Photographs** | Top of each tool without a relief, the principles on the home page, foot of every page | Each of these has a photograph of a place that suits it, taken by an astronaut or a satellite. The caption names the place and links to the original at NASA. Once there are results, the photograph makes room for them. |
+| **Relief** | Search Console, All searches | The Ganges Delta and Mount Everest, pressed into the page from their measured heights. The only color is the page's own dark: light and shadow come from the slopes. In the delta the water keeps that dark, and the forest rises out of it. The relief runs from edge to edge behind the title, darker where there are words, and stays there, quieter, behind the results. The summit and the place where the rivers meet lie beside the words, or above them on a phone. The light follows a mouse slowly, from the left over the top to the right. It stays still for people who asked for less motion. |
+| **Sample report** | Home | A made-up shop as an example: what changed from one 28-day period to the next, with the figures behind it. It is labeled as a sample and opens the full report. |
+| **Tool list** | Home, after the sample | Open a tool to see its preview, its description and its button together. Press the same row again to close it. On narrow screens the preview opens below its row. |
+| **All searches** | Home and its own page | One circle for each search, laid side by side like pebbles in a stream. Further left means a better place on Google, and a line marks the end of the first page. Larger means seen more often. Color and shape show only one thing: a filled orange circle is clicked less than usual for its place and lies below the others with its name, an open blue ring is clicked more and lies above them. Gray is everything else. |
+| **Assistants** | AI visibility | A made-up report that shows what the check measures, with each assistant's own mark. |
+| **Agent setup** | Below the cover | The marks of Claude Code, Cursor and Codex open the installer with a matching command and example prompt. Simple Icons provided the marks, and they are part of the app's own files. |
+| **Live AI search** | Search page | Start with the heading and question field. The search button should be visible without scrolling on phones. |
+| **Header** | Every page | Keep the current page marked. Leave room below the header for keyboard focus, links to sections and dialogs. |
+| **Periods** | The report chart | A diagonal pattern and labels tell the earlier period apart. Dates and values also appear in the table. |
+
+Every build carries the [picture credits](../apps/web/src/photos/credits.txt).
+
+### Pictures outside the app
+
+The GitHub cover and the seven sharing cards show the app itself, with its own fonts, Earth and headings. Draw the sharing cards with `npm run social --workspace @searchunveil/web`, then the cover with `node scripts/brand/github-cover.js`. Both need Playwright's Chromium and read the standalone file, so no server has to run.
 
 ### Motion and access
 
-- Readers can pause the globe, sample comparison, galaxy and animated tool previews independently. Keep the Saturn illustration free of overlay controls. Suspend work outside the viewport.
-- Respect reduced motion from the first frame. Keep manual rotation, route selection and chart inspection available.
+- Only the Earth on the home page moves by itself. Readers can stop it, and it rests while it is off screen.
+- Respect reduced motion from the first frame. Turning the Earth by hand and reading the charts still work.
 - Use words and symbols as well as color for status. Keep decoration separate from values and supporting evidence.
-- Check text, focus, print and forced colors with illustrations hidden. Each result should still be understandable.
+- Check text, focus, print and forced colors with the pictures hidden. Each result should still be understandable.
 
 ## Writing rules
 

@@ -1,40 +1,21 @@
 @import '../styles/headings.css';
 
-@font-face {
-  font-family: 'SearchUnveil Headings';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../art/type/search-italic.woff2') format('woff2');
-}
-
 /* Share the overview’s type and palette. All fonts are local. */
 :root {
   scroll-padding-block-start: 1rem;
 }
 .live-shell {
   --hairline: color-mix(in srgb, var(--color-border-strong) 42%, transparent);
-  --gilding: color-mix(in srgb, var(--color-gold) 45%, var(--color-border));
+  --gilding: var(--color-border-strong);
   --inset: clamp(1.05rem, 4vw, 1.8rem);
   min-block-size: 100dvh;
   overflow-wrap: anywhere;
-  background:
-    radial-gradient(
-      ellipse 48rem 30rem at 60% 12rem,
-      color-mix(in srgb, #618db1 11%, transparent),
-      transparent 78%
-    ),
-    radial-gradient(
-      ellipse 32rem 18rem at 26% 17rem,
-      color-mix(in srgb, var(--color-gold) 6%, transparent),
-      transparent 80%
-    ),
-    var(--color-canvas);
+  background: var(--color-canvas);
 }
 .live-top {
   container-type: inline-size;
-  background: #080d15;
-  border-block-end: 1px solid #273441;
+  background: var(--color-canvas);
+  border-block-end: 1px solid var(--color-border);
 }
 .live-bar,
 .live-back,
@@ -127,9 +108,8 @@
   font-optical-sizing: auto;
 }
 .live-heading h1 em {
+  font: inherit;
   color: var(--color-accent);
-  letter-spacing: -0.023em;
-  font-weight: 400;
 }
 .live-heading p {
   margin: 0.51rem auto 0;
@@ -143,12 +123,7 @@
 .live-answer {
   border-radius: var(--radius-l);
   border: 1px solid var(--gilding);
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--color-gold) 4%, transparent), transparent 52%),
-    var(--color-surface);
-  box-shadow:
-    0 14px 44px rgb(3 14 26 / 8%),
-    0 1px 0 rgb(255 255 255 / 6%) inset;
+  background: var(--color-surface);
 }
 .live-form:focus-within {
   border-color: var(--color-gold);
@@ -207,7 +182,6 @@
   block-size: 0.5rem;
   background: var(--color-mist);
   border-radius: 50%;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-mist) 13%, transparent);
   margin-inline: 0.26rem;
 }
 .live-options {

@@ -93,6 +93,12 @@ const PAIRS: readonly (readonly [string, string, number])[] = [
   ['color-chart', 'color-surface', 3],
   ['color-mist', 'color-surface', 3],
   ['color-chart-daily', 'color-surface', 3],
+  ['color-clicked-less', 'color-canvas', 3],
+  ['color-clicked-less', 'color-surface', 3],
+  ['color-clicked-usual', 'color-canvas', 3],
+  ['color-clicked-usual', 'color-surface', 3],
+  ['color-clicked-more', 'color-canvas', 3],
+  ['color-clicked-more', 'color-surface', 3],
   ['color-text-muted', 'color-band-previous', 4.5],
   ['color-text-muted', 'color-band-recent', 4.5],
 ];
@@ -108,6 +114,64 @@ describe('dark palette', () => {
   it.each(PAIRS)('%s on %s reaches %d:1', (foreground, background, minimum) => {
     const ratio = contrast(palette.get(foreground) ?? '', palette.get(background) ?? '');
     expect(ratio).toBeGreaterThanOrEqual(minimum);
+  });
+});
+
+describe('paper', () => {
+  const print = css.slice(css.indexOf('@media print {'));
+  const ink = hexTokens(print.slice(0, print.indexOf('}')));
+
+  it('has its own value for every color of the screen', () => {
+    expect([...palette.keys()].filter((name) => !ink.has(name))).toEqual([]);
+  });
+
+  it.each(PAIRS)('%s on %s reaches %d:1', (foreground, background, minimum) => {
+    const ratio = contrast(ink.get(foreground) ?? '', ink.get(background) ?? '');
+    expect(ratio).toBeGreaterThanOrEqual(minimum);
+  });
+});
+
+describe('words on the relief', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const relief = read('./relief.css');
+  /** The last step of the colors in the script that draws the reliefs. */
+  const brightest = /\((\d+), (\d+), (\d+)\)\),\n\]/
+    .exec(read('../../../../scripts/earth-reliefs.py'))
+    ?.slice(1)
+    .map(Number);
+  const hex = (channels: readonly number[]) =>
+    '#' + channels.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('');
+  /** The brightest edge of a relief, seen through a shade of the page's own ground. */
+  const edgeThrough = (shade: RegExp) => {
+    const [percent = Number.NaN, ...ground] = [4, 1, 2, 3].map((part) =>
+      Number(shade.exec(relief)?.[part]),
+    );
+    expect(brightest).toHaveLength(3);
+    expect(hex(ground)).toBe(palette.get('color-canvas'));
+    return hex(
+      ground.map(
+        (channel, part) => channel + ((brightest?.[part] ?? 0) - channel) * (1 - percent / 100),
+      ),
+    );
+  };
+
+  it.each(['color-text', 'color-text-soft', 'color-accent'])(
+    '%s stays readable in the title of a page',
+    (foreground) => {
+      const edge = edgeThrough(/--shade: rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/);
+      expect(contrast(palette.get(foreground) ?? '', edge)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it.each([
+    'color-text',
+    'color-text-soft',
+    'color-text-muted',
+    'color-text-faint',
+    'color-accent',
+  ])('%s stays readable above the results', (foreground) => {
+    const edge = edgeThrough(/rgb\((\d+) (\d+) (\d+) \/ (\d+)%\) 4rem 25%/);
+    expect(contrast(palette.get(foreground) ?? '', edge)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

@@ -1,0 +1,80 @@
+Pictures in SearchUnveil
+
+The photographs and the maps of the Earth come from NASA. NASA does not endorse SearchUnveil.
+How NASA pictures may be used: https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+
+The Earth on the first page
+
+The sun stands where it stands at the moment you look. Land, sea, clouds and city lights are
+satellite pictures from other days, so the weather is not today's.
+
+Land and sea: Blue Marble Next Generation, October 2004, with topography and bathymetry.
+Reto Stöckli, NASA Earth Observatory.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/
+
+Clouds: Corrected Reflectance (True Color) from the VIIRS instrument on the satellites
+Suomi NPP and NOAA-20, 22 September 2025. The clear ground beneath them was worked out from
+18, 20, 22 and 24 September. SearchUnveil fills the unlit North and South Pole with clouds from
+the areas next to them.
+We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse
+Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).
+https://www.earthdata.nasa.gov/data/tools/worldview
+
+City lights: Black Marble 2016. Joshua Stevens, NASA Earth Observatory, using Suomi NPP VIIRS
+data from Miguel Román, NASA Goddard Space Flight Center.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+
+
+The photographs
+
+They are cropped, scaled and compressed. Nothing in them was added, removed or recolored.
+
+Mount Nemrut and its crater lake, Türkiye, International Space Station, 3 December 2008
+https://images.nasa.gov/details/iss018e010206
+
+Istanbul at night, International Space Station, 10 May 2021. Photograph: Thomas Pesquet
+https://images.nasa.gov/details/iss065e030820
+
+Yavuz Sultan Selim Bridge, Istanbul, International Space Station, 14 February 2023
+https://images.nasa.gov/details/iss068e053710
+
+Istanbul and the Bosphorus, International Space Station, 16 April 2004
+https://images.nasa.gov/details/iss008e21752
+
+Tikehau Atoll, French Polynesia, satellite Earth Observing-1. Image: Jesse Allen,
+using EO-1 ALI data provided courtesy of the NASA EO-1 Team
+https://images.nasa.gov/details/GSFC_20171208_Archive_e000110
+
+Sand dunes in the Ténéré, Niger, International Space Station, 1 December 2009
+https://images.nasa.gov/details/iss022e005258
+
+Sunrise on the coast of Madagascar, Space Shuttle mission STS-93, 26 July 1999
+https://images.nasa.gov/details/sts093-716-065
+
+Sunrise over the Indian Ocean, International Space Station, 26 March 2025
+https://images.nasa.gov/details/iss072e838362
+
+
+The reliefs of Mount Everest and the Ganges Delta
+
+The mountains behind the page "All searches" and the river delta behind the page "Search Console"
+are drawn from measured heights. The heights were smoothed, most of all on the steepest walls, and
+lit from above at a slant; nothing was added by hand. At Mount Everest the page lies at the height
+of the Base Camp, so the valleys below it look flatter than they are. In the delta it lies at the
+height of the water. The mangrove forest there is only some five to fifteen meters high, so the
+relief raises it, and shows it lighter where the trees are higher. The organisations behind
+Copernicus do not endorse SearchUnveil.
+
+The reliefs were produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and
+Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any
+liability for any use of the Copernicus WorldDEM-30.
+https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+
+
+Marks of other services
+
+The marks of the AI services use paths from Simple Icons (CC0 1.0, see art/brand-marks.ts).
+The names and marks belong to those services and only say which service is meant.
+

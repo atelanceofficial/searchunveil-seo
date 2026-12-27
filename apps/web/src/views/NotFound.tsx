@@ -6,8 +6,8 @@ export function NotFound() {
   const { t } = useI18n();
   return (
     <>
-      <PageHeading>{t.t('ui.not-found.title')}</PageHeading>
-      <p>
+      <PageHeading photo="dunes">{t.t('ui.not-found.title')}</PageHeading>
+      <p class="not-found">
         <a class="button" href={href('home')}>
           {t.t('ui.not-found.back')}
         </a>
