@@ -401,13 +401,19 @@ function decodeHtml(body: Uint8Array, contentType: string | null): string {
   return decoded.ok ? decoded.value.text : new TextDecoder().decode(body);
 }
 
-function toFetchError(error: unknown, signal: AbortSignal): FetchError {
+export function toFetchError(error: unknown, signal: AbortSignal): FetchError {
   if (error instanceof FetchError) return error;
   if (signal.aborted) return new FetchError('timeout');
   const code = (error as { code?: unknown } | null)?.code;
   if (typeof code === 'string') {
     if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return new FetchError('unknown-host');
-    if (code.startsWith('ERR_TLS') || code.includes('CERT') || code === 'EPROTO') {
+    // UNABLE_TO_VERIFY_LEAF_SIGNATURE: the server left out its intermediate certificate, a
+    // common mistake. Browsers often repair it on their own, so the owner may not know.
+    if (
+      /^ERR_(?:TLS|SSL)|CERT/.test(code) ||
+      code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' ||
+      code === 'EPROTO'
+    ) {
       return new FetchError('tls');
     }
     if (code === 'ETIMEDOUT') return new FetchError('timeout');

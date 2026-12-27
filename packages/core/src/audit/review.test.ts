@@ -330,6 +330,44 @@ describe('structure and accessibility', () => {
     });
   });
 
+  it('ignores images hidden by their style or by what is around them', () => {
+    const report = review(
+      page(
+        '',
+        '<h1>A</h1><img src="a.jpg" alt="A cup"><noscript><img height="1" width="1" style="display:none" src="https://tracker.example/tr?id=1"></noscript><div aria-hidden="true"><img src="b.jpg"></div><div hidden><p><img src="c.jpg"></p></div>',
+      ),
+    );
+    expect(byRule(report, 'page.images.alt')[0]).toMatchObject({
+      status: 'good',
+      title: { params: { count: 1 } },
+    });
+    expect(report.facts.images).toEqual({ total: 4, missingAlt: 0, decorative: 3 });
+  });
+
+  it('puts a space where a heading or a link starts a new line', () => {
+    const report = review(
+      page(
+        '',
+        '<h1>Freshly roasted<br>coffee</h1><h2><div>Our</div><div>story</div></h2><h2><b>B</b>eans</h2>',
+      ),
+    );
+    expect(report.facts.headings.map((heading) => heading.text)).toEqual([
+      'Freshly roasted coffee',
+      'Our story',
+      'Beans',
+    ]);
+  });
+
+  it('finds the label of a link whatever the case of its id', () => {
+    const report = review(
+      page(
+        '',
+        '<h1>A</h1><span id="cartLabel">Cart</span><a href="/cart" aria-labelledby="cartLabel"><svg></svg></a>',
+      ),
+    );
+    expect(byRule(report, 'page.links.name')).toEqual([]);
+  });
+
   it('requires every link to have a name', () => {
     const report = review(
       page(
@@ -353,6 +391,29 @@ describe('structure and accessibility', () => {
       title: { params: { total: 3, internal: 2, external: 1 } },
       summary: { key: 'page.links.nofollow', params: { count: 1 } },
     });
+  });
+});
+
+describe('links within the site', () => {
+  it('counts the address with and without www as one site, the same everywhere', () => {
+    const report = review(
+      page(
+        '',
+        '<h1>A</h1><a href="https://example.com/a">A</a><a href="b">B</a><a href="https://other.example/">C</a><a href="tel:+905550000000">Call</a>',
+      ),
+      'https://www.example.com/',
+    );
+    expect(byRule(report, 'page.links.summary')[0]).toMatchObject({
+      title: { params: { total: 3, internal: 2, external: 1 } },
+    });
+    expect(report.facts.links).toMatchObject({ internal: 2, external: 1 });
+  });
+
+  it('tells them apart without the page address too', () => {
+    const report = review(
+      page('', '<h1>A</h1><a href="/a">A</a><a href="//cdn.example/b">B</a><a href="#c">C</a>'),
+    );
+    expect(report.facts.links).toMatchObject({ internal: 2, external: 1 });
   });
 });
 
@@ -393,6 +454,10 @@ describe('structured data, languages and link previews', () => {
       title: { key: 'page.hreflang.ok', params: { count: 2 } },
       limitations: [{ key: 'page.hreflang.limit' }],
     });
+    // A place on the page is still the same page.
+    expect(titleKey(review(html, 'https://example.com/en#contact'), 'page.hreflang')).toBe(
+      'page.hreflang.ok',
+    );
   });
 
   it('notes missing link preview tags without overstating them', () => {
