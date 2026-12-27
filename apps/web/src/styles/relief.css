@@ -1,7 +1,7 @@
-/* Mount Everest and the Himalayas, pressed into the page. The relief is the ground of the first
-   screen: it runs from edge to edge behind the title and what follows it, and levels out into the
-   page's own dark. The shade over it holds the light back where there are words:
-   contrast.test.ts checks them against the brightest color the relief can have. */
+/* A real place pressed into the page: Mount Everest or the Ganges Delta. The relief is the ground
+   of the first screen: it runs from edge to edge behind the title and what follows it, and levels
+   out into the page's own dark. The shade over it holds the light back where there are words:
+   contrast.test.ts checks them against the brightest color a relief can have. */
 @layer components {
   .site-main:has(> .page-heading--relief) {
     /* Words stay within this width, and the shade keeps to it. */
@@ -51,6 +51,13 @@
     --away: left;
     --cut: 50%;
   }
+  /* The river's arms meet near the right edge of the picture. On the left the bays are widest. */
+  .relief[data-relief='delta'] {
+    --cut: 100%;
+  }
+  :dir(rtl) .relief[data-relief='delta'] {
+    --cut: 0%;
+  }
   .relief img {
     position: absolute;
     inset: 0;
@@ -88,7 +95,7 @@
     font-size: var(--text-xs);
     line-height: 1.4;
   }
-  /* No mountains, no caption. */
+  /* No picture, no caption. */
   .relief:not([data-arrived]) figcaption {
     visibility: hidden;
   }
@@ -117,7 +124,7 @@
     text-decoration-color: currentColor;
   }
 
-  /* With an export open, its numbers come first: the mountains stay, lower and quieter. */
+  /* With an export open, its numbers come first: the relief stays, lower and quieter. */
   .site-main > .page-heading--relief:has(+ .results) {
     --below: 16rem;
     min-block-size: 0;
@@ -154,7 +161,7 @@
       min-block-size: 0;
       padding-block: 8.5rem 3.4rem;
     }
-    /* The summit stands above the title, the words on the shade beneath it. */
+    /* The place lies above the title, the words on the shade beneath it. */
     .relief img {
       object-position: 95% 10%;
     }
@@ -175,7 +182,7 @@
     .relief {
       display: none;
     }
-    /* Without the mountains, the title does not need their room. */
+    /* Without the relief, the title does not need its room. */
     .site-main > .page-heading--relief {
       min-block-size: 0;
       padding-block: clamp(2.25rem, 4.6vw, 4.5rem) 0.4rem;

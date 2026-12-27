@@ -75,7 +75,7 @@ npm run skill:install -- --project "../my-site" --agent claude
 
 The app speaks English, Turkish, German, Spanish, French, Arabic and Simplified Chinese.
 
-The Earth and the photographs come from NASA, the heights of Mount Everest from Copernicus: [picture credits](apps/web/src/photos/credits.txt).
+The Earth and the photographs come from NASA, the heights of Mount Everest and the Ganges Delta from Copernicus: [picture credits](apps/web/src/photos/credits.txt).
 
 </details>
 

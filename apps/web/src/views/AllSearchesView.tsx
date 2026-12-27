@@ -4,6 +4,7 @@ import {
   legacyEncodingFor,
   type Diagnostic,
   type InputFile,
+  type Locale,
 } from '@searchunveil/core';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { DiagnosticList } from '../components/Diagnostics.tsx';
@@ -14,7 +15,7 @@ import { useAnnounce } from '../lib/announce.tsx';
 import { useI18n } from '../lib/i18n.tsx';
 import { href } from '../lib/router.ts';
 import { sampleSearchConsoleFiles } from '../samples/search-console.ts';
-import { keepExport, keptExport, type OpenExport } from '../searches/data.ts';
+import { keepExport, keptExport, useSampleInLanguage, type OpenExport } from '../searches/data.ts';
 import { Filters } from '../searches/Filters.tsx';
 import {
   matching,
@@ -30,7 +31,6 @@ import { Places } from '../searches/Places.tsx';
 import { PositionChart } from '../searches/PositionChart.tsx';
 import { SearchFacts } from '../searches/SearchFacts.tsx';
 import { SearchTable } from '../searches/SearchTable.tsx';
-import { StandingMark } from '../searches/Standing.tsx';
 import { StartList } from '../searches/StartList.tsx';
 import '../styles/all-searches.css';
 
@@ -77,12 +77,19 @@ export function AllSearchesView() {
     (state.kind === 'idle' ? fileHeading : result).current?.focus();
   }, [state]);
 
-  const read = async (files: readonly InputFile[], sample: boolean) => {
+  useSampleInLanguage(state.kind === 'ready' ? state.open.sample : null, (open) => {
+    setState(show(open));
+  });
+
+  const read = async (
+    files: readonly InputFile[] | Promise<readonly InputFile[]>,
+    sample: Locale | null,
+  ) => {
     setState({ kind: 'reading' });
     announce(t.t('ui.gsc.reading'));
     let next: State;
     try {
-      const imported = await importSearchConsole(files, {
+      const imported = await importSearchConsole(await files, {
         legacyEncoding: legacyEncodingFor(locale),
       });
       if (imported.ok) {
@@ -103,8 +110,9 @@ export function AllSearchesView() {
   if (state.kind === 'ready') {
     return (
       <>
-        <PageHeading relief>{t.t('ui.nav.all-searches')}</PageHeading>
+        <PageHeading relief="everest">{t.t('ui.nav.all-searches')}</PageHeading>
         <Report
+          key={state.open.sample}
           open={state.open}
           searches={state.searches}
           headingRef={result}
@@ -121,7 +129,7 @@ export function AllSearchesView() {
   const reading = state.kind === 'reading';
   return (
     <>
-      <PageHeading relief lead={t.t('ui.searches.lead')}>
+      <PageHeading relief="everest" lead={t.t('ui.searches.lead')}>
         {t.t('ui.nav.all-searches')}
       </PageHeading>
       {state.kind === 'failed' ? (
@@ -157,7 +165,7 @@ export function AllSearchesView() {
             type="button"
             class="button"
             disabled={reading}
-            onClick={() => void read(sampleSearchConsoleFiles(), true)}
+            onClick={() => void read(sampleSearchConsoleFiles(locale), locale)}
           >
             <Icon name="demo" />
             {t.t('ui.gsc.sample')}
@@ -173,7 +181,7 @@ export function AllSearchesView() {
           onFiles={(files) =>
             void read(
               files.map((file) => ({ name: file.name, blob: file })),
-              false,
+              null,
             )
           }
         />
@@ -234,7 +242,7 @@ function Report(props: {
         </h2>
         <p>
           {[
-            ...(open.sample ? [t.t('ui.gsc.sample.badge')] : []),
+            ...(open.sample === null ? [] : [t.t('ui.gsc.sample.badge')]),
             ...(period !== null
               ? [t.value(dateRange(period.start, period.end))]
               : labels === undefined
@@ -244,7 +252,7 @@ function Report(props: {
           ].join(' · ')}
         </p>
         <button type="button" class="text-button" onClick={props.onReset}>
-          {t.t(open.sample ? 'ui.gsc.sample.own' : 'ui.searches.another')}
+          {t.t(open.sample === null ? 'ui.searches.another' : 'ui.gsc.sample.own')}
         </button>
       </div>
 
@@ -255,12 +263,6 @@ function Report(props: {
             <div class="search-explore__head" ref={chart}>
               <h2 id="searches-chart">{t.t('ui.searches.chart')}</h2>
               <p>{t.t('ui.searches.chart.help')}</p>
-              {searches.gap === null ? (
-                <p class="search-legend">
-                  <StandingMark standing="less" text="ui.searches.fewer" />
-                  <StandingMark standing="more" text="ui.searches.clicked-more" />
-                </p>
-              ) : null}
             </div>
             <PositionChart searches={searches} shown={shown} chosen={chosen} onChoose={setPicked} />
           </figure>

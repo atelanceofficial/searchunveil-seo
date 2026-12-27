@@ -388,7 +388,7 @@
     .site-review:has(.dropzone) .field {
       align-self: start;
     }
-    .site-review:has(.dropzone) > :not(h2, .field, .site-review__lead, .dropzone) {
+    .site-review:has(.dropzone) > .diagnostics {
       grid-column: 1 / -1;
     }
     .import-panel .dropzone,

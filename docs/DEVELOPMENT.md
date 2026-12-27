@@ -218,6 +218,8 @@ Try the command line without building: `node apps/skill/src/main.ts --help`. [AD
 3. Add the translation to each catalog, keeping placeholders such as `{count}` exactly as in English. Use ICU plural forms where nouns follow numbers.
 4. Run `npm test`: catalog tests check placeholders and render every message in every language.
 
+The searches of the sample report are listed in `apps/web/src/samples/searches`, one file for each language. Keep them in the order of the English list in `samples/search-console.ts`: the same line has the same numbers in every language.
+
 Word new text as the [writing guide](WRITING.md) describes, and use its glossary for technical terms. Write apostrophes in prose as ’ so that they never act as ICU quoting characters. Translations are drafts until a native speaker reviews them.
 
 ### Add or change a finding rule
@@ -236,7 +238,7 @@ Word new text as the [writing guide](WRITING.md) describes, and use its glossary
 | Its maps | `day`, `night` and `clouds` in the same folder, each in two sizes | `python scripts/earth-pictures.py` downloads NASA's originals and makes all six files. |
 | Its still picture | `poster.webp`, shown until the live Earth is ready and on devices without WebGL 2 | `node apps/web/scripts/earth-poster.ts` draws it with the app's own renderer. |
 | Photographs | `apps/web/src/photos` and `components/Photo.tsx` | Take one from [images.nasa.gov](https://images.nasa.gov), crop it and leave its content and colors as they are. Add its place in every language and its entry in `credits.txt`. |
-| The relief of Mount Everest | `apps/web/src/relief`, `components/Relief.tsx` and `styles/relief.css` | `python scripts/everest-relief.py` downloads the measured heights and draws all the pictures: each cut once for every direction of the light, and one for phones. Its license asks for the notice in `credits.txt`, so keep it there. |
+| The reliefs of Mount Everest and the Ganges Delta | `apps/web/src/relief`, `components/Relief.tsx` and `styles/relief.css` | `python scripts/earth-reliefs.py` downloads the measured heights and draws all the pictures: each cut once for every direction of the light, and one for phones. Its license asks for the notice in `credits.txt`, so keep it there. |
 | The logo | `scripts/brand/mark.ts` | `node scripts/brand/mark.ts` writes `apps/web/src/art/mark.ts` and `apps/web/public/favicon.svg`. `mark.test.ts` checks that the lines stay even, end level and leave room at small sizes. |
 
 A device without WebGL 2, or one that is too slow, keeps the still picture. Test both: Playwright's Chromium draws WebGL in software only with `--enable-unsafe-swiftshader`. The Earth honors reduced motion and rests while it is off screen.

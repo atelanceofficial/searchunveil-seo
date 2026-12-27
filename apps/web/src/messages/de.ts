@@ -202,15 +202,16 @@ export const uiDe: UiCatalog = {
   'ui.pair.heading': 'KI-Sichtbarkeit im Zeitverlauf',
   'ui.pair.intro':
     'Prüfen Sie anhand der Originalantworten, wie sich Erwähnungen und Links verändert haben.',
-  'ui.pair.returns': 'Wie lange kann ich einen Artikel zurückgeben?',
-  'ui.pair.shipping': 'Wo finde ich das kostenlose Rücksendeetikett?',
-  'ui.pair.returnsOwn':
-    'Bei Example Outdoor sind Rückgaben innerhalb von 14 Tagen nach Lieferung möglich.',
-  'ui.pair.returnsElse':
-    'Die Frist hängt vom Händler ab. Prüfen Sie die Rückgabebedingungen des Geschäfts.',
-  'ui.pair.shippingOwn':
-    'Öffnen Sie bei Example Outdoor Ihre Bestellung. Über „Rückgabe starten“ erhalten Sie das kostenlose Etikett.',
-  'ui.pair.shippingElse': 'Öffnen Sie den Bereich für Rücksendungen in Ihrer Bestellübersicht.',
+  'ui.pair.boots': 'Welche Schuhe brauche ich zum Winterwandern?',
+  'ui.pair.tent': 'Worauf sollte ich bei meinem ersten Zelt achten?',
+  'ui.pair.bootsOwn':
+    'Example Outdoor empfiehlt wasserdichte, gefütterte Wanderschuhe mit Platz für dicke Socken.',
+  'ui.pair.bootsElse':
+    'Wählen Sie wasserdichte, gefütterte Wanderschuhe und probieren Sie sie mit dicken Socken an.',
+  'ui.pair.tentOwn':
+    'Als erstes Zelt empfiehlt Example Outdoor ein Kuppelzelt für zwei Personen. Es ist leicht und schnell aufgebaut.',
+  'ui.pair.tentElse':
+    'Überlegen Sie, wie viele Personen darin schlafen und zu welcher Jahreszeit. Kuppelzelte sind schnell aufgebaut.',
   'ui.rev.loading': '{file} wird gelesen…',
   'ui.rev.loaded': 'Bereit zur Prüfung · {file}',
   'ui.rev.failed':
@@ -444,11 +445,11 @@ export const uiDe: UiCatalog = {
   'ui.photo.city': 'Istanbul bei Nacht',
   'ui.photo.coast': 'Sonnenaufgang an der Küste Madagaskars',
   'ui.photo.crater': 'Kratersee des Nemrut, Türkei',
-  'ui.photo.delta': 'Gangesdelta',
   'ui.photo.dunes': 'Dünen der Ténéré-Wüste, Niger',
   'ui.photo.horizon': 'Sonnenaufgang über dem Indischen Ozean',
-  'ui.relief.everest': 'Mount Everest und Himalaya',
   'ui.photo.strait': 'Istanbul und der Bosporus',
+  'ui.relief.delta': 'Gangesdelta',
+  'ui.relief.everest': 'Mount Everest und Himalaya',
   // All searches
   'ui.searches.lead':
     'Die Suchanfragen in Ihrer Search-Console-Datei: auf welcher Position Ihre Website erschien, wie oft sie gesehen und wie oft sie angeklickt wurde.',
@@ -470,7 +471,6 @@ export const uiDe: UiCatalog = {
   'ui.searches.page-one': 'Erste Seite',
   'ui.searches.page-two': 'Zweite Seite',
   'ui.searches.fewer': 'Weniger Klicks als üblich',
-  'ui.searches.clicked-more': 'Mehr Klicks als üblich',
   'ui.searches.questions': 'Fragen',
   'ui.searches.topic': 'Thema',
   'ui.searches.topic.all': 'Alle Themen',
@@ -479,10 +479,13 @@ export const uiDe: UiCatalog = {
   'ui.searches.clear': 'Filter zurücksetzen',
   'ui.searches.none':
     'Keine Suchanfrage passt dazu. Versuchen Sie ein anderes Wort oder setzen Sie die Filter zurück.',
-  'ui.searches.chart': 'Ihre Suchanfragen nach Position und Impressionen',
+  'ui.searches.chart': 'Ihr Platz bei jeder Suchanfrage',
   'ui.searches.chart.help':
-    'Jeder Kreis ist eine Suchanfrage. Je weiter links, desto besser die Position. Je höher, desto häufiger gesehen. Je größer, desto mehr Klicks.',
-  'ui.searches.chart.page-one': 'Ende der ersten Seite',
+    'Jeder Kreis ist eine Suchanfrage. Je größer, desto öfter gesehen. Je weiter links, desto weiter oben bei Google.',
+  'ui.searches.chart.page-one': 'Erste Seite bei Google',
+  'ui.searches.chart.later': 'Weitere Seiten',
+  'ui.searches.chart.less': 'Weniger Klicks als auf diesem Platz üblich',
+  'ui.searches.chart.more': 'Mehr Klicks als auf diesem Platz üblich',
   'ui.searches.chart.choose': 'Suchanfrage wählen, nach Position geordnet',
   'ui.searches.read':
     '{search}: Position {position}, {impressions, plural, one {# Impression} other {# Impressionen}}, {clicks, plural, one {# Klick} other {# Klicks}}',

@@ -46,9 +46,9 @@ export function AnswersPreview() {
 }
 
 const RECORDS = [
-  { assistant: 'ChatGPT', kind: 'citation', question: 'ui.pair.returns', daysAgo: 2 },
-  { assistant: 'Perplexity', kind: 'citation', question: 'ui.pair.shipping', daysAgo: 9 },
-  { assistant: 'Claude', kind: 'mention', question: 'ui.pair.returns', daysAgo: 16 },
+  { assistant: 'ChatGPT', kind: 'citation', question: 'ui.pair.boots', daysAgo: 2 },
+  { assistant: 'Perplexity', kind: 'citation', question: 'ui.pair.tent', daysAgo: 9 },
+  { assistant: 'Claude', kind: 'mention', question: 'ui.pair.boots', daysAgo: 16 },
 ] as const;
 
 /** A log with three made-up records, as the page of saved answers lists them. */

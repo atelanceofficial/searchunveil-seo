@@ -80,7 +80,7 @@ Belgeler İngilizcedir:
 
 Uygulama Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Arapça ve Basitleştirilmiş Çince kullanılabilir.
 
-Dünya görseli ve fotoğraflar NASA’dan, Everest’in yükseklik verileri Copernicus’tan alındı: [görsellerin kaynakları](apps/web/src/photos/credits.txt).
+Dünya görseli ve fotoğraflar NASA’dan, Everest ile Ganj Deltası’nın yükseklik verileri Copernicus’tan alındı: [görsellerin kaynakları](apps/web/src/photos/credits.txt).
 
 </details>
 

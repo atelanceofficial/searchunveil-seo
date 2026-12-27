@@ -134,14 +134,14 @@ describe('paper', () => {
 describe('words on the relief', () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
   const relief = read('./relief.css');
-  /** The last step of the colors in the script that draws the mountains. */
+  /** The last step of the colors in the script that draws the reliefs. */
   const brightest = /\((\d+), (\d+), (\d+)\)\),\n\]/
-    .exec(read('../../../../scripts/everest-relief.py'))
+    .exec(read('../../../../scripts/earth-reliefs.py'))
     ?.slice(1)
     .map(Number);
   const hex = (channels: readonly number[]) =>
     '#' + channels.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('');
-  /** The brightest edge of the mountains, seen through a shade of the page's own ground. */
+  /** The brightest edge of a relief, seen through a shade of the page's own ground. */
   const edgeThrough = (shade: RegExp) => {
     const [percent = Number.NaN, ...ground] = [4, 1, 2, 3].map((part) =>
       Number(shade.exec(relief)?.[part]),

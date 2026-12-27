@@ -190,8 +190,14 @@ test.describe('tool previews', () => {
 
     const searches = await open('all-searches');
     await expect(searches.locator('.tool-preview__label')).toHaveText('Örnek veri');
-    await expect(searches.getByText('Olağandan az tıklananlar')).toBeVisible();
-    expect(await searches.locator('.dot').count()).toBeGreaterThan(100);
+    await expect(searches.getByText('Sırasına göre olağandan az tıklanıyor')).toBeVisible();
+    await expect(searches.locator('.dot')).toHaveCount(138);
+    // The chart of the tool itself: it speaks the reader's language and answers to a touch.
+    const socks = searches.locator('.search-label text', { hasText: 'en iyi yürüyüş çorabı' });
+    await expect(socks).toBeVisible();
+    await expect(searches.locator('.position-chart__tip')).toHaveCount(0);
+    await socks.click();
+    await expect(searches.locator('.position-chart__tip')).toContainText('2.400 gösterim');
 
     const review = await open('page-review');
     await expect(review.locator('.serp__title')).toHaveText('Trail running shoes: how to choose');
@@ -203,6 +209,11 @@ test.describe('tool previews', () => {
       'ChatGPT',
       'Perplexity',
       'Claude',
+    ]);
+    await expect(log.locator('.tool-preview__question')).toHaveText([
+      'Kış yürüyüşü için hangi botu almalıyım?',
+      'İlk çadırımı seçerken nelere bakmalıyım?',
+      'Kış yürüyüşü için hangi botu almalıyım?',
     ]);
     await expectAccessible(page);
   });
@@ -352,7 +363,6 @@ test.describe('photographs', () => {
   test('name the place and link to the original at NASA on every page', async ({ page }) => {
     for (const route of [
       '',
-      '#search-console',
       '#page-review',
       '#mentions',
       '#compare',
@@ -2178,13 +2188,14 @@ test.describe('standalone file', () => {
       expect(await copies(`earth/${picture}`), picture).toBe(1);
     for (const picture of ['day-small.webp', 'night-small.webp', 'clouds-small.avif'])
       expect(await copies(`earth/${picture}`), picture).toBe(0);
-    for (const cut of ['everest', 'everest-rtl'])
+    for (const cut of ['everest', 'everest-rtl', 'delta'])
       for (const light of ['', '-top', '-right'])
         expect(await copies(`relief/${cut}${light}.avif`), cut + light).toBe(1);
-    expect(await copies('relief/everest-small.avif')).toBe(0);
+    for (const cut of ['everest-small', 'delta-small'])
+      expect(await copies(`relief/${cut}.avif`), cut).toBe(0);
     for (const photo of ['atoll', 'bridge', 'city', 'coast', 'crater'])
       expect(await copies(`photos/${photo}.webp`), photo).toBe(1);
-    for (const photo of ['delta', 'dunes', 'horizon', 'strait'])
+    for (const photo of ['dunes', 'horizon', 'strait'])
       expect(await copies(`photos/${photo}.webp`), photo).toBe(1);
     expect(html).toContain('NASA does not endorse SearchUnveil');
     expect(html).toContain('produced using Copernicus WorldDEM-30');
@@ -2752,13 +2763,14 @@ test.describe('Evidence and local decisions', () => {
     await expect(links).toContainText('%12,5');
     await expect(links).toContainText('%37,5');
     await panel.locator('summary').first().click();
-    await expect(panel.locator('blockquote').last()).toContainText('14 gün');
+    const answer = 'su geçirmeyen, yalıtımlı ve kalın çoraba yer bırakan botlar';
+    await expect(panel.locator('blockquote').last()).toContainText(answer);
     const download = page.waitForEvent('download');
     await panel.getByRole('button').click();
     const saved = await readFile(await (await download).path(), 'utf8');
     expect(saved).toContain('Veriler temsilidir');
     expect(saved).toContain('%37,5');
-    expect(saved).not.toContain('14 gün');
+    expect(saved).not.toContain(answer);
     await expectAccessible(page);
     expect(calls).toEqual([]);
     expect(

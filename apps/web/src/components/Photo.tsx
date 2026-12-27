@@ -5,7 +5,6 @@ import bridge from '../photos/bridge.webp';
 import city from '../photos/city.webp';
 import coast from '../photos/coast.webp';
 import crater from '../photos/crater.webp';
-import delta from '../photos/delta.webp';
 import dunes from '../photos/dunes.webp';
 import horizon from '../photos/horizon.webp';
 import strait from '../photos/strait.webp';
@@ -18,7 +17,6 @@ const PHOTOS = {
   city: { src: city, place: 'ui.photo.city', id: 'iss065e030820' },
   coast: { src: coast, place: 'ui.photo.coast', id: 'sts093-716-065', size: [1440, 960] },
   crater: { src: crater, place: 'ui.photo.crater', id: 'iss018e010206' },
-  delta: { src: delta, place: 'ui.photo.delta', id: 'sts087-707-092' },
   dunes: { src: dunes, place: 'ui.photo.dunes', id: 'iss022e005258' },
   horizon: { src: horizon, place: 'ui.photo.horizon', id: 'iss072e838362', size: [1920, 384] },
   strait: { src: strait, place: 'ui.photo.strait', id: 'iss008e21752' },

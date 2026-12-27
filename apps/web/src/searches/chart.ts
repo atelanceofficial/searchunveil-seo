@@ -10,15 +10,14 @@ export function logScale(
     from + (to - from) * Math.min(1, Math.max(0, Math.log(value / low) / (span || 1)));
 }
 
-const POSITIONS = [1, 3, 10, 20, 50, 100] as const;
+const POSITIONS = [1, 2, 3, 5, 10, 20, 50, 100] as const;
 
-/** Position 1 down to the first tick that holds every search; the second page always shows. */
+/** Position 1 down to the search furthest away; the second page always shows. */
 export function positionAxis(positions: readonly number[]): {
   readonly end: number;
   readonly ticks: readonly number[];
 } {
-  const last = Math.max(1, ...positions);
-  const end = POSITIONS.find((tick) => tick >= 20 && tick >= last) ?? last;
+  const end = Math.max(20, ...positions);
   return { end, ticks: POSITIONS.filter((tick) => tick <= end) };
 }
 
@@ -29,7 +28,7 @@ export function readableTicks(
   widthOf: (tick: number) => number,
 ): readonly number[] {
   const kept: number[] = [];
-  for (const tick of new Set([10, 1, ...ticks.slice(-1), ...ticks])) {
+  for (const tick of new Set([10, 1, ...ticks.slice(-1), 3, 20, ...ticks])) {
     const free = kept.every(
       (other) => Math.abs(at(other) - at(tick)) >= (widthOf(other) + widthOf(tick)) / 2 + 8,
     );
@@ -38,38 +37,99 @@ export function readableTicks(
   return kept.sort((a, b) => a - b);
 }
 
-/** Round numbers of impressions, the fewest that still give the eye at least three lines. */
-export function impressionAxis(impressions: readonly number[]): {
-  readonly domain: readonly [number, number];
-  readonly ticks: readonly number[];
-} {
-  // Air for the largest circles and their names; also when all values are the same.
-  const low = Math.min(...impressions) / 1.35;
-  const high = Math.max(...impressions) * 1.9;
-  const within = (steps: readonly number[]) => {
-    const ticks: number[] = [];
-    for (let unit = 1; unit <= high; unit *= 10) {
-      ticks.push(...steps.map((step) => step * unit).filter((tick) => tick >= low && tick <= high));
-    }
-    return ticks;
-  };
-  const choices = [[1], [1, 3], [1, 2, 5]].map(within);
-  return { domain: [low, high], ticks: choices.find((c) => c.length >= 3) ?? choices[2] ?? [] };
-}
-
-/** Smallest circle: easy to see, whatever its clicks. */
-export const MIN_RADIUS = 4;
-
-/** Radius of a circle whose area stands for clicks. */
-export function radiusScale(most: number, largest: number): (clicks: number) => number {
-  return (clicks) => Math.max(MIN_RADIUS, largest * Math.sqrt(clicks / Math.max(1, most)));
-}
-
 export interface Dot {
   readonly index: number;
   readonly x: number;
   readonly y: number;
   readonly r: number;
+}
+
+/** A search on its way into the stream: it has a place from left to right, but no height yet. */
+export interface Pebble {
+  readonly index: number;
+  readonly x: number;
+  /** How often it was seen, compared with the search seen most: from 0 to 1. */
+  readonly share: number;
+  /** What stands out lies on a bank, everything else in the middle. */
+  readonly bank: 'upper' | 'middle' | 'lower';
+  /** Of two on the same bank, the one with more weight lies further out. */
+  readonly weight: number;
+}
+
+/** Between two circles there is always this much of the ground, in pixels. */
+const GAP = 1.4;
+/** Smallest circle: a dot that can still be seen, however rare its search. */
+export const MIN_RADIUS = 2.2;
+
+/**
+ * Lays every search beside the others, like pebbles in a stream: each keeps its place from left to
+ * right, none covers another, and the area of a circle stands for how often its search was seen.
+ * The largest lie in the middle. A stream too high for its room gets smaller circles.
+ */
+export function layStream(
+  pebbles: readonly Pebble[],
+  { largest, room }: { readonly largest: number; readonly room: number },
+): { readonly dots: readonly Dot[]; readonly top: number; readonly bottom: number } {
+  for (let size = 1, tries = 1; ; tries++) {
+    const least = MIN_RADIUS * Math.max(0.7, size);
+    const dots = settle(
+      pebbles.map((pebble) => ({
+        ...pebble,
+        r: Math.max(least, largest * size * Math.sqrt(pebble.share)),
+      })),
+    );
+    const top = Math.min(...dots.map((dot) => dot.y - dot.r));
+    const bottom = Math.max(...dots.map((dot) => dot.y + dot.r));
+    const fit = room / (bottom - top);
+    if (fit >= 1) return { dots, top, bottom };
+    // Hundreds of searches at one position do not fit in any size. Only they may overlap.
+    if (tries === 5) {
+      return {
+        dots: dots.map((dot) => ({ ...dot, y: dot.y * fit })),
+        top: top * fit,
+        bottom: bottom * fit,
+      };
+    }
+    size *= 0.97 * Math.max(0.5, Math.sqrt(fit));
+  }
+}
+
+/** Gives every circle the free height closest to the middle, or the outermost one on its bank. */
+function settle(circles: readonly (Pebble & { readonly r: number })[]): readonly Dot[] {
+  const settled: Dot[] = [];
+  const order = [...circles].sort((a, b) => {
+    if (a.bank === 'middle' || b.bank === 'middle')
+      return Number(a.bank !== 'middle') - Number(b.bank !== 'middle') || b.r - a.r;
+    return a.weight - b.weight;
+  });
+  for (const { index, x, r, bank } of order) {
+    /** Heights that the circles beside this one leave no room for, from … to …. */
+    const taken: [number, number][] = [];
+    for (const other of settled) {
+      const apart = other.r + r + GAP;
+      const across = Math.abs(other.x - x);
+      if (across >= apart) continue;
+      const half = Math.sqrt(apart * apart - across * across);
+      taken.push([other.y - half, other.y + half]);
+    }
+    settled.push({ index, x, r, y: heightOn(bank, taken) });
+  }
+  return settled;
+}
+
+function heightOn(bank: Pebble['bank'], taken: [number, number][]): number {
+  if (bank === 'upper') return Math.min(0, ...taken.map(([from]) => from));
+  if (bank === 'lower') return Math.max(0, ...taken.map(([, to]) => to));
+  // Heights taken without a gap between them end where there is room again.
+  let run: [number, number] = [-Infinity, -Infinity];
+  for (const [from, to] of taken.sort((a, b) => a[0] - b[0])) {
+    if (from < run[1]) run[1] = Math.max(run[1], to);
+    else if (run[0] < 0 && run[1] > 0) break;
+    else run = [from, to];
+  }
+  const [above, below] = run;
+  if (above >= 0 || below <= 0) return 0;
+  return below < -above ? below : above;
 }
 
 /** The dot whose edge is closest to a point, if it is within `reach`. */
@@ -103,35 +163,31 @@ export interface Box {
 const apart = (a: Box, b: Box) =>
   a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
 
-export interface Label {
+/** Where the name of a search is written. */
+export interface Name {
   readonly index: number;
-  /** Where the text starts, and its middle. */
-  readonly x: number;
-  readonly y: number;
   readonly box: Box;
+  /** Joins the name to its circle where something keeps them apart. */
+  readonly line: { readonly x: number; readonly from: number; readonly to: number } | null;
 }
 
+/** Free ground between a name and its dot, and between two names. */
+const AIR = 7;
+
 /** Places for a name around its dot, best first. Not all of them lie inside the chart. */
-function around(
-  { x, y, r }: Dot,
-  width: number,
-  height: number,
-  area: Box,
-  beside: number,
-  above: number,
-): readonly Box[] {
+function around({ x, y, r }: Dot, width: number, height: number, area: Box): readonly Box[] {
   const at = (left: number, top: number): Box => ({
     left,
     right: left + width,
     top,
     bottom: top + height,
   });
-  const over = y - r - above - height;
-  const under = y + r + above;
+  const over = y - r - AIR / 2 - height;
+  const under = y + r + AIR / 2;
   const middle = Math.max(area.left, Math.min(area.right - width, x - width / 2));
   return [
-    at(x + r + beside, y - height / 2),
-    at(x - r - beside - width, y - height / 2),
+    at(x + r + AIR, y - height / 2),
+    at(x - r - AIR - width, y - height / 2),
     at(middle, over),
     at(middle, under),
     // In line with one side of the dot, where its middle leaves no room.
@@ -148,10 +204,6 @@ const inside = (box: Box, area: Box) =>
   box.top >= area.top &&
   box.bottom <= area.bottom;
 
-/** Dots a name would cover, or stand so close to that it could be taken for theirs. */
-const crowded = (box: Box, own: Dot, dots: readonly Dot[]) =>
-  dots.filter((other) => other.index !== own.index && !clear(box, other)).length;
-
 /**
  * Finds room beside, above or below each dot for its name. A name that would touch another one,
  * any dot, or a reserved box is left out: the table and the tooltip have it too.
@@ -162,48 +214,119 @@ export function placeLabels(
   area: Box,
   reserved: readonly Box[],
   height: number,
-): readonly Label[] {
+): readonly Name[] {
   const taken = [...reserved];
-  const labels: Label[] = [];
-  const gap = 7;
+  const names: Name[] = [];
   for (const { dot, width } of wanted) {
-    const box = around(dot, width, height, area, gap, gap / 2).find(
+    const box = around(dot, width, height, area).find(
       (spot) =>
         inside(spot, area) &&
         taken.every((other) => apart(spot, other)) &&
-        crowded(spot, dot, dots) === 0,
+        dots.every((other) => other.index === dot.index || clear(spot, other)),
     );
     if (box === undefined) continue;
-    labels.push({ index: dot.index, x: box.left, y: (box.top + box.bottom) / 2, box });
+    names.push({ index: dot.index, box, line: null });
     // Names side by side read as one, so each keeps some space around it.
-    taken.push({ ...box, left: box.left - gap, right: box.right + gap });
+    taken.push({ ...box, left: box.left - AIR, right: box.right + AIR });
   }
-  return labels;
+  return names;
 }
 
-/** Room for the name of the chosen dot, clear of its ring. Where all is full, it covers least. */
-export function placeChosen(
+/** The ground the names have, below the stream. */
+export interface Bank {
+  readonly width: number;
+  /** Height of a line of text. */
+  readonly line: number;
+  /** The most names there may be. */
+  readonly most: number;
+  /** The end of the first page: a name crosses its line only below this height. */
+  readonly page: { readonly x: number; readonly end: number };
+}
+
+/** Free ground between two names above each other. */
+const LEADING = 4;
+/** How much closer to its circle a name has to come to stand beside its line and not under it. */
+const BESIDE = 14;
+/** How much further down a name goes before it closes the way of one that is still to come. */
+const IN_THE_WAY = 60;
+
+/**
+ * Writes names under the stream like those of places on a map: each as close to its circle as the
+ * circles and names around it allow. The searches come in order of importance; one is left out if
+ * the way down from its circle is closed.
+ */
+export function nameBank(
+  wanted: readonly { readonly dot: Dot; readonly width: number }[],
+  dots: readonly Dot[],
+  bank: Bank,
+): readonly Name[] {
+  let names: readonly Name[] = [];
+  let chosen: typeof wanted = [];
+  for (const next of wanted) {
+    if (names.length === bank.most) break;
+    // From right to left, so that a line can pass the names already there on their left.
+    const order = [...chosen, next].sort((a, b) => b.dot.x - a.dot.x);
+    const all: Name[] = [];
+    for (const [i, { dot, width }] of order.entries()) {
+      const ways = order.slice(i + 1).map((later) => later.dot.x);
+      const name = nameUnder(dot, width, dots, all, ways, bank);
+      if (name === null) break;
+      all.push(name);
+    }
+    if (all.length < order.length) continue;
+    names = all;
+    chosen = order;
+  }
+  return names;
+}
+
+function nameUnder(
   dot: Dot,
   width: number,
   dots: readonly Dot[],
-  area: Box,
-  reserved: readonly Box[],
-  height: number,
-): Box {
-  const spots = around(dot, width, height, area, 12, 10);
-  // Hiding a dot is worse than standing close to it.
-  const hidden = (box: Box) =>
-    dots.filter((other) => other.index !== dot.index && distance(box, other) < other.r).length;
-  const cost = (box: Box) =>
-    crowded(box, dot, dots) +
-    4 * hidden(box) +
-    reserved.filter((other) => !apart(box, other)).length;
-  const [first, ...rest] = spots.filter((box) => inside(box, area));
-  if (first !== undefined) {
-    return rest.reduce((best, box) => (cost(box) < cost(best) ? box : best), first);
+  names: readonly Name[],
+  ways: readonly number[],
+  { width: right, line: height, page }: Bank,
+): Name | null {
+  let best: Name | null = null;
+  let least = Infinity;
+  for (const side of [0, -0.4, 0.4, -0.7, 0.7]) {
+    // A line can leave a large circle beside its middle, where the way down is open.
+    const x = dot.x + side * dot.r;
+    const from = dot.y + Math.sqrt(1 - side * side) * dot.r;
+    if (dots.some((other) => other.y > dot.y && Math.abs(other.x - x) < other.r + 3)) continue;
+    // The middle of the name under the line, or one of its ends.
+    for (const start of [x - width / 2, x - 1, x + 1 - width]) {
+      const left = Math.max(0, Math.min(right - width, start));
+      const across = (from: number, to: number) => left < to && left + width > from;
+      let top = across(page.x - AIR, page.x + AIR) ? page.end : -Infinity;
+      for (const other of dots) {
+        const away = Math.max(left - other.x, other.x - left - width, 0);
+        const reach = other.r + (other.index === dot.index ? AIR : AIR + 2);
+        if (away < reach) top = Math.max(top, other.y + Math.sqrt(reach * reach - away * away));
+      }
+      for (const { box, line } of names) {
+        const passed = line !== null && across(line.x - AIR, line.x + AIR);
+        if (passed || across(box.left - AIR, box.right + AIR))
+          top = Math.max(top, box.bottom + LEADING);
+      }
+      const closed = names.some(
+        ({ box }) => x > box.left - AIR && x < box.right + AIR && box.top < top,
+      );
+      const cost =
+        top +
+        (start === x - width / 2 ? 0 : BESIDE) +
+        (ways.some((way) => across(way - AIR, way + AIR)) ? IN_THE_WAY : 0);
+      if (closed || cost >= least || top === Infinity) continue;
+      least = cost;
+      best = {
+        index: dot.index,
+        box: { left, right: left + width, top, bottom: top + height },
+        line: top - from < AIR + 5 ? null : { x, from: from + 4, to: top - 1 },
+      };
+    }
   }
-  const left = Math.max(area.left, Math.min(area.right - width, dot.x - width / 2));
-  return { left, right: left + width, top: area.top, bottom: area.top + height };
+  return best;
 }
 
 /** Whether two boxes share some of the chart. */

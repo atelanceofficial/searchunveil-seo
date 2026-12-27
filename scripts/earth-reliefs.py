@@ -1,15 +1,16 @@
-"""Press Mount Everest and the Himalayas into the page, from measured heights.
+"""Press Mount Everest and the Ganges Delta into the page, from measured heights.
 
 From the repository root:
-    python scripts/everest-relief.py --source .earth-source
+    python scripts/earth-reliefs.py --source .earth-source
 
-The first run downloads about 160 MB into the --source folder; later runs reuse it. The pictures go
+The first run downloads about 250 MB into the --source folder; later runs reuse it. The pictures go
 to apps/web/src/relief/. Where the heights come from, and the notice their license asks for, is
 written in apps/web/src/photos/credits.txt: keep the two in step.
 
-Nothing is drawn by hand. The page lies at the height of Everest Base Camp: whatever is higher
-rises out of it, and the valleys below stay almost flat. The page's own dark is the only color;
-light and shadow come from the slopes.
+Nothing is drawn by hand. The page's own dark is the only color; light and shadow come from the
+slopes. At Mount Everest the page lies at the height of the Base Camp: whatever is higher rises out
+of it, and the valleys below stay almost flat. In the Ganges Delta it lies at the height of the
+water: the mangrove forest rises out of it, and the arms of the river run through it.
 
 Requires Python 3, NumPy and Pillow 11.3 or later.
 """
@@ -18,6 +19,7 @@ import argparse
 import math
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -25,23 +27,42 @@ from PIL import Image
 
 # Copernicus DEM GLO-30: one height for every second of latitude and longitude, about 30 meters.
 SOURCE = "https://copernicus-dem-30m.s3.amazonaws.com/"
-NORTH, WEST = 29, 86
-TILES = [
-    [f"Copernicus_DSM_COG_10_N{north}_00_E{east:03}_00_DEM" for east in (86, 87)]
-    for north in (28, 27)
-]
 SECONDS = 3600
 
-SUMMIT = (27.9881, 86.9250)
-BASE_CAMP = 5364
 
-# Each cut: its size in pixels, the meters one pixel covers, and where the summit lies in it, from
-# the left and from the top. The summit stands beside the words: on the right, or on the left where
-# a page reads from the right. On a phone it stands above them.
+@dataclass(frozen=True)
+class Place:
+    """Four tiles around a point, given in degrees north and east."""
+
+    north: int
+    west: int
+    point: tuple[float, float]
+    quality: int
+
+    def tiles(self):
+        return [
+            [f"Copernicus_DSM_COG_10_N{north}_00_E{east:03}_00_DEM" for east in self._columns()]
+            for north in (self.north - 1, self.north - 2)
+        ]
+
+    def _columns(self):
+        return self.west, self.west + 1
+
+
+EVEREST = Place(29, 86, (27.9881, 86.9250), quality=72)
+BASE_CAMP = 5364
+DELTA = Place(23, 88, (21.88, 89.2), quality=58)
+
+# Each cut: its place, its size in pixels, the meters one pixel covers, and where the point lies in
+# it, from the left and from the top. The summit stands beside the words: on the right, or on the
+# left where a page reads from the right. On a phone it stands above them. The delta has no such
+# center, so one cut serves both directions.
 CUTS = {
-    "everest": ((2400, 1500), 15, (0.745, 0.29)),
-    "everest-rtl": ((2400, 1500), 15, (0.27, 0.29)),
-    "everest-small": ((1080, 1320), 14.5, (0.56, 0.18)),
+    "everest": (EVEREST, (2400, 1500), 15, (0.745, 0.29)),
+    "everest-rtl": (EVEREST, (2400, 1500), 15, (0.27, 0.29)),
+    "everest-small": (EVEREST, (1080, 1320), 14.5, (0.56, 0.18)),
+    "delta": (DELTA, (2400, 1500), 52, (0.5, 0.5)),
+    "delta-small": (DELTA, (1080, 1320), 36, (0.5, 0.3)),
 }
 # Where the light comes from, in degrees from the top. It follows a mouse from the upper left over
 # the top to the upper right, so a phone needs the first one only.
@@ -58,7 +79,6 @@ COLORS = [
     (0.88, (138, 150, 168)),
 ]
 FLAT = 0.40
-QUALITY = 72
 
 
 def download(folder):
@@ -78,25 +98,25 @@ def download(folder):
         print("downloaded", name)
 
     with ThreadPoolExecutor(4) as pool:
-        list(pool.map(fetch, (name for row in TILES for name in row)))
+        list(pool.map(fetch, (tile for p in (EVEREST, DELTA) for row in p.tiles() for tile in row)))
 
 
-def heights(folder):
-    """Four neighboring tiles as one."""
+def heights(folder, place):
+    """The four tiles of a place as one."""
 
     def tile(name):
         return np.asarray(Image.open(folder / f"{name}.tif"), dtype=np.float32)
 
-    return np.block([[tile(name) for name in row] for row in TILES])
+    return np.block([[tile(name) for name in row] for row in place.tiles()])
 
 
-def frame(ground, size, meters, summit):
+def frame(ground, place, size, meters, at):
     """The part of the ground a picture shows, north up, with square pixels."""
     width, height = size
     down = 6371000 * math.pi / 180 / SECONDS
-    across = down * math.cos(math.radians(SUMMIT[0]))
-    left = (SUMMIT[1] - WEST) * SECONDS - summit[0] * width * meters / across
-    top = (NORTH - SUMMIT[0]) * SECONDS - summit[1] * height * meters / down
+    across = down * math.cos(math.radians(place.point[0]))
+    left = (place.point[1] - place.west) * SECONDS - at[0] * width * meters / across
+    top = (place.north - place.point[0]) * SECONDS - at[1] * height * meters / down
     box = (left, top, left + width * meters / across, top + height * meters / down)
     return np.asarray(Image.fromarray(ground).resize(size, Image.Resampling.BICUBIC, box=box))
 
@@ -182,30 +202,59 @@ def keep_crests(across, down, meters, rounds=3, alike=0.15, reach=34):
     return across[inside, inside], down[inside, inside]
 
 
-def surface(ground, meters):
-    """The direction every point of the relief faces, and how open the sky above it is."""
-    relief = rise(blur(repaired(ground, meters), 20 / meters))
+def slopes(relief, meters, steepest, gain=1.0):
+    """How the relief rises toward the right and toward the bottom.
+
+    A low relief: steep walls are held back, so that they keep their shape.
+    """
     down, across = np.gradient(relief, meters)
-    # A low relief: steep walls are held back, so that they keep their shape.
     steep = np.hypot(across, down) + 1e-6
-    held = (0.75 * np.tanh(steep / 0.75 * 0.6) / steep).astype(np.float32)
-    across, down = keep_crests(across * held, down * held, meters)
+    held = (steepest * np.tanh(steep / steepest * gain) / steep).astype(np.float32)
+    return across * held, down * held
+
+
+def facing(across, down):
+    """The direction every point faces: to the right, to the bottom and up to the reader."""
     up = 1 / np.sqrt(1 + across * across + down * down)
+    return -across * up, -down * up, up
+
+
+def mountains(ground, meters):
+    """Where every point of the relief faces, and its own tone: lighter under the open sky."""
+    relief = rise(blur(repaired(ground, meters), 20 / meters))
+    across, down = keep_crests(*slopes(relief, meters, steepest=0.75, gain=0.6), meters)
     open_sky = sum(
         np.tanh((relief - blur(relief, reach / meters)) / (reach * 0.9)) for reach in (100, 250, 650)
     )
-    return (-across * up, -down * up, up), open_sky / 3
+    return facing(across, down), 0.10 * (open_sky / 3)
 
 
-def lit(facing, open_sky, side, steepness=44):
+def forest(ground, meters):
+    """The same for the delta. The water keeps the page's own dark, the forest rises out of it.
+
+    The trees are only some five to fifteen meters high. The relief makes the banks a step that
+    rounds off toward the wide arms, and raises the crowns eight times. The higher the trees,
+    the lighter their tone.
+    """
+    trees = np.clip(ground, 0, 16)
+    land = blur(np.clip((trees - 0.3) / 1.6, 0, 1), 40 / meters)
+    relief = 125 * blur(land, 60 / meters) + 155 * blur(land, 730 / meters)
+    relief += 8 * blur(trees, 70 / meters)
+    height = np.clip(blur(trees, 50 / meters) / 14, 0, 1)
+    shadow = np.clip(blur(land, 310 / meters) - land, 0, 1)
+    tone = (0.28 + 0.26 * height) * land - 0.34 - 0.10 * shadow
+    return facing(*slopes(relief, meters, steepest=1.0)), tone
+
+
+def lit(faces, tone, side, steepness=44):
     """Daylight from one side, and a faint gloss where a slope mirrors it toward the reader."""
     turn, climb = math.radians(side), math.radians(steepness)
     light = (math.sin(turn) * math.cos(climb), -math.cos(turn) * math.cos(climb), math.sin(climb))
-    bright = sum(a * b for a, b in zip(facing, light, strict=True))
+    bright = sum(a * b for a, b in zip(faces, light, strict=True))
     half = (light[0], light[1], light[2] + 1)
     length = math.sqrt(sum(part * part for part in half))
-    gloss = np.clip(sum(a * b / length for a, b in zip(facing, half, strict=True)), 0, 1) ** 30
-    return FLAT + bright - light[2] + 0.16 * (gloss - (half[2] / length) ** 30) + 0.10 * open_sky
+    gloss = np.clip(sum(a * b / length for a, b in zip(faces, half, strict=True)), 0, 1) ** 30
+    return FLAT + bright - light[2] + 0.16 * (gloss - (half[2] / length) ** 30) + tone
 
 
 def colored(values):
@@ -221,16 +270,17 @@ def main():
     options = parser.parse_args()
     download(options.source)
     options.output.mkdir(parents=True, exist_ok=True)
-    ground = heights(options.source)
+    ground = {place: heights(options.source, place) for place in (EVEREST, DELTA)}
+    surface = {EVEREST: mountains, DELTA: forest}
 
     def draw(name):
-        size, meters, summit = CUTS[name]
-        shape = surface(frame(ground, size, meters, summit), meters)
+        place, size, meters, at = CUTS[name]
+        shape = surface[place](frame(ground[place], place, size, meters, at), meters)
         for ending, side in LIGHTS.items():
-            if name == "everest-small" and ending:
+            if name.endswith("-small") and ending:
                 continue
             target = options.output / f"{name}{ending}.avif"
-            colored(lit(*shape, side)).save(target, quality=QUALITY, speed=3)
+            colored(lit(*shape, side)).save(target, quality=place.quality, speed=3)
             print(f"{target.name}: {target.stat().st_size // 1024} KB")
 
     with ThreadPoolExecutor(len(CUTS)) as pool:

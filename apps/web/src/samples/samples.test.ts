@@ -8,6 +8,7 @@ import {
   visibilityReport,
   importSearchConsole,
   reviewHtml,
+  type Locale,
   type SearchConsoleReport,
 } from '@searchunveil/core';
 import { JSDOM } from 'jsdom';
@@ -15,11 +16,12 @@ import { describe, expect, it } from 'vitest';
 import { loadCatalogs } from '../lib/i18n.tsx';
 import { exampleChecks } from './visibility.ts';
 import { addDays } from '../lib/dates.ts';
+import { readSearches } from '../searches/model.ts';
 import { SAMPLE_PAGE_HTML, SAMPLE_PAGE_URL } from './page.ts';
 import { sampleSearchConsoleFiles } from './search-console.ts';
 
 async function sampleReport(today: string): Promise<SearchConsoleReport> {
-  const imported = await importSearchConsole(sampleSearchConsoleFiles(today));
+  const imported = await importSearchConsole(await sampleSearchConsoleFiles('en', today));
   if (!imported.ok) throw new Error(JSON.stringify(imported.diagnostics));
   expect(imported.diagnostics).toEqual([]);
   return analyzeSearchConsole(imported.value);
@@ -59,6 +61,45 @@ describe('sample Search Console export', () => {
       expect(comparison?.previous.end, today).toBe(addDays(today, -31));
       expect(comparison?.previous.start, today).toBe(addDays(today, -58));
     }
+  });
+});
+
+describe('sample searches', () => {
+  const open = async (locale: Locale) => {
+    const files = await sampleSearchConsoleFiles(locale, '2026-11-23');
+    const imported = await importSearchConsole(files);
+    const searches = imported.ok ? readSearches(imported.value) : null;
+    if (searches === null) throw new Error('No searches');
+    return searches.list;
+  };
+
+  it.each(LOCALES)('tell the same story in the words of %s', async (locale) => {
+    const list = await open(locale);
+    // Searches seen equally often are sorted by name, so their order differs, but nothing else.
+    const numbers = (searches: typeof list) =>
+      searches
+        .map(({ clicks, impressions, position, usual, gap }) =>
+          [clicks, impressions, position, usual?.standing, gap].join(' '),
+        )
+        .sort();
+    expect(numbers(list)).toEqual(numbers(await open('en')));
+
+    const names = list.map((search) => search.key);
+    expect(names).toHaveLength(138);
+    expect(new Set(names).size).toBe(138);
+    // The name of a shop is the same everywhere, and nobody types capitals or spaces around it.
+    expect(names.filter((name) => name.startsWith('example outdoor'))).toHaveLength(4);
+    expect(names).toEqual(names.map((name) => name.trim().toLocaleLowerCase(locale)));
+    expect(list.filter((search) => search.question).length).toBeGreaterThan(10);
+  });
+
+  it('says one thing in one place of every list', async () => {
+    const least = async (locale: Locale) =>
+      (await open(locale)).find((search) => search.usual?.standing === 'less')?.key;
+    expect(await least('en')).toBe('best hiking socks');
+    expect(await least('tr')).toBe('en iyi yürüyüş çorabı');
+    expect(await least('ar')).toBe('أفضل جوارب هايكنج');
+    expect(await least('zh-CN')).toBe('徒步袜推荐');
   });
 });
 

@@ -1,31 +1,21 @@
 /* How often a search is clicked compared with what is usual: its marks in the charts and beside
    the words. */
 @layer components {
-  /* The ring in the color of what lies behind parts circles that touch. */
   .dot {
-    --behind: var(--color-surface);
-    stroke: var(--behind);
-    stroke-width: 4;
-    paint-order: stroke;
     transition: opacity 200ms ease;
-  }
-  .dot[data-standing='less'] {
-    fill: var(--color-clicked-less);
-  }
-  .dot[data-standing='usual'] {
-    fill: var(--color-clicked-usual);
   }
   /* An open ring, so that it differs from the others without color too. */
   .dot[data-standing='more'] {
-    fill: var(--behind);
+    fill: transparent;
     stroke: var(--color-clicked-more);
-    stroke-width: 2.5;
+    stroke-width: 2;
   }
   .dot[data-faded='true'] {
     opacity: 0.14;
   }
 
   .standing {
+    --mark: var(--color-clicked-usual);
     white-space: nowrap;
   }
   .standing::before {
@@ -35,16 +25,21 @@
     inline-size: 0.6rem;
     block-size: 0.6rem;
     margin-inline-end: 0.5rem;
-    /* Drawn with the border alone, because paper leaves out backgrounds. */
-    border: 0.3rem solid var(--color-clicked-usual);
+    /* The border alone would do, and has to on paper, which leaves out backgrounds. On a screen
+       it can leave a speck in the middle. */
+    border: 0.3rem solid var(--mark);
     border-radius: 50%;
+    background: var(--mark);
   }
-  .standing[data-standing='less']::before {
-    border-color: var(--color-clicked-less);
+  .standing[data-standing='less'] {
+    --mark: var(--color-clicked-less);
+  }
+  .standing[data-standing='more'] {
+    --mark: var(--color-clicked-more);
   }
   .standing[data-standing='more']::before {
     border-width: 2px;
-    border-color: var(--color-clicked-more);
+    background: none;
   }
   .search-legend {
     display: flex;
@@ -52,30 +47,31 @@
     gap: var(--space-1) var(--space-5);
   }
   .search-legend .standing {
+    display: flex;
+    align-items: baseline;
     white-space: normal;
   }
 
   /* Only a search that is clicked less is filled. */
   @media (forced-colors: active) {
-    .dot {
-      --behind: Canvas;
+    .dot,
+    .standing {
       --color-clicked-less: CanvasText;
       --color-clicked-more: Highlight;
+    }
+    .dot {
+      fill: CanvasText;
     }
     .dot[data-standing='usual'] {
       fill: Canvas;
       stroke: CanvasText;
-      stroke-width: 1;
-    }
-    .standing {
-      --color-clicked-less: CanvasText;
-      --color-clicked-more: Highlight;
     }
     .standing::before {
       forced-color-adjust: none;
     }
     .standing[data-standing='usual']::before {
       border: 1px solid CanvasText;
+      background: none;
     }
   }
 }

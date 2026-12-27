@@ -118,6 +118,10 @@
       display: none;
     }
   }
+  /* The tables scroll in their frames, so a narrow screen breaks no word of a label. */
+  .visibility-report .badge {
+    white-space: nowrap;
+  }
 }
 
 /* On paper: the same labels, counts and page, dark on white. */

@@ -50,7 +50,7 @@ let data: SearchConsoleExport;
 let searches: Searches;
 
 beforeAll(async () => {
-  data = await open(sampleSearchConsoleFiles('2026-07-30'));
+  data = await open(await sampleSearchConsoleFiles('en', '2026-07-30'));
   const read = readSearches(data);
   if (read === null) throw new Error('The sample lists no searches.');
   searches = read;

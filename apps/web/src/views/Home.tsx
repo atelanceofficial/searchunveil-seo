@@ -26,21 +26,24 @@ const PRINCIPLES: readonly { readonly icon: IconName; readonly text: MessageKey 
 /**
  * The fictional sample export, analyzed in the browser like any file a person chooses. Its dates
  * end a few days before `today`, as a real export's do, so it is analyzed again whenever the
- * date changes: both periods always lead up to the present.
+ * date changes: both periods always lead up to the present. Its searches follow the language.
  */
 function useSample(today: string): Sample | null {
+  const { locale } = useI18n();
   const [sample, setSample] = useState<Sample | null>(null);
   useEffect(() => {
     let current = true;
-    // The previous day's report stays on screen until the new one is ready.
-    void importSearchConsole(sampleSearchConsoleFiles(today)).then((imported) => {
-      if (current && imported.ok)
-        setSample({ data: imported.value, report: analyzeSearchConsole(imported.value) });
-    });
+    // The previous report stays on screen until the new one is ready.
+    void sampleSearchConsoleFiles(locale, today)
+      .then((files) => importSearchConsole(files))
+      .then((imported) => {
+        if (current && imported.ok)
+          setSample({ data: imported.value, report: analyzeSearchConsole(imported.value) });
+      });
     return () => {
       current = false;
     };
-  }, [today]);
+  }, [today, locale]);
   return sample;
 }
 

@@ -14,27 +14,30 @@ const engines = ['ChatGPT', 'Claude', 'Gemini', 'Perplexity'].map((label) => ({
   pricePerCall: null,
 }));
 
-/** Fictional inputs, never precomputed percentages or provider calls. Both reports
+/** Two questions people take to an assistant before they buy. The outdoor shop of the example
+ * can be named or linked in the replies, or another site can.
+ * Fictional inputs, never precomputed percentages or provider calls. Both reports
  * pass through the same matcher as imported data. They are kept out of history. */
 export function exampleChecks(t: AppTranslator, today = localToday()): VisibilityRecord[] {
-  const questions = [t.t('ui.pair.returns'), t.t('ui.pair.shipping')];
+  const questions = [t.t('ui.pair.boots'), t.t('ui.pair.tent')];
   const create = (later: boolean) => {
     const day = addDays(today, later ? -1 : -29);
     const answers: RecordedAnswer[] = [];
     for (const q of [0, 1]) {
+      const page = q === 0 ? 'winter-boots' : 'first-tent';
       for (const [i, engine] of engines.entries()) {
         const cited = q === 0 ? later && (i === 0 || i === 3) : i === 3;
         const named = q === 0 && i === 1;
         const own = cited || named;
         const text =
           q === 0
-            ? t.t(own ? 'ui.pair.returnsOwn' : 'ui.pair.returnsElse')
-            : t.t(own ? 'ui.pair.shippingOwn' : 'ui.pair.shippingElse');
+            ? t.t(own ? 'ui.pair.bootsOwn' : 'ui.pair.bootsElse')
+            : t.t(own ? 'ui.pair.tentOwn' : 'ui.pair.tentElse');
         const sources = cited
-          ? [q === 0 ? 'https://example.com/returns' : 'https://example.com/orders']
+          ? [`https://example.com/guides/${page}`]
           : named
             ? []
-            : [i === 1 ? 'https://support.example/guide' : 'https://shop.example/help'];
+            : [i === 1 ? `https://magazine.example/${page}` : `https://shop.example/${page}`];
         answers.push({
           question: q,
           engine: engine.id,

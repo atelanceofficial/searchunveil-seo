@@ -195,15 +195,15 @@ export const uiTr: UiCatalog = {
   'ui.pair.heading': 'Yapay zekâ görünürlüğü nasıl değişti?',
   'ui.pair.intro':
     'Markanızın geçtiği yanıtları ve sitenize verilen bağlantıları iki tarih arasında karşılaştırın.',
-  'ui.pair.returns': 'İade süresi kaç gün?',
-  'ui.pair.shipping': 'Ücretsiz iade kodunu nereden alırım?',
-  'ui.pair.returnsOwn':
-    'Example Outdoor, teslim tarihinden itibaren 14 gün içinde iade kabul ediyor.',
-  'ui.pair.returnsElse':
-    'İade süresi mağazaya göre değişebilir. Mağazanın iade koşullarını kontrol edin.',
-  'ui.pair.shippingOwn':
-    'Example Outdoor’da siparişinizi açın. Ücretsiz kod için “İade et” seçeneğine dokunun.',
-  'ui.pair.shippingElse': 'Sipariş geçmişinizdeki iade bölümüne bakın.',
+  'ui.pair.boots': 'Kış yürüyüşü için hangi botu almalıyım?',
+  'ui.pair.tent': 'İlk çadırımı seçerken nelere bakmalıyım?',
+  'ui.pair.bootsOwn':
+    'Example Outdoor su geçirmeyen, yalıtımlı ve kalın çoraba yer bırakan botlar öneriyor.',
+  'ui.pair.bootsElse': 'Su geçirmeyen, yalıtımlı bir bot seçin ve kalın çorapla deneyin.',
+  'ui.pair.tentOwn':
+    'Example Outdoor ilk çadır için iki kişilik kubbe çadır öneriyor. Hafif ve kurması kolay.',
+  'ui.pair.tentElse':
+    'Kaç kişi kalacağınızı ve hangi mevsimde gideceğinizi düşünün. Kubbe çadırları kurmak kolaydır.',
   'ui.rev.loading': '{file} okunuyor…',
   'ui.rev.loaded': 'İncelemeye hazır · {file}',
   'ui.rev.failed':
@@ -432,11 +432,11 @@ export const uiTr: UiCatalog = {
   'ui.photo.city': 'Gece İstanbul',
   'ui.photo.coast': 'Madagaskar kıyısında gün doğumu',
   'ui.photo.crater': 'Nemrut Krater Gölü, Bitlis',
-  'ui.photo.delta': 'Ganj Deltası',
   'ui.photo.dunes': 'Ténéré Çölü’nün kumulları, Nijer',
   'ui.photo.horizon': 'Hint Okyanusu’nda gün doğumu',
-  'ui.relief.everest': 'Everest Dağı ve Himalayalar',
   'ui.photo.strait': 'İstanbul ve Boğaz',
+  'ui.relief.delta': 'Ganj Deltası',
+  'ui.relief.everest': 'Everest Dağı ve Himalayalar',
   // All searches
   'ui.searches.lead':
     'Search Console dosyanızdaki aramalar: kaçıncı sırada, kaç kez görünmüş, kaç kez tıklanmış.',
@@ -458,7 +458,6 @@ export const uiTr: UiCatalog = {
   'ui.searches.page-one': 'İlk sayfa',
   'ui.searches.page-two': 'İkinci sayfa',
   'ui.searches.fewer': 'Olağandan az tıklananlar',
-  'ui.searches.clicked-more': 'Olağandan çok tıklananlar',
   'ui.searches.questions': 'Sorular',
   'ui.searches.topic': 'Konu',
   'ui.searches.topic.all': 'Tüm konular',
@@ -466,10 +465,13 @@ export const uiTr: UiCatalog = {
   'ui.searches.topic.rest': 'Diğer aramalar',
   'ui.searches.clear': 'Filtreleri temizle',
   'ui.searches.none': 'Buna uyan arama yok. Başka bir kelime deneyin veya filtreleri temizleyin.',
-  'ui.searches.chart': 'Konuma ve gösterimlere göre aramalarınız',
+  'ui.searches.chart': 'Her aramadaki sıranız',
   'ui.searches.chart.help':
-    'Her daire bir arama. Solda olan daha üst sırada, yukarıda olan daha çok görünmüş, büyük olan daha çok tıklanmış.',
-  'ui.searches.chart.page-one': 'İlk sayfanın sonu',
+    'Her daire bir arama. Büyük olanlar daha çok görülüyor, soldakiler Google’da daha üst sırada.',
+  'ui.searches.chart.page-one': 'Google’da ilk sayfa',
+  'ui.searches.chart.later': 'Sonraki sayfalar',
+  'ui.searches.chart.less': 'Sırasına göre olağandan az tıklanıyor',
+  'ui.searches.chart.more': 'Sırasına göre olağandan çok tıklanıyor',
   'ui.searches.chart.choose': 'Konum sırasıyla arama seçin',
   'ui.searches.read': '{search}: konum {position}, {impressions} gösterim, {clicks} tıklama',
   'ui.searches.tip': '{impressions} gösterim · {clicks} tıklama · konum {position}',

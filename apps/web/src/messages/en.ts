@@ -195,13 +195,15 @@ const messages = {
   'ui.pair.try': 'Compare two sample reports',
   'ui.pair.heading': 'AI visibility over time',
   'ui.pair.intro': 'Trace changes in mentions and links back to the original replies.',
-  'ui.pair.returns': 'How long do I have to return an item?',
-  'ui.pair.shipping': 'Where can I find my free return label?',
-  'ui.pair.returnsOwn': 'Example Outdoor accepts returns within 14 days of delivery.',
-  'ui.pair.returnsElse': 'Return windows vary. Check the store’s return policy.',
-  'ui.pair.shippingOwn':
-    'At Example Outdoor, open your order and select “Start a return” to get your free label.',
-  'ui.pair.shippingElse': 'Look in the returns section of your order history.',
+  'ui.pair.boots': 'Which boots should I buy for winter hiking?',
+  'ui.pair.tent': 'What should I look for in my first tent?',
+  'ui.pair.bootsOwn':
+    'Example Outdoor recommends waterproof, insulated boots with room for thick socks.',
+  'ui.pair.bootsElse': 'Choose waterproof, insulated boots and try them on with thick socks.',
+  'ui.pair.tentOwn':
+    'For a first tent, Example Outdoor recommends a two-person dome. It is light and easy to pitch.',
+  'ui.pair.tentElse':
+    'Think about how many people will sleep in it and in which season. Dome tents are easy to pitch.',
   'ui.rev.loading': 'Reading {file}…',
   'ui.rev.loaded': 'Ready to review · {file}',
   'ui.rev.failed':
@@ -434,11 +436,11 @@ const messages = {
   'ui.photo.city': 'Istanbul at night',
   'ui.photo.coast': 'Sunrise on the coast of Madagascar',
   'ui.photo.crater': 'Crater lake of Mount Nemrut, Türkiye',
-  'ui.photo.delta': 'Ganges Delta',
   'ui.photo.dunes': 'Dunes of the Ténéré desert, Niger',
   'ui.photo.horizon': 'Sunrise over the Indian Ocean',
-  'ui.relief.everest': 'Mount Everest and the Himalayas',
   'ui.photo.strait': 'Istanbul and the Bosphorus',
+  'ui.relief.delta': 'Ganges Delta',
+  'ui.relief.everest': 'Mount Everest and the Himalayas',
   // All searches
   'ui.searches.lead':
     'The searches in your Search Console file: the position of each, how often it was seen and how often it was clicked.',
@@ -460,7 +462,6 @@ const messages = {
   'ui.searches.page-one': 'First page',
   'ui.searches.page-two': 'Second page',
   'ui.searches.fewer': 'Clicked less than usual',
-  'ui.searches.clicked-more': 'Clicked more than usual',
   'ui.searches.questions': 'Questions',
   'ui.searches.topic': 'Topic',
   'ui.searches.topic.all': 'All topics',
@@ -468,10 +469,13 @@ const messages = {
   'ui.searches.topic.rest': 'Other searches',
   'ui.searches.clear': 'Clear filters',
   'ui.searches.none': 'No search matches. Try another word or clear the filters.',
-  'ui.searches.chart': 'Your searches by position and impressions',
+  'ui.searches.chart': 'Your place in each search',
   'ui.searches.chart.help':
-    'Each circle is a search. Further left: a better position. Higher up: seen more often. Larger: more clicks.',
-  'ui.searches.chart.page-one': 'End of the first page',
+    'Each circle is a search. Larger ones are seen more often; those further left stand higher on Google.',
+  'ui.searches.chart.page-one': 'First page on Google',
+  'ui.searches.chart.later': 'Later pages',
+  'ui.searches.chart.less': 'Clicked less than usual for its place',
+  'ui.searches.chart.more': 'Clicked more than usual for its place',
   'ui.searches.chart.choose': 'Choose a search, in order of position',
   'ui.searches.read':
     '{search}: position {position}, {impressions, plural, one {# impression} other {# impressions}}, {clicks, plural, one {# click} other {# clicks}}',

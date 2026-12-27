@@ -194,13 +194,16 @@ export const uiEs: UiCatalog = {
   'ui.pair.try': 'Comparar dos informes de ejemplo',
   'ui.pair.heading': 'Evolución de la visibilidad en IA',
   'ui.pair.intro': 'Compara las menciones de tu marca y los enlaces a tu web en dos fechas.',
-  'ui.pair.returns': '¿Cuántos días tengo para devolver un producto?',
-  'ui.pair.shipping': '¿Dónde está mi etiqueta de devolución gratuita?',
-  'ui.pair.returnsOwn': 'Example Outdoor acepta devoluciones hasta 14 días después de la entrega.',
-  'ui.pair.returnsElse': 'El plazo varía según la tienda. Consulta sus condiciones de devolución.',
-  'ui.pair.shippingOwn':
-    'En Example Outdoor, abre tu pedido y selecciona «Iniciar devolución» para obtener la etiqueta gratuita.',
-  'ui.pair.shippingElse': 'Busca la sección de devoluciones en el historial de pedidos.',
+  'ui.pair.boots': '¿Qué botas me compro para hacer senderismo en invierno?',
+  'ui.pair.tent': '¿En qué me fijo para elegir mi primera tienda de campaña?',
+  'ui.pair.bootsOwn':
+    'Example Outdoor recomienda botas impermeables y con aislamiento, con espacio para calcetines gruesos.',
+  'ui.pair.bootsElse':
+    'Elige botas impermeables y con aislamiento, y pruébatelas con calcetines gruesos.',
+  'ui.pair.tentOwn':
+    'Como primera tienda, Example Outdoor recomienda un iglú de dos plazas, ligero y fácil de montar.',
+  'ui.pair.tentElse':
+    'Piensa en cuántas personas dormirán y en qué época del año. Las tiendas iglú son fáciles de montar.',
   'ui.rev.loading': 'Leyendo {file}…',
   'ui.rev.loaded': 'Listo para revisar · {file}',
   'ui.rev.failed':
@@ -434,11 +437,11 @@ export const uiEs: UiCatalog = {
   'ui.photo.city': 'Estambul de noche',
   'ui.photo.coast': 'Amanecer en la costa de Madagascar',
   'ui.photo.crater': 'Lago del cráter del monte Nemrut, Turquía',
-  'ui.photo.delta': 'Delta del Ganges',
   'ui.photo.dunes': 'Dunas del desierto del Teneré, Níger',
   'ui.photo.horizon': 'Amanecer sobre el océano Índico',
-  'ui.relief.everest': 'El Everest y el Himalaya',
   'ui.photo.strait': 'Estambul y el Bósforo',
+  'ui.relief.delta': 'Delta del Ganges',
+  'ui.relief.everest': 'El Everest y el Himalaya',
   // All searches
   'ui.searches.lead':
     'Las búsquedas de tu archivo de Search Console: la posición de tu sitio en cada una, cuántas veces se vio y cuántos clics recibió.',
@@ -460,7 +463,6 @@ export const uiEs: UiCatalog = {
   'ui.searches.page-one': 'Primera página',
   'ui.searches.page-two': 'Segunda página',
   'ui.searches.fewer': 'Con menos clics de lo habitual',
-  'ui.searches.clicked-more': 'Con más clics de lo habitual',
   'ui.searches.questions': 'Preguntas',
   'ui.searches.topic': 'Tema',
   'ui.searches.topic.all': 'Todos los temas',
@@ -468,10 +470,13 @@ export const uiEs: UiCatalog = {
   'ui.searches.topic.rest': 'Otras búsquedas',
   'ui.searches.clear': 'Quitar los filtros',
   'ui.searches.none': 'Ninguna búsqueda coincide. Prueba con otra palabra o quita los filtros.',
-  'ui.searches.chart': 'Tus búsquedas por posición e impresiones',
+  'ui.searches.chart': 'Tu puesto en cada búsqueda',
   'ui.searches.chart.help':
-    'Cada círculo es una búsqueda. Más a la izquierda, mejor posición. Más arriba, más veces vista. Más grande, más clics.',
-  'ui.searches.chart.page-one': 'Fin de la primera página',
+    'Cada círculo es una búsqueda. Las más grandes se ven más a menudo; las de la izquierda están más arriba en Google.',
+  'ui.searches.chart.page-one': 'Primera página de Google',
+  'ui.searches.chart.later': 'Páginas siguientes',
+  'ui.searches.chart.less': 'Menos clics de lo habitual para su puesto',
+  'ui.searches.chart.more': 'Más clics de lo habitual para su puesto',
   'ui.searches.chart.choose': 'Elige una búsqueda, por orden de posición',
   'ui.searches.read':
     '{search}: posición {position}, {impressions, plural, one {# impresión} other {# impresiones}}, {clicks, plural, one {# clic} other {# clics}}',

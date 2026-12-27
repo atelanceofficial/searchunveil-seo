@@ -1,4 +1,4 @@
-import { formatCsv, type CsvCell, type InputFile } from '@searchunveil/core';
+import { formatCsv, type CsvCell, type InputFile, type Locale } from '@searchunveil/core';
 import { addDays, localToday } from '../lib/dates.ts';
 
 /**
@@ -7,7 +7,8 @@ import { addDays, localToday } from '../lib/dates.ts';
  * The sample tells the story SearchUnveil was designed around: over the last four weeks the
  * site appeared in search about a quarter more often, while clicks stayed level. It also holds
  * a few opportunities. Values are generated from a fixed seed, so the story never changes;
- * only the dates follow the calendar. The files go through the same import as real exports.
+ * only the dates follow the calendar, and the searches are in the reader's language. The files go
+ * through the same import as real exports.
  */
 
 const encoder = new TextEncoder();
@@ -101,6 +102,32 @@ const RARE_QUERIES: readonly string[] = [
   ...['best hiking snacks', 'headlamp batteries', 'waterproof socks', 'merino socks'],
 ];
 
+/** Every search of the sample. The other languages list theirs in the same order. */
+export const SAMPLE_SEARCHES: readonly string[] = [
+  ...QUERIES.map(([query]) => query),
+  ...RARE_QUERIES,
+];
+
+/** What the same people would type in another language. Each becomes its own chunk. */
+async function searchesIn(locale: Locale): Promise<readonly string[]> {
+  switch (locale) {
+    case 'en':
+      return SAMPLE_SEARCHES;
+    case 'es':
+      return (await import('./searches/es.ts')).searchesEs;
+    case 'de':
+      return (await import('./searches/de.ts')).searchesDe;
+    case 'fr':
+      return (await import('./searches/fr.ts')).searchesFr;
+    case 'tr':
+      return (await import('./searches/tr.ts')).searchesTr;
+    case 'zh-CN':
+      return (await import('./searches/zh-CN.ts')).searchesZhCN;
+    case 'ar':
+      return (await import('./searches/ar.ts')).searchesAr;
+  }
+}
+
 /** Shares of all visits, in percent, with the average place there. */
 const COUNTRIES: readonly (readonly [string, number, number, number])[] = [
   ['United States', 38, 36, 9.4],
@@ -162,7 +189,14 @@ function rareQueries(): readonly (readonly [string, number, number, number])[] {
   });
 }
 
-export function sampleSearchConsoleFiles(today = localToday()): InputFile[] {
+/** The sample in the reader's language: the same numbers in each. */
+export async function sampleSearchConsoleFiles(
+  locale: Locale,
+  today = localToday(),
+): Promise<InputFile[]> {
+  // Should the words of a language not arrive, the English ones tell the same story.
+  const words = await searchesIn(locale).catch(() => SAMPLE_SEARCHES);
+  const inLanguage = new Map(SAMPLE_SEARCHES.map((query, i) => [query, words[i] ?? query]));
   const random = mulberry32(20_261_123);
   const days = 90;
   const recentDays = 28;
@@ -221,7 +255,16 @@ export function sampleSearchConsoleFiles(today = localToday()): InputFile[] {
       ['Date', 'Clicks', 'Impressions', 'CTR', 'Position'],
       ...dates.reverse(),
     ]),
-    metricFile('Queries.csv', 'Top queries', [...QUERIES, ...rareQueries()]),
+    metricFile(
+      'Queries.csv',
+      'Top queries',
+      [...QUERIES, ...rareQueries()].map(([query, clicks, impressions, position]) => [
+        inLanguage.get(query) ?? query,
+        clicks,
+        impressions,
+        position,
+      ]),
+    ),
     metricFile('Pages.csv', 'Top pages', PAGES),
     metricFile('Countries.csv', 'Country', shares(COUNTRIES)),
     metricFile('Devices.csv', 'Device', shares(DEVICES)),

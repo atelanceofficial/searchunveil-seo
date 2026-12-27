@@ -1,7 +1,7 @@
 import { useI18n } from '../lib/i18n.tsx';
 import { Icon } from './Icon.tsx';
 import { Photo, type PhotoName } from './Photo.tsx';
-import { Relief } from './Relief.tsx';
+import { Relief, type ReliefName } from './Relief.tsx';
 import '../styles/workbench.css';
 
 /** The title receives focus on navigation. */
@@ -13,12 +13,12 @@ export function PageHeading(props: {
   readonly online?: boolean;
   /** Leave it out once there are results: they need the room. */
   readonly photo?: PhotoName | undefined;
-  /** Let the page begin on the relief of Mount Everest. It stays there behind the results. */
-  readonly relief?: boolean;
+  /** Let the page begin on the relief of a real place. It stays there behind the results. */
+  readonly relief?: ReliefName;
 }) {
   const { t } = useI18n();
   return (
-    <div class={props.relief === true ? 'page-heading page-heading--relief' : 'page-heading'}>
+    <div class={props.relief === undefined ? 'page-heading' : 'page-heading page-heading--relief'}>
       <div class="page-heading__text">
         <h1 tabIndex={-1} data-page-heading>
           {props.children}
@@ -32,7 +32,7 @@ export function PageHeading(props: {
       {props.photo === undefined ? null : (
         <Photo name={props.photo} class="page-heading__photo" eager />
       )}
-      {props.relief === true ? <Relief /> : null}
+      {props.relief === undefined ? null : <Relief name={props.relief} />}
     </div>
   );
 }
