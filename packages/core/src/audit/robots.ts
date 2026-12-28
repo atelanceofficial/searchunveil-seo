@@ -68,7 +68,7 @@ export function robotsRule(robots: RobotsFile, agent: string, path: string): Rob
   const own = robots.groups.filter((g) => g.agents.some((a) => a !== '*' && name.startsWith(a)));
   const groups = own.length > 0 ? own : robots.groups.filter((g) => g.agents.includes('*'));
   // Rules and paths are compared decoded, so `/%C3%BCr%C3%BCn` and `/ürün` are the same path.
-  const wanted = decodeSafely(path);
+  const decodedPath = decodeSafely(path);
   let best: RobotsRule | null = null;
   for (const group of groups) {
     for (const rule of group.rules) {
@@ -76,7 +76,7 @@ export function robotsRule(robots: RobotsFile, agent: string, path: string): Rob
         best === null ||
         rule.path.length > best.path.length ||
         (rule.path.length === best.path.length && rule.allow);
-      if (wins && pathMatches(rule.path, wanted)) best = rule;
+      if (wins && pathMatches(rule.path, decodedPath)) best = rule;
     }
   }
   return best;
@@ -87,28 +87,23 @@ export function robotsAllows(robots: RobotsFile, agent: string, path: string): b
   return robotsRule(robots, agent, path)?.allow ?? true;
 }
 
-/**
- * Whether a rule's path covers a decoded `path`. Each part between two `*` is looked for once,
- * at the first place after the part before it, so the time grows with the length of the two
- * texts and no more. As a regular expression, a rule such as `/*a*a*a*a*b` could take hours,
- * and the file is written by whoever owns the site.
- */
 function pathMatches(pattern: string, path: string): boolean {
   const anchored = pattern.endsWith('$');
-  const parts = decodeSafely(anchored ? pattern.slice(0, -1) : pattern).split('*');
-  const [first = '', ...rest] = parts;
-  if (!path.startsWith(first)) return false;
-  const last = anchored ? rest.pop() : undefined;
-  let from = first.length;
-  for (const part of rest) {
-    const at = path.indexOf(part, from);
-    if (at === -1) return false;
-    from = at + part.length;
+  // Split before decoding so %2A is a literal asterisk. Consume each piece once, reserving
+  // an anchored suffix for the end. This also avoids regex backtracking across wildcards.
+  const body = anchored ? pattern.slice(0, -1) : pattern;
+  const [prefix = '', ...parts] = body.split('*').map(decodeSafely);
+  if (!path.startsWith(prefix)) return false;
+  if (parts.length === 0) return !anchored || path === prefix;
+  const suffix = anchored ? (parts.pop() ?? '') : '';
+  if (!path.endsWith(suffix)) return false;
+  let cursor = prefix.length;
+  for (const part of parts) {
+    const start = path.indexOf(part, cursor);
+    if (start === -1) return false;
+    cursor = start + part.length;
   }
-  if (!anchored) return true;
-  // With `$` the last part has to be the path's end; without a `*` that is the whole path.
-  if (last === undefined) return from === path.length;
-  return path.length - last.length >= from && path.endsWith(last);
+  return cursor <= path.length - suffix.length;
 }
 
 function decodeSafely(path: string): string {
