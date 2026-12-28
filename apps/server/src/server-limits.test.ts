@@ -266,7 +266,9 @@ describe('the budget for pages', () => {
       `POST /api/page HTTP/1.1\r\nhost: a\r\ncontent-type: application/json\r\ncontent-length: ${String(body.length)}\r\n\r\n${body}`,
     );
     // Reads the first piece, then a little every now and then: never idle, never done.
-    const sip = setInterval(() => socket.read(1), 20);
+    const sip = setInterval(() => {
+      socket.read(1);
+    }, 20);
     await expect
       .poll(async () => (await review(base, 'https://a.example/')).status, { timeout: 5000 })
       .toBe(200);
