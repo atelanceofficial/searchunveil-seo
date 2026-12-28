@@ -17,7 +17,7 @@ export class RateLimiter {
     limit: number,
     windowMs: number,
     now: () => number = Date.now,
-    maxKeys: number = 10_000,
+    maxKeys = 10_000,
   ) {
     this.#limit = limit;
     this.#windowMs = windowMs;

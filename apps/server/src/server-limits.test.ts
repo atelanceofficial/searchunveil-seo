@@ -66,7 +66,7 @@ beforeAll(async () => {
   await writeFile(path.join(staticDir, 'tr', 'index.html'), '<!doctype html><title>TR</title>');
   site = await listen(
     http.createServer((request, response) => {
-      switch (request.url) {
+      switch (request.url ?? '') {
         case '/big':
           response
             .writeHead(200, { 'content-type': 'text/html', 'content-encoding': 'gzip' })
