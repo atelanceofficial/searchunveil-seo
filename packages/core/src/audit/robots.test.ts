@@ -80,6 +80,33 @@ describe('robotsAllows', () => {
     expect(robotsAllows(robots, 'Googlebot', '/search-tips')).toBe(true);
   });
 
+  it('places the parts between several * in order, without using a letter twice', () => {
+    const allows = (rule: string, path: string) =>
+      robotsAllows(parseRobots(`User-agent: *\nDisallow: ${rule}`), 'Googlebot', path);
+    expect(allows('/a*b*c', '/a1b2c3')).toBe(false);
+    expect(allows('/a*b*c', '/a1c2b3')).toBe(true);
+    expect(allows('/*ab*ab$', '/xab')).toBe(true);
+    expect(allows('/*ab*ab$', '/xabab')).toBe(false);
+    expect(allows('/a$', '/a')).toBe(false);
+    expect(allows('/a$', '/ab')).toBe(true);
+    expect(allows('/a*$', '/ab')).toBe(false);
+    expect(allows('*.pdf$', '/file.pdf')).toBe(false);
+    expect(allows('/file.pdf', '/fileXpdf')).toBe(true);
+  });
+
+  it('answers at once however the file is written', () => {
+    // Read as regular expressions, these took minutes or more: whoever owns a site could have
+    // stopped the server for everyone with its robots.txt.
+    const path = `/${'a'.repeat(2000)}`;
+    const started = performance.now();
+    expect(
+      robotsAllows(parseRobots(`User-agent: *\nDisallow: /${'*a'.repeat(900)}*b`), 'Bot', path),
+    ).toBe(true);
+    const hashes = '#'.repeat(ROBOTS_MAX_CHARS - 10);
+    expect(parseRobots(`${hashes}\u2028`).groups).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
   it('uses a crawler’s own group instead of the * group', () => {
     expect(robotsAllows(robots, 'Googlebot-Image', '/photos/a.jpg')).toBe(false);
     expect(robotsAllows(robots, 'googlebot-image', '/')).toBe(false);

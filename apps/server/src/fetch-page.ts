@@ -87,6 +87,9 @@ const USER_AGENT =
 
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 
+/** Most characters of an address a redirect leads to: the page chooses it, not the visitor. */
+const MAX_REDIRECT_ADDRESS = 4096;
+
 export async function fetchPage(input: string, options: FetchOptions = {}): Promise<FetchedPage> {
   const start = siteAddress(input);
   if (start === null) throw new FetchError('invalid-address');
@@ -355,11 +358,14 @@ async function untilAborted<T>(promise: Promise<T>, signal: AbortSignal | undefi
 }
 
 function nextUrl(location: string, base: URL): URL {
+  let url: URL;
   try {
-    return new URL(location, base);
+    url = new URL(location, base);
   } catch {
     throw new FetchError('invalid-address');
   }
+  if (url.href.length > MAX_REDIRECT_ADDRESS) throw new FetchError('invalid-address');
+  return url;
 }
 
 function decompressor(encoding: string | null): Transform | null {

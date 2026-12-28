@@ -26,7 +26,8 @@ export function parseRobots(text: string): RobotsFile {
   let lastWasAgent = false;
 
   for (const rawLine of text.slice(0, ROBOTS_MAX_CHARS).split(/\r\n|\r|\n/)) {
-    const line = rawLine.replace(/#.*$/, '').trim();
+    // Everything after the first `#` is a comment.
+    const line = (rawLine.split('#', 1)[0] ?? '').trim();
     const colon = line.indexOf(':');
     if (colon === -1) continue;
     const field = line.slice(0, colon).trim().toLowerCase();
@@ -66,17 +67,16 @@ export function robotsRule(robots: RobotsFile, agent: string, path: string): Rob
   const name = agent.toLowerCase();
   const own = robots.groups.filter((g) => g.agents.some((a) => a !== '*' && name.startsWith(a)));
   const groups = own.length > 0 ? own : robots.groups.filter((g) => g.agents.includes('*'));
+  // Rules and paths are compared decoded, so `/%C3%BCr%C3%BCn` and `/ürün` are the same path.
+  const wanted = decodeSafely(path);
   let best: RobotsRule | null = null;
   for (const group of groups) {
     for (const rule of group.rules) {
-      if (!pathMatches(rule.path, path)) continue;
-      if (
+      const wins =
         best === null ||
         rule.path.length > best.path.length ||
-        (rule.path.length === best.path.length && rule.allow)
-      ) {
-        best = rule;
-      }
+        (rule.path.length === best.path.length && rule.allow);
+      if (wins && pathMatches(rule.path, wanted)) best = rule;
     }
   }
   return best;
@@ -87,15 +87,28 @@ export function robotsAllows(robots: RobotsFile, agent: string, path: string): b
   return robotsRule(robots, agent, path)?.allow ?? true;
 }
 
+/**
+ * Whether a rule's path covers a decoded `path`. Each part between two `*` is looked for once,
+ * at the first place after the part before it, so the time grows with the length of the two
+ * texts and no more. As a regular expression, a rule such as `/*a*a*a*a*b` could take hours,
+ * and the file is written by whoever owns the site.
+ */
 function pathMatches(pattern: string, path: string): boolean {
   const anchored = pattern.endsWith('$');
-  // Rules and paths are compared decoded, so `/%C3%BCr%C3%BCn` and `/ürün` are the same path.
-  const body = decodeSafely(anchored ? pattern.slice(0, -1) : pattern);
-  const expression = body
-    .split('*')
-    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
-    .join('.*');
-  return new RegExp(`^${expression}${anchored ? '$' : ''}`).test(decodeSafely(path));
+  const parts = decodeSafely(anchored ? pattern.slice(0, -1) : pattern).split('*');
+  const [first = '', ...rest] = parts;
+  if (!path.startsWith(first)) return false;
+  const last = anchored ? rest.pop() : undefined;
+  let from = first.length;
+  for (const part of rest) {
+    const at = path.indexOf(part, from);
+    if (at === -1) return false;
+    from = at + part.length;
+  }
+  if (!anchored) return true;
+  // With `$` the last part has to be the path's end; without a `*` that is the whole path.
+  if (last === undefined) return from === path.length;
+  return path.length - last.length >= from && path.endsWith(last);
 }
 
 function decodeSafely(path: string): string {

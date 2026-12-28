@@ -62,6 +62,9 @@ const routes: Record<string, Route> = {
         ),
       );
   },
+  '/far': (_request, response) => {
+    response.writeHead(302, { location: `/${'a'.repeat(5000)}` }).end();
+  },
   '/no-type': (_request, response) => {
     response.writeHead(200).end(PAGE);
   },
@@ -183,6 +186,10 @@ describe('fetchPage', () => {
     expect(await failure(`${base}/broken`)).toBe('http-status');
     expect(await failure(`${base}/big`, { ...local, maxBytes: 1000 })).toBe('too-large');
     expect(await failure(`${base}/slow`, { ...local, timeoutMs: 300 })).toBe('timeout');
+  });
+
+  it('does not follow a redirect to an endless address', async () => {
+    expect(await failure(`${base}/far`)).toBe('invalid-address');
   });
 
   it('never connects to this machine or a private network', async () => {
