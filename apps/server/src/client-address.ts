@@ -27,16 +27,25 @@ const CLOUDFLARE_HEADER = 'cf-connecting-ip';
 
 /**
  * Reads TRUST_PROXY: empty or `0` for no proxy, a number of proxies, or the name of a header the
- * proxy sets. On Render, which sets RENDER=true itself, `1` means Cloudflare's header: Render
- * keeps whatever X-Forwarded-For a visitor sends and doesn't say how many addresses it adds.
+ * proxy sets. On Render, which sets RENDER=true itself, Cloudflare's header is read unless the
+ * setting says otherwise: Render keeps whatever X-Forwarded-For a visitor sends and doesn't say
+ * how many addresses it adds. A setting that can't be read trusts nobody and says so through
+ * `warn`, rather than keep the server from starting: a release with fixes must not fail on it.
  */
-export function trustedProxyFrom(env: Readonly<Record<string, string | undefined>>): TrustedProxy {
+export function trustedProxyFrom(
+  env: Readonly<Record<string, string | undefined>>,
+  warn: (note: string) => void = () => undefined,
+): TrustedProxy {
   const value = (env['TRUST_PROXY'] ?? '').trim().toLowerCase();
-  if (value === '' || value === '0') return NO_PROXY;
-  if (value === '1' && env['RENDER'] === 'true') return { kind: 'header', name: CLOUDFLARE_HEADER };
+  const usual: TrustedProxy =
+    env['RENDER'] === 'true' ? { kind: 'header', name: CLOUDFLARE_HEADER } : NO_PROXY;
+  if (value === '') return usual;
+  if (value === '0') return NO_PROXY;
+  if (value === '1' && usual !== NO_PROXY) return usual;
   if (/^[1-9]$/.test(value)) return { kind: 'hops', count: Number(value) };
   if (/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(value)) return { kind: 'header', name: value };
-  throw new Error('TRUST_PROXY must be a number of proxies, or the name of a header they set.');
+  warn('TRUST_PROXY is ignored: it must be a number of proxies, or the name of a header they set.');
+  return usual;
 }
 
 /**

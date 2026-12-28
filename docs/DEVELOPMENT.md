@@ -39,7 +39,7 @@ npm run serve   # builds apps/web/dist-server, then serves it at http://127.0.0.
 | :--- | :--- | :--- |
 | `PORT` | `8787` | The port to listen on. |
 | `HOST` | `127.0.0.1` | The interface to listen on; `0.0.0.0` accepts connections from other machines, as most hosts need. |
-| `TRUST_PROXY` | off | Behind a reverse proxy, so that limits apply per visitor rather than per proxy: the number of proxies that add to `X-Forwarded-For`, or the name of a header the proxy sets itself, such as `cf-connecting-ip`. On Render, `1` means that header. |
+| `TRUST_PROXY` | off | Behind a reverse proxy, so that limits apply per visitor rather than per proxy: the number of proxies that add to `X-Forwarded-For`, or the name of a header the proxy sets itself, such as `cf-connecting-ip`. On Render, that header is read unless the setting says otherwise. |
 
 ### Put it online
 

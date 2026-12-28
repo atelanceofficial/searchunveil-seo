@@ -18,16 +18,21 @@ describe('trustedProxyFrom', () => {
   it('trusts no proxy unless told, and Cloudflare’s header on Render', () => {
     expect(trustedProxyFrom({})).toEqual(NO_PROXY);
     expect(trustedProxyFrom({ TRUST_PROXY: '0', RENDER: 'true' })).toEqual(NO_PROXY);
-    expect(trustedProxyFrom({ RENDER: 'true' })).toEqual(NO_PROXY);
+    expect(trustedProxyFrom({ RENDER: 'true' })).toEqual(CLOUDFLARE);
     expect(trustedProxyFrom({ TRUST_PROXY: '1' })).toEqual(HOP);
     expect(trustedProxyFrom({ TRUST_PROXY: '2' })).toEqual({ kind: 'hops', count: 2 });
     expect(trustedProxyFrom({ TRUST_PROXY: '1', RENDER: 'true' })).toEqual(CLOUDFLARE);
     expect(trustedProxyFrom({ TRUST_PROXY: ' CF-Connecting-IP ' })).toEqual(CLOUDFLARE);
   });
 
-  it('refuses a setting it can’t read, rather than trust the wrong thing', () => {
+  it('ignores a setting it can’t read and says so, rather than trust the wrong thing', () => {
     for (const value of ['yes', 'true', '-1', '10', '1.5', 'x forwarded for']) {
-      expect(() => trustedProxyFrom({ TRUST_PROXY: value }), value).toThrow('TRUST_PROXY');
+      const notes: string[] = [];
+      const warn = (note: string) => notes.push(note);
+      expect(trustedProxyFrom({ TRUST_PROXY: value }, warn), value).toEqual(NO_PROXY);
+      expect(trustedProxyFrom({ TRUST_PROXY: value, RENDER: 'true' }, warn)).toEqual(CLOUDFLARE);
+      expect(notes).toHaveLength(2);
+      expect(notes[0]).toContain('TRUST_PROXY');
     }
   });
 });

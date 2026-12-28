@@ -34,7 +34,7 @@ for (const note of notes) process.stdout.write(`${note}\n`);
 const server = createApp({
   staticDir,
   fetchPage: (address, signal, hold) => fetchPage(address, { signal, hold }),
-  proxy: trustedProxyFrom(env),
+  proxy: trustedProxyFrom(env, (note) => process.stdout.write(`${note}\n`)),
   visibility,
 });
 
