@@ -2,7 +2,7 @@ import type http from 'node:http';
 
 /**
  * What every endpoint shares: security headers, JSON answers and requests, errors as status
- * codes, the same-origin rule and the client's address.
+ * codes and the same-origin rule.
  */
 
 export const SECURITY_HEADERS = {
@@ -13,6 +13,8 @@ export const SECURITY_HEADERS = {
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
   // The page's own meta policy covers everything else; framing can only be set here.
   'content-security-policy': "frame-ancestors 'none'",
+  // Browsers come back over HTTPS only, for a year. They ignore this on plain http://localhost.
+  'strict-transport-security': 'max-age=31536000',
 } as const;
 
 /** An answer other than success: a status, a stable code, and anything the client needs to act. */
@@ -88,13 +90,4 @@ export function sameOrigin(request: http.IncomingMessage): boolean {
   } catch {
     return false;
   }
-}
-
-export function clientAddress(request: http.IncomingMessage, trustProxy: boolean): string {
-  const forwarded = request.headers['x-forwarded-for'];
-  if (trustProxy && typeof forwarded === 'string') {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first !== undefined && first !== '') return first;
-  }
-  return request.socket.remoteAddress ?? 'unknown';
 }

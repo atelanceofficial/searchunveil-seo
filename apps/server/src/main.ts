@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { trustedProxyFrom } from './client-address.ts';
 import { fetchPage } from './fetch-page.ts';
 import { createApp } from './server.ts';
 import { visibilityFromEnv } from './visibility/config.ts';
@@ -10,7 +11,8 @@ import { visibilityFromEnv } from './visibility/config.ts';
  *
  *   PORT          port to listen on (8787)
  *   HOST          interface to listen on (127.0.0.1; 0.0.0.0 to accept others)
- *   TRUST_PROXY=1 read visitors' addresses from X-Forwarded-For (behind a proxy)
+ *   TRUST_PROXY   behind a proxy: how many there are (1), or the header they set with the
+ *                 visitor's address (cf-connecting-ip); see client-address.ts
  *
  * The AI visibility check is on only when a provider key is set; visibility/config.ts lists its
  * settings.
@@ -31,8 +33,8 @@ for (const note of notes) process.stdout.write(`${note}\n`);
 
 const server = createApp({
   staticDir,
-  fetchPage: (address, signal) => fetchPage(address, { signal }),
-  trustProxy: env['TRUST_PROXY'] === '1',
+  fetchPage: (address, signal, hold) => fetchPage(address, { signal, hold }),
+  proxy: trustedProxyFrom(env),
   visibility,
 });
 

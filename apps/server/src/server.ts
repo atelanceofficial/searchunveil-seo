@@ -5,7 +5,9 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { brotliCompress, constants as zlib, gzip } from 'node:zlib';
 import { FetchError, type FetchedPage } from './fetch-page.ts';
-import { clientAddress, HttpError, readJson, sameOrigin, SECURITY_HEADERS, send } from './http.ts';
+import { clientAddress, NO_PROXY, type TrustedProxy } from './client-address.ts';
+import { HttpError, readJson, sameOrigin, SECURITY_HEADERS, send } from './http.ts';
+import { DEFAULT_PAGE_BUDGET, PageBudget, type PageBudgetLimits } from './page-budget.ts';
 import { RateLimiter } from './rate-limit.ts';
 import { visibilityRoutes, type VisibilityRouteLimits } from './visibility/routes.ts';
 import type { VisibilityService } from './visibility/service.ts';
@@ -25,9 +27,13 @@ import type { VisibilityService } from './visibility/service.ts';
 export interface AppOptions {
   /** The built web app (`apps/web/dist-server`), or `null` to serve only the API. */
   readonly staticDir: string | null;
-  readonly fetchPage: (address: string, signal: AbortSignal) => Promise<FetchedPage>;
-  /** Read the client address from X-Forwarded-For; only behind a proxy that sets it. */
-  readonly trustProxy?: boolean;
+  readonly fetchPage: (
+    address: string,
+    signal: AbortSignal,
+    hold: (bytes: number) => boolean,
+  ) => Promise<FetchedPage>;
+  /** The proxy in front of the server, if any, which says whose request it is. */
+  readonly proxy?: TrustedProxy;
   readonly limits?: Partial<ServerLimits>;
   /** The AI visibility check; without it, its endpoints answer that it is not set up. */
   readonly visibility?: VisibilityService | null;
@@ -36,11 +42,19 @@ export interface AppOptions {
 export interface ServerLimits {
   /** Page fetches per visitor per minute. */
   readonly pagesPerMinute: number;
+  /** Pages and bytes held at once. */
+  readonly pageBudget: PageBudgetLimits;
+  /** How long a visitor may take no byte of an answer to a page fetch before it is dropped. */
+  readonly answerIdleMs: number;
   /** Limits on the AI visibility endpoints. */
   readonly visibility?: Partial<VisibilityRouteLimits>;
 }
 
-export const DEFAULT_SERVER_LIMITS: ServerLimits = { pagesPerMinute: 20 };
+export const DEFAULT_SERVER_LIMITS: ServerLimits = {
+  pagesPerMinute: 20,
+  pageBudget: DEFAULT_PAGE_BUDGET,
+  answerIdleMs: 30_000,
+};
 
 const MINUTE = 60_000;
 
@@ -99,9 +113,11 @@ type Compressed = Readonly<Record<ContentEncoding, Buffer>>;
 
 export function createApp(options: AppOptions): http.Server {
   const limits = { ...DEFAULT_SERVER_LIMITS, ...options.limits };
+  const proxy = options.proxy ?? NO_PROXY;
   const pageLimiter = new RateLimiter(limits.pagesPerMinute, MINUTE);
+  const pageBudget = new PageBudget(limits.pageBudget);
   const visibility = visibilityRoutes(options.visibility ?? null, {
-    trustProxy: options.trustProxy === true,
+    proxy,
     limits: limits.visibility ?? {},
   });
 
@@ -146,7 +162,7 @@ export function createApp(options: AppOptions): http.Server {
   }
 
   const handle = async (request: http.IncomingMessage, response: http.ServerResponse) => {
-    const url = new URL(request.url ?? '/', 'http://localhost');
+    const url = requestUrl(request.url);
     if (url.pathname.startsWith('/api/')) {
       await api(url.pathname, request, response);
       return;
@@ -184,7 +200,7 @@ export function createApp(options: AppOptions): http.Server {
     if (!/^application\/json\b/i.test(request.headers['content-type'] ?? '')) {
       throw new HttpError(415, 'unsupported-media-type');
     }
-    const client = clientAddress(request, options.trustProxy === true);
+    const client = clientAddress(request, proxy);
     const controller = new AbortController();
     response.on('close', () => {
       if (!response.writableFinished) controller.abort();
@@ -196,10 +212,18 @@ export function createApp(options: AppOptions): http.Server {
       throw new HttpError(400, 'invalid-address');
     }
     if (!pageLimiter.take(client)) throw new HttpError(429, 'rate-limited');
+    const slot = pageBudget.open(client);
+    if (slot === null) throw new HttpError(429, 'rate-limited');
+    // The page's memory is free again only once its answer has gone out or been dropped.
+    response.once('close', slot.release);
+    if (response.destroyed) slot.release();
     try {
-      send(response, 200, await options.fetchPage(address, controller.signal));
+      const page = await options.fetchPage(address, controller.signal, slot.hold);
+      response.setTimeout(limits.answerIdleMs, () => response.destroy());
+      send(response, 200, page);
     } catch (error) {
       if (!(error instanceof FetchError)) throw error;
+      if (error.code === 'busy') throw new HttpError(429, 'rate-limited');
       send(response, fetchStatus(error), {
         error: error.code,
         ...(error.detail === null ? {} : { detail: error.detail }),
@@ -278,7 +302,9 @@ export function createApp(options: AppOptions): http.Server {
     createReadStream(file).pipe(response);
   };
 
-  return http.createServer((request, response) => {
+  // A request must arrive in good time: one sent a byte at a time would hold its connection open.
+  const timeouts = { headersTimeout: 15_000, requestTimeout: 30_000 };
+  return http.createServer(timeouts, (request, response) => {
     handle(request, response).catch((error: unknown) => {
       if (response.headersSent) {
         response.destroy();
@@ -291,6 +317,20 @@ export function createApp(options: AppOptions): http.Server {
   });
 }
 
+/**
+ * The address a request asks for. Slashes at its start count as one: `//name/` would otherwise be
+ * read as another site's address, here and by a browser sent on to it.
+ */
+function requestUrl(target: string | undefined): URL {
+  try {
+    const url = new URL(`http://localhost${(target ?? '/').replace(/^[/\\]*/, '/')}`);
+    url.pathname = url.pathname.replace(/^\/+/, '/');
+    return url;
+  } catch {
+    throw new HttpError(400, 'bad-request');
+  }
+}
+
 function fetchStatus(error: FetchError): number {
   switch (error.code) {
     case 'invalid-address':
@@ -298,6 +338,8 @@ function fetchStatus(error: FetchError): number {
       return 400;
     case 'timeout':
       return 504;
+    case 'busy':
+      return 429;
     case 'unknown-host':
     case 'unreachable':
     case 'tls':

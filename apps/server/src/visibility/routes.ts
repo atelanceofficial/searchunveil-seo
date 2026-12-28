@@ -1,5 +1,6 @@
 import type http from 'node:http';
-import { clientAddress, HttpError, readJson, sameOrigin, send } from '../http.ts';
+import { clientAddress, type TrustedProxy } from '../client-address.ts';
+import { HttpError, readJson, sameOrigin, send } from '../http.ts';
 import { RateLimiter } from '../rate-limit.ts';
 import { licenseKeyFrom } from './keys.ts';
 import { VisibilityError, type VisibilityService } from './service.ts';
@@ -47,7 +48,7 @@ export type VisibilityHandler = (
 
 export function visibilityRoutes(
   service: VisibilityService | null,
-  options: { readonly trustProxy: boolean; readonly limits?: Partial<VisibilityRouteLimits> },
+  options: { readonly proxy: TrustedProxy; readonly limits?: Partial<VisibilityRouteLimits> },
 ): VisibilityHandler {
   const limits = { ...DEFAULT_ROUTE_LIMITS, ...options.limits };
   const perClient = new RateLimiter(limits.requestsPerMinute, MINUTE);
@@ -63,7 +64,7 @@ export function visibilityRoutes(
     if (service === null) throw new HttpError(503, 'not-configured');
     if (!sameOrigin(request)) throw new HttpError(403, 'forbidden');
     // Before the key is checked, so that keys can't be guessed quickly from one address.
-    if (!perClient.take(clientAddress(request, options.trustProxy))) {
+    if (!perClient.take(clientAddress(request, options.proxy))) {
       throw new HttpError(429, 'rate-limited');
     }
     const subscriber = await service.authenticate(licenseKeyFrom(request.headers.authorization));

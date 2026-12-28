@@ -31,6 +31,8 @@ export interface FetchOptions {
   /** Most bytes of HTML read, after decompression. */
   readonly maxBytes?: number;
   readonly signal?: AbortSignal;
+  /** Asked before each piece of the page is kept; `false` stops the fetch as `busy`. */
+  readonly hold?: (bytes: number) => boolean;
   /** Resolves a host name; replaceable in tests. */
   readonly resolve?: (hostname: string) => Promise<readonly ResolvedAddress[]>;
   /** Lets tests fetch from servers on this machine. Never set it in production. */
@@ -57,7 +59,9 @@ export type FetchErrorCode =
   | 'too-many-redirects'
   | 'too-large'
   | 'not-html'
-  | 'http-status';
+  | 'http-status'
+  /** The server holds as many pages as it can for now. */
+  | 'busy';
 
 export class FetchError extends Error {
   readonly code: FetchErrorCode;
@@ -236,7 +240,8 @@ async function get(url: URL, options: GetOptions): Promise<Response> {
       (response) => {
         const status = response.statusCode ?? 0;
         if (REDIRECTS.has(status)) {
-          response.resume();
+          // Only where it leads matters: its body is not worth reading, however long it goes on.
+          response.destroy();
           resolve({
             status,
             headers: response.headers,
@@ -262,7 +267,7 @@ async function get(url: URL, options: GetOptions): Promise<Response> {
           resolve({
             status,
             headers: response.headers,
-            body: new Uint8Array(Buffer.concat(chunks, length)),
+            body: Buffer.concat(chunks, length),
             receivedBytes: received,
             elapsedMs: performance.now() - started,
           });
@@ -280,6 +285,12 @@ async function get(url: URL, options: GetOptions): Promise<Response> {
             length = options.maxBytes;
             finish();
             request.destroy();
+            return;
+          }
+          if (options.hold?.(chunk.length) === false) {
+            done = true;
+            request.destroy();
+            reject(new FetchError('busy'));
             return;
           }
           chunks.push(chunk);

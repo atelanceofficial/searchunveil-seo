@@ -2,7 +2,7 @@
 # No API keys, no accounts, no data kept. Build: docker build -t searchunveil .
 # Run: docker run -p 8080:8080 searchunveil, then open http://localhost:8080
 
-FROM node:24.22.3-alpine AS build
+FROM node:24.24.0-alpine AS build
 WORKDIR /app
 # Dependencies first, so they are cached until the lockfile changes.
 COPY package.json package-lock.json .npmrc ./
@@ -14,7 +14,7 @@ RUN npm ci
 COPY . .
 RUN npm run build:server
 
-FROM node:24.22.3-alpine AS runtime
+FROM node:24.24.0-alpine AS runtime
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
 WORKDIR /app
 # The server runs its TypeScript directly (Node's type stripping) and needs no dependency but
