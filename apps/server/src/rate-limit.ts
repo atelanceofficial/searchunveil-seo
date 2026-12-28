@@ -13,12 +13,7 @@ export class RateLimiter {
   /** Each key's recent uses, the key used least recently first. */
   readonly #uses = new Map<string, number[]>();
 
-  constructor(
-    limit: number,
-    windowMs: number,
-    now: () => number = Date.now,
-    maxKeys = 10_000,
-  ) {
+  constructor(limit: number, windowMs: number, now: () => number = Date.now, maxKeys = 10_000) {
     this.#limit = limit;
     this.#windowMs = windowMs;
     this.#now = now;
