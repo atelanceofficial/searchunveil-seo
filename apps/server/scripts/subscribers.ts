@@ -2,7 +2,8 @@
  * Manages subscribers and their license keys in the server's store. A new key is shown once and
  * never kept: only its hash is stored. Until payments are wired in, the operator gives keys out.
  *
- * Usage (the store is VISIBILITY_STORE_FILE, or data/visibility-store.json):
+ * Usage (the store is VISIBILITY_STORE_FILE, or data/visibility-store.json, encrypted with
+ * VISIBILITY_STORE_KEY as the server's is):
  *   node apps/server/scripts/subscribers.ts create --plan starter|pro|agency [--note "text"]
  *   node apps/server/scripts/subscribers.ts create --trial [--note "text"]
  *   node apps/server/scripts/subscribers.ts list
@@ -15,6 +16,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { PLAN_IDS, type PlanId, type Subscription } from '@searchunveil/core';
 import { hashLicenseKey, newLicenseKey, newSubscriberId } from '../src/visibility/keys.ts';
+import { NO_STORE_KEY, storeCipherFrom } from '../src/visibility/store-cipher.ts';
 import { FileStore, type Subscriber } from '../src/visibility/store.ts';
 
 const { values, positionals } = parseArgs({
@@ -30,7 +32,9 @@ const { values, positionals } = parseArgs({
 const path = resolve(
   values.file ?? process.env['VISIBILITY_STORE_FILE'] ?? 'data/visibility-store.json',
 );
-const store = await FileStore.open(path);
+const cipher = storeCipherFrom(process.env);
+if (cipher === undefined) throw new Error(NO_STORE_KEY);
+const store = await FileStore.open(path, undefined, cipher);
 const [command, id, argument] = positionals;
 const out = (text: string) => process.stdout.write(`${text}\n`);
 

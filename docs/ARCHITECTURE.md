@@ -37,7 +37,7 @@ flowchart TD
 | `apps/server` | The optional server: serves the app, downloads pages by address and, when a provider key is set, runs AI visibility checks for subscribers. No dependencies beyond the engine. |
 | `apps/skill` | The skill for AI assistants: `SKILL.md`, its reference, and a command line bundled into one readable file with the engine. |
 | `scripts` | Repository checks: invisible-character scan and reference link check. |
-| `docs` | Product direction, design principles, this architecture, [finding rules](FINDINGS.md), [decision records](adr/README.md) and the [development guide](DEVELOPMENT.md). |
+| `docs` | Product direction, design principles, this architecture, [finding rules](FINDINGS.md), [decision records](adr/README.md), [data protection](DATA-PROTECTION.md) and the [development guide](DEVELOPMENT.md). |
 
 ## The engine (`packages/core`)
 
@@ -110,7 +110,7 @@ Seven languages ship together: English, Spanish, German, French, Turkish, Simpli
 | Data leaving the device | The static and standalone builds have no server: their Content Security Policy sets `connect-src 'none'`, and a browser test proves a `fetch` is refused. The server build allows `connect-src 'self'` only, also checked by a browser test. The interface's privacy statements change with the build. |
 | Server-side request forgery | Only `http`/`https` on standard ports; every resolved address must be public (loopback, private, link-local and cloud metadata, carrier-grade NAT, documentation, benchmarking, multicast and reserved ranges refused, also inside IPv6); the checked address is pinned for the connection; redirects re-checked; deadline and size limits; tests run against local servers and fake DNS answers. |
 | Use of the API by other sites | JSON requests only, and the `Origin` must be the app's own; no cross-origin headers are sent. |
-| Abuse | At most 20 page fetches a minute per visitor. AI visibility requests: 60 a minute per address and 6 checks a minute per subscriber, a daily limit on calls to the AI services for the server, each plan's fair-use limit of questions a day, a largest check, and an emergency switch (`AI_CALLS_DISABLED`). |
+| Abuse | At most 20 page fetches a minute per visitor, 4 at once, and a shared limit on the pages held in memory. Behind a proxy, a visitor is known by the address the proxy itself names, never by one the visitor sends; an IPv6 connection counts as one visitor. AI visibility requests: 60 a minute per address and 6 checks a minute per subscriber, a daily limit on calls to the AI services for the server, each plan's fair-use limit of questions a day, a largest check, and an emergency switch (`AI_CALLS_DISABLED`). |
 | API keys | People never need one ([ADR 0007](adr/0007-no-api-keys.md)). The server's keys for the AI services live only in its environment; subscribers' license keys are kept only as hashes ([ADR 0011](adr/0011-ai-visibility-on-our-server.md)). |
 | AI visibility check | Only the question, with the country, the language and the model, goes to an AI service: never the site or the brand. The server keeps subscribers, usage counts, daily totals and answers for 24 hours, keeps no log of questions, and returns each check's record without keeping it. |
 | Malicious archives | Limits on entries, directory size and compression ratio; overlap detection; streaming inflation that stops at the declared size; CRC-32 verification. |
@@ -118,6 +118,7 @@ Seven languages ship together: English, Spanish, German, French, Turkish, Simpli
 | Pasted HTML | Parsed with `DOMParser` into an inert document (no scripts, no resource loading; verified in a browser test) through the only Trusted Types policy the page allows. |
 | Cross-site scripting | No `innerHTML`; Preact escapes text; Trusted Types are required for any HTML sink. |
 | Spreadsheet formula injection | Exported CSV neutralizes cells that begin with `=`, `+`, `-`, `@` and their full-width forms. |
+| The subscriber store | One file, encrypted whole with AES-256-GCM; the key lives only in the server's environment. A changed file or the wrong key is refused and never overwritten. See [data protection](DATA-PROTECTION.md). |
 | Stored data | Only the AI mention log and two preferences, in this browser's storage, with a "delete everything" control. The server build also keeps the last ten AI visibility checks there, and the license key if the person asks. |
 | Single-file build | The standalone file carries the same policy: its inline script and styles are allowed only by their SHA-256 hashes, and `connect-src 'none'` still applies. A browser test opens it from disk. |
 | Supply chain | Exact versions, a lockfile, a 14-day release cooldown, no dependency install scripts, CI actions pinned to commit SHAs. See [ADR 0004](adr/0004-dependency-and-supply-chain-policy.md). |

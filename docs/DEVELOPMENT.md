@@ -39,7 +39,7 @@ npm run serve   # builds apps/web/dist-server, then serves it at http://127.0.0.
 | :--- | :--- | :--- |
 | `PORT` | `8787` | The port to listen on. |
 | `HOST` | `127.0.0.1` | The interface to listen on; `0.0.0.0` accepts connections from other machines, as most hosts need. |
-| `TRUST_PROXY` | off | Set to `1` behind a reverse proxy that sets `X-Forwarded-For`, so limits apply per visitor rather than per proxy. |
+| `TRUST_PROXY` | off | Behind a reverse proxy, so that limits apply per visitor rather than per proxy: the number of proxies that add to `X-Forwarded-For`, or the name of a header the proxy sets itself, such as `cf-connecting-ip`. On Render, `1` means that header. |
 
 ### Put it online
 
@@ -99,6 +99,9 @@ Set these in the host's environment, never in the repository, the browser or the
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Not used: these AIs are asked through OpenRouter. | |
 | `AI_CALLS_DISABLED` | The emergency switch: `1` stops every AI call at once, even during a check. | Off |
 | `VISIBILITY_STORE_FILE` | Subscribers, usage and daily totals, as JSON. Put it on a disk that survives deploys. | `data/visibility-store.json` |
+| `VISIBILITY_STORE_KEY` | The key that encrypts the store: 32 random bytes. Without it the check stays off. [Data protection](DATA-PROTECTION.md) says how to make, keep and change it. | Not set |
+| `VISIBILITY_STORE_OLD_KEYS` | Earlier keys, separated by commas, while the key is being changed. | Not set |
+| `VISIBILITY_STORE_PLAIN` | Development only: `1` keeps the store readable, without a key. | Off |
 | `PRICING_FILE` | A JSON file of overrides for plans, the trial and quotas, such as `{"trial": {"questions": 2}}` or `{"plans": {"unlimited": {"dailyQuestions": 150}}}`. Each plan's fair-use limit of questions a day is set here. | The defaults in `packages/core/src/pricing.ts` |
 | `VISIBILITY_GLOBAL_DAILY_CALLS` | Calls to the AI services the whole server may make in a UTC day. | 2000 |
 | `VISIBILITY_TRIAL_DAILY_QUESTIONS` | Free-trial questions all trials together may use in a UTC day. | 100 |
@@ -118,7 +121,7 @@ Give each key only to the server, one key per environment, and rotate a key at o
 
 ### Subscribers and license keys
 
-Until payments are wired in, the operator gives keys out with `apps/server/scripts/subscribers.ts`. It uses the same store as the server, through `VISIBILITY_STORE_FILE`:
+Until payments are wired in, the operator gives keys out with `apps/server/scripts/subscribers.ts`. It uses the same store and key as the server, through `VISIBILITY_STORE_FILE` and `VISIBILITY_STORE_KEY`:
 
 ```sh
 node apps/server/scripts/subscribers.ts create --plan pro --note "first customer"

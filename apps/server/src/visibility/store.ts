@@ -1,6 +1,7 @@
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, rm, stat } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { PLAN_IDS, type Subscription } from '@searchunveil/core';
+import { isEncryptedStore, type StoreCipher } from './store-cipher.ts';
 
 /**
  * Subscribers, their usage and the daily totals: the only things the server keeps about people.
@@ -334,37 +335,140 @@ export class MemoryStore implements VisibilityStore {
 }
 
 /**
- * The store in a JSON file, written whole and renamed into place, so a crash never leaves half
- * a file. It reads the file again when someone else changed it, such as the operator adding a
+ * The store in a JSON file, encrypted when it has a cipher. It is written whole, read back and
+ * then renamed into place, so neither a crash nor a failed writing leaves a file that can't be
+ * read. It reads the file again when someone else changed it, such as the operator adding a
  * subscriber. One server process at a time: more need a database.
  */
 export class FileStore extends MemoryStore {
   readonly #path: string;
+  readonly #cipher: StoreCipher | null;
   #modified = -1;
 
-  private constructor(path: string, now?: () => Date) {
+  private constructor(path: string, now: (() => Date) | undefined, cipher: StoreCipher | null) {
     super(now);
     this.#path = path;
+    this.#cipher = cipher;
   }
 
-  static async open(path: string, now?: () => Date): Promise<FileStore> {
-    const store = new FileStore(path, now);
-    await store.refresh();
+  /**
+   * Opens the store at `path`. With a cipher, a store encrypted with an earlier key is written
+   * again with the current one. A readable file is then refused, not taken over: anyone able to
+   * put a file there could otherwise name their own subscribers. `convertStore` encrypts it.
+   */
+  static async open(
+    path: string,
+    now?: () => Date,
+    cipher: StoreCipher | null = null,
+  ): Promise<FileStore> {
+    const store = new FileStore(path, now, cipher);
+    const key = await store.#load();
+    if (cipher !== null && key !== null && key !== cipher.current) {
+      await store.exclusive(() => store.save());
+    }
     return store;
   }
 
   protected override async refresh(): Promise<void> {
-    const info = await stat(this.#path).catch(() => null);
-    if (info === null || info.mtimeMs === this.#modified) return;
-    this.data = readData(JSON.parse(await readFile(this.#path, 'utf8')));
+    await this.#load();
+  }
+
+  /** Reads the file if it changed; returns which key encrypted it, when it read one that was. */
+  async #load(): Promise<string | null> {
+    const info = await stat(this.#path).catch((error: unknown) => {
+      // Only a file that isn't there is an empty store. One that can't be reached is an error.
+      if ((error as { code?: unknown }).code === 'ENOENT') return null;
+      throw error;
+    });
+    if (info === null || info.mtimeMs === this.#modified) return null;
+    const { data, key } = readFileText(await readFile(this.#path, 'utf8'), this.#cipher);
+    this.data = data;
     this.#modified = info.mtimeMs;
+    return key;
   }
 
   protected override async save(): Promise<void> {
-    await mkdir(dirname(this.#path), { recursive: true });
-    const temporary = `${this.#path}.${String(process.pid)}.tmp`;
-    await writeFile(temporary, `${JSON.stringify(this.data, null, 2)}\n`, { mode: 0o600 });
-    await rename(temporary, this.#path);
+    await writeStoreFile(this.#path, this.data, this.#cipher);
     this.#modified = (await stat(this.#path)).mtimeMs;
   }
+}
+
+/** Reads what a store's file holds, and which key encrypted it; `null` for a readable file. */
+function readFileText(
+  text: string,
+  cipher: StoreCipher | null,
+): { readonly data: StoreData; readonly key: string | null } {
+  const file = JSON.parse(text) as unknown;
+  if (!isEncryptedStore(file)) {
+    const data = readData(file);
+    if (cipher === null) return { data, key: null };
+    throw new Error(
+      'The store is not encrypted yet. Run `node apps/server/scripts/store-encryption.ts encrypt` first.',
+    );
+  }
+  if (cipher === null) {
+    throw new Error('The store is encrypted. Set VISIBILITY_STORE_KEY to read it.');
+  }
+  return { data: readData(JSON.parse(cipher.decrypt(file))), key: file.key };
+}
+
+async function writeStoreFile(
+  path: string,
+  data: StoreData,
+  cipher: StoreCipher | null,
+): Promise<void> {
+  const text = JSON.stringify(data, null, cipher === null ? 2 : 0);
+  const written = cipher === null ? text : JSON.stringify(cipher.encrypt(text));
+  await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+  const temporary = `${path}.${String(process.pid)}.tmp`;
+  try {
+    const file = await open(temporary, 'w', 0o600);
+    try {
+      await file.writeFile(`${written}\n`);
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    const again = readFileText(await readFile(temporary, 'utf8'), cipher).data;
+    if (JSON.stringify(again) !== JSON.stringify(readData(JSON.parse(text)))) {
+      throw new Error('The store could not be written: what was read back differs.');
+    }
+    await rename(temporary, path);
+  } catch (error) {
+    await rm(temporary, { force: true });
+    throw error;
+  }
+}
+
+/** How a store's file is kept now. */
+export type StoreFileState =
+  | { readonly kind: 'missing' }
+  | { readonly kind: 'readable' }
+  | { readonly kind: 'encrypted'; readonly key: string };
+
+export async function storeFileState(path: string): Promise<StoreFileState> {
+  const text = await readFile(path, 'utf8').catch((error: unknown) => {
+    if ((error as { code?: unknown }).code === 'ENOENT') return null;
+    throw error;
+  });
+  if (text === null) return { kind: 'missing' };
+  const file = JSON.parse(text) as unknown;
+  if (isEncryptedStore(file)) return { kind: 'encrypted', key: file.key };
+  readData(file);
+  return { kind: 'readable' };
+}
+
+/**
+ * Turns a readable store into an encrypted one, or back (`to` is `null`), without losing
+ * anything: the new file is written beside the old one, read back and compared, and only then
+ * takes its place. Stop the server first, so that nothing is counted in between.
+ */
+export async function convertStore(
+  path: string,
+  from: StoreCipher | null,
+  to: StoreCipher | null,
+): Promise<{ readonly subscribers: number }> {
+  const { data } = readFileText(await readFile(path, 'utf8'), from);
+  await writeStoreFile(path, data, to);
+  return { subscribers: data.subscribers.length };
 }

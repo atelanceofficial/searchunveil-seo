@@ -16,10 +16,15 @@ services:
     region: frankfurt
     healthCheckPath: /api/health
     envVars:
-      # Render puts a proxy in front of the app: limits then apply per visitor.
+      # Render puts Cloudflare in front of the app: limits then apply per visitor, by the address
+      # Cloudflare names, which a visitor can't choose (apps/server/src/client-address.ts).
       - key: TRUST_PROXY
         value: '1'
       # The AI visibility check stays off without it. Render asks for it once; it may be left
       # empty, and it is kept as a secret on Render, never in the repository.
       - key: OPENROUTER_API_KEY
         sync: false
+      # Encrypts the subscriber store. Render makes 32 random bytes once and keeps them. Copy the
+      # value to a password manager: without it the store can't be read (docs/DATA-PROTECTION.md).
+      - key: VISIBILITY_STORE_KEY
+        generateValue: true

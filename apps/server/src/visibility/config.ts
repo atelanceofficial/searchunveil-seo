@@ -15,6 +15,7 @@ import {
   VisibilityService,
   type VisibilityLimits,
 } from './service.ts';
+import { NO_STORE_KEY, storeCipherFrom } from './store-cipher.ts';
 import { FileStore } from './store.ts';
 
 /**
@@ -31,6 +32,8 @@ import { FileStore } from './store.ts';
  *   GEMINI_API_KEY                      not used: these AIs are asked through OpenRouter
  *   AI_CALLS_DISABLED=1                 the emergency switch: no AI service is called
  *   VISIBILITY_STORE_FILE               subscribers and usage (data/visibility-store.json)
+ *   VISIBILITY_STORE_KEY                the key that encrypts that file; without it the check stays
+ *                                       off (store-cipher.ts lists the settings around it)
  *   PRICING_FILE                        a JSON file of plan, trial and quota overrides
  *   VISIBILITY_GLOBAL_DAILY_CALLS       calls the server may make a day (2000)
  *   VISIBILITY_MAX_CALLS_PER_CHECK      the most AI calls one check may make (100)
@@ -144,6 +147,16 @@ export async function visibilityFromEnv(
     };
   }
 
+  const cipher = storeCipherFrom(env);
+  if (cipher === undefined) {
+    return { service: null, notes: [...notes, `AI visibility checks are off: ${NO_STORE_KEY}`] };
+  }
+  if (cipher === null) {
+    notes.push(
+      'VISIBILITY_STORE_PLAIN is on: subscribers are kept readable, for development only.',
+    );
+  }
+
   const pricingFile = env['PRICING_FILE'];
   const pricing =
     pricingFile === undefined || pricingFile.trim() === ''
@@ -175,7 +188,7 @@ export async function visibilityFromEnv(
   const service = new VisibilityService({
     provider,
     levels,
-    store: await FileStore.open(storePath, options.now),
+    store: await FileStore.open(storePath, options.now, cipher),
     cache: new MemoryAnswerCache(),
     pricing,
     limits,

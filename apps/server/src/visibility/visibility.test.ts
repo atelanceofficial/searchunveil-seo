@@ -22,6 +22,7 @@ import { hashLicenseKey, newLicenseKey, newSubscriberId } from './keys.ts';
 import { MemoryAnswerCache } from './memory-cache.ts';
 import type { VisibilityRouteLimits } from './routes.ts';
 import { combineProviders, VisibilityService, type VisibilityLimits } from './service.ts';
+import { newStoreKey } from './store-cipher.ts';
 import { MemoryStore } from './store.ts';
 
 const ENGINES: AnswerEngine[] = [
@@ -820,9 +821,15 @@ describe('the AI visibility endpoints', () => {
 });
 
 describe('visibilityFromEnv', () => {
+  const VISIBILITY_STORE_KEY = newStoreKey();
+
   it('turns on the four AIs with one OpenRouter key, and only the models priced for', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'searchunveil-env-'));
-    const env = { OPENROUTER_API_KEY: 'sk-or-test', PERPLEXITY_API_KEY: 'pplx-test' };
+    const env = {
+      OPENROUTER_API_KEY: 'sk-or-test',
+      PERPLEXITY_API_KEY: 'pplx-test',
+      VISIBILITY_STORE_KEY,
+    };
     const { service, notes } = await visibilityFromEnv(env, { cwd: folder });
     const engines = service?.engines().engines ?? [];
     expect(new Set(engines.map((engine) => engine.family))).toEqual(
@@ -837,7 +844,11 @@ describe('visibilityFromEnv', () => {
     expect(engines.find((engine) => engine.id === 'perplexity-sonar')?.levels).toEqual(['full']);
     expect(notes.join(' ')).toContain('the direct key is used only without OPENROUTER_API_KEY');
     const some = await visibilityFromEnv(
-      { OPENROUTER_API_KEY: 'k', OPENROUTER_MODELS: 'claude-haiku-5.5, gemini-3.8-flash' },
+      {
+        OPENROUTER_API_KEY: 'k',
+        OPENROUTER_MODELS: 'claude-haiku-5.5, gemini-3.8-flash',
+        VISIBILITY_STORE_KEY,
+      },
       { cwd: folder },
     );
     expect(some.service?.engines().engines.map((engine) => engine.id)).toEqual([
@@ -867,11 +878,28 @@ describe('visibilityFromEnv', () => {
     ]);
   });
 
+  it('stays off without a key for the store, so that no subscriber is ever kept readable', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'searchunveil-env-'));
+    const off = await visibilityFromEnv({ OPENROUTER_API_KEY: 'k' }, { cwd: folder });
+    expect(off.service).toBeNull();
+    expect(off.notes.join(' ')).toContain('VISIBILITY_STORE_KEY is not set');
+    const local = await visibilityFromEnv(
+      { OPENROUTER_API_KEY: 'k', VISIBILITY_STORE_PLAIN: '1' },
+      { cwd: folder },
+    );
+    expect(local.service).not.toBeNull();
+    expect(local.notes.join(' ')).toContain('for development only');
+    await expect(
+      visibilityFromEnv({ OPENROUTER_API_KEY: 'k', VISIBILITY_STORE_KEY: 'short' }),
+    ).rejects.toThrow('VISIBILITY_STORE_KEY must be 32 random bytes');
+  });
+
   it('turns on Perplexity, with the store, pricing and limits from the environment', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'searchunveil-env-'));
     const pricingFile = join(folder, 'pricing.json');
     await writeFile(pricingFile, JSON.stringify({ trial: { questions: 2 } }));
     const env: Record<string, string> = {
+      VISIBILITY_STORE_KEY,
       PERPLEXITY_API_KEY: 'pplx-test',
       PERPLEXITY_MODELS: 'sonar',
       PRICING_FILE: pricingFile,
