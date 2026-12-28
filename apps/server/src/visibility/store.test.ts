@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { hashLicenseKey, licenseKeyFrom, newLicenseKey, newSubscriberId } from './keys.ts';
 import { MemoryAnswerCache } from './memory-cache.ts';
 import { FileStore, MemoryStore, type Reservation, type Subscriber } from './store.ts';
@@ -218,6 +218,26 @@ describe('MemoryAnswerCache', () => {
     expect(await cache.get('question', new Date('2026-11-28T10:00:00Z'))).toBeNull();
     expect(cache.size).toBe(0);
     expect(await cache.get('other', now)).toBeNull();
+  });
+
+  it('evicts idle answers without a read and respects replacement deadlines', async () => {
+    vi.useFakeTimers();
+    try {
+      const cache = new MemoryAnswerCache({ ttlMs: 100 });
+      await cache.set('first', answer, new Date());
+      await cache.set('second', answer, new Date());
+      vi.advanceTimersByTime(75);
+      await cache.set('second', answer, new Date());
+      expect(vi.getTimerCount()).toBe(1);
+      vi.advanceTimersByTime(25);
+      expect(cache.size).toBe(1);
+      expect(await cache.get('second', new Date())).not.toBeNull();
+      vi.advanceTimersByTime(75);
+      expect(cache.size).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('lets the oldest answers go when it is full', async () => {

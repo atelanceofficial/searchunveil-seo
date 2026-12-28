@@ -115,7 +115,7 @@ Every message is written in all seven languages.
 An answer depends on the question, the AI and its model, the country and the language, and not on whose site is checked against it.
 
 - **What makes the key:** `answerCacheKey` (`cache.ts`) builds it from the normalized question (case, accents, punctuation and spacing ignored), the AI and model, the country, the language, the level, and which repeat it is. Repeats exist because answers vary, so a second asking reuses an earlier second asking, never the first.
-- **Who it serves:** an answer from the last 24 hours serves everyone who asks the same thing. Each person's site and brand are matched separately, on their own copy.
+- **Who it serves:** each subscriber has a separate scope for estimates and checks. Only a repeat within that account can reuse an answer. The server applies the account boundary before looking up the hashed key.
 - **Counting:** whether reused answers count against the quota is a setting, `cachedAnswersCount`. They don't count by default.
 - **Where it lives:** in memory for now, with hashed keys. It can be replaced by a shared store.
 
