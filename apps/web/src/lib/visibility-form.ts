@@ -2,6 +2,7 @@ import {
   brandMatcher,
   presenceRate,
   visibilityReport,
+  withoutFormulas,
   type Brand,
   type CheckLevel,
   type Locale,
@@ -149,7 +150,7 @@ export function planProblems(errors: readonly PlanError[]): {
  */
 export function csvCell(value: string | number): string {
   const raw = String(value);
-  const text = typeof value === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const text = typeof value === 'string' ? withoutFormulas(raw) : raw;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

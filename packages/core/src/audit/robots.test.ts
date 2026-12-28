@@ -107,6 +107,22 @@ describe('robotsAllows', () => {
     expect(performance.now() - started).toBeLessThan(2000);
   });
 
+  it('gives up on a file of rules made to be slow, instead of stopping for seconds', () => {
+    const path = `/${'a'.repeat(4000)}`;
+    const slow = parseRobots(`User-agent: *\n${'Allow:*ab\n'.repeat(50_000)}`);
+    const started = performance.now();
+    expect(() => robotsRule(slow, 'Bot', path)).toThrow(RangeError);
+    expect(performance.now() - started).toBeLessThan(1000);
+    // A large honest file is read to its end.
+    const shop = Array.from(
+      { length: 8000 },
+      (_, i) => `Disallow: /shop/item-${String(i)}/*?sort=`,
+    );
+    const honest = parseRobots(`User-agent: *\n${shop.join('\n')}`);
+    expect(robotsRule(honest, 'Bot', '/shop/item-7999/a?sort=price')?.allow).toBe(false);
+    expect(robotsRule(honest, 'Bot', `/blog/${'long-title-'.repeat(20)}`)).toBeNull();
+  });
+
   it('uses a crawler’s own group instead of the * group', () => {
     expect(robotsAllows(robots, 'Googlebot-Image', '/photos/a.jpg')).toBe(false);
     expect(robotsAllows(robots, 'googlebot-image', '/')).toBe(false);

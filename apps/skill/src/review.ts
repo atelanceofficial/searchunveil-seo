@@ -12,7 +12,7 @@ import {
 } from '@searchunveil/core';
 import { FetchError, fetchPage } from '../../server/src/fetch-page.ts';
 import { parseHtml } from './dom.ts';
-import { findingsMarkdown, plain, type Words } from './text.ts';
+import { findingsMarkdown, fromOutside, type Words } from './text.ts';
 
 /**
  * A page review on the person's computer: of a saved HTML file, or of a page fetched by its
@@ -131,5 +131,5 @@ export function reviewMarkdown(report: PageReport, t: Words): string {
       ].join('\n'),
     );
   }
-  return plain(parts.join('\n\n'));
+  return fromOutside(parts.join('\n\n'));
 }

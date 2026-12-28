@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { brotliCompress, constants as zlib, gzip } from 'node:zlib';
 import { FetchError, type FetchedPage } from './fetch-page.ts';
 import { clientAddress, NO_PROXY, type TrustedProxy } from './client-address.ts';
-import { HttpError, readJson, sameOrigin, SECURITY_HEADERS, send } from './http.ts';
+import { HttpError, readJson, sameOrigin, SECURITY_HEADERS, send, sendPage } from './http.ts';
 import { DEFAULT_PAGE_BUDGET, PageBudget, type PageBudgetLimits } from './page-budget.ts';
 import { RateLimiter } from './rate-limit.ts';
 import { visibilityRoutes, type VisibilityRouteLimits } from './visibility/routes.ts';
@@ -46,6 +46,8 @@ export interface ServerLimits {
   readonly pageBudget: PageBudgetLimits;
   /** How long a visitor may take no byte of an answer to a page fetch before it is dropped. */
   readonly answerIdleMs: number;
+  /** How long an answer to a page fetch may take in all: the page is held until it is out. */
+  readonly answerMs: number;
   /** Limits on the AI visibility endpoints. */
   readonly visibility?: Partial<VisibilityRouteLimits>;
 }
@@ -54,6 +56,7 @@ export const DEFAULT_SERVER_LIMITS: ServerLimits = {
   pagesPerMinute: 20,
   pageBudget: DEFAULT_PAGE_BUDGET,
   answerIdleMs: 30_000,
+  answerMs: 120_000,
 };
 
 const MINUTE = 60_000;
@@ -220,7 +223,11 @@ export function createApp(options: AppOptions): http.Server {
     try {
       const page = await options.fetchPage(address, controller.signal, slot.hold);
       response.setTimeout(limits.answerIdleMs, () => response.destroy());
-      send(response, 200, page);
+      const deadline = setTimeout(() => response.destroy(), limits.answerMs);
+      response.once('close', () => {
+        clearTimeout(deadline);
+      });
+      await sendPage(response, page.html, { http: page.http });
     } catch (error) {
       if (!(error instanceof FetchError)) throw error;
       if (error.code === 'busy') throw new HttpError(429, 'rate-limited');

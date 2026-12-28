@@ -89,6 +89,8 @@ export function mentionsSite(text: string, site: string): boolean {
 
 function writesSite(text: string, key: string): boolean {
   for (const token of text.normalize('NFC').split(/[^\p{L}\p{M}\p{N}.-]+/u)) {
+    // No host name is this long; trimming a long run of dots and dashes would take seconds.
+    if (token.length > 500) continue;
     const candidate = token.replace(/^[.-]+|[.-]+$/g, '');
     if (!candidate.includes('.')) continue;
     const host = siteKey(candidate);

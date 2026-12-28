@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { formatCsv } from './format.ts';
+import { formatCsv, withoutFormulas } from './format.ts';
 import { CsvReader, parseCsv, sniffDelimiter, type CsvTable } from './parse.ts';
 import { readCsv } from './stream.ts';
 
@@ -174,6 +174,17 @@ describe('formatCsv', () => {
     );
   });
 
+  it('neutralizes formulas that a spreadsheet splitting at semicolons would find', () => {
+    const link = 'https://evil.example/a;=WEBSERVICE(CHAR(104))';
+    expect(withoutFormulas(link)).toBe("https://evil.example/a;'=WEBSERVICE(CHAR(104))");
+    expect(withoutFormulas('a\n=cmd|x!A1')).toBe("a\n'=cmd|x!A1");
+    expect(withoutFormulas('\n=1+1')).toBe("'\n=1+1");
+    // Ordinary text stays as it is.
+    for (const text of ['a; b', 'List:\n- one\n- two', 'from 1;-5 to 3', 'a=b(c)']) {
+      expect(withoutFormulas(text)).toBe(text);
+    }
+  });
+
   it('writes non-finite numbers as empty cells', () => {
     expect(formatCsv([[Number.NaN, Number.POSITIVE_INFINITY]], { byteOrderMark: false })).toBe(
       ',\r\n',
@@ -183,7 +194,7 @@ describe('formatCsv', () => {
   it('round-trips arbitrary text through the parser', () => {
     const cell = fc
       .string({ unit: 'binary', maxLength: 12 })
-      .filter((s) => !/^[=+\-@\t\r＝＋－＠]/.test(s));
+      .filter((s) => withoutFormulas(s) === s);
     const record = fc.array(cell, { minLength: 1, maxLength: 5 });
     fc.assert(
       fc.property(fc.array(record, { minLength: 1, maxLength: 8 }), (input) => {

@@ -250,4 +250,14 @@ describe('MemoryAnswerCache', () => {
     expect(await cache.get('a', now)).toBeNull();
     expect(await cache.get('c', now)).not.toBeNull();
   });
+
+  it('is full by size too, so long answers can’t take all the memory', async () => {
+    const long = { ...answer, text: 'x'.repeat(1000) };
+    const cache = new MemoryAnswerCache({ maxChars: 2500 });
+    const now = new Date('2026-11-27T10:00:00Z');
+    for (const key of ['a', 'b', 'b', 'c']) await cache.set(key, long, now);
+    expect(cache.size).toBe(2);
+    expect(await cache.get('a', now)).toBeNull();
+    expect(await cache.get('b', now)).not.toBeNull();
+  });
 });

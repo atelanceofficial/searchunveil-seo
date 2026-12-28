@@ -94,6 +94,7 @@ describe('mentionsName', () => {
 describe('mentionsSite', () => {
   it('finds the address in the text, with or without www and paths', () => {
     expect(mentionsSite('Visit www.example.com/shop.', 'example.com')).toBe(true);
+    expect(mentionsSite(`${'-'.repeat(200_000)}x example.com`, 'example.com')).toBe(true);
     expect(mentionsSite('See https://shop.example.com/a for more', 'example.com')).toBe(true);
     expect(mentionsSite('Write to info@example.com', 'example.com')).toBe(true);
     expect(mentionsSite('EXAMPLE.COM’dan alabilirsiniz', 'https://www.example.com/')).toBe(true);

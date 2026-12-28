@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { fetchPage } from './fetch-page.ts';
+import { fetchPage, type FetchedPage } from './fetch-page.ts';
 import { PageBudget } from './page-budget.ts';
 import { RateLimiter } from './rate-limit.ts';
 import { createApp, type AppOptions } from './server.ts';
@@ -14,6 +14,8 @@ import { createApp, type AppOptions } from './server.ts';
 
 const KILOBYTE = 1024;
 const PAGE = `<!doctype html><title>Big</title>${'x'.repeat(200 * KILOBYTE)}`;
+/** Written as JSON, this takes six times its size: every character becomes an escape. */
+const ESCAPED = `<!doctype html><title>Ğ "\\ 🧵</title>${'\u0001🧵'.repeat(60 * KILOBYTE)}`;
 
 const servers: http.Server[] = [];
 let site = '';
@@ -71,6 +73,9 @@ beforeAll(async () => {
           response
             .writeHead(200, { 'content-type': 'text/html', 'content-encoding': 'gzip' })
             .end(gzipSync(PAGE));
+          break;
+        case '/escaped':
+          response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(ESCAPED);
           break;
         case '/moved':
           // A redirect whose body never ends.
@@ -131,7 +136,12 @@ describe('the limit per visitor', () => {
 
 describe('the budget for pages', () => {
   it('counts pages and bytes, for each visitor and for all, and gives them back once', () => {
-    const budget = new PageBudget({ pagesPerVisitor: 1, pages: 2, bytes: 100 });
+    const budget = new PageBudget({
+      pagesPerVisitor: 1,
+      pages: 2,
+      bytes: 100,
+      bytesPerVisitor: 100,
+    });
     const a = budget.open('a');
     expect(budget.open('a')).toBeNull();
     const b = budget.open('b');
@@ -145,9 +155,32 @@ describe('the budget for pages', () => {
     expect(budget.open('c')).not.toBeNull();
   });
 
+  it('never lets one visitor keep the whole budget', () => {
+    const budget = new PageBudget({
+      pagesPerVisitor: 4,
+      pages: 9,
+      bytes: 100,
+      bytesPerVisitor: 60,
+    });
+    const first = budget.open('a');
+    const second = budget.open('a');
+    expect([first?.hold(40), second?.hold(40), second?.hold(20)]).toEqual([true, false, true]);
+    expect(budget.open('b')?.hold(40)).toBe(true);
+    first?.release();
+    expect(second?.hold(40)).toBe(true);
+    expect(budget.used).toEqual({ pages: 2, bytes: 100, visitors: 2 });
+  });
+
   it('answers “try again” when large pages come together, and recovers', async () => {
     const base = await start({
-      limits: { pageBudget: { pagesPerVisitor: 10, pages: 10, bytes: 300 * KILOBYTE } },
+      limits: {
+        pageBudget: {
+          pagesPerVisitor: 10,
+          pages: 10,
+          bytes: 300 * KILOBYTE,
+          bytesPerVisitor: 300 * KILOBYTE,
+        },
+      },
     });
     const together = await Promise.all(
       Array.from({ length: 6 }, () => review(base, `${site}/big`)),
@@ -170,7 +203,14 @@ describe('the budget for pages', () => {
 
   it('gives a visitor’s place back when they leave before the answer', async () => {
     const base = await start({
-      limits: { pageBudget: { pagesPerVisitor: 1, pages: 1, bytes: 300 * KILOBYTE } },
+      limits: {
+        pageBudget: {
+          pagesPerVisitor: 1,
+          pages: 1,
+          bytes: 300 * KILOBYTE,
+          bytesPerVisitor: 300 * KILOBYTE,
+        },
+      },
     });
     const controller = new AbortController();
     const waiting = fetch(`${base}/api/page`, {
@@ -187,6 +227,52 @@ describe('the budget for pages', () => {
     await expect
       .poll(async () => (await review(base, `${site}/small`)).status, { timeout: 5000 })
       .toBe(200);
+  });
+
+  it('sends a page whose JSON is far larger than the page, exactly as it was', async () => {
+    const base = await start();
+    const reply = await review(base, `${site}/escaped`);
+    expect(reply.headers.get('content-type')).toBe('application/json; charset=utf-8');
+    expect(reply.headers.get('cache-control')).toBe('no-store');
+    const text = await reply.text();
+    expect(text.length).toBeGreaterThan(ESCAPED.length * 2);
+    const body = JSON.parse(text) as { html: string; http: { finalUrl: string } };
+    expect(body.html === ESCAPED).toBe(true);
+    expect(body.http.finalUrl).toBe(`${site}/escaped`);
+  });
+
+  it('drops a visitor who takes the answer too slowly, and gives the place back', async () => {
+    const base = await start({
+      limits: {
+        answerMs: 300,
+        pageBudget: {
+          pagesPerVisitor: 1,
+          pages: 1,
+          bytes: 20 * 1024 * KILOBYTE,
+          bytesPerVisitor: 20 * 1024 * KILOBYTE,
+        },
+      },
+      fetchPage: (_address, _signal, hold) => {
+        hold(1);
+        const http = { finalUrl: 'https://a.example/' } as FetchedPage['http'];
+        return Promise.resolve({ html: 'x'.repeat(12 * 1024 * KILOBYTE), http });
+      },
+    });
+    const socket = net.connect(Number(new URL(base).port), '127.0.0.1');
+    socket.on('error', () => undefined);
+    const closed = new Promise((resolve) => socket.on('close', resolve));
+    const body = JSON.stringify({ address: 'https://a.example/' });
+    socket.write(
+      `POST /api/page HTTP/1.1\r\nhost: a\r\ncontent-type: application/json\r\ncontent-length: ${String(body.length)}\r\n\r\n${body}`,
+    );
+    // Reads the first piece, then a little every now and then: never idle, never done.
+    const sip = setInterval(() => socket.read(1), 20);
+    await expect
+      .poll(async () => (await review(base, 'https://a.example/')).status, { timeout: 5000 })
+      .toBe(200);
+    clearInterval(sip);
+    socket.destroy();
+    await closed;
   });
 
   it('follows a redirect without reading a body that never ends', async () => {

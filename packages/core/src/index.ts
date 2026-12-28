@@ -33,7 +33,7 @@ export {
   type ByteSource,
   type InputFile,
 } from './source.ts';
-export { formatCsv, type CsvCell, type CsvFormatOptions } from './csv/format.ts';
+export { formatCsv, withoutFormulas, type CsvCell, type CsvFormatOptions } from './csv/format.ts';
 export {
   CsvReader,
   parseCsv,

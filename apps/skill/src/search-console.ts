@@ -10,7 +10,7 @@ import {
   type SearchConsoleReport,
 } from '@searchunveil/core';
 import { InputError } from './errors.ts';
-import { findingsMarkdown, plain, type MessageKey, type Words } from './text.ts';
+import { findingsMarkdown, fromOutside, type MessageKey, type Words } from './text.ts';
 
 /**
  * A Search Console export read on the person's computer: the CSV files or the ZIP that Search
@@ -47,7 +47,7 @@ export function searchConsoleMarkdown(result: SearchConsoleResult, t: Words): st
   const parts = [`## ${t.t('ui.gsc.report')}`];
   if (result.diagnostics.length > 0) parts.push(diagnosticsMarkdown(result.diagnostics, t));
   const { report } = result;
-  if (report === null) return plain(parts.join('\n\n'));
+  if (report === null) return fromOutside(parts.join('\n\n'));
 
   const { overview } = report;
   if (overview !== null) {
@@ -75,5 +75,5 @@ export function searchConsoleMarkdown(result: SearchConsoleResult, t: Words): st
     parts.push(`### ${t.t('ui.gsc.notes')}`);
     parts.push(findingsMarkdown(report.notes, t, 4));
   }
-  return plain(parts.join('\n\n'));
+  return fromOutside(parts.join('\n\n'));
 }

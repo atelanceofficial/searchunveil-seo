@@ -124,12 +124,21 @@ export function startTag(element: Element): string {
   return tag.length > SNIPPET_LENGTH ? `${tag.slice(0, SNIPPET_LENGTH - 2)}…>` : tag;
 }
 
+/** Enough of a label to judge it; a page can point thousands of links at one huge element. */
+const MAX_LABEL_LENGTH = 1000;
+const MAX_LABEL_PARTS = 20;
+
 /** Text a screen reader would announce for an element: a close, deliberately simple approximation. */
-function accessibleName(element: Element, document: Document): string {
+function accessibleName(element: Element, document: Document, labels: Map<string, string>): string {
   const label = element.getAttribute('aria-label')?.trim();
   if (label) return label;
   const labelledBy = tokens(element.getAttribute('aria-labelledby'))
-    .map((id) => text(document.getElementById(id)))
+    .slice(0, MAX_LABEL_PARTS)
+    .map((id) => {
+      const known = labels.get(id) ?? text(document.getElementById(id)).slice(0, MAX_LABEL_LENGTH);
+      labels.set(id, known);
+      return known;
+    })
     .join(' ')
     .trim();
   if (labelledBy) return labelledBy;
@@ -201,10 +210,11 @@ export function extractSnapshot(document: Document, url: string | null = null): 
     charset = /charset=([^;\s]+)/i.exec(equiv?.getAttribute('content') ?? '')?.[1] ?? null;
   }
 
+  const labels = new Map<string, string>();
   const headings = Array.from(document.body.querySelectorAll('h1, h2, h3, h4, h5, h6')).map(
     (h) => ({
       level: Number(h.localName.charAt(1)) as Heading['level'],
-      text: accessibleName(h, document),
+      text: accessibleName(h, document, labels),
     }),
   );
 
@@ -218,7 +228,7 @@ export function extractSnapshot(document: Document, url: string | null = null): 
 
   const links = Array.from(document.body.querySelectorAll('a[href]')).map((a) => ({
     href: (a.getAttribute('href') ?? '').trim(),
-    name: accessibleName(a, document),
+    name: accessibleName(a, document, labels),
     nofollow: tokens(a.getAttribute('rel')).includes('nofollow'),
   }));
 

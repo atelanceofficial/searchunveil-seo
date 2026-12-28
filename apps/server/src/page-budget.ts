@@ -15,12 +15,15 @@ export interface PageBudgetLimits {
   readonly pages: number;
   /** Bytes of HTML held at once for everyone, after decompression. */
   readonly bytes: number;
+  /** Bytes one visitor may hold, so that nobody can keep the whole budget to themselves. */
+  readonly bytesPerVisitor: number;
 }
 
 export const DEFAULT_PAGE_BUDGET: PageBudgetLimits = Object.freeze({
   pagesPerVisitor: 4,
   pages: 64,
-  bytes: 24 * 1024 * 1024,
+  bytes: 36 * 1024 * 1024,
+  bytesPerVisitor: 16 * 1024 * 1024,
 });
 
 /** One page's place in the budget. */
@@ -33,7 +36,7 @@ export interface PageSlot {
 
 export class PageBudget {
   readonly #limits: PageBudgetLimits;
-  readonly #visitors = new Map<string, number>();
+  readonly #visitors = new Map<string, { pages: number; bytes: number }>();
   #pages = 0;
   #bytes = 0;
 
@@ -48,16 +51,20 @@ export class PageBudget {
 
   /** A place for one more page, or `null` when the visitor or the server has too many open. */
   open(visitor: string): PageSlot | null {
-    const open = this.#visitors.get(visitor) ?? 0;
-    if (open >= this.#limits.pagesPerVisitor || this.#pages >= this.#limits.pages) return null;
-    this.#visitors.set(visitor, open + 1);
+    const limits = this.#limits;
+    const own = this.#visitors.get(visitor) ?? { pages: 0, bytes: 0 };
+    if (own.pages >= limits.pagesPerVisitor || this.#pages >= limits.pages) return null;
+    this.#visitors.set(visitor, own);
+    own.pages += 1;
     this.#pages += 1;
     let held = 0;
     let released = false;
     return {
       hold: (bytes) => {
-        if (released || this.#bytes + bytes > this.#limits.bytes) return false;
+        if (released || this.#bytes + bytes > limits.bytes) return false;
+        if (own.bytes + bytes > limits.bytesPerVisitor) return false;
         held += bytes;
+        own.bytes += bytes;
         this.#bytes += bytes;
         return true;
       },
@@ -66,9 +73,9 @@ export class PageBudget {
         released = true;
         this.#bytes -= held;
         this.#pages -= 1;
-        const left = (this.#visitors.get(visitor) ?? 1) - 1;
-        if (left > 0) this.#visitors.set(visitor, left);
-        else this.#visitors.delete(visitor);
+        own.bytes -= held;
+        own.pages -= 1;
+        if (own.pages === 0) this.#visitors.delete(visitor);
       },
     };
   }

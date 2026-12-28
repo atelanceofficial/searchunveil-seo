@@ -267,10 +267,13 @@ async function get(url: URL, options: GetOptions): Promise<Response> {
         const finish = () => {
           if (done) return;
           done = true;
+          const body = Buffer.concat(chunks, length);
+          // The pieces are not needed twice, and the listeners would keep them.
+          chunks.length = 0;
           resolve({
             status,
             headers: response.headers,
-            body: Buffer.concat(chunks, length),
+            body,
             receivedBytes: received,
             elapsedMs: performance.now() - started,
           });

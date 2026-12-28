@@ -245,6 +245,16 @@ describe('ideas', () => {
 });
 
 describe('analyzePage', () => {
+  it('writes a page’s own words into suggested tags as text, never as tags', () => {
+    const hostile = '"&gt;&lt;script src=//evil.example/x.js&gt;&lt;/script&gt;';
+    const html = `<!doctype html><html lang="en"><head><title>Handmade shoes${hostile}</title></head><body><h1>Handmade shoes${hostile}</h1><p>We make handmade shoes in a small workshop. Every pair of handmade shoes takes a week.</p></body></html>`;
+    const analysis = analyzePage(review(html, 'https://shop.example/a'));
+    const written = JSON.stringify(analysis.actions.map((action) => action.how));
+    expect(written).toContain('og:title');
+    expect(written).toContain('&lt;script');
+    expect(written).not.toContain('<script');
+  });
+
   it('turns a weak page into a ranked plan with evidence', () => {
     const analysis = analyzePage(review(WORKSHOP, WORKSHOP_HTTP.finalUrl, WORKSHOP_HTTP));
     const ids = analysis.actions.map((a) => a.id);

@@ -1,4 +1,6 @@
 import type http from 'node:http';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 /**
  * What every endpoint shares: security headers, JSON answers and requests, errors as status
@@ -53,6 +55,39 @@ export function send(
     'cache-control': 'no-store',
   });
   response.end(json);
+}
+
+/** Characters of a page turned into JSON at a time. */
+const PIECE = 32 * 1024;
+
+/** A page and what goes with it, as JSON text in pieces. */
+function* pageJson(html: string, facts: Readonly<Record<string, unknown>>): Generator<string> {
+  yield '{"html":"';
+  for (let start = 0; start < html.length; start += PIECE) {
+    // Each piece without its quotes. A character cut in two is written as two escapes, which
+    // read back as that character.
+    yield JSON.stringify(html.slice(start, start + PIECE)).slice(1, -1);
+  }
+  const rest = JSON.stringify(facts).slice(1);
+  yield rest === '}' ? '"}' : `",${rest}`;
+}
+
+/**
+ * Sends a fetched page a piece at a time, as fast as the visitor takes it. As one JSON text it
+ * would take several times the page's size: a page of 15 MB can be written so that its JSON
+ * takes 90 MB, twice over, which would end a small server with a single request.
+ */
+export async function sendPage(
+  response: http.ServerResponse,
+  html: string,
+  facts: Readonly<Record<string, unknown>>,
+): Promise<void> {
+  response.writeHead(200, {
+    ...SECURITY_HEADERS,
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+  });
+  await pipeline(Readable.from(pageJson(html, facts), { highWaterMark: 1 }), response);
 }
 
 export async function readJson(

@@ -19,6 +19,13 @@ export interface RobotsFile {
 /** Larger files are cut here, as RFC 9309 lets crawlers do (it names at least 500 KiB). */
 export const ROBOTS_MAX_CHARS = 500 * 1024;
 
+/**
+ * The most work one look-up may take, in characters compared, roughly. Honest files need a small
+ * part of it; a file of tens of thousands of rules made to be slow would stop a server for
+ * seconds each time.
+ */
+const MAX_WORK = 10_000_000;
+
 export function parseRobots(text: string): RobotsFile {
   const groups: { agents: string[]; rules: { allow: boolean; path: string }[] }[] = [];
   const sitemaps: string[] = [];
@@ -61,7 +68,8 @@ export interface RobotsRule {
 /**
  * The rule that decides whether `agent` (such as `googlebot`) may crawl `path` (the URL path
  * with its query, such as `/shop/?page=2`), or `null` when no rule matches: then crawling is
- * allowed. With no group for the agent and no `*` group, no rule applies.
+ * allowed. With no group for the agent and no `*` group, no rule applies. Throws a `RangeError`
+ * for a file that would take too long to read: what it allows is then unknown.
  */
 export function robotsRule(robots: RobotsFile, agent: string, path: string): RobotsRule | null {
   const name = agent.toLowerCase();
@@ -69,6 +77,7 @@ export function robotsRule(robots: RobotsFile, agent: string, path: string): Rob
   const groups = own.length > 0 ? own : robots.groups.filter((g) => g.agents.includes('*'));
   // Rules and paths are compared decoded, so `/%C3%BCr%C3%BCn` and `/ürün` are the same path.
   const decodedPath = decodeSafely(path);
+  let work = 0;
   let best: RobotsRule | null = null;
   for (const group of groups) {
     for (const rule of group.rules) {
@@ -76,7 +85,10 @@ export function robotsRule(robots: RobotsFile, agent: string, path: string): Rob
         best === null ||
         rule.path.length > best.path.length ||
         (rule.path.length === best.path.length && rule.allow);
-      if (wins && pathMatches(rule.path, decodedPath)) best = rule;
+      if (!wins) continue;
+      work += decodedPath.length + 100 * rule.path.split('*').length + rule.path.length;
+      if (work > MAX_WORK) throw new RangeError('This robots.txt takes too long to read.');
+      if (pathMatches(rule.path, decodedPath)) best = rule;
     }
   }
   return best;

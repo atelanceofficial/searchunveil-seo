@@ -39,6 +39,14 @@ export function plain(text: string): string {
   return text.replace(/[\u2068\u2069]/g, '');
 }
 
+/**
+ * A report whose text came from a page or a file: a picture written into a title would load from
+ * its author's server when the report is shown, and a comment could pose as a note of ours.
+ */
+export function fromOutside(markdown: string): string {
+  return plain(markdown).replace(/!\[/g, '!\\[').replace(/<!--/g, '&lt;!--');
+}
+
 /** One table cell: on one line, with pipes escaped. */
 function cell(text: string): string {
   return plain(text)
